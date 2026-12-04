@@ -1,0 +1,185 @@
+# Session record: Celestial Atlas build (cloud session)
+
+- **Session:** `session_01VVoEA5dBF4Ya9tyf8VtwJv` ("CelestialAtlas Build"),
+  https://claude.ai/code/session_01VVoEA5dBF4Ya9tyf8VtwJv
+- **Dates:** 2026-11-24 to 2026-12-04
+- **Branch:** `claude/fervent-pasteur-l9k3hc`. Its pull requests, the latest
+  being nzgq4j/celestial-ledger#23, were squash-merged to `main`.
+- **Purpose of this file:** to let another Claude session (for example Claude
+  Code in Android Studio) continue the work without the original
+  conversation. It records decisions, what is live, and what is still open.
+  `AGENTS.md` remains the rulebook.
+
+## Working agreements with the owner
+
+- **"Deploy"** means: wait for CI (`verify`) to pass on the pull request,
+  squash-merge it, wait for the Vercel production build, then check the live
+  site (www.celestialatlas.app). Report what was checked.
+- **Production changes** need the owner's explicit approval in the
+  conversation. This covers Supabase data, schema and auth settings, Vercel
+  settings and Stripe. Take a backup or record the "before" values first, and
+  read the result back afterwards.
+- **Secrets** never appear in chat, git, logs or the app bundle. Keys are
+  entered by the owner in the Vercel, Supabase or Resend dashboards, or through
+  the cloud environment's secure credential form.
+- **Writing style:** professional and plain. Do not use the word "paradox".
+  Report failures honestly and do not change instructions unilaterally.
+
+## What is live (as of 2026-12-04)
+
+**Website and app.** www.celestialatlas.app serves the Celestial Atlas app;
+the apex domain redirects to www.
+
+- **Hosting:** Vercel project `prj_oVt5tHMdCow7mz7NnSTXo0Fli0Jm`, team
+  `crucible-insight`.
+- **Previews:** Vercel previews build in demo mode, with no Supabase client.
+
+**App structure** (`celestial-atlas/`, Vite + React + Ionic in Material
+Design mode)
+
+- **Tabs:** Today, Stars, Numbers, Tarot, Account. There is no header bar; a
+  navy strip covers the status bar area, and sub-pages show a Back button.
+- **Account sections:** Journal, Charts and Settings.
+  - The top card shows the signed-in account's name: the Google full name, or
+    else the part of the email before the @. When signed out it shows the
+    chart's name.
+  - Settings holds:
+    - birth details;
+    - account (sign out, delete);
+    - Notifications (Daily insight with its time; News and announcements);
+    - Language;
+    - Appearance (Match device / Light / Dark; Dark is the default);
+    - membership, privacy, terms and reset.
+- **Stars › Horoscope:** one Sign selector, replacing 12 buttons.
+- **Languages:** English, Spanish, French and German.
+
+**Sign-in**
+
+- **Web:** email and password, with Create account on its own screen and
+  Forgot password?, plus **Continue with Google** on both screens.
+  One-time-code sign-in was removed.
+- **Android app:** Google only. It opens Google in a Custom Tab and returns
+  through `com.celestialatlas.app://auth-callback`.
+- **Existing address:** a sign-up for an address that already has an account
+  returns no email and no error from Supabase. The app detects this and says
+  "An account already exists".
+
+**Charts**
+
+- **Ownership:** the device records which account its chart and journal belong
+  to, in the `atlas_owner` key. A chart synced to one account never moves to
+  another. A new account adopts the device chart only if it was made while
+  signed out.
+- **Atlas+:** members keep their own chart plus up to 7 more (Account ›
+  Charts: View, Edit, Delete).
+  - Viewing a chart switches Today, Stars, Numbers and reports to it, with a
+    "Back to my chart" bar.
+  - Notifications and Settings stay on the member's own chart.
+
+**Push notifications** (see `docs/operations/push-notifications.md`)
+
+- **Delivery:** Web Push for the website and the iPhone home-screen app;
+  Firebase Cloud Messaging for Android, built with `VITE_ANDROID_PUSH=true`.
+- **Content:** the app composes 14 days of insights on the device. No birth
+  data reaches the server.
+- **Dispatch:** `/api/internal/push-dispatch` runs every 10 minutes.
+
+**Supabase** (project `jyguyvpbstskpuwqwrok`)
+
+- **Migrations applied, with approval:**
+  - `atlas_app_backend` (2026-11-25);
+  - `atlas_push` (2026-11-25);
+  - `atlas_plus_saved_charts` (2026-11-26).
+- **Saved-chart allowance** (`plan_capabilities`, `birth_profiles.saved`):
+  free 1, legacy "personal" 2, premium (Atlas+) 8. A trigger enforces it on
+  insert.
+- **Auth:** email provider and Google provider enabled.
+  - Site URL `https://www.celestialatlas.app`.
+  - Redirect URLs:
+    - `https://www.celestialatlas.app/auth/confirm`
+    - `https://www.celestialatlas.app/auth/callback`
+    - `https://www.celestialatlas.app/**`
+    - `com.celestialatlas.app://auth-callback`
+  - OTP length 6.
+- **Email:** Resend SMTP (`smtp.resend.com:465`) from
+  `no-reply@celestialatlas.app` ("Celestial Atlas"), limited to 30 emails an
+  hour. Branded templates come from
+  `scripts/configure-supabase-email-templates.mjs`. They are link-only; only
+  Reauthentication carries a code.
+  - Applied with a Supabase personal access token stored on the cloud
+    environment for `api.supabase.com`.
+  - The Supabase MCP connector cannot change auth settings.
+- **The $6.99/year Atlas+ price row** exists but is **inactive**, with no
+  Stripe price ID yet.
+
+**Vercel production variables set in this session** (names only):
+`WEB_PUSH_VAPID_PUBLIC_KEY`, `WEB_PUSH_VAPID_PRIVATE_KEY`, `WEB_PUSH_SUBJECT`,
+`NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY`, `PUSH_ADMIN_SECRET` and
+`FIREBASE_SERVICE_ACCOUNT_JSON` (added by the owner). The server's full list is
+in the README's Environment section.
+
+**Firebase:** project `com-celestialatlas-app` with Android app
+`com.celestialatlas.app`.
+
+- `google-services.json` stays only on the developer's machine, at
+  `celestial-atlas/android/app/`, and is git-ignored in every folder.
+- A copy was committed once at the repository root and removed in
+  nzgq4j/celestial-ledger#17; it remains in git history. It is client configuration, not the service account
+  key.
+
+## Android (Android Studio on Windows)
+
+- **Project:** open the `celestial-atlas/android` folder, not the repository
+  root. Use Gradle JDK 21 (Capacitor 8 with Gradle 8.14.3), and decline
+  Gradle or AGP upgrade prompts.
+- **After `git pull`:** run these from `celestial-atlas` (PowerShell), one at
+  a time:
+  ```
+  npm install
+  $env:VITE_ANDROID_PUSH="true"; npm run build
+  npx cap sync android
+  ```
+  Then press Run in Android Studio.
+- **If `git pull` refuses** because of `android/app/capacitor.build.gradle` or
+  `android/capacitor.settings.gradle`: those files are regenerated by
+  `cap sync`. Run
+  `git restore android/app/capacitor.build.gradle android/capacitor.settings.gradle`,
+  then pull again.
+- **Release builds:**
+  1. Put `versionCode=N` in `android/gradle.properties`, locally only, with N
+     above the last Play upload.
+  2. Use Build › Generate Signed App Bundle with the existing upload keystore.
+- **Not yet verified on a real phone:**
+  - Android push delivery;
+  - Google sign-in through the Custom Tab;
+  - the Google-only sign-in window;
+  - status-bar colours in the light theme.
+
+## Open items
+
+1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
+   Stripe account, then set its ID on the inactive `commerce_plan_prices`
+   row and activate it. The Stripe connector previously reached a different
+   account (Polar Lights), so this was not done.
+   - Then run `scripts/migrate-atlas-subscribers.mjs`: a dry run first, then
+     `--apply` with approval. Steps: `docs/operations/atlas-app-launch.md`.
+2. **Google Play Billing:** the Android build still uses the demo billing
+   service (`celestial-atlas/src/platform/billing.ts`). Play Console products
+   are not set up.
+3. **Reviews:** legal review of the privacy policy and terms, and
+   native-speaker review of the Spanish, French and German text.
+4. **Real-device tests:** the Android items listed above.
+
+## Tests and checks
+
+- **Full check:** `npm run verify` at the root runs the server typecheck,
+  lint and tests (including the PGlite migration dry run), the app tests and
+  the build.
+- **Browser walkthroughs** (build, then `npx vite preview --port 4173`):
+  - `celestial-atlas/e2e/smoke.mjs`: every screen, dark and light, with axe
+    checks.
+  - `celestial-atlas/e2e/signin.mjs`: build with
+    `VITE_SUPABASE_URL=https://auth.test VITE_SUPABASE_PUBLISHABLE_KEY=test`;
+    stubbed Supabase.
+  - `celestial-atlas/e2e/charts.mjs`: same stub build, with a signed-in
+    Atlas+ member.
