@@ -18,10 +18,6 @@ export const SPREADS: Spread[] = [
   { id:'grand', name:'Life & Love Grand Spread', count:14, time:'15+ min', positions:['Where You Are Now','Core Desire','Past Influence','Love: Current State','Love: What You Need','Love: Obstacle','Career & Purpose','Money & Security','Personal Growth','Family & Home','Hidden Influence','Advice','Near Future','Long-Term Outcome'], blurb:'The deepest reading — life and love together, full major and minor arcana in play.' },
 ];
 
-/** The deck chooser's own palette (before a deck is picked). */
-export const CHOOSER = { bg: '#12121f', ink: '#f5ede0', accent: '#c9a86a' };
-/** Deck chooser colours in the light theme. */
-export const CHOOSER_LIGHT = { bg: '#f4eee2', ink: '#1b2140', accent: '#7d5a1c' };
 
 export interface DrawnCard<C> { card: C; reversed: boolean; position: string }
 
