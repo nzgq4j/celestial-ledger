@@ -12,6 +12,8 @@ npm-debug.log*
 *.tsbuildinfo
 
 .env*
+# The Android build's public settings (no secrets) are committed.
+!celestial-atlas/.env.android
 
 /tmp/
 /.codex-*/

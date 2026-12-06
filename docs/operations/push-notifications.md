@@ -54,14 +54,17 @@ Production changes need the owner's approval (see `AGENTS.md`).
    5. Store the service account's JSON key in Vercel as
       `FIREBASE_SERVICE_ACCOUNT_JSON`. Set `FIREBASE_PROJECT_ID` only if it
       differs from the key's `project_id`.
-   6. Build the Android app with `VITE_ANDROID_PUSH=true`:
+   6. Build the Android app:
       ```bash
       cd celestial-atlas
-      VITE_ANDROID_PUSH=true npm run build && npx cap sync android
+      npm run build:android && npx cap sync android
       ```
-      Without the flag, or without `google-services.json`, the app keeps the
-      on-device schedule. Push registration without Firebase can crash an
-      Android app, so the flag must only be set when the file is present.
+      `build:android` uses `celestial-atlas/.env.android`: public Supabase
+      settings, the API base and `VITE_ANDROID_PUSH=true`. It stops if
+      `google-services.json` is missing or belongs to another Firebase
+      project. Push registration without Firebase can crash an Android app.
+      A plain `npm run build` keeps the on-device schedule and has no
+      sign-in.
 4. **Announcements.** Set a random `PUSH_ADMIN_SECRET` of at least 32
    characters in Vercel. To send an announcement:
    ```bash

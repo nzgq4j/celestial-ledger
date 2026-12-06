@@ -4,7 +4,8 @@ import { Capacitor } from '@capacitor/core';
 import { supabase } from './supabase';
 
 const configured: string | undefined = import.meta.env.VITE_API_BASE;
-export const API_BASE = configured ?? (Capacitor.isNativePlatform() ? 'https://celestialatlas.app' : '');
+// www: the apex redirects, and CORS preflights cannot follow redirects.
+export const API_BASE = configured ?? (Capacitor.isNativePlatform() ? 'https://www.celestialatlas.app' : '');
 
 export class ApiError extends Error {
   readonly status: number;
