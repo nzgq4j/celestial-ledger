@@ -280,6 +280,43 @@ describe("POST /api/internal/play-catalog", () => {
     );
   });
 
+  it("leaves out regions that expect a legacy currency", async () => {
+    mocks.listProducts.mockResolvedValue({
+      subscriptions: [],
+      oneTimeProducts: null,
+    });
+    mocks.createSubscription
+      .mockRejectedValueOnce(
+        new PlayCatalogError(
+          "create subscription",
+          400,
+          "Invalid currency for region code DE at the specified regions version 2022/02. Expected DEM but got EUR.",
+        ),
+      )
+      .mockResolvedValueOnce({});
+    const res = await POST(req({ mode: "apply", confirm: APPLY_CONFIRMATION }));
+    expect(res.status).toBe(200);
+    const second = (
+      mocks.createSubscription.mock.calls as unknown[][]
+    )[1][0] as {
+      basePlans: { regionalConfigs: { regionCode: string }[] }[];
+    };
+    expect(
+      second.basePlans[0].regionalConfigs.map((r) => r.regionCode),
+    ).toEqual(["US"]);
+    const offer = (mocks.createOffer.mock.calls as unknown[][])[0][0] as {
+      regionalConfigs: { regionCode: string }[];
+      phases: { regionalConfigs: { regionCode: string }[] }[];
+    };
+    expect(offer.regionalConfigs.map((r) => r.regionCode)).toEqual(["US"]);
+    expect(offer.phases[0].regionalConfigs.map((r) => r.regionCode)).toEqual([
+      "US",
+    ]);
+    expect((await res.json()).applied).toContain(
+      "left for Play Console (legacy currency): DE",
+    );
+  });
+
   it("stops on other creation errors", async () => {
     mocks.listProducts.mockResolvedValue({
       subscriptions: [],

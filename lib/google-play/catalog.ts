@@ -481,7 +481,20 @@ export function buildNewCatalog(converted: ConvertedPrices) {
 /** Creates and activates the subscription, base plan and offer. */
 export async function createCatalog(converted: ConvertedPrices) {
   const { subscription, offer } = buildNewCatalog(converted);
-  const fixed = await createWithRegionCurrencies(subscription, converted);
+  const { repriced, omitted } = await createWithRegionCurrencies(
+    subscription,
+    converted,
+  );
+  const kept = new Set(
+    subscription.basePlans?.[0].regionalConfigs?.map((r) => r.regionCode),
+  );
+  offer.regionalConfigs = (
+    offer.regionalConfigs as { regionCode: string }[]
+  ).filter((r) => kept.has(r.regionCode));
+  for (const phase of offer.phases ?? [])
+    phase.regionalConfigs = phase.regionalConfigs?.filter((r) =>
+      kept.has(r.regionCode),
+    );
   await playCatalogApi.basePlanAction(
     TARGET.productId,
     TARGET.basePlanId,
@@ -498,8 +511,11 @@ export async function createCatalog(converted: ConvertedPrices) {
     `subscription ${TARGET.productId} created`,
     `base plan ${TARGET.basePlanId} activated (${subscription.basePlans?.[0].regionalConfigs?.length} regions)`,
     `offer ${TARGET.offerId} created and activated`,
-    ...(fixed.length
-      ? [`priced in USD/EUR as Play requires: ${fixed.join(", ")}`]
+    ...(repriced.length
+      ? [`priced in USD/EUR as Play requires: ${repriced.join(", ")}`]
+      : []),
+    ...(omitted.length
+      ? [`left for Play Console (legacy currency): ${omitted.join(", ")}`]
       : []),
   ];
 }
@@ -516,29 +532,35 @@ export async function createWithRegionCurrencies(
   subscription: Subscription,
   converted: ConvertedPrices,
 ) {
-  const fixed: string[] = [];
+  const repriced: string[] = [];
+  const omitted: string[] = [];
   const fallback: Record<string, Money | undefined> = {
     USD: converted.convertedOtherRegionsPrice?.usdPrice ?? { ...TARGET.price },
     EUR: converted.convertedOtherRegionsPrice?.eurPrice,
   };
+  const configs = subscription.basePlans?.[0].regionalConfigs ?? [];
   for (let attempt = 0; attempt < 80; attempt++) {
     try {
       await playCatalogApi.createSubscription(subscription);
-      return fixed;
+      return { repriced, omitted };
     } catch (e) {
       const m =
         e instanceof PlayCatalogError && e.httpStatus === 400
           ? CURRENCY_RULE.exec(e.detail)
           : null;
-      const price = m ? fallback[m[2]] : undefined;
-      const region = m
-        ? subscription.basePlans?.[0].regionalConfigs?.find(
-            (r) => r.regionCode === m[1],
-          )
-        : undefined;
-      if (!m || !price || !region || fixed.includes(m[1])) throw e;
-      region.price = price;
-      fixed.push(m[1]);
+      const index = m ? configs.findIndex((r) => r.regionCode === m[1]) : -1;
+      if (!m || index < 0 || repriced.includes(m[1])) throw e;
+      const price = fallback[m[2]];
+      if (price) {
+        configs[index].price = price;
+        repriced.push(m[1]);
+      } else {
+        // A currency this API version still expects but Play no longer
+        // converts to (e.g. BGN after the euro): leave the region for
+        // Play Console, which uses current currencies.
+        configs.splice(index, 1);
+        omitted.push(m[1]);
+      }
     }
   }
   throw new PlayCatalogError(
