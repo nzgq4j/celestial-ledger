@@ -481,7 +481,7 @@ export function buildNewCatalog(converted: ConvertedPrices) {
 /** Creates and activates the subscription, base plan and offer. */
 export async function createCatalog(converted: ConvertedPrices) {
   const { subscription, offer } = buildNewCatalog(converted);
-  await playCatalogApi.createSubscription(subscription);
+  const fixed = await createWithRegionCurrencies(subscription, converted);
   await playCatalogApi.basePlanAction(
     TARGET.productId,
     TARGET.basePlanId,
@@ -498,5 +498,52 @@ export async function createCatalog(converted: ConvertedPrices) {
     `subscription ${TARGET.productId} created`,
     `base plan ${TARGET.basePlanId} activated (${subscription.basePlans?.[0].regionalConfigs?.length} regions)`,
     `offer ${TARGET.offerId} created and activated`,
+    ...(fixed.length
+      ? [`priced in USD/EUR as Play requires: ${fixed.join(", ")}`]
+      : []),
   ];
+}
+
+const CURRENCY_RULE =
+  /region code ([A-Z]{2}) at the specified regions version [^.]*\. Expected ([A-Z]{3}) but got [A-Z]{3}/;
+
+/**
+ * Some regions must be billed in USD or EUR under the API's regions version,
+ * although price conversion returns local currency. Google names one such
+ * region per refusal; reprice it with the USD/EUR price and try again.
+ */
+export async function createWithRegionCurrencies(
+  subscription: Subscription,
+  converted: ConvertedPrices,
+) {
+  const fixed: string[] = [];
+  const fallback: Record<string, Money | undefined> = {
+    USD: converted.convertedOtherRegionsPrice?.usdPrice ?? { ...TARGET.price },
+    EUR: converted.convertedOtherRegionsPrice?.eurPrice,
+  };
+  for (let attempt = 0; attempt < 80; attempt++) {
+    try {
+      await playCatalogApi.createSubscription(subscription);
+      return fixed;
+    } catch (e) {
+      const m =
+        e instanceof PlayCatalogError && e.httpStatus === 400
+          ? CURRENCY_RULE.exec(e.detail)
+          : null;
+      const price = m ? fallback[m[2]] : undefined;
+      const region = m
+        ? subscription.basePlans?.[0].regionalConfigs?.find(
+            (r) => r.regionCode === m[1],
+          )
+        : undefined;
+      if (!m || !price || !region || fixed.includes(m[1])) throw e;
+      region.price = price;
+      fixed.push(m[1]);
+    }
+  }
+  throw new PlayCatalogError(
+    "create subscription",
+    400,
+    "Too many currency fixes.",
+  );
 }

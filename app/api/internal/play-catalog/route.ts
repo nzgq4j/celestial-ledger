@@ -14,7 +14,7 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 /** "apply" must name the exact target so a stray call cannot write. */
 export const APPLY_CONFIRMATION = "atlas yearly USD 6.99 P3D";
