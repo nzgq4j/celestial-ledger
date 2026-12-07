@@ -311,6 +311,11 @@ export const fr: Strings = {
     failed: 'L’achat n’a pas pu aboutir. Aucun montant ne vous a été facturé.',
     restore: 'Restaurer les achats',
     pending: 'Finalisation de votre achat…',
+    paymentPending: 'Votre paiement est en attente. Atlas+ démarrera dès que Google Play l’aura confirmé.',
+    nothingToRestore: 'Aucun achat Atlas+ n’a été trouvé sur ce compte Google.',
+    managedOnWeb: 'Votre abonnement Atlas+ est facturé via le site web. Gérez-le sur celestialatlas.app.',
+    otherAccount: 'Cet achat Google Play appartient à un autre compte Celestial Atlas. Connectez-vous avec ce compte pour l’utiliser.',
+    storeUnavailable: 'La facturation Google Play n’est pas disponible sur cet appareil. Vérifiez que Google Play est installé et que vous y êtes connecté.',
   },
   charts: {
     timeUnknown: "Je ne connais pas son heure de naissance",

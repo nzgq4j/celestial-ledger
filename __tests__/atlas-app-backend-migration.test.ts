@@ -173,15 +173,29 @@ describe("Celestial Atlas app backend migration", () => {
     expect((await plan(admin)).plan).toBe("premium");
   });
 
-  it("adds the inactive USD 6.99 yearly Atlas+ price with a 3-day trial", async () => {
+  it("sells the USD 6.99 yearly Atlas+ price with a 3-day trial on Google Play", async () => {
     const price = await one<{
       unit_amount: number;
       trial_days: number;
       active: boolean;
+      stripe_price_id: string | null;
+      google_play_product_id: string;
+      google_play_base_plan_id: string;
     }>(
-      "select unit_amount, trial_days, active from public.commerce_plan_prices where plan_key='premium' and billing_interval='year' and catalog_version=2",
+      "select unit_amount, trial_days, active, stripe_price_id, google_play_product_id, google_play_base_plan_id from public.commerce_plan_prices where plan_key='premium' and billing_interval='year' and catalog_version=2",
     );
-    expect(price).toEqual({ unit_amount: 699, trial_days: 3, active: false });
+    expect(price).toEqual({
+      unit_amount: 699,
+      trial_days: 3,
+      active: true,
+      stripe_price_id: null,
+      google_play_product_id: "atlas",
+      google_play_base_plan_id: "yearly",
+    });
+    const current = await one<{ n: number }>(
+      "select count(*)::int as n from public.commerce_plan_prices where plan_key='premium' and active",
+    );
+    expect(current.n).toBe(1);
   });
 
   it("purges only expired journal entries", async () => {

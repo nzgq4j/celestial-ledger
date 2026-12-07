@@ -4,15 +4,14 @@
 // Atlas server; Atlas+ is attached to the signed-in account and read back from
 // the atlas_membership RPC.
 //
-// Android: Google Play Billing is still to be connected. Implement
-// BillingService with the Play Billing Library (or RevenueCat), send each
-// purchase token to POST /api/google-play/verify (bearer auth, see api.ts),
-// and return it from createBilling() for native platforms. Until then the
-// native app uses StubBillingService, which takes no payment.
+// Android: Google Play Billing (playBilling.ts and the native PlayBilling
+// plugin). Purchases are linked to the signed-in account and verified by the
+// server at POST /api/google-play/verify before Atlas+ is granted.
 import { Capacitor } from '@capacitor/core';
 import { postJson } from './api';
 import { KEYS, load, save } from './storage';
 import { accountsAvailable } from './supabase';
+import { GooglePlayBillingService } from './playBilling';
 
 export type PlanId = 'year';
 
@@ -46,6 +45,10 @@ export interface BillingService {
   readonly needsAccount: boolean;
   /** True when the store offers a restore action. */
   readonly canRestore: boolean;
+  /** Sends store purchases the server has not seen yet (Google Play). */
+  sync?(): Promise<BillingOutcome>;
+  /** Calls `onVerified` when a purchase completes outside the purchase flow (Google Play). */
+  listen?(onVerified: () => void): void;
 }
 
 /** Atlas+ is a single yearly plan. The store's localised price replaces `price` once billing is wired. */
@@ -88,7 +91,8 @@ export class StripeWebBillingService implements BillingService {
 }
 
 export function createBilling(): BillingService {
-  if (Capacitor.isNativePlatform()) return new StubBillingService(); // Google Play Billing connects here.
+  if (Capacitor.getPlatform() === 'android' && accountsAvailable()) return new GooglePlayBillingService();
+  if (Capacitor.isNativePlatform()) return new StubBillingService();
   return accountsAvailable() ? new StripeWebBillingService() : new StubBillingService();
 }
 

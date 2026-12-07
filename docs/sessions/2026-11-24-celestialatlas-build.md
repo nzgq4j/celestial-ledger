@@ -22,6 +22,11 @@
 - **Secrets** never appear in chat, git, logs or the app bundle. Keys are
   entered by the owner in the Vercel, Supabase or Resend dashboards, or through
   the cloud environment's secure credential form.
+- **No third-party plugins** when we can build the feature ourselves (owner,
+  2026-12-07). Google Play Billing therefore uses our own Capacitor plugin,
+  `android/app/src/main/java/com/celestialatlas/app/PlayBillingPlugin.java`,
+  on Google's Play Billing Library, not `@capgo/native-purchases` (which
+  Sisma uses) or RevenueCat.
 - **Writing style:** professional and plain. Do not use the word "paradox".
   Report failures honestly and do not change instructions unilaterally.
 
@@ -110,7 +115,8 @@ Design mode)
     environment for `api.supabase.com`.
   - The Supabase MCP connector cannot change auth settings.
 - **The $6.99/year Atlas+ price row** exists but is **inactive**, with no
-  Stripe price ID yet.
+  Stripe price ID yet. The Play migration (open item 2) activates it for
+  Google Play once approved.
 
 **Vercel production variables set in this session** (names only):
 `WEB_PUSH_VAPID_PUBLIC_KEY`, `WEB_PUSH_VAPID_PRIVATE_KEY`, `WEB_PUSH_SUBJECT`,
@@ -199,9 +205,22 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
    account (Polar Lights), so this was not done.
    - Then run `scripts/migrate-atlas-subscribers.mjs`: a dry run first, then
      `--apply` with approval. Steps: `docs/operations/atlas-app-launch.md`.
-2. **Google Play Billing:** the Android build still uses the demo billing
-   service (`celestial-atlas/src/platform/billing.ts`). Play Console products
-   are not set up.
+2. **Google Play Billing (code done 2026-12-07, not yet live):**
+   - App: `src/platform/playBilling.ts` with the native `PlayBilling` plugin
+     (Play Billing Library 8.3.0, registered in `MainActivity.java`). It buys
+     `atlas` / `yearly` (the `free-trial` offer when offered), tags the
+     purchase with the hashed account id, and sends the token to
+     `/api/google-play/verify`; only the server grants Atlas+. Restore,
+     catch-up after sign-in and pending payments are handled.
+   - Database: migration `20261207090000_atlas_plus_google_play.sql` links the
+     $6.99 yearly row to `atlas` / `yearly`, activates it, and lets an active
+     price have a Play product instead of a Stripe price. Needs approval to
+     apply.
+   - Owner steps (docs/android/README.md §6.2, §6.4–6.6): set `atlas` /
+     `yearly` to US$6.99 with a 3-day `free-trial` offer and deactivate
+     `monthly`; Play Developer API service account and
+     `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` in Vercel; RTDN Pub/Sub; license
+     testers; upload an internal-testing build.
 3. **Reviews:** legal review of the privacy policy and terms, and
    native-speaker review of the Spanish, French and German text.
 4. **Real-device tests:** the Android items listed above.
