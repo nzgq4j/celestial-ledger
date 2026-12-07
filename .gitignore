@@ -21,7 +21,9 @@ npm-debug.log*
 /outputs-*-check.txt
 
 # App build copied into public/ by scripts/copy-app.mjs
+/public/app.html
 /public/index.html
+/public/home.html
 /public/privacy.html
 /public/terms.html
 /public/assets/

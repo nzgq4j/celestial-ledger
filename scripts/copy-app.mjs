@@ -9,4 +9,7 @@ if (!fs.existsSync(path.join(from, "index.html")))
   throw new Error("celestial-atlas/dist is missing; run the app build first.");
 fs.rmSync(path.join(to, "assets"), { recursive: true, force: true });
 fs.cpSync(from, to, { recursive: true });
+// The app shell is served as /app.html (the fallback for app addresses), so
+// that "/" can serve the static home page instead of the shell.
+fs.renameSync(path.join(to, "index.html"), path.join(to, "app.html"));
 console.log("Copied the app build into public/.");

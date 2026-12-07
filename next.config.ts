@@ -37,13 +37,14 @@ const nextConfig: NextConfig = {
   // static file opens the app, which routes on the client.
   rewrites: async () => ({
     beforeFiles: [],
-    // Readable copies of the policies (written by celestial-atlas/prerender.ts),
-    // so they can be read without running the app.
+    // Static public pages written by celestial-atlas/prerender.ts. They load
+    // no app code, so they show their content at once. The app opens at /today.
     afterFiles: [
+      { source: "/", destination: "/home.html" },
       { source: "/privacy", destination: "/privacy.html" },
       { source: "/terms", destination: "/terms.html" },
     ],
-    fallback: [{ source: "/:path*", destination: "/index.html" }],
+    fallback: [{ source: "/:path*", destination: "/app.html" }],
   }),
   // Addresses from the retired website.
   redirects: async () => [
@@ -76,7 +77,7 @@ const nextConfig: NextConfig = {
   headers: async () => [
     {
       // The app shell is revalidated on every load so a release reaches readers at once.
-      source: "/index.html",
+      source: "/app.html",
       headers: [{ key: "Cache-Control", value: "no-cache" }],
     },
     {
