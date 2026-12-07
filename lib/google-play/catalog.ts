@@ -514,14 +514,13 @@ export async function createCatalog(converted: ConvertedPrices) {
     ...(repriced.length
       ? [`priced in USD/EUR as Play requires: ${repriced.join(", ")}`]
       : []),
-    ...(omitted.length
-      ? [`left for Play Console (legacy currency): ${omitted.join(", ")}`]
-      : []),
+    ...(omitted.length ? [`left for Play Console: ${omitted.join(", ")}`] : []),
   ];
 }
 
-const CURRENCY_RULE =
-  /region code ([A-Z]{2}) at the specified regions version [^.]*\. Expected ([A-Z]{3}) but got [A-Z]{3}/;
+/** A refusal about one region, e.g. a currency mismatch or "not billable". */
+const REGION_RULE =
+  /[Rr]egion code ([A-Z]{2})\b[^.]*at the specified regions version[^.]*\.(?: Expected ([A-Z]{3}) but got [A-Z]{3})?/;
 
 /**
  * Some regions must be billed in USD or EUR under the API's regions version,
@@ -546,18 +545,18 @@ export async function createWithRegionCurrencies(
     } catch (e) {
       const m =
         e instanceof PlayCatalogError && e.httpStatus === 400
-          ? CURRENCY_RULE.exec(e.detail)
+          ? REGION_RULE.exec(e.detail)
           : null;
       const index = m ? configs.findIndex((r) => r.regionCode === m[1]) : -1;
       if (!m || index < 0 || repriced.includes(m[1])) throw e;
-      const price = fallback[m[2]];
+      const price = m[2] ? fallback[m[2]] : undefined;
       if (price) {
         configs[index].price = price;
         repriced.push(m[1]);
       } else {
-        // A currency this API version still expects but Play no longer
-        // converts to (e.g. BGN after the euro): leave the region for
-        // Play Console, which uses current currencies.
+        // Not billable at this API version, or a currency it still expects
+        // but Play no longer converts to (e.g. BGN after the euro): leave
+        // the region for Play Console, which uses current regions.
         configs.splice(index, 1);
         omitted.push(m[1]);
       }
