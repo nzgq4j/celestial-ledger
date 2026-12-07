@@ -926,7 +926,7 @@ export type Database = {
           id: string;
           last_stripe_event_created: number;
           plan_key: string;
-          provider: "stripe" | "google_play";
+          provider: "stripe" | "google_play" | "complimentary";
           status: string;
           stripe_subscription_id: string | null;
           updated_at: string;
@@ -945,7 +945,7 @@ export type Database = {
           id?: string;
           last_stripe_event_created?: number;
           plan_key: string;
-          provider?: "stripe" | "google_play";
+          provider?: "stripe" | "google_play" | "complimentary";
           status: string;
           stripe_subscription_id?: string | null;
           updated_at?: string;
@@ -964,7 +964,7 @@ export type Database = {
           id?: string;
           last_stripe_event_created?: number;
           plan_key?: string;
-          provider?: "stripe" | "google_play";
+          provider?: "stripe" | "google_play" | "complimentary";
           status?: string;
           stripe_subscription_id?: string | null;
           updated_at?: string;

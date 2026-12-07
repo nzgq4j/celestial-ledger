@@ -45,10 +45,12 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
   // A subscription that will renew must be cancelled first, or it would keep billing.
+  // Complimentary memberships never bill, so they do not block deletion.
   const { data: renewing } = await admin
     .from("account_subscriptions")
     .select("provider")
     .eq("user_id", userId)
+    .neq("provider", "complimentary")
     .in("status", ["incomplete", "trialing", "active", "past_due", "paused"])
     .eq("cancel_at_period_end", false)
     .maybeSingle();

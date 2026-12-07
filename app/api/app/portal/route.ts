@@ -32,6 +32,12 @@ export async function POST(request: Request) {
     .eq("user_id", userId)
     .in("status", ["incomplete", "trialing", "active", "past_due", "paused"])
     .maybeSingle();
+  if (current?.provider === "complimentary")
+    return fail(
+      "COMPLIMENTARY",
+      "Your Atlas+ membership is complimentary. There is no billing to manage.",
+      409,
+    );
   if (current?.provider === "google_play")
     return appJson(request, {
       url: GOOGLE_PLAY_SUBSCRIPTIONS_URL,
