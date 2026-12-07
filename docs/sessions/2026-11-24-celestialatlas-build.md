@@ -187,6 +187,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 
 ## Open items
 
+- **Google Play listing (starter set, 2026-12-07):** `docs/store/google-play/`
+  has 8 captioned phone screenshots, the feature graphic and app icon, the
+  listing text in four languages (`listing.json`), suggested store settings
+  and a draft data-safety summary. Use it for testing tracks until Play
+  Billing is connected (item 2).
+
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
    Stripe account, then set its ID on the inactive `commerce_plan_prices`
    row and activate it. The Stripe connector previously reached a different
