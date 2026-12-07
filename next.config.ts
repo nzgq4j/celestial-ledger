@@ -37,7 +37,12 @@ const nextConfig: NextConfig = {
   // static file opens the app, which routes on the client.
   rewrites: async () => ({
     beforeFiles: [],
-    afterFiles: [],
+    // Readable copies of the policies (written by celestial-atlas/prerender.ts),
+    // so they can be read without running the app.
+    afterFiles: [
+      { source: "/privacy", destination: "/privacy.html" },
+      { source: "/terms", destination: "/terms.html" },
+    ],
     fallback: [{ source: "/:path*", destination: "/index.html" }],
   }),
   // Addresses from the retired website.

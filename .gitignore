@@ -22,6 +22,8 @@ npm-debug.log*
 
 # App build copied into public/ by scripts/copy-app.mjs
 /public/index.html
+/public/privacy.html
+/public/terms.html
 /public/assets/
 /public/favicon.svg
 /public/apple-touch-icon.png
