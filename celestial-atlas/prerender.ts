@@ -1,39 +1,82 @@
-// Readable HTML for the website's home, privacy and terms pages.
+// Static public pages for the website: the home page, privacy policy and terms.
 //
-// The website is a single-page app, so without this every address returns an
-// empty shell until JavaScript runs. Google's OAuth brand verification (and
-// search engines) read the page without running it. This plugin writes the
-// same visible content into the HTML: the home page describes the app, and
-// privacy.html / terms.html hold the policies from the app's own strings.
-// The app replaces this content when it starts, so visitors see the same text
-// in both cases. Web builds only; the Android build is unchanged.
+// The website is a single-page app that opens with a splash screen. Google's
+// OAuth brand verification, search engines and people following a link to the
+// policies need pages that show their content straight away, without signing
+// in and without running the app. This plugin writes three standalone HTML
+// files that load no app code:
+//   home.html    served at /         what Celestial Atlas is, with a link into the app
+//   privacy.html served at /privacy  the privacy policy, from the app's strings
+//   terms.html   served at /terms    the terms of use, from the app's strings
+// The app itself opens at /today. Web builds only; the Android build is unchanged.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { en } from './src/i18n/strings.ts';
 
-const START = '<!--prerender-->';
-const END = '<!--/prerender-->';
-
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const STYLE = `<style>
-.pre{max-width:720px;margin:0 auto;padding:32px 20px 48px;color:#e8e4d8;background:#0a1128;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.pre h1{font:600 34px/1.2 Georgia,serif;margin:0 0 8px}.pre h2{font:600 21px/1.3 Georgia,serif;margin:28px 0 6px}
-.pre a{color:#d9b871}.pre ul{padding-left:20px}.pre nav{display:flex;flex-wrap:wrap;gap:16px;margin:28px 0 0}
-.pre .small{opacity:.8;font-size:14px}
+:root{color-scheme:light dark}
+body{margin:0;background:#f4ede2;color:#1c2340;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 56px}
+h1{font:600 38px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
+h2{font:600 23px/1.3 "Cormorant Garamond",Georgia,serif;margin:30px 0 6px}
+a{color:#7a5410}ul{padding-left:22px}li{margin:4px 0}
+.kicker{letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:#7a5410;margin:0 0 8px}
+.small{font-size:14px;opacity:.8}
+.button{display:inline-block;margin:18px 0 6px;padding:12px 22px;border-radius:999px;background:#1c2340;color:#f4ede2;text-decoration:none;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:18px;margin:36px 0 0;padding-top:18px;border-top:1px solid rgba(28,35,64,.2)}
+@media (prefers-color-scheme:dark){body{background:#0a1128;color:#e8e4d8}a,.kicker{color:#d9b871}.button{background:#d9b871;color:#0a1128}nav{border-color:rgba(232,228,216,.2)}}
 </style>`;
 
-const FOOTER = `<nav aria-label="Site">
-<a href="/">Home</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="mailto:support@celestialatlas.app">support@celestialatlas.app</a>
+const NAV = `<nav aria-label="Site">
+<a href="/">Home</a><a href="/today">Open the app</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="mailto:support@celestialatlas.app">support@celestialatlas.app</a>
 </nav>`;
 
+function page(title: string, description: string, body: string, head = ''): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(description)}" />
+<meta property="og:type" content="website" />
+${head}${STYLE}
+</head>
+<body>
+<main>
+${body}
+${NAV}
+</main>
+</body>
+</html>
+`;
+}
+
+// Someone who already has a chart on this browser goes straight to the app.
+// The app stores it under Capacitor Preferences' web prefix.
+const RETURNING = `<script>
+try{if(localStorage.getItem('CapacitorStorage.atlas_profile'))location.replace('/today'+location.search+location.hash)}catch(e){}
+</script>
+`;
+
 /** The home page: what Celestial Atlas is, readable without signing in. */
-export function landingHtml(): string {
-  return `<main class="pre">
+export function homeHtml(): string {
+  return page(
+    'Celestial Atlas — your chart, your numbers, the cards',
+    'Your birth chart, your numbers and the tarot, read together in plain language. Astrology for personal reflection.',
+    `<p class="kicker">Tarot · Numbers · Stars</p>
 <h1>Celestial Atlas</h1>
 <p>Your birth chart, your numbers and the tarot, read together in plain language. Celestial Atlas is an app for personal reflection, available on the web at www.celestialatlas.app and for Android.</p>
+<a class="button" href="/today">Open Celestial Atlas</a>
 <h2>What the app does</h2>
 <ul>
 <li><strong>Birth chart:</strong> your Sun, Moon and rising sign, calculated on your device from your birth date, time and place, with plain-language readings.</li>
@@ -47,9 +90,9 @@ export function landingHtml(): string {
 <p>Signing in is optional and lets you keep your chart, saved charts and journal on all your devices. You can sign in with an email address and password, or with Google. Celestial Atlas uses Google only to sign you in: it receives your name, email address and profile picture, and nothing else. It does not access Gmail, Contacts, Drive or any other Google data. See the <a href="/privacy">privacy policy</a> for details.</p>
 <h2>What Celestial Atlas is not</h2>
 <p>Astrology, numerology and tarot are presented as symbolic traditions for reflection. They are not scientifically validated prediction, and the app does not give medical, legal, financial or crisis advice. Celestial Atlas does not create, edit or generate images of people, and it does not use Google APIs to generate any images or other content. The app is for adults aged 18 and over.</p>
-<p class="small">Questions: <a href="mailto:support@celestialatlas.app">support@celestialatlas.app</a></p>
-${FOOTER}
-</main>`;
+<p class="small">Questions: <a href="mailto:support@celestialatlas.app">support@celestialatlas.app</a></p>`,
+    RETURNING,
+  );
 }
 
 /** A policy page from the app's English strings. */
@@ -58,59 +101,32 @@ export function legalHtml(kind: 'privacy' | 'terms'): string {
   const sections = doc.sections
     .map((s) => `<section><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p></section>`)
     .join('\n');
-  return `<main class="pre">
-<p class="small">${esc(en.legal.kicker)}</p>
+  return page(
+    `${doc.title} — Celestial Atlas`,
+    `${doc.title} for Celestial Atlas, the astrology, numerology and tarot app.`,
+    `<p class="kicker">${esc(en.legal.kicker)}</p>
 <h1>${esc(doc.title)}</h1>
 <p class="small">${esc(doc.updated)}</p>
-${sections}
-${FOOTER}
-</main>`;
-}
-
-const block = (body: string) => `${START}${STYLE}${body}${END}`;
-
-/** Puts the readable content inside #root of an app HTML page. */
-export function withContent(html: string, body: string): string {
-  if (html.includes(START)) {
-    const a = html.indexOf(START);
-    const b = html.indexOf(END) + END.length;
-    return html.slice(0, a) + block(body) + html.slice(b);
-  }
-  if (!html.includes('<div id="root"></div>')) throw new Error('prerender: #root not found');
-  return html.replace('<div id="root"></div>', `<div id="root">${block(body)}</div>`);
-}
-
-function retitle(html: string, title: string, description: string): string {
-  return html
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(description)}" />`);
+${sections}`,
+  );
 }
 
 export function prerender(): Plugin {
   let outDir = '';
   let enabled = true;
   return {
-    name: 'celestial-prerender',
+    name: 'celestial-public-pages',
     apply: 'build',
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir);
       enabled = config.mode !== 'android';
     },
-    transformIndexHtml(html) {
-      return enabled ? withContent(html, landingHtml()) : html;
-    },
+    // Written after the bundle: Vite drops HTML files emitted as assets.
     closeBundle() {
       if (!enabled) return;
-      const index = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
-      for (const kind of ['privacy', 'terms'] as const) {
-        const doc = en.legal[kind];
-        const page = retitle(
-          withContent(index, legalHtml(kind)),
-          `${doc.title} — Celestial Atlas`,
-          `${doc.title} for Celestial Atlas, the astrology, numerology and tarot app.`,
-        );
-        fs.writeFileSync(path.join(outDir, `${kind}.html`), page);
-      }
+      fs.writeFileSync(path.join(outDir, 'home.html'), homeHtml());
+      fs.writeFileSync(path.join(outDir, 'privacy.html'), legalHtml('privacy'));
+      fs.writeFileSync(path.join(outDir, 'terms.html'), legalHtml('terms'));
     },
   };
 }

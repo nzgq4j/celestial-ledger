@@ -5,7 +5,7 @@ import { prerender } from './prerender.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // prerender(): readable HTML for the home, privacy and terms pages (web builds only).
+  // prerender(): static home, privacy and terms pages with no app code (web builds only).
   plugins: [react(), prerender()],
   // Accounts read the public Supabase URL and publishable key at build time,
   // under either the app's VITE_ names or the website's NEXT_PUBLIC_ names on Vercel.
