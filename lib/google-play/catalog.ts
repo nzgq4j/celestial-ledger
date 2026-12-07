@@ -114,6 +114,34 @@ const versioned = (mask: string) =>
   `?updateMask=${mask}&regionsVersion.version=${encodeURIComponent(REGIONS_VERSION)}`;
 
 export const playCatalogApi = {
+  /** Every subscription and one-time product in the app (IDs and states). */
+  listProducts: async () => {
+    const [subs, oneTime] = await Promise.all([
+      call<{ subscriptions?: Subscription[] }>(
+        "list subscriptions",
+        "/subscriptions?pageSize=100",
+      ),
+      call<{ oneTimeProducts?: { productId: string }[] }>(
+        "list one-time products",
+        "/oneTimeProducts?pageSize=100",
+      ).catch(() => ({ oneTimeProducts: undefined })),
+    ]);
+    return {
+      subscriptions: (subs.subscriptions ?? []).map((s) => ({
+        productId: s.productId,
+        basePlans: (s.basePlans ?? []).map((b) => ({
+          basePlanId: b.basePlanId,
+          state: b.state ?? null,
+          billingPeriod:
+            b.autoRenewingBasePlanType?.billingPeriodDuration ?? null,
+          usPrice: money(
+            b.regionalConfigs?.find((r) => r.regionCode === "US")?.price,
+          ),
+        })),
+      })),
+      oneTimeProducts: oneTime.oneTimeProducts?.map((p) => p.productId) ?? null,
+    };
+  },
   getSubscription: (productId: string) =>
     call<Subscription>("read subscription", sub(productId)),
   getOffer: async (productId: string, basePlanId: string, offerId: string) => {
