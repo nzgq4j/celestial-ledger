@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   listProducts: vi.fn(),
   getSubscription: vi.fn(),
+  createSubscription: vi.fn(async () => ({})),
+  createOffer: vi.fn(async () => ({})),
   getOffer: vi.fn(),
   convertPrice: vi.fn(),
   patchSubscription: vi.fn(async () => ({})),
@@ -196,18 +198,53 @@ describe("POST /api/internal/play-catalog", () => {
     expect(mocks.basePlanAction).not.toHaveBeenCalled();
   });
 
-  it("read lists the products when the target subscription is missing", async () => {
+  it("read shows what it would create when the subscription is missing", async () => {
     mocks.listProducts.mockResolvedValue({
-      subscriptions: [{ productId: "atlas_plus", basePlans: [] }],
-      oneTimeProducts: ["atlas"],
+      subscriptions: [],
+      oneTimeProducts: null,
     });
     const res = await POST(req({ mode: "read" }));
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.products.subscriptions[0].productId).toBe("atlas_plus");
-    expect(body.products.oneTimeProducts).toEqual(["atlas"]);
-    expect(body.problems).toEqual(["Subscription atlas does not exist."]);
-    expect(mocks.getSubscription).not.toHaveBeenCalled();
+    expect(body.willCreate.basePlans[0]).toMatchObject({
+      basePlanId: "yearly",
+      billingPeriod: "P1Y",
+      regions: 2,
+      prices: { US: "USD 6.99", DE: "EUR 6.99" },
+    });
+    expect(mocks.createSubscription).not.toHaveBeenCalled();
+  });
+
+  it("apply creates and activates everything when the subscription is missing", async () => {
+    mocks.listProducts.mockResolvedValue({
+      subscriptions: [],
+      oneTimeProducts: null,
+    });
+    const res = await POST(req({ mode: "apply", confirm: APPLY_CONFIRMATION }));
+    expect(res.status).toBe(200);
+    const sub = (mocks.createSubscription.mock.calls as unknown[][])[0][0] as {
+      productId: string;
+      basePlans: { regionalConfigs: { price: unknown }[] }[];
+    };
+    expect(sub.productId).toBe("atlas");
+    expect(sub.basePlans[0].regionalConfigs).toHaveLength(2);
+    const offer = (mocks.createOffer.mock.calls as unknown[][])[0][0] as {
+      offerId: string;
+      phases: { duration: string }[];
+    };
+    expect(offer.offerId).toBe("free-trial");
+    expect(offer.phases[0].duration).toBe("P3D");
+    expect(mocks.basePlanAction).toHaveBeenCalledWith(
+      "atlas",
+      "yearly",
+      "activate",
+    );
+    expect(mocks.offerAction).toHaveBeenCalledWith(
+      "atlas",
+      "yearly",
+      "free-trial",
+      "activate",
+    );
   });
 
   it("apply requires the exact confirmation", async () => {

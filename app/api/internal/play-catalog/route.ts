@@ -5,6 +5,8 @@ import {
   TARGET,
   PlayCatalogError,
   applyCatalog,
+  buildNewCatalog,
+  createCatalog,
   describeCatalog,
   planCatalog,
   playCatalogApi,
@@ -72,12 +74,18 @@ export async function POST(request: Request) {
   try {
     if (mode === "read") {
       const products = await playCatalogApi.listProducts();
-      if (!products.subscriptions.some((s) => s.productId === TARGET.productId))
+      if (
+        !products.subscriptions.some((s) => s.productId === TARGET.productId)
+      ) {
+        const { subscription } = buildNewCatalog(
+          await playCatalogApi.convertPrice(TARGET.price),
+        );
         return json({
           mode,
           products,
-          problems: [`Subscription ${TARGET.productId} does not exist.`],
+          willCreate: describeCatalog(subscription, null),
         });
+      }
       const before = await load();
       const plan = planCatalog(
         before.subscription,
@@ -90,6 +98,18 @@ export async function POST(request: Request) {
         current: describeCatalog(before.subscription, before.offer),
         changes: plan.changes,
         problems: plan.problems,
+      });
+    }
+    const products = await playCatalogApi.listProducts();
+    if (!products.subscriptions.some((s) => s.productId === TARGET.productId)) {
+      const applied = await createCatalog(
+        await playCatalogApi.convertPrice(TARGET.price),
+      );
+      const after = await load();
+      return json({
+        mode,
+        applied,
+        after: describeCatalog(after.subscription, after.offer),
       });
     }
     const before = await load();

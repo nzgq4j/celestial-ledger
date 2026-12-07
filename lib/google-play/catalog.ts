@@ -33,7 +33,10 @@ type OtherRegionsBasePlanConfig = {
 export type BasePlan = {
   basePlanId: string;
   state?: string;
-  autoRenewingBasePlanType?: { billingPeriodDuration?: string };
+  autoRenewingBasePlanType?: {
+    billingPeriodDuration?: string;
+    legacyCompatible?: boolean;
+  };
   regionalConfigs?: RegionalBasePlanConfig[];
   otherRegionsConfig?: OtherRegionsBasePlanConfig;
   [key: string]: unknown;
@@ -102,7 +105,9 @@ async function call<T>(step: string, path: string, init?: RequestInit) {
     } catch {}
     throw new PlayCatalogError(step, response.status, detail);
   }
-  return (await response.json()) as T;
+  // Google answers an empty list with an empty body.
+  const text = await response.text();
+  return (text.trim() ? JSON.parse(text) : {}) as T;
 }
 
 const sub = (id: string) => `/subscriptions/${encodeURIComponent(id)}`;
@@ -142,6 +147,18 @@ export const playCatalogApi = {
       oneTimeProducts: oneTime.oneTimeProducts?.map((p) => p.productId) ?? null,
     };
   },
+  createSubscription: (s: Subscription) =>
+    call<Subscription>(
+      "create subscription",
+      `/subscriptions?productId=${encodeURIComponent(s.productId)}&regionsVersion.version=${encodeURIComponent(REGIONS_VERSION)}`,
+      { method: "POST", body: JSON.stringify(s) },
+    ),
+  createOffer: (o: Offer) =>
+    call<Offer>(
+      "create offer",
+      `${plan(o.productId, o.basePlanId)}/offers?offerId=${encodeURIComponent(o.offerId)}&regionsVersion.version=${encodeURIComponent(REGIONS_VERSION)}`,
+      { method: "POST", body: JSON.stringify(o) },
+    ),
   getSubscription: (productId: string) =>
     call<Subscription>("read subscription", sub(productId)),
   getOffer: async (productId: string, basePlanId: string, offerId: string) => {
@@ -396,4 +413,90 @@ export async function applyCatalog(plan: CatalogPlan) {
     done.push(`base plan ${id} deactivated`);
   }
   return done;
+}
+
+/** The Atlas+ subscription, yearly base plan and 3-day free trial, new. */
+export function buildNewCatalog(converted: ConvertedPrices) {
+  const packageName = googlePlayPackageName();
+  const regions = Object.values(converted.convertedRegionPrices ?? {}).map(
+    (r) => ({
+      regionCode: r.regionCode,
+      newSubscriberAvailability: true,
+      price: r.regionCode === "US" ? { ...TARGET.price } : r.price,
+    }),
+  );
+  const other = converted.convertedOtherRegionsPrice;
+  const subscription: Subscription = {
+    packageName,
+    productId: TARGET.productId,
+    listings: [{ languageCode: "en-US", title: "Atlas+" }],
+    basePlans: [
+      {
+        basePlanId: TARGET.basePlanId,
+        autoRenewingBasePlanType: {
+          billingPeriodDuration: "P1Y",
+          legacyCompatible: true,
+        },
+        regionalConfigs: regions,
+        ...(other?.usdPrice && other.eurPrice
+          ? {
+              otherRegionsConfig: {
+                usdPrice: other.usdPrice,
+                eurPrice: other.eurPrice,
+                newSubscriberAvailability: true,
+              },
+            }
+          : {}),
+      },
+    ],
+  };
+  const offer: Offer = {
+    packageName,
+    productId: TARGET.productId,
+    basePlanId: TARGET.basePlanId,
+    offerId: TARGET.offerId,
+    phases: [
+      {
+        recurrenceCount: 1,
+        duration: TARGET.trialDuration,
+        regionalConfigs: regions.map((r) => ({
+          regionCode: r.regionCode,
+          free: {},
+        })),
+        ...(other ? { otherRegionsConfig: { free: {} } } : {}),
+      },
+    ],
+    regionalConfigs: regions.map((r) => ({
+      regionCode: r.regionCode,
+      newSubscriberAvailability: true,
+    })),
+    ...(other
+      ? { otherRegionsConfig: { otherRegionsNewSubscriberAvailability: true } }
+      : {}),
+    targeting: { acquisitionRule: { scope: { anySubscriptionInApp: {} } } },
+  };
+  return { subscription, offer };
+}
+
+/** Creates and activates the subscription, base plan and offer. */
+export async function createCatalog(converted: ConvertedPrices) {
+  const { subscription, offer } = buildNewCatalog(converted);
+  await playCatalogApi.createSubscription(subscription);
+  await playCatalogApi.basePlanAction(
+    TARGET.productId,
+    TARGET.basePlanId,
+    "activate",
+  );
+  await playCatalogApi.createOffer(offer);
+  await playCatalogApi.offerAction(
+    TARGET.productId,
+    TARGET.basePlanId,
+    TARGET.offerId,
+    "activate",
+  );
+  return [
+    `subscription ${TARGET.productId} created`,
+    `base plan ${TARGET.basePlanId} activated (${subscription.basePlans?.[0].regionalConfigs?.length} regions)`,
+    `offer ${TARGET.offerId} created and activated`,
+  ];
 }
