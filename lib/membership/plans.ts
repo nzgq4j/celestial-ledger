@@ -94,7 +94,7 @@ export const ATLAS_YEARLY_SAVING_PERCENT = Math.round(
 export const GOOGLE_PLAY_SUBSCRIPTIONS_URL =
   "https://play.google.com/store/account/subscriptions";
 
-export type SubscriptionProvider = "stripe" | "google_play";
+export type SubscriptionProvider = "stripe" | "google_play" | "complimentary";
 
 /** Tarot access, derived from the catalogue so UI and server agree. */
 export type TarotSpreadId = (typeof PLAN_ALLOWANCES.atlas.tarotSpreads)[number];

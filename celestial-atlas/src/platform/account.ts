@@ -14,7 +14,7 @@ export interface Membership {
   status?: string | null;
   currentPeriodEnd?: string | null;
   cancelAtPeriodEnd?: boolean;
-  provider?: 'stripe' | 'google_play' | null;
+  provider?: 'stripe' | 'google_play' | 'complimentary' | null;
 }
 
 export class AccountError extends Error {

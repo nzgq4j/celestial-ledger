@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   bearerClaims: null as Record<string, unknown> | null,
   cookieClaims: null as Record<string, unknown> | null,
   tables: {} as Record<string, unknown>,
+  neq: [] as unknown[][],
   price: null as Record<string, unknown> | null,
   deleteUser: vi.fn(async () => ({ error: null as { code?: string } | null })),
   checkoutCreate: vi.fn(async () => ({
@@ -48,6 +49,10 @@ vi.mock("@/lib/supabase/admin", () => ({
       const chain = {
         select: () => chain,
         eq: () => chain,
+        neq: (column: string, value: unknown) => {
+          mocks.neq.push([table, column, value]);
+          return chain;
+        },
         in: () => chain,
         maybeSingle: async () => ({
           data: mocks.tables[table] ?? null,
@@ -122,6 +127,7 @@ beforeEach(() => {
     amr: [{ method: "otp", timestamp: now() - 60 }],
   };
   mocks.cookieClaims = null;
+  mocks.neq = [];
   mocks.tables = {
     billing_customers: { id: "b1", stripe_customer_id: "cus_1" },
   };
@@ -230,6 +236,12 @@ describe("POST /api/app/portal", () => {
       await (await portal(req("/api/app/portal", {}))).json(),
     ).toMatchObject({ provider: "google_play" });
   });
+  it("tells complimentary members there is no billing to manage", async () => {
+    mocks.tables.account_subscriptions = { provider: "complimentary" };
+    const res = await portal(req("/api/app/portal", {}));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: "COMPLIMENTARY" });
+  });
   it("opens the Stripe portal for web members", async () => {
     expect(await (await portal(req("/api/app/portal", {}))).json()).toEqual({
       url: "https://billing.stripe.test/p",
@@ -261,6 +273,14 @@ describe("POST /api/account/delete", () => {
     );
     expect(await res.json()).toMatchObject({ code: "ACTIVE_SUBSCRIPTION" });
     expect(mocks.deleteUser).not.toHaveBeenCalled();
+  });
+  it("does not let a complimentary membership block deletion", async () => {
+    await deleteAccount(req("/api/account/delete", { confirmation: "DELETE" }));
+    expect(mocks.neq).toContainEqual([
+      "account_subscriptions",
+      "provider",
+      "complimentary",
+    ]);
   });
   it("deletes the signed-in account", async () => {
     const res = await deleteAccount(

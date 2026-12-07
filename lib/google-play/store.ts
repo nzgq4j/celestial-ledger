@@ -36,7 +36,7 @@ export type PlayPlanPrice = {
 export type SubscriptionRow = {
   id: string;
   user_id: string | null;
-  provider: "stripe" | "google_play";
+  provider: "stripe" | "google_play" | "complimentary";
   plan_key: string;
   status: AccountSubscriptionStatus;
   current_period_end: string | null;
