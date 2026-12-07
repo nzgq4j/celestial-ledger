@@ -2,9 +2,10 @@
 
 - **Session:** `session_01VVoEA5dBF4Ya9tyf8VtwJv` ("CelestialAtlas Build"),
   https://claude.ai/code/session_01VVoEA5dBF4Ya9tyf8VtwJv
-- **Dates:** 2026-11-24 to 2026-12-04 (Android Studio notes updated 2026-12-04)
-- **Branch:** `claude/fervent-pasteur-l9k3hc`. Its pull requests, the latest
-  being nzgq4j/celestial-ledger#23, were squash-merged to `main`.
+- **Dates:** 2026-11-24 to 2026-12-07 (Google Play setup recorded 2026-12-07)
+- **Branches:** `claude/fervent-pasteur-l9k3hc`, then one
+  `claude/<topic>-<timestamp>` branch per pull request from `origin/main`.
+  All were squash-merged to `main`; the latest is nzgq4j/celestial-ledger#40.
 - **Purpose of this file:** to let another Claude session (for example Claude
   Code in Android Studio) continue the work without the original
   conversation. It records decisions, what is live, and what is still open.
@@ -30,7 +31,7 @@
 - **Writing style:** professional and plain. Do not use the word "paradox".
   Report failures honestly and do not change instructions unilaterally.
 
-## What is live (as of 2026-12-04)
+## What is live (as of 2026-12-07)
 
 **Website and app.** www.celestialatlas.app serves the Celestial Atlas app;
 the apex domain redirects to www.
@@ -94,11 +95,23 @@ Design mode)
 - **Migrations applied, with approval:**
   - `atlas_app_backend` (2026-11-25);
   - `atlas_push` (2026-11-25);
-  - `atlas_plus_saved_charts` (2026-11-26).
+  - `atlas_plus_saved_charts` (2026-11-26);
+  - `atlas_plus_google_play` (2026-12-07): the $6.99 yearly price row is
+    linked to Play `atlas` / `yearly` and is active;
+  - `complimentary_atlas_plus` (2026-12-07): `account_subscriptions.provider`
+    may be `complimentary`, an owner-granted Atlas+ with no billing
+    identifiers. It does not block account deletion, and the portal answers
+    `409 COMPLIMENTARY`. Grants are made with SQL only; no route creates them.
 - **Saved-chart allowance** (`plan_capabilities`, `birth_profiles.saved`):
   free 1, legacy "personal" 2, premium (Atlas+) 8. A trigger enforces it on
   insert.
-- **Auth:** email provider and Google provider enabled.
+- **Auth:** email provider and Google provider enabled. The Google provider
+  uses the **Web application** OAuth client
+  `767501491656-3o0b5ad84nvmqsv083in2ig6opes6tu2.apps.googleusercontent.com`
+  (Google Cloud project `com-celestialatlas-app`), with redirect URI
+  `https://jyguyvpbstskpuwqwrok.supabase.co/auth/v1/callback`. An Android-type
+  client fails with `redirect_uri_mismatch`. The consent screen's home,
+  privacy and terms links point to www.celestialatlas.app.
   - Site URL `https://www.celestialatlas.app`.
   - Redirect URLs:
     - `https://www.celestialatlas.app/auth/confirm`
@@ -114,15 +127,20 @@ Design mode)
   - Applied with a Supabase personal access token stored on the cloud
     environment for `api.supabase.com`.
   - The Supabase MCP connector cannot change auth settings.
-- **The $6.99/year Atlas+ price row** exists but is **inactive**, with no
-  Stripe price ID yet. The Play migration (open item 2) activates it for
-  Google Play once approved.
+- **The $6.99/year Atlas+ price row** is active for Google Play. It still has
+  no Stripe price ID, so web checkout stays unavailable (open item 1).
+- **Play review account:** `play-review@crucibleinsight.com` (email
+  confirmed) holds a complimentary Atlas+ membership: plan `premium`, status
+  `active`, no period end. Its password is kept by the owner, not here.
 
 **Vercel production variables set in this session** (names only):
 `WEB_PUSH_VAPID_PUBLIC_KEY`, `WEB_PUSH_VAPID_PRIVATE_KEY`, `WEB_PUSH_SUBJECT`,
 `NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY`, `PUSH_ADMIN_SECRET` and
-`FIREBASE_SERVICE_ACCOUNT_JSON` (added by the owner). The server's full list is
-in the README's Environment section.
+`FIREBASE_SERVICE_ACCOUNT_JSON` (added by the owner),
+`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `GOOGLE_PLAY_RTDN_AUDIENCE`,
+`GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT` and `PLAY_CATALOG_ADMIN_SECRET` (the last
+is no longer used and should be deleted). The server's full list is in the
+README's Environment section.
 
 **Firebase:** project `com-celestialatlas-app` with Android app
 `com.celestialatlas.app`.
@@ -132,6 +150,33 @@ in the README's Environment section.
 - A copy was committed once at the repository root and removed in
   nzgq4j/celestial-ledger#17; it remains in git history. It is client configuration, not the service account
   key.
+
+**Google Play** (`com.celestialatlas.app`)
+
+- **Internal testing:** release 1 (1.0), version code 1, uploaded and
+  available to internal testers since 2026-12-07. The next upload needs
+  `versionCode=2` or higher.
+- **Atlas+ subscription:** product `atlas`, base plan `yearly` (1 year,
+  US$6.99) and offer `free-trial` (3 days, new customers) are active. They
+  were created through the Play Developer API with a temporary owner-only
+  route (nzgq4j/celestial-ledger#31 to #36, removed in #37).
+  - AR, AZ, CI, CM, SN and UZ are priced in USD or EUR, as Play requires at
+    regions version 2022/02.
+  - BG, ET and MN were refused by the API and have no price; add them in
+    Play Console if wanted.
+- **Store listing:** published through a second temporary route
+  (nzgq4j/celestial-ledger#38, removed in #39) from `docs/store/google-play/`:
+  en-US (the app's default listing language), es-ES, fr-FR and de-DE text,
+  icon, feature graphic and 8 phone screenshots.
+- **Service account:** `play-verifier@com-celestialatlas-app.iam.gserviceaccount.com`
+  calls the Play Developer API and also authenticates the RTDN Pub/Sub push
+  (`GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT` is set to it; no separate `rtdn-push`
+  account). Play Console's test notification reached the server.
+- **Temporary routes:** owner-only routes for one-off Play API work use a
+  bearer secret of at least 32 characters (`PLAY_CATALOG_ADMIN_SECRET`,
+  compared in constant time), a read mode, an apply mode that needs an exact
+  confirmation string, and private response headers. Each is removed in a
+  follow-up pull request.
 
 ## Android Studio (Windows and macOS)
 
@@ -193,37 +238,35 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 
 ## Open items
 
-- **Google Play listing (starter set, 2026-12-07):** `docs/store/google-play/`
-  has 8 captioned phone screenshots, the feature graphic and app icon, the
-  listing text in four languages (`listing.json`), suggested store settings
-  and a draft data-safety summary. Use it for testing tracks until Play
-  Billing is connected (item 2).
-
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
    Stripe account, then set its ID on the inactive `commerce_plan_prices`
    row and activate it. The Stripe connector previously reached a different
    account (Polar Lights), so this was not done.
    - Then run `scripts/migrate-atlas-subscribers.mjs`: a dry run first, then
      `--apply` with approval. Steps: `docs/operations/atlas-app-launch.md`.
-2. **Google Play Billing (code done 2026-12-07, not yet live):**
+2. **Google Play Billing (live in internal testing, purchase not yet
+   tested):**
    - App: `src/platform/playBilling.ts` with the native `PlayBilling` plugin
      (Play Billing Library 8.3.0, registered in `MainActivity.java`). It buys
      `atlas` / `yearly` (the `free-trial` offer when offered), tags the
      purchase with the hashed account id, and sends the token to
      `/api/google-play/verify`; only the server grants Atlas+. Restore,
      catch-up after sign-in and pending payments are handled.
-   - Database: migration `20261207090000_atlas_plus_google_play.sql` links the
-     $6.99 yearly row to `atlas` / `yearly`, activates it, and lets an active
-     price have a Play product instead of a Stripe price. Needs approval to
-     apply.
-   - Owner steps (docs/android/README.md §6.2, §6.4–6.6): set `atlas` /
-     `yearly` to US$6.99 with a 3-day `free-trial` offer and deactivate
-     `monthly`; Play Developer API service account and
-     `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` in Vercel; RTDN Pub/Sub; license
-     testers; upload an internal-testing build.
-3. **Reviews:** legal review of the privacy policy and terms, and
+   - Owner steps still open:
+     - add a license tester and make a test purchase, then check the server
+       logs (docs/android/README.md §6.6);
+     - lower `play-verifier` in Play Console › Users and permissions from
+       Admin to: view app information, view financial data, and manage
+       orders and subscriptions;
+     - delete the unused `PLAY_CATALOG_ADMIN_SECRET` in Vercel;
+     - enter the review account under App content › App access;
+     - optionally price BG, ET and MN.
+3. **Before production on Play:** confirm that `support@celestialatlas.app`
+   receives mail, and finish the store settings and questionnaires
+   (`docs/store/google-play/README.md`).
+4. **Reviews:** legal review of the privacy policy and terms, and
    native-speaker review of the Spanish, French and German text.
-4. **Real-device tests:** the Android items listed above.
+5. **Real-device tests:** the Android items listed above.
 
 ## Tests and checks
 
