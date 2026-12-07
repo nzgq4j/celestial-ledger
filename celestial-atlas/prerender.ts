@@ -77,6 +77,16 @@ export function homeHtml(): string {
 <h1>Celestial Atlas</h1>
 <p>Your birth chart, your numbers and the tarot, read together in plain language. Celestial Atlas is an app for personal reflection, available on the web at www.celestialatlas.app and for Android.</p>
 <a class="button" href="/today">Open Celestial Atlas</a>
+<h2>Purpose</h2>
+<p>Celestial Atlas is an astrology, numerology and tarot app. It calculates a person's birth chart and core numbers from the birth details they enter, shows daily horoscopes and tarot card meanings, and lets them keep a private journal. Its purpose is personal reflection and entertainment. It works with text and fixed illustrations only.</p>
+<h2>Google APIs and prohibited uses</h2>
+<p>Celestial Atlas uses Google APIs only for these purposes:</p>
+<ul>
+<li><strong>Google Sign-In (OAuth):</strong> to let a person sign in to their own Celestial Atlas account. It receives only their name, email address and profile picture.</li>
+<li><strong>Google Play Billing:</strong> to sell the optional Atlas+ subscription in the Android app.</li>
+<li><strong>Firebase Cloud Messaging:</strong> to deliver the daily notifications a person turns on.</li>
+</ul>
+<p><strong>Celestial Atlas does not use Google APIs, or any other service, to create AI-generated non-consensual intimate imagery (NCII).</strong> The app does not generate, edit or alter images or videos of any kind, has no image or video upload feature, does not process photos of people, and does not use artificial intelligence to generate images. It does not create sexual or intimate content of any kind. The only pictures in the app are its own fixed tarot card and chart illustrations.</p>
 <h2>What the app does</h2>
 <ul>
 <li><strong>Birth chart:</strong> your Sun, Moon and rising sign, calculated on your device from your birth date, time and place, with plain-language readings.</li>
@@ -89,7 +99,7 @@ export function homeHtml(): string {
 <h2>Accounts and Google sign-in</h2>
 <p>Signing in is optional and lets you keep your chart, saved charts and journal on all your devices. You can sign in with an email address and password, or with Google. Celestial Atlas uses Google only to sign you in: it receives your name, email address and profile picture, and nothing else. It does not access Gmail, Contacts, Drive or any other Google data. See the <a href="/privacy">privacy policy</a> for details.</p>
 <h2>What Celestial Atlas is not</h2>
-<p>Astrology, numerology and tarot are presented as symbolic traditions for reflection. They are not scientifically validated prediction, and the app does not give medical, legal, financial or crisis advice. Celestial Atlas does not create, edit or generate images of people, and it does not use Google APIs to generate any images or other content. The app is for adults aged 18 and over.</p>
+<p>Astrology, numerology and tarot are presented as symbolic traditions for reflection. They are not scientifically validated prediction, and the app does not give medical, legal, financial or crisis advice. The app is for adults aged 18 and over.</p>
 <p class="small">Questions: <a href="mailto:support@celestialatlas.app">support@celestialatlas.app</a></p>`,
     RETURNING,
   );
