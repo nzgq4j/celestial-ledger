@@ -315,6 +315,11 @@ export const en = {
     failed: 'The purchase could not be completed. You have not been charged.',
     restore: 'Restore purchases',
     pending: 'Finishing your purchase…',
+    paymentPending: 'Your payment is pending. Atlas+ starts as soon as Google Play confirms it.',
+    nothingToRestore: 'No Atlas+ purchase was found on this Google account.',
+    managedOnWeb: 'Your Atlas+ membership is billed through the website. Manage it at celestialatlas.app.',
+    otherAccount: 'This Google Play purchase belongs to a different Celestial Atlas account. Sign in with that account to use it.',
+    storeUnavailable: 'Google Play billing is not available on this device. Check that Google Play is installed and signed in.',
   },
   charts: {
     timeUnknown: "I don't know their birth time",

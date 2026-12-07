@@ -27,3 +27,15 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
   if (!res.ok) throw new ApiError(res.status, data.code ?? 'REQUEST_FAILED', data.error ?? 'Request failed.');
   return data;
 }
+
+/** GET JSON, with the bearer token when signed in. */
+export async function getJson<T>(path: string): Promise<T> {
+  const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: session ? { Authorization: `Bearer ${session.access_token}` } : {},
+    cache: 'no-store',
+  });
+  const data = (await res.json().catch(() => ({}))) as { error?: string; code?: string } & T;
+  if (!res.ok) throw new ApiError(res.status, data.code ?? 'REQUEST_FAILED', data.error ?? 'Request failed.');
+  return data;
+}

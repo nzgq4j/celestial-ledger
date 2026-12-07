@@ -113,6 +113,7 @@ interface AppValue {
   closeSignIn: () => void;
   startTrial: (plan: PlanId) => Promise<void>;
   manageMembership: () => Promise<void>;
+  restorePurchases: () => Promise<void>;
   setNotif: (next: NotifSettings) => Promise<void>;
   openReport: (r: Report) => void;
   signOut: () => Promise<void>;
@@ -344,6 +345,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setJournal(entries);
         await save(KEYS.journal, entries);
         setMembership(await account.loadMembership());
+        // Google Play: purchases finished while signed out or interrupted.
+        if (billing.sync && (await billing.sync()) === 'active' && alive) setMembership(await account.loadMembership());
         const others = await account.loadCharts();
         if (!alive) return;
         setCharts(others);
@@ -444,6 +447,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (outcome === 'active') { void tap(); showToast(stringsRef.current.toasts.welcome); }
   }, [showToast, refreshMembership]);
 
+  const restorePurchases = useCallback(async () => {
+    const outcome = await billing.restore();
+    if (billing.needsAccount) await refreshMembership();
+    else setLocalPremium(outcome === 'active');
+    showToast(outcome === 'active' ? stringsRef.current.toasts.welcome : stringsRef.current.paywall.nothingToRestore);
+  }, [showToast, refreshMembership]);
+
+  // Google Play purchases that complete later (for example a pending payment).
+  useEffect(() => {
+    if (userId) billing.listen?.(() => { void refreshMembership(); showToast(stringsRef.current.toasts.welcome); });
+  }, [userId, refreshMembership, showToast]);
+
   const manageMembership = useCallback(async () => {
     if (!premium) { setPaywall(true); return; }
     const outcome = await billing.manage();
@@ -513,7 +528,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, showToast,
     openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),
-    startTrial, manageMembership, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart,
+    startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart,
   };
   const { derived, error: derivedError } = useDerived(chartProfile, now, content);
   value.derived = derived;

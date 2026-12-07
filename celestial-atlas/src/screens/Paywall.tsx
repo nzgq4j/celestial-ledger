@@ -1,9 +1,10 @@
 import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/react';
 import { closeOutline } from 'ionicons/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fill, useStrings } from '../i18n';
 import { ApiError } from '../platform/api';
 import { PLANS, TRIAL_DAYS, billing } from '../platform/billing';
+import { PlayBillingError } from '../platform/playBilling';
 import { useApp } from '../state/store';
 import css from './screens.module.css';
 
@@ -13,13 +14,40 @@ export function Paywall() {
   const s = strings.paywall;
   const [busy, setBusy] = useState(false);
   const needsAccount = billing.needsAccount && !app.account.email;
-  const plan = PLANS[0];
+  const [plan, setPlan] = useState(PLANS[0]);
+
+  // The store's localised price (Google Play) replaces the default.
+  useEffect(() => {
+    let alive = true;
+    void billing.plans().then(p => { if (alive && p[0]) setPlan(p[0]); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+
+  const message = (e: unknown) => {
+    if (e instanceof PlayBillingError) {
+      switch (e.code) {
+        case 'pending': return s.paymentPending;
+        case 'stripe_subscription_active': return s.managedOnWeb;
+        case 'account_mismatch': return s.otherAccount;
+        case 'BILLING_UNAVAILABLE': case 'SERVICE_UNAVAILABLE': case 'SERVICE_DISCONNECTED': return s.storeUnavailable;
+        default: return s.failed;
+      }
+    }
+    return e instanceof ApiError && e.status !== 500 ? e.message : s.failed;
+  };
 
   const start = async () => {
     if (needsAccount) { app.closePaywall(); app.openSignIn(); return; }
     setBusy(true);
     try { await app.startTrial(plan.id); }
-    catch (e) { app.showToast(e instanceof ApiError && e.status !== 500 ? e.message : s.failed); }
+    catch (e) { app.showToast(message(e)); }
+    finally { setBusy(false); }
+  };
+
+  const restore = async () => {
+    setBusy(true);
+    try { await app.restorePurchases(); app.closePaywall(); }
+    catch (e) { app.showToast(message(e)); }
     finally { setBusy(false); }
   };
 
@@ -54,7 +82,7 @@ export function Paywall() {
           </IonButton>
           <p className="note" style={{ textAlign: 'center', marginTop: 12 }}>{billing.isDemo ? s.demo : s.cancelAnytime}</p>
           {billing.canRestore && !needsAccount && (
-            <IonButton expand="block" fill="clear" color="medium" onClick={() => void billing.restore().then(() => app.closePaywall())}>{s.restore}</IonButton>
+            <IonButton expand="block" fill="clear" color="medium" disabled={busy} onClick={() => void restore()}>{s.restore}</IonButton>
           )}
         </div>
       </IonContent>

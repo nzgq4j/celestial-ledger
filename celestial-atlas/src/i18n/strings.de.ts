@@ -311,6 +311,11 @@ export const de: Strings = {
     failed: 'Der Kauf konnte nicht abgeschlossen werden. Dir wurde nichts berechnet.',
     restore: 'Käufe wiederherstellen',
     pending: 'Dein Kauf wird abgeschlossen…',
+    paymentPending: 'Deine Zahlung steht noch aus. Atlas+ startet, sobald Google Play sie bestätigt.',
+    nothingToRestore: 'Für dieses Google-Konto wurde kein Atlas+-Kauf gefunden.',
+    managedOnWeb: 'Dein Atlas+-Abo wird über die Website abgerechnet. Verwalte es auf celestialatlas.app.',
+    otherAccount: 'Dieser Google-Play-Kauf gehört zu einem anderen Celestial-Atlas-Konto. Melde dich mit diesem Konto an, um ihn zu nutzen.',
+    storeUnavailable: 'Google-Play-Abrechnung ist auf diesem Gerät nicht verfügbar. Prüfe, ob Google Play installiert ist und du angemeldet bist.',
   },
   charts: {
     timeUnknown: "Ich kenne die Geburtszeit nicht",
