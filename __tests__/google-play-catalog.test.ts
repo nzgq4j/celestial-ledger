@@ -312,9 +312,26 @@ describe("POST /api/internal/play-catalog", () => {
     expect(offer.phases[0].regionalConfigs.map((r) => r.regionCode)).toEqual([
       "US",
     ]);
-    expect((await res.json()).applied).toContain(
-      "left for Play Console (legacy currency): DE",
-    );
+    expect((await res.json()).applied).toContain("left for Play Console: DE");
+  });
+
+  it("leaves out regions that are not billable at the regions version", async () => {
+    mocks.listProducts.mockResolvedValue({
+      subscriptions: [],
+      oneTimeProducts: null,
+    });
+    mocks.createSubscription
+      .mockRejectedValueOnce(
+        new PlayCatalogError(
+          "create subscription",
+          400,
+          "Region code DE is not billable at the specified regions version 2022/02.",
+        ),
+      )
+      .mockResolvedValueOnce({});
+    const res = await POST(req({ mode: "apply", confirm: APPLY_CONFIRMATION }));
+    expect(res.status).toBe(200);
+    expect((await res.json()).applied).toContain("left for Play Console: DE");
   });
 
   it("stops on other creation errors", async () => {
