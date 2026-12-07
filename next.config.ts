@@ -18,10 +18,6 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Temporary: the Play listing route uploads the store images from the repo.
-  outputFileTracingIncludes: {
-    "/api/internal/play-listing": ["./docs/store/google-play/**/*"],
-  },
   // Normalize Vercel Marketplace and local Supabase public variable names into
   // application-owned browser-safe aliases. Never map a secret here.
   env: {
