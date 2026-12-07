@@ -6,8 +6,8 @@ describe('static public pages', () => {
   it('describes the app on the home page without loading the app', () => {
     const html = homeHtml();
     expect(html).toContain('What the app does');
-    expect(html).toContain('AI-generated non-consensual intimate imagery (NCII)');
-    expect(html).toContain('Google APIs and prohibited uses');
+    expect(html).toContain('Celestial Atlas is an astrology, numerology and tarot app.');
+    expect(html).toContain('does not use Google APIs for AI image generation');
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
     expect(html).toContain('href="/today"');
