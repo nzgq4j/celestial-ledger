@@ -70,6 +70,28 @@ export async function POST(request: Request) {
     return json({ error: "Confirmation does not match." }, 422);
 
   try {
+    if (mode === "read") {
+      const products = await playCatalogApi.listProducts();
+      if (!products.subscriptions.some((s) => s.productId === TARGET.productId))
+        return json({
+          mode,
+          products,
+          problems: [`Subscription ${TARGET.productId} does not exist.`],
+        });
+      const before = await load();
+      const plan = planCatalog(
+        before.subscription,
+        before.offer,
+        before.converted,
+      );
+      return json({
+        mode,
+        products,
+        current: describeCatalog(before.subscription, before.offer),
+        changes: plan.changes,
+        problems: plan.problems,
+      });
+    }
     const before = await load();
     const plan = planCatalog(
       before.subscription,
@@ -77,13 +99,6 @@ export async function POST(request: Request) {
       before.converted,
     );
     const current = describeCatalog(before.subscription, before.offer);
-    if (mode === "read")
-      return json({
-        mode,
-        current,
-        changes: plan.changes,
-        problems: plan.problems,
-      });
     if (plan.problems.length)
       return json({ mode, current, problems: plan.problems, applied: [] }, 409);
 

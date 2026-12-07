@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  listProducts: vi.fn(),
   getSubscription: vi.fn(),
   getOffer: vi.fn(),
   convertPrice: vi.fn(),
@@ -103,6 +104,10 @@ const req = (body: unknown, secret = SECRET) =>
 beforeEach(() => {
   vi.clearAllMocks();
   process.env.PLAY_CATALOG_ADMIN_SECRET = SECRET;
+  mocks.listProducts.mockResolvedValue({
+    subscriptions: [{ productId: "atlas", basePlans: [] }],
+    oneTimeProducts: [],
+  });
   mocks.getSubscription.mockResolvedValue(subscription());
   mocks.getOffer.mockResolvedValue(offer());
   mocks.convertPrice.mockResolvedValue(converted);
@@ -189,6 +194,20 @@ describe("POST /api/internal/play-catalog", () => {
     expect(mocks.patchSubscription).not.toHaveBeenCalled();
     expect(mocks.patchOffer).not.toHaveBeenCalled();
     expect(mocks.basePlanAction).not.toHaveBeenCalled();
+  });
+
+  it("read lists the products when the target subscription is missing", async () => {
+    mocks.listProducts.mockResolvedValue({
+      subscriptions: [{ productId: "atlas_plus", basePlans: [] }],
+      oneTimeProducts: ["atlas"],
+    });
+    const res = await POST(req({ mode: "read" }));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.products.subscriptions[0].productId).toBe("atlas_plus");
+    expect(body.products.oneTimeProducts).toEqual(["atlas"]);
+    expect(body.problems).toEqual(["Subscription atlas does not exist."]);
+    expect(mocks.getSubscription).not.toHaveBeenCalled();
   });
 
   it("apply requires the exact confirmation", async () => {
