@@ -145,7 +145,7 @@ system `POST_NOTIFICATIONS` dialog.
 ### 6.1 Create the app
 
 Play Console › Create app › name "Celestial Atlas", default language English
-(United Kingdom), App, Free (subscriptions are in-app). Complete App content
+(United States, `en-US`; this is the store listing's default language), App, Free (subscriptions are in-app). Complete App content
 (privacy policy URL `https://www.celestialatlas.app/privacy`, ads: none,
 target audience: 18+, content rating questionnaire, data safety: see §9).
 
@@ -155,19 +155,24 @@ permission).
 
 ### 6.2 Subscription product
 
-Atlas+ is one yearly plan: **US$6.99 a year with a 3-day free trial**. It
-uses the existing product **`atlas`** (product and base plan IDs can never be
-reused, so do not create a new product).
+Atlas+ is one yearly plan: **US$6.99 a year with a 3-day free trial**.
 
-Monetize › Products › Subscriptions › **atlas**:
+**Status (2026-12-07): done.** The product `atlas`, base plan `yearly` and
+offer `free-trial` were created and activated through the Play Developer API
+(regions version 2022/02). There is no `monthly` plan. AR, AZ, CI, CM, SN and
+UZ are priced in USD or EUR because Play requires it; BG, ET and MN were
+refused by the API and have no price. Product and base plan IDs can never be
+reused, so do not delete and recreate them.
+
+The configuration, for reference (Monetize › Products › Subscriptions ›
+**atlas**):
 
 - Base plan **`yearly`**: auto-renewing, billing period 1 year, price
   **US$6.99** (Update prices › let Play convert other countries, then
   review). Grace period 7 days, account hold 30 days, resubscribe allowed.
   - Offer **`free-trial`**: eligibility "New customer acquisition — never had
     this subscription", one phase: free trial, **3 days**.
-- Base plan `monthly`: **deactivate** it. Atlas+ has no monthly plan.
-- Activate the `yearly` base plan and its `free-trial` offer.
+- The `yearly` base plan and its `free-trial` offer are active.
 
 The app (`src/platform/playBilling.ts`) buys the `free-trial` offer when Play
 offers it to the user, otherwise the plain `yearly` base plan, and shows
@@ -176,7 +181,7 @@ Play's localised yearly price on the paywall.
 ### 6.3 Point the catalogue at Play
 
 Migration `supabase/migrations/20261207090000_atlas_plus_google_play.sql`
-links the USD 6.99 yearly price (catalog version 2) to `atlas` / `yearly` and
+(applied to production 2026-12-07) links the USD 6.99 yearly price (catalog version 2) to `atlas` / `yearly` and
 makes it the active price. An active price now needs a Stripe price **or** a
 Google Play product, so Play can sell Atlas+ before the Stripe price exists;
 web checkout stays unavailable until that row also has a `stripe_price_id`.
@@ -185,14 +190,19 @@ web checkout stays unavailable until that row also has a `stripe_price_id`.
 
 ### 6.4 Service account for the Play Developer API
 
+**Status (2026-12-07): done** with
+`play-verifier@com-celestialatlas-app.iam.gserviceaccount.com`. It currently
+has Admin in Play Console; reduce it to the three permissions in step 3.
+
 1. Google Cloud console (any project; using the Firebase project is fine) ›
    enable **Google Play Android Developer API**.
 2. Create a service account, e.g.
    `play-verifier@<project>.iam.gserviceaccount.com`, and a JSON key.
 3. Play Console › Users and permissions › Invite new user › the service
-   account email › App permissions: Celestial Atlas › grant **View financial
-   data, orders and cancellation survey responses** and **Manage orders and
-   subscriptions**. (Permissions can take up to 24 hours to apply.)
+   account email › App permissions: Celestial Atlas › grant **View app
+   information**, **View financial data, orders and cancellation survey
+   responses** and **Manage orders and subscriptions**. (Permissions can take
+   up to 24 hours to apply.)
 4. Vercel env: `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (raw or base64 JSON) and
    `GOOGLE_PLAY_PACKAGE_NAME=com.celestialatlas.app` (the default).
 
@@ -218,6 +228,12 @@ web. Paid (non-trial) periods grant the included report through
 | PENDING / PENDING_…CANCELED | `incomplete` / `incomplete_expired`                      |
 
 ### 6.5 Real-time developer notifications (RTDN)
+
+**Status (2026-12-07): done.** The push subscription authenticates as
+`play-verifier@com-celestialatlas-app.iam.gserviceaccount.com` instead of a
+separate `rtdn-push` account, and `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT` is set to
+that email. Either works, as long as the subscription's service account and
+the variable match. Play Console's test notification reached the server.
 
 1. Google Cloud › Pub/Sub › Create topic `play-rtdn`.
 2. Topic › Permissions › add principal
@@ -246,6 +262,17 @@ are acknowledged and ignored; the app verifies unacknowledged purchases on its
 next launch, and **Restore purchases** re-verifies on demand.
 
 ### 6.6 Testing purchases
+
+Release 1 (1.0, version code 1) is on the Internal testing track (2026-12-07).
+Upload later builds with `versionCode` 2 or higher.
+
+**Play review account:** `play-review@crucibleinsight.com` has a
+complimentary Atlas+ membership with no end date (`provider =
+'complimentary'`, migration `20261207140000_complimentary_atlas_plus.sql`).
+Enter it, with its password, under App content › App access so reviewers can
+sign in. To grant another complimentary membership, insert an
+`account_subscriptions` row with `plan_key 'premium'`, `status 'active'`,
+`provider 'complimentary'` and no period end, with the owner's approval.
 
 Play Console › Settings › License testing: add tester Google accounts.
 Testers on the internal track buy with test cards; renewals are accelerated

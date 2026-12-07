@@ -1,17 +1,19 @@
 # Google Play store listing: starter set
 
-Prepared 2026-12-07 for `com.celestialatlas.app`. Upload in Play Console under
-**Grow users › Store presence › Main store listing** (English), and under
-**Translations** for Spanish, French and German.
+Prepared 2026-12-07 for `com.celestialatlas.app`. **Published 2026-12-07**
+through the Play Developer API: the main listing in English (`en-US`, the
+default language) and translations `es-ES`, `fr-FR` and `de-DE`, with the
+icon, feature graphic and 8 phone screenshots. To change it, edit the files
+here and update Play Console (Grow users › Store presence › Main store
+listing).
 
 ## Before publishing to production
 
-- **Google Play Billing is not connected yet.** The Android app still uses the
-  demo billing service (`celestial-atlas/src/platform/billing.ts`), so Atlas+
-  costs nothing on Android.
-  - Use this listing for **internal or closed testing** only, until Play
-    Billing and the Atlas+ subscription product exist in Play Console.
-  - The description mentions Atlas+; keep it only once billing works.
+- **Google Play Billing** is connected and the Atlas+ product (`atlas` /
+  `yearly`, 3-day `free-trial`) is active. Make one test purchase with a
+  license tester before production (`docs/android/README.md` §6.6).
+- **App access:** reviewers sign in with `play-review@crucibleinsight.com`,
+  which has complimentary Atlas+. Enter its password in Play Console only.
 - **Translations:** the Spanish, French and German text needs a native-speaker
   review, as the app's own translations do.
 - **Legal:** the privacy policy and terms still need a legal review.
