@@ -171,11 +171,11 @@ function court(suit: Suit, rank: 'page' | 'knight' | 'queen' | 'king'): string {
     body += hero({ ...base, x: 146, y: ground, h: 290, dress: look.female ? 'skirt' : 'none', dressColor: accent, cape: C.blue, head: 'cap', headColor: accent, left: [100, 322], right: [196, 196], stride: 8 });
     body += emblem(suit, 200, suit === 'pentacles' ? 176 : 166, es);
   } else if (rank === 'knight') {
-    const hs = 1.55;
-    const hx = 134;
+    const hs = 1.9;
+    const hx = 140;
     body += horse(hx, ground, hs, suit === 'swords' ? C.steel : C.white, suit === 'cups' ? C.sky : C.brown, 1) + saddle(hx, ground, hs, C.red, 1);
     const seat = ground - 60 * hs;
-    body += hero({ ...base, x: hx - 6, y: seat + 30, h: 170, pose: 'sit', head: 'helmet', headColor: accent, cape: C.red, left: [hx + 40, seat - 36], right: [hx + 50, seat - 82] });
+    body += hero({ ...base, x: hx - 8, y: seat + 26, h: 160, pose: 'sit', head: 'helmet', headColor: accent, cape: C.red, left: [hx + 40, seat - 36], right: [hx + 50, seat - 82] });
     body += emblem(suit, hx + 56, seat - 104, es * 0.9);
   } else if (rank === 'queen') {
     body += throne(150, ground, 280, C.navy, accent);
