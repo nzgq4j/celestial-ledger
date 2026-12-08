@@ -42,8 +42,8 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
 - Full description: see `listing.json`. It covers:
   - the five areas: Today, Stars, Numbers, Tarot and Journal;
   - what Atlas+ adds;
-  - privacy (calculated on the device; sign-in optional; account deletion in
-    the app);
+  - privacy (calculated on the device; Google sign-in required; nothing
+    personal left on the device after sign-out; account deletion in the app);
   - languages and themes;
   - the required statement: "for reflection and entertainment … a symbolic
     tradition, not scientific prediction".
@@ -92,17 +92,17 @@ were captured with the demo trial.
 
 ## Data safety (draft, for the owner to confirm)
 
-Based on the code as of 2026-12-07. The app has no analytics, advertising or
+Based on the code as of 2026-12-08 (sign-in required since nzgq4j/celestial-ledger#59). The app has no analytics, advertising or
 crash-reporting SDKs. Calculation runs on the device.
 
-| Play data type                                          | Collected                                                              | Why                                   | Optional                  |
-| ------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------- | ------------------------- |
-| Personal info › Email address                           | Yes, when signing in (Google)                                          | Account management                    | Yes (sign-in is optional) |
-| Personal info › Name                                    | Yes: Google account name; full birth name for numerology               | Account management, app functionality | Yes                       |
-| Personal info › Other info (birth date, time and place) | Yes, only when signed in (synced birth profile and other saved charts) | App functionality                     | Yes                       |
-| App activity › Other user-generated content (journal)   | Yes, only when signed in                                               | App functionality                     | Yes                       |
-| Financial info › Purchase history                       | Yes, for Atlas+ subscriptions                                          | App functionality (entitlement)       | Yes                       |
-| Device or other IDs (push token)                        | Yes, when notifications are on                                         | Notifications                         | Yes                       |
+| Play data type                                          | Collected                                                | Why                                   | Optional                 |
+| ------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------- | ------------------------ |
+| Personal info › Email address                           | Yes, at sign-in (Google)                                 | Account management                    | No (sign-in is required) |
+| Personal info › Name                                    | Yes: Google account name; full birth name for numerology | Account management, app functionality | No                       |
+| Personal info › Other info (birth date, time and place) | Yes: synced birth profile and other saved charts         | App functionality                     | No                       |
+| App activity › Other user-generated content (journal)   | Yes, when the user saves an entry                        | App functionality                     | Yes                      |
+| Financial info › Purchase history                       | Yes, for Atlas+ subscriptions                            | App functionality (entitlement)       | Yes                      |
+| Device or other IDs (push token)                        | Yes, when notifications are on                           | Notifications                         | Yes                      |
 
 - **Encryption in transit:** yes (HTTPS only).
 - **Deletion:** members can delete their account in the app (Account ›
