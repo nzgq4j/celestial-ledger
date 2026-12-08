@@ -108,6 +108,12 @@ export function provencalArt(card: TarotCard): string | null {
   return PROVENCAL[`../assets/cards/provencal/${card.id}.svg`] ?? null;
 }
 
+const BACKS = import.meta.glob<string>('../assets/cards/*-back.svg', { eager: true, query: '?url', import: 'default' });
+/** Card-back art for a deck, or null when the deck has none. */
+export function deckBack(deckId: string): string | null {
+  return BACKS[`../assets/cards/${deckId}-back.svg`] ?? null;
+}
+
 /** Card art for a deck, or null when the deck draws symbolic faces. */
 export function deckArt(deckId: string, card: TarotCard): string | null {
   if (deckId === 'traditional') return cardArt(card);

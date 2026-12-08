@@ -7,6 +7,7 @@
 .deckCard { margin: 0; overflow: hidden; transition: transform .25s ease, border-color .25s ease; }
 .deckCard:hover { transform: translateY(-4px); border-color: var(--gold); }
 .deckArt { width: 100%; aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; }
+.deckBack { height: 84%; aspect-ratio: 5 / 8; border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, .28); }
 .deckSymbol { width: 44px; height: 44px; border: 2px solid; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .deckSymbol > div { width: 20px; height: 20px; border: 2px solid; transform: rotate(45deg); }
 .deckText { padding: 14px 14px 16px; }

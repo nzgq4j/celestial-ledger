@@ -7,7 +7,7 @@ import { fill, useContent, useStrings } from '../i18n';
 import { tap } from '../platform/native';
 import { useApp } from '../state/store';
 import { readable } from '../ui/color';
-import { CardFace, deckArt } from '../ui/components';
+import { CardFace, deckArt, deckBack } from '../ui/components';
 import { SPREADS, buildNarrative, drawSpread, type DrawnCard } from '../engine/tarotDecks';
 import css from './screens.module.css';
 import t from './tarot.module.css';
@@ -66,10 +66,12 @@ export function Tarot() {
         <>
           {head(s.nav, s.chooseTitle, s.chooseLead)}
           <div className={t.deckGrid}>
-            {DECKS.map(d => (
+            {DECKS.map(deck => ({ ...deck, back: deckBack(deck.id) })).map(d => (
               <IonCard key={d.id} button className={t.deckCard} onClick={() => { setDeckId(d.id); setScreen('reading'); }}>
                 <div className={t.deckArt} style={{ background: d.panel }} aria-hidden="true">
-                  <div className={t.deckSymbol} style={{ borderColor: d.accent }}><div style={{ borderColor: d.accent }} /></div>
+                  {d.back
+                    ? <img src={d.back} alt="" className={t.deckBack} />
+                    : <div className={t.deckSymbol} style={{ borderColor: d.accent }}><div style={{ borderColor: d.accent }} /></div>}
                 </div>
                 <IonCardContent className={t.deckText}>
                   <h2 className={t.deckName}>{d.name}</h2>
