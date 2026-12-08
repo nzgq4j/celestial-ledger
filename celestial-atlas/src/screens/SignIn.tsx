@@ -51,14 +51,14 @@ export function SignIn() {
     finally { setBusy(false); }
   };
   const forgot = () => void run(async () => {
-    await account.sendPasswordReset(trimmed, `${siteUrl()}/profile`);
+    await account.sendPasswordReset(trimmed, `${siteUrl()}/m/profile`);
     setMessage({ tone: 'medium', text: fill(s.resetSent, { email: trimmed }) });
   });
   const create = () => {
     if (password.length < MIN_PASSWORD) { setMessage({ tone: 'danger', text: strings.signin.passwordTooShort }); return; }
     if (password !== confirm) { setMessage({ tone: 'danger', text: s.passwordsDiffer }); return; }
     void run(async () => {
-      const r = await account.signUp(trimmed, password, `${siteUrl()}/today`);
+      const r = await account.signUp(trimmed, password, `${siteUrl()}/m/today`);
       if (r.alreadyExists) { show('signin'); setMessage({ tone: 'medium', text: fill(s.alreadyExists, { email: trimmed }) }); }
       else if (r.needsConfirmation) setMessage({ tone: 'medium', text: fill(s.created, { email: trimmed }) });
       else done();

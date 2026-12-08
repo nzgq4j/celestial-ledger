@@ -32,36 +32,38 @@ const nextConfig: NextConfig = {
       process.env.SUPABASE_PUBLISHABLE_KEY ??
       "",
   },
-  // The website is the Celestial Atlas app (built from celestial-atlas/ into
-  // public/ by `npm run build`). Every path that is not an API route or a
-  // static file opens the app, which routes on the client.
+  // The website has two parts. The public pages (home, support, privacy and
+  // terms) are static HTML written by celestial-atlas/prerender.ts and load no
+  // app code. The Celestial Atlas app (built from celestial-atlas/ into
+  // public/ by `npm run build`) lives under /m and routes on the client.
   rewrites: async () => ({
     beforeFiles: [],
-    // Static public pages written by celestial-atlas/prerender.ts. They load
-    // no app code, so they show their content at once. The app opens at /today.
     afterFiles: [
       { source: "/", destination: "/home.html" },
+      { source: "/support", destination: "/support.html" },
       { source: "/privacy", destination: "/privacy.html" },
       { source: "/terms", destination: "/terms.html" },
+      { source: "/m", destination: "/app.html" },
+      { source: "/m/:path*", destination: "/app.html" },
     ],
-    fallback: [{ source: "/:path*", destination: "/app.html" }],
+    fallback: [],
   }),
-  // Addresses from the retired website.
   redirects: async () => [
+    // Addresses from the retired website.
     ...[
       "/horoscopes",
       "/horoscopes/:sign",
       "/weekly-readings/:path*",
       "/clock",
-    ].map((source) => ({ source, destination: "/stars", permanent: true })),
+    ].map((source) => ({ source, destination: "/m/stars", permanent: true })),
     ...[
       "/daily-readings/:path*",
       "/method",
       "/samples/:path*",
       "/blog/:path*",
       "/journal/:slug",
-      "/contact",
-    ].map((source) => ({ source, destination: "/today", permanent: true })),
+    ].map((source) => ({ source, destination: "/m/today", permanent: true })),
+    { source: "/contact", destination: "/support#contact", permanent: true },
     ...[
       "/account/:path*",
       "/membership",
@@ -72,7 +74,27 @@ const nextConfig: NextConfig = {
       "/auth/update-password",
       "/auth/check-email",
       "/auth/claim-subscription",
-    ].map((source) => ({ source, destination: "/profile", permanent: false })),
+    ].map((source) => ({
+      source,
+      destination: "/m/profile",
+      permanent: false,
+    })),
+    // App addresses from before the app moved under /m: bookmarks, installed
+    // home-screen apps and links in older notifications and emails. Query
+    // strings (such as ?code= after sign-in) are passed on.
+    ...[
+      "today",
+      "stars",
+      "numbers",
+      "tarot",
+      "journal",
+      "report",
+      "profile",
+    ].map((screen) => ({
+      source: `/${screen}/:path*`,
+      destination: `/m/${screen}/:path*`,
+      permanent: true,
+    })),
   ],
   headers: async () => [
     {

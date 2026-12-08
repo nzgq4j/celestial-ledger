@@ -17,7 +17,7 @@ const TYPES = new Set([
 export function GET(request: NextRequest) {
   const tokenHash = request.nextUrl.searchParams.get("token_hash");
   const type = request.nextUrl.searchParams.get("type");
-  const target = new URL("/profile", request.url);
+  const target = new URL("/m/profile", request.url);
   if (
     tokenHash &&
     /^[A-Za-z0-9_-]{8,512}$/.test(tokenHash) &&

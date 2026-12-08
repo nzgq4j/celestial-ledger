@@ -1,14 +1,16 @@
-// Static public pages for the website: the home page, privacy policy and terms.
+// Static public pages for the website: home, support, privacy policy and terms.
 //
 // The website is a single-page app that opens with a splash screen. Google's
 // OAuth brand verification, search engines and people following a link to the
 // policies need pages that show their content straight away, without signing
-// in and without running the app. This plugin writes three standalone HTML
-// files that load no app code:
+// in and without running the app. This plugin writes standalone HTML files
+// that load no app code:
 //   home.html    served at /         what Celestial Atlas is, with a link into the app
-//   privacy.html served at /privacy  the privacy policy, from the app's strings
+//   support.html served at /support  questions and answers, billing and contact
+//   privacy.html served at /privacy  the full privacy policy
 //   terms.html   served at /terms    the terms of use, from the app's strings
-// The app itself opens at /today. Web builds only; the Android build is unchanged.
+// The app itself lives under /m and opens at /m/today. Web builds only; the
+// Android build is unchanged.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
@@ -18,54 +20,130 @@ const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const STYLE = `<style>
-:root{color-scheme:light dark}
-body{margin:0;background:#f4ede2;color:#1c2340;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:40px 20px 56px}
-h1{font:600 38px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
-h2{font:600 23px/1.3 "Cormorant Garamond",Georgia,serif;margin:30px 0 6px}
-a{color:#7a5410}ul{padding-left:22px}li{margin:4px 0}
-.kicker{letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:#7a5410;margin:0 0 8px}
-.small{font-size:14px;opacity:.8}
-.button{display:inline-block;margin:18px 0 6px;padding:12px 22px;border-radius:999px;background:#1c2340;color:#f4ede2;text-decoration:none;font-weight:600}
-nav{display:flex;flex-wrap:wrap;gap:18px;margin:36px 0 0;padding-top:18px;border-top:1px solid rgba(28,35,64,.2)}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin:0 0 28px}header .brand{font:600 22px/1 "Cormorant Garamond",Georgia,serif;margin-right:auto;text-decoration:none;color:inherit}
-h3{font:600 19px/1.3 "Cormorant Garamond",Georgia,serif;margin:20px 0 4px}
-.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}th,td{border:1px solid rgba(28,35,64,.25);padding:8px;text-align:left;vertical-align:top}
-footer{margin-top:20px;font-size:14px;opacity:.85}
-@media (prefers-color-scheme:dark){body{background:#0a1128;color:#e8e4d8}a,.kicker{color:#d9b871}.button{background:#d9b871;color:#0a1128}nav{border-color:rgba(232,228,216,.2)}th,td{border-color:rgba(232,228,216,.25)}}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:normal;font-display:swap;src:url(/site/fonts/cormorant-garamond-600.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(/site/fonts/cormorant-garamond-500-italic.woff2) format("woff2")}
+@font-face{font-family:"Work Sans";font-weight:400;font-display:swap;src:url(/site/fonts/work-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Work Sans";font-weight:500;font-display:swap;src:url(/site/fonts/work-sans-500.woff2) format("woff2")}
+@font-face{font-family:"Work Sans";font-weight:600;font-display:swap;src:url(/site/fonts/work-sans-600.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#0a1128;--card:#111c3d;--chip:#16234a;--gold:#c9a35a;--gold-bright:#e3c27e;--ink:#efe6d2;--body:#d3d7e3;--muted:#aeb6cc;--line:rgb(201 163 90/.22);--line-strong:rgb(201 163 90/.45);--display:"Cormorant Garamond",Georgia,serif;--ui:"Work Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg) radial-gradient(1200px 700px at 78% -10%,#16245a 0,rgb(10 17 40/0) 65%) no-repeat;color:var(--body);font:16px/1.65 var(--ui)}
+a{color:var(--gold-bright)}a:hover{color:#f3dca6}
+img{max-width:100%;display:block}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.site-header{position:sticky;top:0;z-index:10;background:rgb(10 17 40/.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.site-header .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:600 23px/1 var(--display);margin-right:auto}
+.brand img{width:32px;height:32px;border-radius:8px}
+.site-nav{display:flex;gap:24px}
+.site-nav a{color:var(--muted);text-decoration:none;font-size:15px}.site-nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;font:600 15px/1 var(--ui);text-decoration:none;border:1px solid transparent;white-space:nowrap}
+.btn-gold{background:var(--gold);color:#0a1128}.btn-gold:hover{background:var(--gold-bright);color:#0a1128}
+.btn-line{border-color:var(--line-strong);color:var(--ink)}.btn-line:hover{border-color:var(--gold);color:var(--ink)}
+.btn-sm{padding:9px 18px;font-size:14px}
+h1,h2,h3{color:var(--ink);font-family:var(--display);font-weight:600}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:72px 0 64px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line-strong);border-radius:999px;color:var(--gold-bright);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 10px var(--gold-bright)}
+.hero h1{font-size:clamp(52px,8vw,88px);line-height:1;margin:22px 0 14px;letter-spacing:-.01em}
+.tagline{font:500 italic clamp(24px,3vw,32px)/1.25 var(--display);color:var(--gold-bright);margin:0 0 18px}
+.lead{font-size:18px;color:var(--body);max-width:560px;margin:0 0 28px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:16px 0 0}
+.phone{justify-self:center;width:min(320px,100%);border-radius:36px;padding:10px;background:#050a18;border:1px solid var(--line-strong);box-shadow:0 0 0 1px rgb(0 0 0/.4),0 30px 80px rgb(0 0 0/.55),0 0 90px rgb(227 194 126/.12)}
+.phone img{border-radius:27px;width:100%;height:auto}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h3{font-size:25px;line-height:1.15;margin:16px 0 8px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.icon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:rgb(201 163 90/.12);border:1px solid var(--line);color:var(--gold-bright)}
+.icon svg{width:24px;height:24px}
+section.block{padding:88px 0 0}
+.block>h2,.section-head h2{font-size:clamp(36px,5vw,50px);line-height:1.05;margin:0 0 10px}
+.section-head p{margin:0 0 30px;color:var(--muted);font-size:17px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mini{background:rgb(17 28 61/.7);border:1px solid var(--line);border-radius:12px;padding:20px}
+.mini .num{font:600 13px/1 var(--ui);letter-spacing:.14em;color:var(--gold)}
+.mini h3{font-size:22px;line-height:1.15;margin:12px 0 6px}
+.mini p{margin:0;font-size:14px;color:var(--muted)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.plan{border:1px solid var(--line);border-radius:18px;padding:30px;background:var(--card);display:flex;flex-direction:column}
+.plan-plus{background:linear-gradient(160deg,#1d2c5e 0,#111c3d 70%);border-color:var(--gold);box-shadow:0 0 60px rgb(227 194 126/.1)}
+.plan .label{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-bright);margin:0}
+.price{font:600 56px/1 var(--display);color:var(--ink);margin:10px 0 4px}.price small{font:400 16px var(--ui);color:var(--muted)}
+.plan .sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+.ticks{list-style:none;padding:0;margin:0 0 26px;flex:1}
+.ticks li{position:relative;padding-left:28px;margin:10px 0}
+.ticks li:before{content:"";position:absolute;left:2px;top:7px;width:12px;height:6px;border-left:2px solid var(--gold-bright);border-bottom:2px solid var(--gold-bright);transform:rotate(-45deg)}
+.plan .btn{justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:9px 18px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--ink);font-size:15px}
+.chip-on{background:var(--gold);border-color:var(--gold);color:#0a1128;font-weight:600}
+.about{max-width:760px;color:var(--muted)}
+.site-footer{margin-top:96px;border-top:1px solid var(--line);background:rgb(5 10 24/.6)}
+.site-footer .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;padding-top:32px;padding-bottom:40px}
+.site-footer .fine{flex:1;min-width:260px;margin:0;font-size:13px;color:var(--muted)}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}
+.site-footer nav a{text-decoration:none}
+.doc{max-width:760px;padding:56px 24px 0;margin:0 auto}
+.doc h1{font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0 0 12px}
+.doc h2{font-size:28px;line-height:1.2;margin:40px 0 8px}
+.doc h3{font-size:22px;line-height:1.25;margin:26px 0 4px}
+.doc ul,.doc ol{padding-left:22px}.doc li{margin:4px 0}
+.kicker{letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:var(--gold-bright);margin:0 0 8px}
+.small{font-size:14px;color:var(--muted)}
+.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{color:var(--ink);background:var(--card)}
+@media (max-width:980px){.cards,.grid4{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr;padding-top:48px}.phone{width:min(300px,100%)}}
+@media (max-width:640px){.wrap{padding:0 16px}.site-nav{display:none}.cards,.grid4,.plans{grid-template-columns:1fr}.brand{font-size:20px}section.block{padding-top:64px}.doc{padding:40px 16px 0}}
 </style>`;
 
 const OPERATOR = 'Crucible Insight LLC';
 const PRIVACY_EMAIL = 'admin@crucibleinsight.com';
 const ADDRESS = '15990 S. Rancho Sahuarita Blvd, Sahuarita, AZ 85629, USA';
+/** Where the app opens on the website. */
+const APP = '/m/today';
 
-const NAV = `<nav aria-label="Site">
-<a href="/">Home</a><a href="/today">Open the app</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="mailto:${PRIVACY_EMAIL}">Contact</a>
+const FOOTER_LINKS = `<nav aria-label="Site">
+<a href="/">Home</a><a href="${APP}">Open the app</a><a href="/support">Support</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/support#contact">Contact</a>
 </nav>`;
 
-function page(title: string, description: string, body: string, head = ''): string {
+/**
+ * The shared page shell. `wide` pages (the home page) lay out their own
+ * sections; other pages are a single readable column.
+ */
+function page(title: string, description: string, body: string, head = '', wide = false): string {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
+<meta name="theme-color" content="#0a1128" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="preload" href="/site/fonts/cormorant-garamond-600.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/site/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:type" content="website" />
 ${head}${STYLE}
 </head>
 <body>
-<main>
-<header><a class="brand" href="/">Celestial Atlas</a><a href="/#features">Features</a><a href="/#pricing">Pricing</a><a href="/today">Open the app</a></header>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="/"><img src="/icon-192.png" alt="" width="32" height="32" />Celestial Atlas</a>
+<nav class="site-nav" aria-label="Sections"><a href="/#features">Features</a><a href="/#pricing">Pricing</a><a href="/support">Support</a></nav>
+<a class="btn btn-gold btn-sm" href="${APP}">Open the app</a>
+</div></header>
+<main${wide ? '' : ' class="doc"'}>
 ${body}
-${NAV}
-<footer>Celestial Atlas is operated by ${OPERATOR}.</footer>
 </main>
+<footer class="site-footer"><div class="wrap">
+<p class="fine"><strong>Celestial Atlas</strong> is operated by ${OPERATOR}. Astrology, numerology and tarot are presented as symbolic traditions for reflection and entertainment, not scientific prediction or professional advice. Birthplaces from GeoNames (CC BY 4.0).</p>
+${FOOTER_LINKS}
+</div></footer>
 </body>
 </html>
 `;
@@ -74,41 +152,152 @@ ${NAV}
 // Someone who already has a chart on this browser goes straight to the app.
 // The app stores it under Capacitor Preferences' web prefix.
 const RETURNING = `<script>
-try{if(localStorage.getItem('CapacitorStorage.atlas_profile'))location.replace('/today'+location.search+location.hash)}catch(e){}
+try{if(localStorage.getItem('CapacitorStorage.atlas_profile'))location.replace('${APP}'+location.search+location.hash)}catch(e){}
 </script>
 `;
 
+const svg = (d: string) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  today: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  stars: svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>'),
+  numbers: svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2M16 15v3"/>'),
+  tarot: svg('<rect x="6" y="4" width="12" height="17" rx="1.5"/><path d="M8 2h10a2 2 0 0 1 2 2v13"/><path d="M12 9l1 2.2 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/>'),
+};
+
+const card = (icon: string, title: string, text: string) =>
+  `<div class="card"><div class="icon">${icon}</div><h3>${title}</h3><p>${text}</p></div>`;
+const mini = (n: number, title: string, text: string) =>
+  `<div class="mini"><span class="num">${String(n).padStart(2, '0')}</span><h3>${title}</h3><p>${text}</p></div>`;
+
 /** The home page: what Celestial Atlas is, readable without signing in. */
 export function homeHtml(): string {
+  const inside = [
+    ['Your daily reading', 'A reading for your sign and chart every day, with the Moon tonight.'],
+    ['Twelve horoscopes', 'Daily horoscopes for every zodiac sign. Atlas+ adds monthly forecasts with key dates.'],
+    ['Your astrology chart', 'The Sun, Moon and planets for your date, time and place of birth, explained in plain language.'],
+    ['The sky right now', 'The Moon phase and where the planets are today.'],
+    ['Your numerology', 'Life Path, Expression, Soul Urge, Personality and Personal Year numbers from your name and birth date.'],
+    ['Five tarot decks', 'Illustrated 78-card decks, from a single card to a full spread, upright or reversed.'],
+    ['A private journal', 'Save any horoscope, number, card or reading you want to keep.'],
+    ['On every device', 'Optional account with email or Google sign-in keeps your chart and journal in sync.'],
+  ];
   return page(
     'Celestial Atlas — Astrology, Numerology & Tarot',
     'Celestial Atlas is an astrology, numerology and tarot app: daily horoscopes, astrology charts, numerology and tarot readings in plain language.',
-    `<p class="kicker">Astrology · Numerology · Tarot</p>
+    `<div class="wrap">
+<section class="hero">
+<div>
+<span class="pill">Astrology · Numerology · Tarot</span>
 <h1>Celestial Atlas</h1>
-<p><strong>Your chart, your numbers and the tarot, in one app.</strong> Celestial Atlas is an astrology, numerology and tarot app. It shows daily horoscopes, astrology charts, numerology and tarot readings, written in plain language for personal reflection.</p>
-<p><a class="button" href="/today">Open the app</a></p>
-<p class="small">Free to use in your browser at www.celestialatlas.app. The Android app is coming to Google Play.</p>
-<h2 id="features">Features</h2>
-<h3>Today</h3>
-<p>A daily reading for your sign and chart.</p>
-<h3>Stars</h3>
-<p>Horoscopes for all twelve zodiac signs, the Moon phase and the sky right now, and your astrology chart: the positions of the Sun, Moon and planets for your date, time and place of birth, calculated on your device and explained in plain language. If you don't know your time of birth, the app leaves out the parts that depend on it.</p>
-<h3>Numbers</h3>
-<p>Your numerology profile: your Life Path, Expression, Soul Urge, Personality and Personal Year numbers, calculated from your name and date of birth, with what each number traditionally means.</p>
-<h3>Tarot</h3>
-<p>Choose from five illustrated decks of 78 cards, draw anything from a single card to a full spread, and read what each card means, upright or reversed.</p>
-<h3>Journal</h3>
-<p>Save any horoscope, number, card or reading you want to keep to your private journal.</p>
-<h3>Accounts</h3>
-<p>Celestial Atlas works without an account. If you want your chart and journal on more than one device, you can create an account with an email address and password, or sign in with Google.</p>
-<h2 id="pricing">Free to use. Atlas+ when you want more.</h2>
-<p><strong>Free:</strong> daily readings, horoscopes for every sign, your Sun, Moon and rising sign, your numerology profile, tarot readings and a journal.</p>
-<p><strong>Atlas+ (US$6.99 a year, with a 3-day free trial):</strong> your full chart from Mercury to Pluto, monthly forecasts with key dates for every sign, and up to 8 saved charts for family and friends. Cancel any time.</p>
-<h2>Speaks your language</h2>
-<p>Celestial Atlas is available in English, Spanish, French and German.</p>
+<p class="tagline">Your chart, your numbers and the tarot, in one app.</p>
+<p class="lead">Celestial Atlas is an astrology, numerology and tarot app. It shows daily horoscopes, astrology charts, numerology and tarot readings, written in plain language for personal reflection.</p>
+<div class="actions"><a class="btn btn-gold" href="${APP}">Open the app</a><a class="btn btn-line" href="#pricing">See pricing</a></div>
+<p class="note">Free in your browser at www.celestialatlas.app. The Android app is coming to Google Play.</p>
+</div>
+<div class="phone"><img src="/site/phone-today.webp" width="560" height="980" alt="The Today screen of Celestial Atlas, showing a daily reading with Sun, Moon and rising signs and the Moon tonight." /></div>
+</section>
+
+<section id="features" class="cards" aria-label="Features">
+${card(ICONS.today, 'Today', 'A daily reading for your sign and chart, with the Moon tonight.')}
+${card(ICONS.stars, 'Stars', 'Horoscopes for all twelve signs, the Moon phase, and your astrology chart calculated on your device.')}
+${card(ICONS.numbers, 'Numbers', 'Your numerology profile from your name and date of birth, with what each number traditionally means.')}
+${card(ICONS.tarot, 'Tarot', 'Five illustrated decks of 78 cards. Draw one card or a full spread and read each meaning.')}
+</section>
+
+<section class="block">
+<div class="section-head"><h2>Inside the app</h2><p>Everything Celestial Atlas does, in plain language.</p></div>
+<div class="grid4">
+${inside.map(([t, d], i) => mini(i + 1, t, d)).join('\n')}
+</div>
+<p class="note">If you don't know your time of birth, the app leaves out the parts of your chart that depend on it. Celestial Atlas works without an account; your chart and journal then stay on your device.</p>
+</section>
+
+<section id="pricing" class="block">
+<div class="section-head"><h2>Free to use. Atlas+ when you want more.</h2><p>Try Atlas+ free for 3 days.</p></div>
+<div class="plans">
+<div class="plan">
+<p class="label">Free</p>
+<p class="price">$0</p>
+<p class="sub">No account needed</p>
+<ul class="ticks"><li>Daily readings</li><li>Horoscopes for every sign</li><li>Your Sun, Moon and rising sign</li><li>Your numerology profile</li><li>Tarot readings</li><li>A private journal</li></ul>
+<a class="btn btn-line" href="${APP}">Open the app</a>
+</div>
+<div class="plan plan-plus">
+<p class="label">Atlas+</p>
+<p class="price">US$6.99 <small>/ year</small></p>
+<p class="sub">About US$0.58 a month, with a 3-day free trial. Cancel any time.</p>
+<ul class="ticks"><li>Everything in Free, plus</li><li>Your full chart, from Mercury to Pluto</li><li>Monthly forecasts with key dates for every sign</li><li>Up to 8 saved charts for family and friends</li></ul>
+<a class="btn btn-gold" href="/m/profile">Start 3-day free trial</a>
+</div>
+</div>
+</section>
+
+<section class="block">
+<div class="section-head"><h2>Speaks your language</h2><p>Celestial Atlas is available in English, Spanish, French and German.</p></div>
+<div class="chips"><span class="chip chip-on" lang="en">English</span><span class="chip" lang="es">Español</span><span class="chip" lang="fr">Français</span><span class="chip" lang="de">Deutsch</span></div>
+</section>
+
+<section class="block about">
 <h2>About Celestial Atlas</h2>
-<p>Astrology, numerology and tarot are presented as symbolic traditions for reflection and entertainment. They are not scientific prediction and are not medical, legal, financial or other professional advice. Read our <a href="/privacy">privacy policy</a> and <a href="/terms">terms of use</a>, or contact us at <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a>.</p>`,
+<p>Astrology, numerology and tarot are presented as symbolic traditions for reflection and entertainment. They are not scientific prediction and are not medical, legal, financial or other professional advice. Read our <a href="/privacy">privacy policy</a> and <a href="/terms">terms of use</a>, see <a href="/support">support</a> for common questions, or contact us at <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a>.</p>
+</section>
+</div>`,
     RETURNING,
+    true,
+  );
+}
+
+const qa = (q: string, a: string) => `<h3>${q}</h3>
+<p>${a}</p>`;
+
+/** The support page: common questions, billing and how to contact us. */
+export function supportHtml(): string {
+  return page(
+    'Support — Celestial Atlas',
+    'Answers to common questions about Celestial Atlas, Atlas+ billing, and how to contact us.',
+    `<h1>Support</h1>
+<p>Answers to common questions about Celestial Atlas. If you can't find what you need, <a href="#contact">contact us</a>.</p>
+<p><a href="#getting-started">Getting started</a> · <a href="#account">Your account</a> · <a href="#billing">Billing and Atlas+</a> · <a href="#privacy">Privacy and data</a> · <a href="#contact">Contact</a></p>
+
+<h2 id="getting-started">Getting started</h2>
+${qa('Do I need an account?', `No. Celestial Atlas works without an account, and your chart, readings and journal stay on your device. Create an account only if you want them on more than one device, or to subscribe to Atlas+.`)}
+${qa('Where can I use Celestial Atlas?', `In any modern browser at <a href="${APP}">www.celestialatlas.app/m</a>. The Android app is coming to Google Play.`)}
+${qa("What if I don't know my time of birth?", `Choose "Birth time unknown". The app then leaves out your rising sign, houses and anything else that depends on the exact time.`)}
+${qa('How do I change my birth details?', `Open the app and go to Account › Settings › Birth details, make your changes, and choose Save changes.`)}
+${qa('How do I change the language or appearance?', `Go to Account › Settings. Celestial Atlas is available in English, Spanish, French and German.`)}
+${qa('How do I turn daily notifications on or off?', `Go to Account › Settings › Notifications and choose the time you want your daily insight. On iPhone, first add Celestial Atlas to your Home Screen (Share, then Add to Home Screen) and open it from there. If notifications are blocked, allow them for Celestial Atlas in your phone or browser settings.`)}
+${qa('Is astrology a prediction?', `No. Astrology, numerology and tarot are presented as symbolic traditions for reflection and entertainment. They are not scientific prediction and are not medical, legal, financial or other professional advice.`)}
+
+<h2 id="account">Your account</h2>
+${qa('How do I sign in on another device?', `Open the app on the other device, go to Account and sign in with the same email address and password, or with the same Google account. Your chart, saved charts, journal and Atlas+ follow your account.`)}
+${qa('I forgot my password.', `On the sign-in screen, choose Forgot password? and enter your email address. If an account exists for it, we send a link to set a new password. If you signed up with Google, sign in with Google instead.`)}
+${qa("I didn't receive an email from Celestial Atlas.", `Emails come from no-reply@celestialatlas.app. Check your spam or junk folder, and make sure you entered the right address. If it still hasn't arrived after a few minutes, try again or contact us.`)}
+${qa('How do I delete my account?', `Sign in, go to Account › Settings and choose Delete account. If your Atlas+ subscription is set to renew, cancel it first (see below). Deleting your account permanently deletes your account, birth details, saved charts and journal. Uninstalling the app does not delete your account. Full details are in our <a href="/privacy">privacy policy</a>.`)}
+${qa('How do I erase everything from this device?', `Go to Account › Settings and choose Reset app &amp; start over. This deletes your profile and journal from this device only; it does not delete your account.`)}
+
+<h2 id="billing">Billing and Atlas+</h2>
+${qa('What does Atlas+ include?', `Your full chart from Mercury to Pluto, monthly forecasts with key dates for every sign, and up to 8 saved charts for family and friends.`)}
+${qa('How much does it cost?', `Atlas+ costs US$6.99 a year, with a 3-day free trial. It renews automatically each year until you cancel.`)}
+${qa('Will I be charged for the free trial?', `No. If you cancel before the 3-day trial ends, you are not charged.`)}
+${qa('How do I cancel?', `Cancel through the same place you subscribed:</p>
+<ul>
+<li><strong>On the website (Stripe):</strong> sign in, go to Account › Settings › Membership and choose Manage. This opens Stripe's secure billing page, where you can cancel.</li>
+<li><strong>On Android (Google Play):</strong> open Google Play, tap your profile picture, then Payments &amp; subscriptions › Subscriptions, choose Celestial Atlas and tap Cancel subscription.</li>
+</ul>
+<p>When you cancel, Atlas+ stays active until the end of the period you have paid for.`)}
+${qa('How do I update my payment method or see my invoices?', `For a website subscription, go to Account › Settings › Membership and choose Manage. This opens Stripe's secure billing page, where you can change your card and download invoices. For Google Play, manage your payment method in Google Play › Payments &amp; subscriptions.`)}
+${qa("I subscribed but don't see Atlas+.", `Make sure you are signed in to the same Celestial Atlas account you used to subscribe. On Android, open the Atlas+ screen and choose Restore purchases. If a Google Play payment is pending, Atlas+ starts as soon as Google Play confirms it. If it still doesn't appear, contact us.`)}
+${qa('Can I get a refund?', `For a Google Play purchase, request a refund through Google Play; Google's refund policy applies. For a website purchase, <a href="#contact">contact us</a> with the email address on your account.`)}
+${qa('Do you see my card details?', `No. Payments are handled by Stripe on the website and by Google Play on Android. We receive only your subscription status, renewal date and the identifiers needed to keep it in sync.`)}
+
+<h2 id="privacy">Privacy and data</h2>
+${qa('What do you do with my birth details?', `They are used only to calculate and show your chart and readings. Charts, numbers and tarot draws are calculated on your device. If you sign in, your birth details are stored with your account so they appear on your other devices. They are never sold, shared or used for advertising.`)}
+${qa('Where can I read the full policy?', `In our <a href="/privacy">privacy policy</a> and <a href="/terms">terms of use</a>.`)}
+
+<h2 id="contact">Contact</h2>
+<p>Email <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a>. For questions about your account or a purchase, write from the email address on your Celestial Atlas account so we can find it. Never send us your password or card details.</p>
+<p>${OPERATOR}<br />${ADDRESS}</p>`,
   );
 }
 
@@ -209,20 +398,41 @@ ${sections}`,
   );
 }
 
+const FONTS: Record<string, string> = {
+  'cormorant-garamond-600.woff2': '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2',
+  'cormorant-garamond-500-italic.woff2': '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2',
+  'work-sans-400.woff2': '@fontsource/work-sans/files/work-sans-latin-400-normal.woff2',
+  'work-sans-500.woff2': '@fontsource/work-sans/files/work-sans-latin-500-normal.woff2',
+  'work-sans-600.woff2': '@fontsource/work-sans/files/work-sans-latin-600-normal.woff2',
+};
+
+/** Images (celestial-atlas/site) and the fonts the public pages use, into dist/site. */
+function copySiteAssets(root: string, outDir: string): void {
+  const site = path.join(outDir, 'site');
+  fs.mkdirSync(path.join(site, 'fonts'), { recursive: true });
+  fs.cpSync(path.join(root, 'site'), site, { recursive: true });
+  for (const [name, from] of Object.entries(FONTS))
+    fs.copyFileSync(path.join(root, 'node_modules', from), path.join(site, 'fonts', name));
+}
+
 export function prerender(): Plugin {
+  let root = '';
   let outDir = '';
   let enabled = true;
   return {
     name: 'celestial-public-pages',
     apply: 'build',
     configResolved(config) {
+      root = config.root;
       outDir = path.resolve(config.root, config.build.outDir);
       enabled = config.mode !== 'android';
     },
     // Written after the bundle: Vite drops HTML files emitted as assets.
     closeBundle() {
       if (!enabled) return;
+      copySiteAssets(root, outDir);
       fs.writeFileSync(path.join(outDir, 'home.html'), homeHtml());
+      fs.writeFileSync(path.join(outDir, 'support.html'), supportHtml());
       fs.writeFileSync(path.join(outDir, 'privacy.html'), privacyHtml());
       fs.writeFileSync(path.join(outDir, 'terms.html'), legalHtml('terms'));
     },

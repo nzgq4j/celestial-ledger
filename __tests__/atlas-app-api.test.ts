@@ -199,7 +199,7 @@ describe("POST /api/app/checkout", () => {
     )[0];
     expect(params).toMatchObject({
       customer: "cus_1",
-      success_url: `${SITE}/profile?checkout=complete`,
+      success_url: `${SITE}/m/profile?checkout=complete`,
     });
   });
   it("refuses to sell any other active price", async () => {

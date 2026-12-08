@@ -26,7 +26,7 @@ const TABS: { id: TabId; icon: string; label: 'home' | 'stars' | 'numbers' | 'ta
   { id: 'stars', icon: sparklesOutline, label: 'stars' },
   { id: 'numbers', icon: calculatorOutline, label: 'numbers' },
   { id: 'tarot', icon: albumsOutline, label: 'tarot' },
-  // The Account tab holds the journal and settings (/journal and /profile).
+  // The Account tab holds the journal and settings (/m/journal and /m/profile).
   { id: 'profile', icon: personCircleOutline, label: 'account' },
 ];
 /** Screens reached from the tab bar; everything else gets a back button. */

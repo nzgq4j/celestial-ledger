@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homeHtml, legalHtml, privacyHtml } from '../prerender';
+import { homeHtml, legalHtml, privacyHtml, supportHtml } from '../prerender';
 import { en } from '../src/i18n/strings';
 
 describe('static public pages', () => {
@@ -11,7 +11,9 @@ describe('static public pages', () => {
     expect(html).toContain('operated by Crucible Insight LLC');
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
-    expect(html).toContain('href="/today"');
+    expect(html).toContain('href="/m/today"');
+    expect(html).toContain('href="/support"');
+    expect(html).not.toContain('href="/today"');
     expect(html).not.toMatch(/type="module"|\/assets\//);
   });
   it('writes the full privacy policy as a standalone page', () => {
@@ -21,6 +23,15 @@ describe('static public pages', () => {
     expect(html).toContain('Limited Use');
     expect(html).toContain('Crucible Insight LLC');
     expect(html).not.toMatch(/<script/i);
+  });
+  it('writes a support page with questions, billing and contact', () => {
+    const html = supportHtml();
+    for (const id of ['getting-started', 'account', 'billing', 'privacy', 'contact'])
+      expect(html).toContain(`id="${id}"`);
+    expect(html).toContain('How do I cancel?');
+    expect(html).toContain('mailto:admin@crucibleinsight.com');
+    expect(html).toContain('href="/m/today"');
+    expect(html).not.toMatch(/<script|type="module"|\/assets\//);
   });
   it('writes the terms from the app strings', () => {
     const html = legalHtml('terms');

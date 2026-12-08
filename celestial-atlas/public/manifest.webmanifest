@@ -3,7 +3,7 @@
   "short_name": "Celestial Atlas",
   "description": "Your birth chart, your numbers and the tarot, read together in plain language.",
   "id": "/",
-  "start_url": "/today",
+  "start_url": "/m/today",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

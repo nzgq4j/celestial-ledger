@@ -28,7 +28,7 @@ const schema = z
       .string()
       .regex(/^\/[A-Za-z0-9/_-]*$/)
       .max(100)
-      .default("/today"),
+      .default("/m/today"),
   })
   .strict();
 
