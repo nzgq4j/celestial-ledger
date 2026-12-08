@@ -1,5 +1,6 @@
 // French reader-facing content. Keys match the English pack; only values are translated.
 import type { Content } from '../../engine/content';
+import { SYNTHESIS_FR } from '../synthesis/fr';
 
 export const FR: Content = {
   "locale": "fr-FR",
@@ -1070,8 +1071,8 @@ export const FR: Content = {
         ]
       }
     },
-    "narrative": "En position « {position} », {card}{reversed} suggère ceci : {meaning}",
-    "reversedSuffix": " à l'envers"
+    "reversedSuffix": " à l'envers",
+    "synthesis": SYNTHESIS_FR
   },
   "notification": {
     "title": "Jour personnel {day} · Lune en {moon}"

@@ -5,7 +5,8 @@ import {
 } from './atlas';
 import type { Content } from './content';
 import TAROT_CARDS, { type TarotCard } from './tarotData';
-import { DECKS, SPREADS, type Deck, type NarrativeText, type Spread } from './tarotDecks';
+import { DECKS, SPREADS, type Deck, type Spread } from './tarotDecks';
+import type { SynthesisText } from './tarotSynthesis';
 
 const body = <T extends BodyPlacement | PlanetPlacement>(b: T, c: Content): T =>
   ({ ...b, ...c.bodies[b.key], sign: signIn(b.signIdx, c) });
@@ -51,5 +52,4 @@ export function cardsIn(c: Content): TarotCard[] {
 
 export const decksIn = (c: Content): Deck[] => DECKS.map(d => ({ ...d, ...c.tarot.decks[d.id] }));
 export const spreadsIn = (c: Content): Spread[] => SPREADS.map(sp => ({ ...sp, ...c.tarot.spreads[sp.id] }));
-export const narrativeIn = (c: Content): NarrativeText =>
-  ({ narrative: c.tarot.narrative, reversedSuffix: c.tarot.reversedSuffix, lowercaseInline: c.lowercaseInline });
+export const synthesisIn = (c: Content): SynthesisText => c.tarot.synthesis;

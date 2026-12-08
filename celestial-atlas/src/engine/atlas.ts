@@ -15,6 +15,7 @@ import {
 import { fillTemplate as fill, type Content } from './content';
 import TAROT_CARDS from './tarotData';
 import { DECKS, SPREADS } from './tarotDecks';
+import { EN_SYNTHESIS } from './tarotSynthesis';
 import { resolveBirthTime, type Disambiguation } from './time';
 
 const VS = '︎';
@@ -798,8 +799,8 @@ export const EN: Content = {
     cards: Object.fromEntries(TAROT_CARDS.map(card => [card.id, { name: card.name, upright: card.upright, reversed: card.reversed }])),
     decks: Object.fromEntries(DECKS.map(d => [d.id, { name: d.name, tagline: d.tagline }])),
     spreads: Object.fromEntries(SPREADS.map(sp => [sp.id, { name: sp.name, time: sp.time, blurb: sp.blurb, positions: sp.positions }])),
-    narrative: 'In the position of {position}, {card}{reversed} points to {meaning}',
     reversedSuffix: ' reversed',
+    synthesis: EN_SYNTHESIS,
   },
   notification: { title: 'Personal Day {day} · Moon in {moon}' },
 };

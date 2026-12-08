@@ -88,12 +88,16 @@ Design mode)
     - Appearance (Match device / Light / Dark; Dark is the default);
     - membership, privacy, terms and reset.
 - **Stars › Horoscope:** one Sign selector, replacing 12 buttons.
-- **Tarot decks with art:** Traditional (Major Arcana I–XX as WebP), and
-  Provençal, Neon Circuit, Whimsical Cats and Silver Age (all 78 cards
-  each). Every deck has a card back, shown on the deck picker.
+- **Tarot decks with art:** Traditional, Provençal, Neon Circuit, Whimsical
+  Cats and Silver Age, all 78 cards each. Every deck has a card back, shown
+  on the deck picker. The 20 painted Traditional WebPs were replaced by the
+  generated set (owner's choice), and Today's card uses the Traditional art.
   - All generated art is vector SVG made in-house by scripts in
     `celestial-atlas/scripts/` (no third-party art or plugins); output is
     deterministic. Run each from `celestial-atlas/`:
+    - `node scripts/traditional-deck/build.ts`: Traditional faces in
+      `src/assets/cards/traditional/`. Classic woodcut style: cream card,
+      numeral box, title banner, bold outlines, flat vintage colours.
     - `node scripts/provencal-deck/build.ts`: Provençal faces in
       `src/assets/cards/provencal/` and `provencal-back.svg`. Indienne-print
       border, lavender, ochre, olive and terracotta, flat santon-style
@@ -120,13 +124,20 @@ Design mode)
     bounding-box region hides perfectly horizontal lines.
   - `deckArt(deckId, card)` and `deckBack(deckId)` in
     `src/ui/components.tsx` find art by file name: a new generated deck
-    needs only its folder and back file. `src/ui/deckArt.test.ts` checks all
+    needs only its folder and back file. There is no separate WebP path any
+    more. `src/ui/deckArt.test.ts` checks all
     78 faces for each generated deck and a back for every deck.
-- **Reading text in paragraphs:** each spread has `paragraphs` (card counts
-  per paragraph) in `src/engine/tarotDecks.ts`. `narrativeParagraphs()`
-  puts each card on its own line and groups cards into paragraphs; the
-  "Reading it together" card renders one `<p>` per paragraph, and the saved
-  journal text uses blank lines between paragraphs.
+- **Reading it together:** one holistic reading of the whole spread, from
+  `synthesizeReading()` in `src/engine/tarotSynthesis.ts` (deterministic
+  templates, no generated text). Paragraphs: the shape of the spread (Major
+  Arcana share, leading or missing suits, court cards, repeated numbers),
+  a story across the positions per spread, then elemental links between key
+  positions (Major Arcana by their astrological attributions), the overall
+  tone from the share of reversals, the card to follow first, and a closing
+  line that it is a reflection, not a forecast. Wording lives in
+  `EN_SYNTHESIS` and `src/i18n/synthesis/{es,fr,de}.ts`; the per-card
+  meanings stay in "What it means". The saved journal entry uses the same
+  text.
 - **Languages:** English, Spanish, French and German.
 
 **Sign-in**
