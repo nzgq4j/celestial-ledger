@@ -20,4 +20,12 @@ describe('Provençal deck art', () => {
       expect(svg.length, card.id).toBeLessThan(40_000);
     }
   });
+
+  it('has a card back that looks the same either way up', () => {
+    const svg = readFileSync(`${dir}../provencal-back.svg`, 'utf8');
+    expect(svg).toMatch(/viewBox="0 0 300 480"/);
+    expect(svg).not.toMatch(/NaN|undefined/);
+    expect(svg).toContain('rotate(180 150 240)');
+    expect(svg.length).toBeLessThan(40_000);
+  });
 });

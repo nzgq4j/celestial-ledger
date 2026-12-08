@@ -102,6 +102,11 @@ Design mode)
   - `deckArt(deckId, card)` in `src/ui/components.tsx` picks the art;
     `src/ui/provencalDeck.test.ts` checks all 78 files, the 300x480
     viewBox and a 40 KB per-card ceiling.
+  - The card back (`src/assets/cards/provencal-back.svg`, from
+    `scripts/provencal-deck/back.ts`) is a top half plus its 180° turn, so
+    it looks the same either way up. The deck picker shows it via
+    `deckBack(deckId)`, which finds any `{deckId}-back.svg`; decks without
+    one keep the symbol.
 - **Languages:** English, Spanish, French and German.
 
 **Sign-in**
