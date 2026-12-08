@@ -277,7 +277,7 @@ const MAJORS: (() => string)[] = [
   // XV The Devil: a horned, bat-winged figure on a block, two chained figures below.
   () =>
     `<rect x="18" y="18" width="264" height="396" fill="${C.ink}"/><rect x="18" y="18" width="264" height="396" fill="${hatch(6, 30)}" opacity="0.25"/>` +
-    `<g stroke="${C.white}">${starShape(150, 52, 22, 9, 5, 'none', 2, Math.PI / 2).replace(/stroke="[^"]*"/, '')}</g>` +
+    `<g stroke="${C.white}">${starShape(150, 70, 18, 7, 5, 'none', 2, Math.PI / 2).replace(/stroke="[^"]*"/, '')}</g>` +
     person({ x: 150, y: 270, h: 220, pose: 'sit', robe: C.redDeep, wings: C.grey, skin: C.brownPale, hair: C.ink, beard: C.ink, head: 'horns', headColor: C.greyPale, right: [200, 104], left: [96, 196] }) +
     `<path d="M200 104 v-12 M204 106 v-12" ${ink(3)}/>` +
     `<path d="M96 196 L80 240" ${ink(5)}/><path d="M96 196 L80 240" stroke="${C.brownPale}" stroke-width="3"/><path d="M80 240 q-12 16 4 22 q14 -8 -4 -22 Z" fill="${C.orange}" ${ink(1.4)}/>` +

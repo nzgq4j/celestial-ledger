@@ -98,6 +98,8 @@ Design mode)
     - `node scripts/traditional-deck/build.ts`: Traditional faces in
       `src/assets/cards/traditional/`. Classic woodcut style: cream card,
       numeral box, title banner, bold outlines, flat vintage colours.
+      It reuses the horse, dog, lion, sphinx and crayfish from
+      `scripts/comic-deck/lib.ts`, so changing those changes both decks.
     - `node scripts/provencal-deck/build.ts`: Provençal faces in
       `src/assets/cards/provencal/` and `provencal-back.svg`. Indienne-print
       border, lavender, ochre, olive and terracotta, flat santon-style

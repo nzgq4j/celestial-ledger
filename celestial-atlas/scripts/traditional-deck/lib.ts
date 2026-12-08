@@ -81,7 +81,7 @@ export interface CardSpec {
 export function card(spec: CardSpec): string {
   def('pic', `<clipPath id="pic"><rect x="${PX}" y="${PY}" width="${PW}" height="${PH}"/></clipPath>`);
   const title = spec.title.toUpperCase();
-  const fs = title.length > 16 ? 20 : 23;
+  const fs = 22;
   const est = title.length * fs * 0.62;
   const fit = est > 244 ? ` textLength="244" lengthAdjust="spacingAndGlyphs"` : '';
   const label = spec.label
@@ -95,7 +95,7 @@ export function card(spec: CardSpec): string {
 <rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="2" fill="none" stroke="${C.ink}" stroke-width="2.8"/>
 ${label}
 <rect x="${PX}" y="422" width="${PW}" height="42" rx="3" fill="${C.white}" ${ink(2.6)}/>
-<text x="150" y="${fs > 21 ? 452 : 450}" text-anchor="middle" ${CONDENSED} font-size="${fs}" font-weight="700" letter-spacing="0.5" fill="${C.ink}"${fit}>${title}</text>`);
+<text x="150" y="451" text-anchor="middle" ${CONDENSED} font-size="${fs}" font-weight="700" letter-spacing="0.5" fill="${C.ink}"${fit}>${title}</text>`);
 }
 
 /* ---------- Sky, land and water ---------- */
