@@ -7,7 +7,7 @@ import { fill, useContent, useStrings } from '../i18n';
 import { tap } from '../platform/native';
 import { useApp } from '../state/store';
 import { readable } from '../ui/color';
-import { CardFace, cardArt } from '../ui/components';
+import { CardFace, deckArt } from '../ui/components';
 import { SPREADS, buildNarrative, drawSpread, type DrawnCard } from '../engine/tarotDecks';
 import css from './screens.module.css';
 import t from './tarot.module.css';
@@ -130,7 +130,7 @@ export function Tarot() {
               <div key={d.position} className={t.slot}>
                 <div className={t.position}>{d.position}</div>
                 <CardFace card={d.card} accent={deck.accent} accentText={readable(deck.accent, deck.panel)} panel={deck.panel} reversed={d.reversed} width={136}
-                  art={deck.id === 'traditional' ? cardArt(d.card) : null} />
+                  art={deckArt(deck.id, d.card)} />
                 <div className={t.cardName}>{d.card.name}</div>
                 <div className={t.orientation}>{d.reversed ? strings.common.reversed : strings.common.upright}</div>
               </div>

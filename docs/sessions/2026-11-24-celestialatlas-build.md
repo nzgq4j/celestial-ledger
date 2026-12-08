@@ -88,6 +88,20 @@ Design mode)
     - Appearance (Match device / Light / Dark; Dark is the default);
     - membership, privacy, terms and reset.
 - **Stars › Horoscope:** one Sign selector, replacing 12 buttons.
+- **Tarot decks with art:** Traditional (Major Arcana I–XX as WebP) and
+  Provençal (all 78 cards). The other decks draw symbolic faces.
+  - Provençal art is vector SVG made in-house by
+    `celestial-atlas/scripts/provencal-deck/` (no third-party art or
+    plugins). Run `node scripts/provencal-deck/build.ts` from
+    `celestial-atlas/` to regenerate `src/assets/cards/provencal/`; output
+    is deterministic.
+  - Style: indienne-print border, lavender, ochre, olive and terracotta,
+    flat santon-style figures. Suits are olive staves (wands), faience
+    goblets (cups), brass-hilted swords and sunflower medallions
+    (pentacles), each with its own landscape.
+  - `deckArt(deckId, card)` in `src/ui/components.tsx` picks the art;
+    `src/ui/provencalDeck.test.ts` checks all 78 files, the 300x480
+    viewBox and a 40 KB per-card ceiling.
 - **Languages:** English, Spanish, French and German.
 
 **Sign-in**
