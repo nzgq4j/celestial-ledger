@@ -88,10 +88,9 @@ Design mode)
     - Appearance (Match device / Light / Dark; Dark is the default);
     - membership, privacy, terms and reset.
 - **Stars › Horoscope:** one Sign selector, replacing 12 buttons.
-- **Tarot decks with art:** Traditional (Major Arcana I–XX as WebP),
-  Provençal and Neon Circuit (all 78 cards each). Whimsical Cats and Silver
-  Age draw symbolic faces. Every deck has a card back, shown on the deck
-  picker.
+- **Tarot decks with art:** Traditional (Major Arcana I–XX as WebP), and
+  Provençal, Neon Circuit, Whimsical Cats and Silver Age (all 78 cards
+  each). Every deck has a card back, shown on the deck picker.
   - All generated art is vector SVG made in-house by scripts in
     `celestial-atlas/scripts/` (no third-party art or plugins); output is
     deterministic. Run each from `celestial-atlas/`:
@@ -104,6 +103,14 @@ Design mode)
       glow filter; figures wear light visors instead of faces. Suits: amber
       fibre-optic rods (wands), cyan chalices (cups), magenta light-blades
       (swords), green microchip coins (pentacles).
+    - `node scripts/cat-deck/build.ts`: Whimsical Cats faces in
+      `src/assets/cards/cat/`. Cats in every role; suits are cat-toy
+      wands, teacups, swords with a ball-of-yarn pommel, and paw-print coins.
+    - `node scripts/comic-deck/build.ts`: Silver Age faces (deck id `comic`)
+      in `src/assets/cards/comic/`. Original costumed heroes in flat
+      four-colour style with halftone dots and burst panels; no existing
+      characters. One colour world per suit: desert sunset (wands), harbour
+      (cups), rainy night city (swords), daytime city (pentacles).
     - `node scripts/card-backs/build.ts`: backs for `cat`, `traditional`,
       `comic` and `techno` in `src/assets/cards/{deckId}-back.svg`.
     - `scripts/deck-kit/core.ts` is the shared drawing core for the neon
@@ -115,6 +122,11 @@ Design mode)
     `src/ui/components.tsx` find art by file name: a new generated deck
     needs only its folder and back file. `src/ui/deckArt.test.ts` checks all
     78 faces for each generated deck and a back for every deck.
+- **Reading text in paragraphs:** each spread has `paragraphs` (card counts
+  per paragraph) in `src/engine/tarotDecks.ts`. `narrativeParagraphs()`
+  puts each card on its own line and groups cards into paragraphs; the
+  "Reading it together" card renders one `<p>` per paragraph, and the saved
+  journal text uses blank lines between paragraphs.
 - **Languages:** English, Spanish, French and German.
 
 **Sign-in**

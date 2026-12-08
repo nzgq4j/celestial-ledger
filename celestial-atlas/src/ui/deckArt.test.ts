@@ -7,7 +7,7 @@ import { DECKS } from '../engine/tarotDecks';
 const cards = fileURLToPath(new URL('../assets/cards/', import.meta.url));
 
 /** Decks drawn in full by the generators in scripts/. */
-const GENERATED = ['provencal', 'techno'];
+const GENERATED = ['provencal', 'techno', 'cat', 'comic'];
 
 describe.each(GENERATED)('%s deck art', (deck) => {
   const dir = `${cards}${deck}/`;

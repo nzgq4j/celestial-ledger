@@ -22,7 +22,6 @@ import {
   n,
   pillar,
   rain,
-  rooftops,
   rng,
   saddle,
   sea,
@@ -150,7 +149,7 @@ const MAJORS: (() => string)[] = [
     sky('night') +
     stars(22, 30, 40, 220) +
     `<rect x="70" y="90" width="160" height="300" fill="${C.purple}" ${ink()}/><rect x="70" y="90" width="160" height="300" fill="${halftone(C.purplePale, 9, 2.2)}" opacity="0.6"/>` +
-    pillar(52, 440, 330, 38, C.black, 'B', C.white) +
+    pillar(52, 440, 330, 38, C.black, 'B', C.cream) +
     pillar(248, 440, 330, 38, C.cream, 'J', C.black) +
     ground(430, C.navy, C.sky) +
     hero({ x: 150, y: 440, h: 280, pose: 'sit', suit: C.blue, accent: C.white, dress: 'gown', dressColor: C.sky, head: 'veil', headColor: C.white, skin: SKIN[0], hair: HAIR[0], mark: 'moon', markColor: C.white, left: [124, 318], right: [176, 318], smile: false }) +
@@ -217,18 +216,18 @@ const MAJORS: (() => string)[] = [
 
   // VII The Chariot: a hero under a starry canopy drawn by a dark and a light sphinx.
   () =>
-    sky('day', 320) +
-    city(320, 12, 70) +
-    ground(320, C.grey, C.black) +
-    `<path d="M62 120 H238 L226 150 H74 Z" fill="${C.navy}" ${ink()}/>` +
-    stars(7, 8, 126, 146, C.yellow).replace(/<g>|<\/g>/g, '') +
-    `<path d="M76 150 V300 M224 150 V300" ${ink(5)}/>` +
-    hero({ x: 150, y: 390, h: 250, suit: C.sky, accent: C.yellow, head: 'helmet', headColor: C.steel, mark: 'star', markColor: C.yellow, skin: SKIN[3], hair: HAIR[0], left: [104, 264], right: [196, 200], mask: true, smile: false }) +
-    emblem('wands', 200, 168, 0.95, 10) +
-    `<rect x="60" y="270" width="180" height="96" fill="${C.red}" ${ink()}/><rect x="60" y="270" width="180" height="96" fill="${halftone(C.redDeep, 6, 1.5)}" opacity="0.6"/>${star5(150, 316, 22, C.yellow, 2)}` +
-    `<circle cx="60" cy="368" r="22" fill="${C.steel}" ${ink()}/><circle cx="240" cy="368" r="22" fill="${C.steel}" ${ink()}/>` +
-    sphinx(84, 456, 1.5, C.black, C.grey, -1) +
-    sphinx(216, 456, 1.5, C.white, C.sky, 1),
+    sky('day', 300) +
+    city(300, 12, 70) +
+    ground(300, C.grey, C.black) +
+    `<path d="M62 80 H238 L226 110 H74 Z" fill="${C.navy}" ${ink()}/>` +
+    stars(7, 8, 86, 106, C.yellow) +
+    `<path d="M76 110 V250 M224 110 V250" ${ink(5)}/>` +
+    hero({ x: 150, y: 340, h: 240, suit: C.sky, accent: C.yellow, head: 'helmet', headColor: C.steel, mark: 'star', markColor: C.yellow, skin: SKIN[3], hair: HAIR[0], left: [104, 222], right: [196, 166], mask: true, smile: false }) +
+    emblem('wands', 200, 134, 0.95, 10) +
+    `<rect x="60" y="228" width="180" height="86" fill="${C.red}" ${ink()}/><rect x="60" y="228" width="180" height="86" fill="${halftone(C.redDeep, 6, 1.5)}" opacity="0.6"/>${star5(150, 270, 22, C.yellow, 2)}` +
+    `<circle cx="64" cy="318" r="24" fill="${C.steel}" ${ink()}/><circle cx="64" cy="318" r="8" fill="${C.grey}" ${ink(1.6)}/><circle cx="236" cy="318" r="24" fill="${C.steel}" ${ink()}/><circle cx="236" cy="318" r="8" fill="${C.grey}" ${ink(1.6)}/>` +
+    sphinx(86, 452, 1.7, '#4a4560', C.grey, -1) +
+    sphinx(214, 452, 1.7, C.white, C.sky, 1),
 
   // VIII Strength: a calm hand on the lion's mane, the infinity sign overhead.
   () =>
@@ -237,7 +236,7 @@ const MAJORS: (() => string)[] = [
     ground(340, C.greenPale, C.green) +
     infinity(102, 116, 1) +
     hero({ x: 102, y: 450, h: 270, suit: C.white, accent: C.yellow, dress: 'gown', dressColor: C.white, head: 'laurel', headColor: C.green, skin: SKIN[0], hair: HAIR[2], long: true, mark: 'heart', markColor: C.red, left: [70, 300], right: [150, 372] }) +
-    lion(210, 452, 1.65, -1),
+    lion(204, 452, 1.45, -1),
 
   // IX The Hermit: lantern raised on a snowy peak, staff in hand.
   () =>
@@ -459,6 +458,7 @@ const MAJORS: (() => string)[] = [
       leaves +
       `<path d="M140 92 q10 10 20 0 M140 388 q10 -10 20 0" fill="none" stroke="${C.black}" stroke-width="9"/><path d="M140 92 q10 10 20 0 M140 388 q10 -10 20 0" fill="none" stroke="${C.red}" stroke-width="5"/>` +
       hero({ x: 150, y: 352, h: 220, pose: 'fly', suit: C.purple, accent: C.yellow, skin: SKIN[2], hair: HAIR[0], long: true, mark: 'star', markColor: C.yellow, left: [104, 230], right: [196, 182], stride: 10 }) +
+      `<path d="M126 174 L170 236 Q190 262 176 300" fill="none" stroke="${C.black}" stroke-width="13" stroke-linecap="round"/><path d="M126 174 L170 236 Q190 262 176 300" fill="none" stroke="${C.pink}" stroke-width="8" stroke-linecap="round"/>` +
       emblem('wands', 104, 218, 0.62, -10) +
       emblem('wands', 196, 170, 0.62, 10) +
       corners(0.72)
