@@ -97,7 +97,7 @@ export function pipLayout(count: number): [number, number][] {
 /** Pip scale so tall emblems fit their row spacing. */
 export function pipScale(suit: Suit, count: number): number {
   const spacing = count >= 8 ? 74 : 92;
-  return Math.min(suit === 'pentacles' || suit === 'cups' ? 1.3 : 1.1, (spacing - 10) / EMBLEM_H[suit]);
+  return Math.min(1.3, (spacing - 10) / EMBLEM_H[suit]);
 }
 
 /** Small badge marking the suit on court cards. */

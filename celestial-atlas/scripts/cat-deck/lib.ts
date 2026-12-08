@@ -663,8 +663,8 @@ export function crayfish(x: number, y: number, s: number): string {
 /** A cosy armchair throne behind a seated cat of standing height h. */
 export function throne(x: number, groundY: number, h: number, fill: string, trim: string = C.butter): string {
   const w = h * 0.3;
-  const top = groundY - h * 0.98;
-  return `<g>${inked(`M${n(x - w)} ${n(groundY)} V${n(top + w * 0.6)} Q${n(x - w)} ${n(top)} ${n(x)} ${n(top - w * 0.15)} Q${n(x + w)} ${n(top)} ${n(x + w)} ${n(top + w * 0.6)} V${n(groundY)} Z`, fill)}${heart(x, top + w * 0.35, w * 0.022 * 10 * 0.5, trim)}${inked(rrect(x - w - 10, groundY - h * 0.36, 16, h * 0.36, 7), fill)}${inked(rrect(x + w - 6, groundY - h * 0.36, 16, h * 0.36, 7), fill)}${circle(x - w - 2, groundY - h * 0.36, 6, trim)}${circle(x + w + 2, groundY - h * 0.36, 6, trim)}</g>`;
+  const top = groundY - h * 1.05;
+  return `<g>${inked(`M${n(x - w)} ${n(groundY)} V${n(top + w * 0.6)} Q${n(x - w)} ${n(top)} ${n(x)} ${n(top - w * 0.15)} Q${n(x + w)} ${n(top)} ${n(x + w)} ${n(top + w * 0.6)} V${n(groundY)} Z`, fill)}${heart(x, top + w * 0.16, 1.1, trim)}${inked(rrect(x - w - 10, groundY - h * 0.36, 16, h * 0.36, 7), fill)}${inked(rrect(x + w - 6, groundY - h * 0.36, 16, h * 0.36, 7), fill)}${circle(x - w - 2, groundY - h * 0.36, 6, trim)}${circle(x + w + 2, groundY - h * 0.36, 6, trim)}</g>`;
 }
 
 export { n, poly, rng, def, linear, radial };

@@ -159,11 +159,11 @@ function court(suit: Suit, rank: 'page' | 'knight' | 'queen' | 'king'): string {
     body += cat({ x: 146, y: ground, h: 250, coat: look.coat, trim: look.robe, stride: 6, hat: 'beret', hatColor: look.trim, left: [104, 326], right: [196, 232], tail: -1 });
     body += emblem(suit, 202, suit === 'pentacles' ? 210 : 200, es);
   } else if (rank === 'knight') {
-    const hs = 1.45;
+    const hs = 1.75;
     const hx = 132;
     body += beast('horse', hx, ground, hs, C.cream, 1);
     const seatY = ground - 50 * hs;
-    body += cat({ x: hx - 4, y: seatY + 14, h: 150, coat: look.coat, robe: look.robe, trim: look.trim, pose: 'sit', hat: 'helmet', left: [hx + 30, seatY - 14], right: [hx + 52, seatY - 62], tail: -1 });
+    body += cat({ x: hx - 4, y: seatY + 14, h: 170, coat: look.coat, robe: look.robe, trim: look.trim, pose: 'sit', hat: 'helmet', left: [hx + 30, seatY - 14], right: [hx + 52, seatY - 62], tail: -1 });
     body += emblem(suit, hx + 56, seatY - 84, es * 0.9);
   } else if (rank === 'queen') {
     body += throne(150, ground, 250, look.trim === C.rose ? C.blush : C.rose, C.butter);
