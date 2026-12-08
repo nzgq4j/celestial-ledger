@@ -274,6 +274,10 @@ README's Environment section.
   (nzgq4j/celestial-ledger#38, removed in #39) from `docs/store/google-play/`:
   en-US (the app's default listing language), es-ES, fr-FR and de-DE text,
   icon, feature graphic and 8 phone screenshots.
+  On 2026-12-08 the repository text was updated for required sign-in (full
+  description in all four languages and the Data safety draft). The live
+  Play listing and Data safety form still say sign-in is optional; update
+  them when the release with the account gate (version code 3) ships.
 - **Service account:** `play-verifier@com-celestialatlas-app.iam.gserviceaccount.com`
   calls the Play Developer API and also authenticates the RTDN Pub/Sub push
   (`GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT` is set to it; no separate `rtdn-push`
