@@ -69,7 +69,7 @@ export function Tarot() {
           <div className={t.deckGrid}>
             {DECKS.map(deck => ({ ...deck, back: deckBack(deck.id) })).map(d => (
               <IonCard key={d.id} button className={t.deckCard} onClick={() => { setDeckId(d.id); setScreen('reading'); }}>
-                <div className={t.deckArt} style={{ background: d.panel }} aria-hidden="true">
+                <div className={t.deckArt} style={d.back ? undefined : { background: d.panel }} aria-hidden="true">
                   {d.back
                     ? <img src={d.back} alt="" className={t.deckBack} />
                     : <div className={t.deckSymbol} style={{ borderColor: d.accent }}><div style={{ borderColor: d.accent }} /></div>}
