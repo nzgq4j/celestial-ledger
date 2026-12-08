@@ -149,12 +149,6 @@ ${FOOTER_LINKS}
 `;
 }
 
-// Someone who already has a chart on this browser goes straight to the app.
-// The app stores it under Capacitor Preferences' web prefix.
-const RETURNING = `<script>
-try{if(localStorage.getItem('CapacitorStorage.atlas_profile'))location.replace('${APP}'+location.search+location.hash)}catch(e){}
-</script>
-`;
 
 const svg = (d: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -243,7 +237,7 @@ ${inside.map(([t, d], i) => mini(i + 1, t, d)).join('\n')}
 <p>Astrology, numerology and tarot are presented as symbolic traditions for reflection and entertainment. They are not scientific prediction and are not medical, legal, financial or other professional advice. Read our <a href="/privacy">privacy policy</a> and <a href="/terms">terms of use</a>, see <a href="/support">support</a> for common questions, or contact us at <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a>.</p>
 </section>
 </div>`,
-    RETURNING,
+    '',
     true,
   );
 }
