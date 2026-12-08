@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:android": "node scripts/check-android-config.mjs && tsc -b && vite build --mode android",
+    "android:sync": "node scripts/check-android-config.mjs && cap sync android",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",

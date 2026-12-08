@@ -24,8 +24,8 @@ npm install
 npm test            # Vitest: engine, golden fixtures, time zones, records, parity, contrast, notifications
 npm run typecheck   # tsc -b (strict)
 npm run lint        # oxlint
-npm run build       # tsc -b && vite build
-npx cap sync android
+npm run build       # tsc -b && vite build (the website; the Android app loads it live)
+npm run android:sync  # checks google-services.json, then cap sync android
 ```
 
 Browser smoke and accessibility test (Playwright with axe, every screen):
@@ -53,7 +53,7 @@ node scripts/generate-android-assets.mjs
 Requirements: Node 22+, Android Studio (or the Android SDK command-line tools) with SDK Platform 37, JDK 21, and a device with USB debugging enabled.
 
 ```bash
-npm ci && npm run build && npx cap sync android
+npm ci && npm run android:sync
 ```
 
 ```bash
