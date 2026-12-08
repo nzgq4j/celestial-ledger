@@ -88,25 +88,33 @@ Design mode)
     - Appearance (Match device / Light / Dark; Dark is the default);
     - membership, privacy, terms and reset.
 - **Stars › Horoscope:** one Sign selector, replacing 12 buttons.
-- **Tarot decks with art:** Traditional (Major Arcana I–XX as WebP) and
-  Provençal (all 78 cards). The other decks draw symbolic faces.
-  - Provençal art is vector SVG made in-house by
-    `celestial-atlas/scripts/provencal-deck/` (no third-party art or
-    plugins). Run `node scripts/provencal-deck/build.ts` from
-    `celestial-atlas/` to regenerate `src/assets/cards/provencal/`; output
-    is deterministic.
-  - Style: indienne-print border, lavender, ochre, olive and terracotta,
-    flat santon-style figures. Suits are olive staves (wands), faience
-    goblets (cups), brass-hilted swords and sunflower medallions
-    (pentacles), each with its own landscape.
-  - `deckArt(deckId, card)` in `src/ui/components.tsx` picks the art;
-    `src/ui/provencalDeck.test.ts` checks all 78 files, the 300x480
-    viewBox and a 40 KB per-card ceiling.
-  - The card back (`src/assets/cards/provencal-back.svg`, from
-    `scripts/provencal-deck/back.ts`) is a top half plus its 180° turn, so
-    it looks the same either way up. The deck picker shows it via
-    `deckBack(deckId)`, which finds any `{deckId}-back.svg`; decks without
-    one keep the symbol.
+- **Tarot decks with art:** Traditional (Major Arcana I–XX as WebP),
+  Provençal and Neon Circuit (all 78 cards each). Whimsical Cats and Silver
+  Age draw symbolic faces. Every deck has a card back, shown on the deck
+  picker.
+  - All generated art is vector SVG made in-house by scripts in
+    `celestial-atlas/scripts/` (no third-party art or plugins); output is
+    deterministic. Run each from `celestial-atlas/`:
+    - `node scripts/provencal-deck/build.ts`: Provençal faces in
+      `src/assets/cards/provencal/` and `provencal-back.svg`. Indienne-print
+      border, lavender, ochre, olive and terracotta, flat santon-style
+      figures.
+    - `node scripts/neon-deck/build.ts`: Neon Circuit faces (deck id
+      `techno`) in `src/assets/cards/techno/`. Line art on near-black with a
+      glow filter; figures wear light visors instead of faces. Suits: amber
+      fibre-optic rods (wands), cyan chalices (cups), magenta light-blades
+      (swords), green microchip coins (pentacles).
+    - `node scripts/card-backs/build.ts`: backs for `cat`, `traditional`,
+      `comic` and `techno` in `src/assets/cards/{deckId}-back.svg`.
+    - `scripts/deck-kit/core.ts` is the shared drawing core for the neon
+      deck and the backs.
+  - Every back is a top half plus its 180° turn, so it looks the same either
+    way up. Glow filters use a fixed user-space region, because a
+    bounding-box region hides perfectly horizontal lines.
+  - `deckArt(deckId, card)` and `deckBack(deckId)` in
+    `src/ui/components.tsx` find art by file name: a new generated deck
+    needs only its folder and back file. `src/ui/deckArt.test.ts` checks all
+    78 faces for each generated deck and a back for every deck.
 - **Languages:** English, Spanish, French and German.
 
 **Sign-in**
