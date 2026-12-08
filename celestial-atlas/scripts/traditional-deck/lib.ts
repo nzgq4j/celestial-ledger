@@ -187,7 +187,7 @@ export function sun(cx: number, cy: number, r: number, face = true, rays = 16): 
 
 /** A crescent moon. */
 export function crescent(cx: number, cy: number, r: number, fill: string = C.yellow, turn = 0): string {
-  return `<path d="M${n(cx)} ${n(cy - r)} A${n(r)} ${n(r)} 0 1 0 ${n(cx)} ${n(cy + r)} A${n(r * 0.78)} ${n(r * 0.78)} 0 1 1 ${n(cx)} ${n(cy - r)} Z" fill="${fill}" ${ink(1.8)}${turn ? ` transform="rotate(${turn} ${n(cx)} ${n(cy)})"` : ''}/>`;
+  return `<path d="M${n(cx)} ${n(cy - r)} A${n(r)} ${n(r)} 0 1 0 ${n(cx)} ${n(cy + r)} A${n(r * 1.3)} ${n(r * 1.3)} 0 0 1 ${n(cx)} ${n(cy - r)} Z" fill="${fill}" ${ink(1.8)}${turn ? ` transform="rotate(${turn} ${n(cx)} ${n(cy)})"` : ''}/>`;
 }
 
 /** A pointed star with `points` rays. */
