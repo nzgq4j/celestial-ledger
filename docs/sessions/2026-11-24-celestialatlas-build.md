@@ -314,12 +314,13 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   second, unused clone under `development\celestial-ledger`; Android Studio
   builds from `StudioProjects\celestial-ledger`.
 - **Release builds:**
-  1. Put `versionCode=N` and `versionName=X.Y` in
-     `android/gradle.properties`, locally only, with N above the last Play
-     upload. `versionName` defaults to 1.0 when not set.
+  1. The version is set in `android/app/build.gradle` (`versionCode`,
+     `versionName`) and is raised in a commit before each Play upload, so
+     the owner never sets it by hand.
   2. Run `npm run build:android`, then `npx cap sync android`.
   3. Use Build › Generate Signed App Bundle with the existing upload keystore.
-  - **Release 2 (prepared 2026-12-08):** `versionCode=2`, `versionName=1.1`.
+  - **Release 2 (prepared 2026-12-08):** `versionCode 2`, `versionName 1.1`,
+    set in `build.gradle`.
     It carries the five full 78-card decks, the holistic "Reading it
     together" and the neutral deck backs; release 1 has none of these. A
     test build in a cloud session compiled, but it was unsigned and had no
