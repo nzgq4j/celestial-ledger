@@ -15,6 +15,8 @@ describe('static public pages', () => {
     expect(html).toContain('href="/support"');
     expect(html).not.toContain('href="/today"');
     expect(html).not.toMatch(/type="module"|\/assets\//);
+    // The home page always shows; it never sends visitors into the app.
+    expect(html).not.toMatch(/<script/i);
   });
   it('writes the full privacy policy as a standalone page', () => {
     const html = privacyHtml();

@@ -47,8 +47,9 @@ redirects to www.
   (`src/state/router.ts`, `APP_PREFIX`) writes `/m/...` addresses and still
   reads addresses without the prefix. Old app addresses (`/today`, `/stars`,
   `/profile` and the rest) redirect permanently to `/m/...`, keeping query
-  strings. Unknown paths return 404. A browser with a saved chart that opens
-  `/` goes straight to `/m/today`.
+  strings. Unknown paths return 404. `/` always shows the home page, even
+  to visitors who already have a chart (owner's decision, 2026-12-08); the
+  installed home-screen app opens at `/m/today`.
 - Sign-in, email, Stripe and push return addresses all use `/m/...`.
   Supabase already allows `https://www.celestialatlas.app/**`, so no
   dashboard change was needed. The Android app is unaffected.
