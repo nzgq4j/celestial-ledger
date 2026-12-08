@@ -64,23 +64,18 @@ Email and password sign-in works inside the WebView with no extra steps.
 
 ## 3. Build
 
+From `celestial-atlas/`:
+
 ```bash
 npm ci
-npm run android:assets        # only when the logo changes
-npm run android:sync          # cap sync android (copies config + offline page)
-npm run android:open          # Android Studio
-npm run android:apk           # debug APK  → android/app/build/outputs/apk/debug/
-npm run android:bundle        # release AAB → android/app/build/outputs/bundle/release/app-release.aab
+npm run android:sync          # checks google-services.json, then cap sync android (config + offline page)
+npx cap open android          # Android Studio: Run, or Build › Generate Signed App Bundle
 ```
 
-Staging build (loads another origin; must be https):
-
-```bash
-CAPACITOR_SERVER_URL=https://staging.celestialatlas.app npm run android:sync
-```
-
-That origin must serve the same app layout, and you must also add its host
-to the App Links intent filter if you want deep links there.
+The app loads `https://www.celestialatlas.app/m/today` (`server.url` in
+`capacitor.config.ts`). `celestial-atlas/www/` holds only the offline page
+(`server.errorPath`) and a redirect. The Gradle build fails without
+`android/app/google-services.json`.
 
 Version numbers: `versionCode` and `versionName` are set in
 `android/app/build.gradle`. Raise both in a commit before every Play upload

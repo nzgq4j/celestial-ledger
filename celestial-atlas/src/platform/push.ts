@@ -11,8 +11,6 @@ import { supabase } from './supabase';
 const DEVICE_KEY = 'atlas_push_device';
 const VAPID_KEY: string | undefined =
   import.meta.env.VITE_WEB_PUSH_PUBLIC_KEY ?? import.meta.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY;
-/** Android builds set this only when google-services.json is present; without Firebase, registering would crash. */
-const ANDROID_PUSH = import.meta.env.VITE_ANDROID_PUSH === 'true';
 
 export type PushSupport = 'native' | 'web' | 'needs-home-screen' | 'unsupported';
 export type PushOutcome = 'push' | 'denied' | 'needs-permission' | 'unavailable';
@@ -23,7 +21,8 @@ const standalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 export function pushSupport(): PushSupport {
-  if (Capacitor.isNativePlatform()) return ANDROID_PUSH ? 'native' : 'unsupported';
+  // The Android app's Gradle build fails without google-services.json, so Firebase is always set up there.
+  if (Capacitor.isNativePlatform()) return 'native';
   if (typeof window === 'undefined') return 'unsupported';
   const capable = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!VAPID_KEY;
   if (capable) return 'web';
@@ -137,7 +136,7 @@ export async function disablePush(): Promise<void> {
 
 /** Opens the in-app page a tapped notification points to. */
 export function onPushTap(open: (path: string) => void): () => void {
-  if (!Capacitor.isNativePlatform() || !ANDROID_PUSH) return () => undefined;
+  if (!Capacitor.isNativePlatform()) return () => undefined;
   const handle = PushNotifications.addListener('pushNotificationActionPerformed', a => {
     const url = (a.notification.data as { url?: unknown } | undefined)?.url;
     open(typeof url === 'string' && url.startsWith('/') ? url : '/m/today');

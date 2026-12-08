@@ -15,8 +15,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Raise both before every Play upload; versionCode must be above the last upload.
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "1.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -67,11 +67,9 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+// The app always registers for push (it loads the live site), so Firebase must be configured.
+def servicesJSON = file('google-services.json')
+if (!servicesJSON.exists() || !servicesJSON.text) {
+    throw new GradleException("google-services.json is missing from android/app. Download it from Firebase (project com-celestialatlas-app, app com.celestialatlas.app).")
 }
+apply plugin: 'com.google.gms.google-services'

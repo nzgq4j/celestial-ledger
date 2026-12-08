@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Runs before `npm run build:android`. The Android build turns push on, which
-// needs Firebase's google-services.json for this app on the build machine.
+// Runs before `npm run android:sync`. The Android app always registers for push,
+// which needs Firebase's google-services.json for this app on the build machine.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
