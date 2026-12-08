@@ -45,7 +45,6 @@ img{max-width:100%;display:block}
 h1,h2,h3{color:var(--ink);font-family:var(--display);font-weight:600}
 .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:72px 0 64px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line-strong);border-radius:999px;color:var(--gold-bright);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 10px var(--gold-bright)}
 .hero h1{font-size:clamp(52px,8vw,88px);line-height:1;margin:22px 0 14px;letter-spacing:-.01em}
 .tagline{font:500 italic clamp(24px,3vw,32px)/1.25 var(--display);color:var(--gold-bright);margin:0 0 18px}
 .lead{font-size:18px;color:var(--body);max-width:560px;margin:0 0 28px}
@@ -78,8 +77,8 @@ section.block{padding:88px 0 0}
 .ticks li:before{content:"";position:absolute;left:2px;top:7px;width:12px;height:6px;border-left:2px solid var(--gold-bright);border-bottom:2px solid var(--gold-bright);transform:rotate(-45deg)}
 .plan .btn{justify-content:center}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{padding:9px 18px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--ink);font-size:15px}
-.chip-on{background:var(--gold);border-color:var(--gold);color:#0a1128;font-weight:600}
+.chip{padding:9px 18px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--ink);font-size:15px;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.chip:hover,.chip:focus-visible{background:var(--gold);border-color:var(--gold);color:#0a1128}
 .about{max-width:760px;color:var(--muted)}
 .site-footer{margin-top:96px;border-top:1px solid var(--line);background:rgb(5 10 24/.6)}
 .site-footer .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;padding-top:32px;padding-bottom:40px}
@@ -101,6 +100,13 @@ section.block{padding:88px 0 0}
 const OPERATOR = 'Crucible Insight LLC';
 const PRIVACY_EMAIL = 'admin@crucibleinsight.com';
 const ADDRESS = '15990 S. Rancho Sahuarita Blvd, Sahuarita, AZ 85629, USA';
+/** The app's languages, linked from the home page (the app reads ?lang=). */
+const LANGUAGES = [
+  ['en', 'English'],
+  ['es', 'Español'],
+  ['fr', 'Français'],
+  ['de', 'Deutsch'],
+] as const;
 /** Where the app opens on the website. */
 const APP = '/m/today';
 
@@ -228,8 +234,8 @@ ${inside.map(([t, d], i) => mini(i + 1, t, d)).join('\n')}
 </section>
 
 <section class="block">
-<div class="section-head"><h2>Speaks your language</h2><p>Celestial Atlas is available in English, Spanish, French and German.</p></div>
-<div class="chips"><span class="chip chip-on" lang="en">English</span><span class="chip" lang="es">Español</span><span class="chip" lang="fr">Français</span><span class="chip" lang="de">Deutsch</span></div>
+<div class="section-head"><h2>Speaks your language</h2><p>Celestial Atlas is available in English, Spanish, French and German. Choose one to open the app in that language.</p></div>
+<div class="chips">${LANGUAGES.map(([code, name]) => `<a class="chip" href="${APP}?lang=${code}" lang="${code}" hreflang="${code}">${name}</a>`).join('')}</div>
 </section>
 
 <section class="block about">

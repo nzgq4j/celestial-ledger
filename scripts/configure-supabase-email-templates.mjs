@@ -137,7 +137,7 @@ const config = {
     heading: "Your password was changed",
     paragraphs: [
       "The password for your Celestial Atlas account was recently changed.",
-      `If this was not you, use <a href="${appUrl}/profile" style="color:#d4b15f;">password recovery</a> immediately.`,
+      `If this was not you, use <a href="${appUrl}/m/profile" style="color:#d4b15f;">password recovery</a> immediately.`,
     ],
   }),
   mailer_subjects_email_changed_notification:

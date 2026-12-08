@@ -39,7 +39,10 @@ redirects to www.
 - **Public pages** (static HTML from `celestial-atlas/prerender.ts`, no app
   code, styled after Sisma's landing page in Celestial Atlas colours and
   fonts): `/` home, `/support` (FAQ, billing, contact), `/privacy`, `/terms`.
-  Images live in `celestial-atlas/site/`; the plugin copies them and the
+  The home page's language pills link to `/m/today?lang=xx`; the app reads
+  `?lang=` (`localeFromSearch` in `src/i18n/index.ts`), saves that language
+  and removes the parameter from the address. Images live in
+  `celestial-atlas/site/`; the plugin copies them and the
   fonts to `dist/site/`. The operator shown is Crucible Insight LLC and the
   contact address is admin@crucibleinsight.com.
 - **The app** lives under `/m` (opens at `/m/today`); `next.config.ts`
@@ -53,6 +56,10 @@ redirects to www.
 - Sign-in, email, Stripe and push return addresses all use `/m/...`.
   Supabase already allows `https://www.celestialatlas.app/**`, so no
   dashboard change was needed. The Android app is unaffected.
+- The "password changed" email template in the repository now links to
+  `/m/profile`. The live Supabase template still links to `/profile`, which
+  redirects there; re-running `scripts/configure-supabase-email-templates.mjs`
+  (with owner approval) updates it.
 - **Google OAuth brand verification:** the appeal was submitted on
   2026-12-07 and is with Google's Trust and Safety team (first email
   expected in 3–5 days, review up to 4–6 weeks). Google's URL Inspection
