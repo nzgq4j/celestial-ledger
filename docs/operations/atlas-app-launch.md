@@ -42,7 +42,8 @@ Every step that changes production needs the owner's approval first.
 - Email: follow `docs/operations/email-setup.md` (custom SMTP sender, URL
   configuration and the branded templates). Done on 2026-11-25.
 - Allowed redirect URLs include `https://www.celestialatlas.app/**`, which
-  covers `/profile` and `/today`. Done on 2026-11-25.
+  covers the app's addresses under `/m` (such as `/m/profile` and
+  `/m/today`). Done on 2026-11-25.
 
 ## 5. Vercel
 

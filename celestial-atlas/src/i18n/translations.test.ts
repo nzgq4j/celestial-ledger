@@ -65,3 +65,13 @@ it('ships Spanish, French and German', () => {
   expect(Object.keys(contentPacks).filter(f => !f.endsWith('index.ts')).sort()).toEqual(['./content/de.ts', './content/es.ts', './content/fr.ts']);
   expect(Object.keys(stringTables).sort()).toEqual(['./strings.de.ts', './strings.es.ts', './strings.fr.ts']);
 });
+
+describe('language from the address', () => {
+  it('reads ?lang= for available languages only', async () => {
+    const { localeFromSearch } = await import('./index');
+    expect(localeFromSearch('?lang=es')).toBe('es');
+    expect(localeFromSearch('?code=x&lang=de')).toBe('de');
+    expect(localeFromSearch('?lang=xx')).toBeNull();
+    expect(localeFromSearch('')).toBeNull();
+  });
+});

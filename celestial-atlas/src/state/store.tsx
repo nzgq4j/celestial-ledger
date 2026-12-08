@@ -6,7 +6,7 @@ import * as account from '../platform/account';
 import { billing, type PlanId } from '../platform/billing';
 import { onBackButton, onResume, tap } from '../platform/native';
 import { localizeChart, localizeSky } from '../engine/localize';
-import { contentFor, detectLocale, isLocale, stringsFor, type Locale } from '../i18n';
+import { contentFor, detectLocale, isLocale, localeFromSearch, stringsFor, type Locale } from '../i18n';
 import type { Content } from '../engine/content';
 import { DEFAULT_NOTIF, anyNotif, cancelInsights, normalizeNotif, syncInsights, type NotifSettings } from '../platform/notifications';
 import { disablePush, onPushTap } from '../platform/push';
@@ -156,7 +156,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [localPremium, setLocalPremium] = useState(false);
   const [notif, setNotifState] = useState<NotifSettings>(DEFAULT_NOTIF);
-  const [locale, setLocaleState] = useState<Locale>(() => detectLocale());
+  // A language picked on the home page (?lang=es) wins over the saved one and is saved.
+  const [requestedLocale] = useState<Locale | null>(() => (typeof window === 'undefined' ? null : localeFromSearch(window.location.search)));
+  const [locale, setLocaleState] = useState<Locale>(() => requestedLocale ?? detectLocale());
   const [theme, setThemeState] = useState<ThemePref>(() => readThemePref());
   useEffect(() => applyTheme(theme), [theme]);
   const [passwordPrompt, setPasswordPrompt] = useState(false);
@@ -200,7 +202,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       load<account.SavedChart[]>(KEYS.charts, []),
     ]).then(([p, j, pr, n, l, t, ch]) => {
       if (alive && Array.isArray(ch)) setCharts(ch);
-      if (alive && isLocale(l)) setLocaleState(l);
+      if (alive && requestedLocale) void save(KEYS.locale, requestedLocale);
+      else if (alive && isLocale(l)) setLocaleState(l);
       if (alive && isThemePref(t)) { setThemeState(t); rememberThemePref(t); }
       if (!alive) return;
       setProfileState(p && 'place' in p ? p : null);
@@ -210,7 +213,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLoaded(true);
     });
     return () => { alive = false; };
-  }, []);
+  }, [requestedLocale]);
+
+  // Take ?lang= out of the address once read, so it does not stick to later links.
+  useEffect(() => {
+    if (!requestedLocale) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('lang');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }, [requestedLocale]);
 
   /* ---------- Routing ---------- */
 

@@ -25,6 +25,15 @@ export const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', es: 'Espa
 
 export const isLocale = (v: unknown): v is Locale => typeof v === 'string' && (AVAILABLE_LOCALES as string[]).includes(v);
 
+/**
+ * A language chosen through the address, such as /m/today?lang=es from the
+ * language links on the home page. Null when absent or not available.
+ */
+export function localeFromSearch(search: string): Locale | null {
+  const lang = new URLSearchParams(search).get('lang');
+  return isLocale(lang) ? lang : null;
+}
+
 /** Best match for the device language; English otherwise. */
 export function detectLocale(languages: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages): Locale {
   for (const lang of languages) {

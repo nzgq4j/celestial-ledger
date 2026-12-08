@@ -12,8 +12,17 @@ One app serves the website (celestialatlas.app) and Android:
 | Server   | `app/api/`, `lib/`         | Next.js route handlers only: Stripe and Google Play billing, account deletion, contact, email-link hand-off, push notifications and the daily retention job.                    |
 | Database | `supabase/migrations/`     | Supabase Postgres with owner-only row-level security.                                                                                                                           |
 
-The website build copies the app into `public/`; Next.js serves it and falls
-back to `index.html` for every path that is not an API route or a file.
+The website build copies the app into `public/` and Next.js serves it. The
+site has two parts:
+
+- **Public pages** at `/`, `/support`, `/privacy` and `/terms`: static HTML
+  written by `celestial-atlas/prerender.ts`, with no app code.
+- **The app** under `/m` (it opens at `/m/today`). Next.js rewrites every
+  `/m/...` path to the app shell, `public/app.html`. Old app addresses such as
+  `/today` redirect to `/m/...`.
+
+The home page's language links open the app in that language
+(`/m/today?lang=es`).
 
 ## Privacy and security
 
