@@ -1,5 +1,6 @@
 // Spanish reader text for the engine. Keys mirror the English pack (EN in engine/atlas.ts).
 import type { Content } from '../../engine/content';
+import { SYNTHESIS_ES } from '../synthesis/es';
 
 export const ES: Content = {
   locale: 'es-ES',
@@ -561,8 +562,8 @@ export const ES: Content = {
       celtic: { name: 'Cruz celta', time: '10 min', blurb: 'La clásica tirada de diez cartas para una visión completa y con matices.', positions: ['Presente', 'Desafío', 'Base', 'Pasado reciente', 'Resultado posible', 'Futuro cercano', 'Tu actitud', 'Influencias externas', 'Esperanzas y miedos', 'Resultado final'] },
       grand: { name: 'Gran tirada de vida y amor', time: '15+ min', blurb: 'La lectura más profunda: vida y amor juntos, con todos los arcanos mayores y menores en juego.', positions: ['Dónde estás ahora', 'Deseo esencial', 'Influencia del pasado', 'Amor: situación actual', 'Amor: lo que necesitas', 'Amor: obstáculo', 'Carrera y propósito', 'Dinero y seguridad', 'Crecimiento personal', 'Familia y hogar', 'Influencia oculta', 'Consejo', 'Futuro cercano', 'Resultado a largo plazo'] },
     },
-    narrative: 'En la posición «{position}», la carta {card}{reversed} indica: {meaning}',
     reversedSuffix: ' (invertida)',
+    synthesis: SYNTHESIS_ES,
   },
   notification: {
     title: 'Día personal {day} · Luna en {moon}',

@@ -3,7 +3,7 @@ import { drawCards, horoscope, recordDraw, report } from '../engine/atlas';
 import { cardsIn } from '../engine/localize';
 import { fill, useContent, useStrings } from '../i18n';
 import { useApp } from '../state/store';
-import { CardFace, MoonDisc, cardArt } from '../ui/components';
+import { CardFace, MoonDisc, deckArt } from '../ui/components';
 import css from './screens.module.css';
 import tcss from './today.module.css';
 
@@ -116,7 +116,7 @@ export function Today() {
 
         <IonCard data-evidence={draw.evidenceIds[0]}>
           <IonCardContent className={tcss.row} style={{ alignItems: 'flex-start' }}>
-            <CardFace card={cd.card} accent="#c9a35a" panel="var(--bg-chip)" art={cardArt(cd.card)} reversed={cd.reversed} width={96} compact />
+            <CardFace card={cd.card} accent="#c9a35a" panel="var(--bg-chip)" art={deckArt('traditional', cd.card)} reversed={cd.reversed} width={96} compact />
             <div className="stack" style={{ gap: 6, minWidth: 0 }}>
               <div className="eyebrow">{t.cardKicker}</div>
               <IonCardTitle className="serif" style={{ fontSize: 24 }}>{cod.name}</IonCardTitle>

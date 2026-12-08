@@ -5,6 +5,7 @@
 // reader sees come from a Content pack. Templates use {placeholders}; keep every
 // placeholder when translating.
 import type { BodyKey, CoreNumberKey, Element, Modality, NumberMeaning, PlanetKey } from './atlas';
+import type { SynthesisText } from './tarotSynthesis';
 
 export interface SignText {
   name: string;
@@ -122,9 +123,9 @@ export interface Content {
     cards: Record<string, { name: string; upright: string; reversed: string }>;
     decks: Record<string, { name: string; tagline: string }>;
     spreads: Record<string, { name: string; time: string; blurb: string; positions: string[] }>;
-    /** {position} {card} {meaning}; {reversed} is replaced by `reversedSuffix` or nothing */
-    narrative: string;
     reversedSuffix: string;
+    /** The combined reading of a spread. */
+    synthesis: SynthesisText;
   };
   notification: {
     /** {day} {moon} */

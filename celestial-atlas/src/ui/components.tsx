@@ -95,17 +95,10 @@ export function Meter({ value, label }: { value: number; label: string }) {
 
 export const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
 
-const ART = import.meta.glob<string>('../assets/cards/*.webp', { eager: true, query: '?url', import: 'default' });
-/** Traditional deck art exists for Major Arcana I–XX. */
-export function cardArt(card: TarotCard): string | null {
-  if (card.arcana !== 'major' || card.num < 1 || card.num > 20) return null;
-  return ART[`../assets/cards/${card.id}.webp`] ?? null;
-}
-
 const FACES = import.meta.glob<string>('../assets/cards/*/*.svg', { eager: true, query: '?url', import: 'default' });
 /**
- * Generated full-deck art (all 78 cards), stored as assets/cards/{deckId}/{cardId}.svg:
- * Provençal (scripts/provencal-deck) and Neon Circuit (scripts/neon-deck).
+ * Generated full-deck art (all 78 cards), stored as assets/cards/{deckId}/{cardId}.svg by the
+ * generators in scripts/ (traditional-deck, cat-deck, comic-deck, neon-deck, provencal-deck).
  */
 export function generatedArt(deckId: string, card: TarotCard): string | null {
   return FACES[`../assets/cards/${deckId}/${card.id}.svg`] ?? null;
@@ -117,9 +110,8 @@ export function deckBack(deckId: string): string | null {
   return BACKS[`../assets/cards/${deckId}-back.svg`] ?? null;
 }
 
-/** Card art for a deck, or null when the deck draws symbolic faces. */
+/** Card art for a deck, or null when the deck has no art for the card (the face is then drawn symbolically). */
 export function deckArt(deckId: string, card: TarotCard): string | null {
-  if (deckId === 'traditional') return cardArt(card);
   return generatedArt(deckId, card);
 }
 

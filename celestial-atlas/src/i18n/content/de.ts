@@ -1,5 +1,6 @@
 // German reader text for the engine. Keys and evidence stay English; only reader-facing values are translated.
 import type { Content } from '../../engine/content';
+import { SYNTHESIS_DE } from '../synthesis/de';
 
 export const DE: Content = {
   locale: 'de-DE',
@@ -1022,8 +1023,8 @@ export const DE: Content = {
         ],
       },
     },
-    narrative: '„{position}“: {card}{reversed} – {meaning}',
     reversedSuffix: ' (umgekehrt)',
+    synthesis: SYNTHESIS_DE,
   },
   notification: {
     title: 'Persönlicher Tag {day} · Mond im Zeichen {moon}',

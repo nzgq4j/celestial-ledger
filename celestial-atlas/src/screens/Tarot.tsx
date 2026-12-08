@@ -2,13 +2,14 @@ import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, Ion
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { recordDraw } from '../engine/atlas';
 import { type TarotCard } from '../engine/tarotData';
-import { cardsIn, decksIn, narrativeIn, spreadsIn } from '../engine/localize';
+import { cardsIn, decksIn, spreadsIn, synthesisIn } from '../engine/localize';
 import { fill, useContent, useStrings } from '../i18n';
 import { tap } from '../platform/native';
 import { useApp } from '../state/store';
 import { readable } from '../ui/color';
 import { CardFace, deckArt, deckBack } from '../ui/components';
-import { SPREADS, buildNarrative, drawSpread, narrativeParagraphs, type DrawnCard } from '../engine/tarotDecks';
+import { SPREADS, drawSpread, type DrawnCard } from '../engine/tarotDecks';
+import { synthesizeReading } from '../engine/tarotSynthesis';
 import css from './screens.module.css';
 import t from './tarot.module.css';
 
@@ -20,7 +21,7 @@ export function Tarot() {
   const strings = useStrings();
   const s = strings.tarot;
   const c = useContent();
-  const DECKS = decksIn(c), SPREADS_IN = spreadsIn(c), CARDS = cardsIn(c), narrative = narrativeIn(c);
+  const DECKS = decksIn(c), SPREADS_IN = spreadsIn(c), CARDS = cardsIn(c), synthesis = synthesisIn(c);
   const [screen, setScreen] = useState<Screen>('deck');
   const [deckId, setDeckId] = useState<string | null>(null);
   const [spreadId, setSpreadId] = useState<string | null>(null);
@@ -48,7 +49,7 @@ export function Tarot() {
     if (!spread) return;
     const rec = recordDraw(drawn, CARDS.length, null, SPREADS.find(r => r.id === spread.id)!.positions);
     const body = drawn.map(d => `${d.position} — ${d.card.name} (${d.reversed ? strings.common.reversed : strings.common.upright}): ${d.reversed ? d.card.reversed : d.card.upright}`).join('\n')
-      + `\n\n${buildNarrative(drawn, narrative, spread.paragraphs)}`;
+      + `\n\n${synthesizeReading(drawn, spread.id, synthesis).join('\n\n')}`;
     app.addJournal('Tarot', `${spread.name} · ${deck.name}`, body, { recordIds: [rec.record.id], evidence: rec.evidence });
   };
 
@@ -152,7 +153,7 @@ export function Tarot() {
           <IonCard>
             <IonCardHeader><IonCardSubtitle className="eyebrow">{s.together}</IonCardSubtitle></IonCardHeader>
             <IonCardContent className="stack" style={{ gap: 14 }}>
-              {narrativeParagraphs(drawn, narrative, spread.paragraphs).map((para, i) => (
+              {synthesizeReading(drawn, spread.id, synthesis).map((para, i) => (
                 <p key={i} className="body" style={{ lineHeight: 1.75, margin: 0, whiteSpace: 'pre-line' }}>{para}</p>
               ))}
             </IonCardContent>
