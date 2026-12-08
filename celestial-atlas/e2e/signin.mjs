@@ -1,4 +1,4 @@
-// Sign in and Create account screens, with Supabase answered by stubs (no network).
+// The account gate, Sign in and Create account, with Supabase answered by stubs (no network).
 // Usage: VITE_SUPABASE_URL=https://auth.test VITE_SUPABASE_PUBLISHABLE_KEY=test npm run build
 //        npx vite preview --port 4173 & node e2e/signin.mjs [outDir]
 import { createRequire } from 'node:module';
@@ -44,23 +44,29 @@ await page.route('https://auth.test/**', route => {
   return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
 });
 
-// A profile is stored on the device first, so the app opens on Today.
+// Data left in the browser without an account must not open: the app wipes it and shows Sign in.
 await page.goto(BASE);
-await page.evaluate(() => localStorage.setItem('CapacitorStorage.atlas_profile', JSON.stringify({
-  name: 'Amelia Rose Laurent', date: '1991-07-28', time: '06:45', timeKnown: true,
-  place: { name: 'Avignon', admin: 'Provence-Alpes-Côte d’Azur', country: 'France', lat: 43.9493, lon: 4.8055, tz: 'Europe/Paris', geonameId: 3035681 },
-})));
-await page.goto(`${BASE}profile`);
-await page.locator('ion-tab-bar').waitFor({ timeout: 10000 });
-await page.getByRole('button', { name: 'Sign in' }).first().click();
-const modal = page.locator('ion-modal').filter({ has: page.locator('#signin-title') });
-await expect('sign-in screen opens', modal.getByText('New to Celestial Atlas?'));
+await page.evaluate(() => {
+  localStorage.setItem('CapacitorStorage.atlas_profile', JSON.stringify({
+    name: 'Amelia Rose Laurent', date: '1991-07-28', time: '06:45', timeKnown: true,
+    place: { name: 'Avignon', admin: 'Provence-Alpes-Côte d’Azur', country: 'France', lat: 43.9493, lon: 4.8055, tz: 'Europe/Paris', geonameId: 3035681 },
+  }));
+  localStorage.setItem('CapacitorStorage.atlas_journal', JSON.stringify([{ id: 'j1', date: '2026-12-01', text: 'A private note' }]));
+});
+await page.goto(`${BASE}today`);
+const modal = page.locator('.ion-page').filter({ has: page.getByText(/Sign in or create an account to open your chart/) }).last();
+await expect('signed out: the sign-in page opens instead of Today', modal.getByText('New to Celestial Atlas?'));
+checks.push((await page.locator('ion-tab-bar').count()) === 0 ? 'ok: no app tabs while signed out' : 'FAILED: app tabs shown while signed out');
+checks.push((await page.getByText(/Amelia/).count()) === 0 ? 'ok: stored name not shown' : 'FAILED: stored name shown');
+const left = await page.evaluate(() => ['atlas_profile', 'atlas_journal'].filter(k => localStorage.getItem(`CapacitorStorage.${k}`) !== null));
+checks.push(left.length === 0 ? 'ok: browser data without an account was deleted' : `FAILED: still stored: ${left.join(', ')}`);
+checks.push((await page.locator('ion-modal[is-open="true"]').count()) === 0 ? 'ok: no sign-in window over the page' : 'FAILED: sign-in window open');
 await expect('Create account is available before typing anything', modal.getByRole('button', { name: 'Create account' }));
 await expect('Google button on Sign in', modal.getByRole('button', { name: 'Continue with Google' }));
 await axe('signin'); await shot('S1-signin');
 
 await modal.getByRole('button', { name: 'Create account' }).click();
-await expect('create account screen', modal.locator('#signin-title').filter({ hasText: 'Create account' }));
+await expect('create account screen', modal.locator('ion-input').filter({ hasText: 'Confirm password' }));
 await expect('Google button on Create account', modal.getByRole('button', { name: 'Continue with Google' }));
 await axe('create'); await shot('S2-create');
 
@@ -91,6 +97,11 @@ const a = authorizeUrl ? new URL(authorizeUrl) : null;
 checks.push(a && a.searchParams.get('provider') === 'google' && a.searchParams.get('redirect_to') === 'http://localhost:4173/auth/callback'
   && a.searchParams.get('code_challenge_method')?.toLowerCase() === 's256'
   ? 'ok: Google goes to authorize with PKCE and returns to /auth/callback' : `FAILED: Google authorize request (${authorizeUrl || 'none'})`);
+
+// The legal pages stay readable without an account.
+await page.goto(`${BASE}privacy`);
+await page.waitForTimeout(1500);
+checks.push((await page.getByText(/Sign in or create an account to open your chart/).count()) === 0 ? 'ok: privacy page readable signed out' : 'FAILED: privacy page gated');
 
 console.log(JSON.stringify({ checks, errors, violations }, null, 2));
 await browser.close();

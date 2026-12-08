@@ -10,7 +10,7 @@ import { contentFor, detectLocale, isLocale, localeFromSearch, stringsFor, type 
 import type { Content } from '../engine/content';
 import { DEFAULT_NOTIF, anyNotif, cancelInsights, normalizeNotif, syncInsights, type NotifSettings } from '../platform/notifications';
 import { disablePush, onPushTap } from '../platform/push';
-import { KEYS, load, removeAll, save } from '../platform/storage';
+import { KEYS, deviceDataAllowed, load, removeAll, removePersonal, save } from '../platform/storage';
 import { applyTheme, isThemePref, readThemePref, rememberThemePref, type ThemePref } from '../platform/theme';
 import { supabase } from '../platform/supabase';
 import type { JournalEntry } from './journal';
@@ -56,6 +56,10 @@ export interface AccountState {
   name: string | null;
   membership: account.Membership | null;
   syncing: boolean;
+  /** An account is signed in. */
+  signedIn: boolean;
+  /** The signed-in account's data has been loaded at least once since sign-in. */
+  ready: boolean;
 }
 
 interface AppValue {
@@ -192,15 +196,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    void Promise.all([
-      load<Profile | null>(KEYS.profile, null),
-      load<JournalEntry[]>(KEYS.journal, []),
-      billing.isEntitled(),
-      load<NotifSettings>(KEYS.notif, DEFAULT_NOTIF),
-      load<string | null>(KEYS.locale, null),
-      load<string | null>(KEYS.theme, null),
-      load<account.SavedChart[]>(KEYS.charts, []),
-    ]).then(([p, j, pr, n, l, t, ch]) => {
+    void (async () => {
+      // Personal data on this device is shown only to the account it was saved under; signed out, it is deleted.
+      const current = supabase ? (await supabase.auth.getSession().catch(() => null))?.data.session ?? null : null;
+      const owner = await load<string | null>(KEYS.owner, null);
+      if (!deviceDataAllowed(supabase !== null, current?.user.id ?? null, owner)) await removePersonal();
+      if (alive) setSession(current);
+      return Promise.all([
+        load<Profile | null>(KEYS.profile, null),
+        load<JournalEntry[]>(KEYS.journal, []),
+        billing.isEntitled(),
+        load<NotifSettings>(KEYS.notif, DEFAULT_NOTIF),
+        load<string | null>(KEYS.locale, null),
+        load<string | null>(KEYS.theme, null),
+        load<account.SavedChart[]>(KEYS.charts, []),
+      ]);
+    })().then(([p, j, pr, n, l, t, ch]) => {
       if (alive && Array.isArray(ch)) setCharts(ch);
       if (alive && requestedLocale) void save(KEYS.locale, requestedLocale);
       else if (alive && isLocale(l)) setLocaleState(l);
@@ -208,7 +219,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!alive) return;
       setProfileState(p && 'place' in p ? p : null);
       setJournal(Array.isArray(j) ? j : []);
-      setLocalPremium(pr);
+      setLocalPremium(supabase ? false : pr);
       setNotifState(normalizeNotif(n));
       setLoaded(true);
     });
@@ -309,6 +320,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       if (event === 'PASSWORD_RECOVERY') setPasswordPrompt(true);
+      if (event === 'SIGNED_OUT') void clearPersonalRef.current();
     });
     // Email links arrive as #token_hash=…&type=… (see /auth/confirm on the server).
     const link = account.emailLinkFromHash(window.location.hash);
@@ -327,6 +339,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   profileRef.current = profile;
 
   const userId = session?.user.id ?? null;
+  // The account whose data has finished its first load since sign-in.
+  const [readyFor, setReadyFor] = useState<string | null>(null);
   useEffect(() => {
     if (!loaded || !userId) { setMembership(null); return; }
     let alive = true;
@@ -365,7 +379,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       } catch (e) {
         if (alive) showToast(stringsRef.current.toasts.syncFailed);
       } finally {
-        if (alive) setSyncing(false);
+        if (alive) { setSyncing(false); setReadyFor(userId); }
       }
     })();
     return () => { alive = false; };
@@ -511,13 +525,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const openReport = useCallback((r: Report) => { setReport(r); go('report'); }, [go]);
 
+  // Signed out: nothing personal stays on the device or on screen.
+  const clearPersonal = useCallback(async () => {
+    await cancelInsights();
+    await removePersonal();
+    setProfileState(null); setJournal([]); setLocalPremium(false); setMembership(null);
+    setCharts([]); setViewingId(null); setReport(null); setUiState(INITIAL_UI); setReadyFor(null);
+    const home: Route = { tab: 'home' };
+    replaceRoute(home); setRoute(home);
+  }, []);
+  const clearPersonalRef = useRef(clearPersonal);
+  clearPersonalRef.current = clearPersonal;
+
   const signOut = useCallback(async () => {
+    await disablePush().catch(() => undefined);
     await account.signOut().catch(() => undefined);
-    setMembership(null);
-    // Other people's charts belong to the account; keep no copy on the device.
-    setCharts([]); setViewingId(null); await save(KEYS.charts, []);
+    await clearPersonal();
     showToast(stringsRef.current.toasts.signedOut);
-  }, [showToast]);
+  }, [showToast, clearPersonal]);
 
   const resetAll = useCallback(async () => {
     await cancelInsights();
@@ -535,7 +560,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value: AppValue = {
     loaded, locale, content, setLocale, theme, setTheme, passwordPrompt, closePasswordPrompt: () => setPasswordPrompt(false), profile, journal, premium, notif, notifIssue, route, tab, starsTab, numTab, accountTab, paywall, signInOpen, toast, ui, report, now, charts, viewing, chartProfile, derived: null, derivedError: null,
-    account: { available: supabase !== null, email: session?.user.email ?? null, name: account.displayName(session?.user ?? null), membership, syncing },
+    account: { available: supabase !== null, email: session?.user.email ?? null, name: account.displayName(session?.user ?? null), membership, syncing, signedIn: session !== null, ready: session !== null && readyFor === session.user.id },
     go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, showToast,
     openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),

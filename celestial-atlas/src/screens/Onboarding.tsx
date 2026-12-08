@@ -59,13 +59,7 @@ export function Onboarding() {
                 <h1 className="display" style={{ fontSize: 54, lineHeight: 1, marginBottom: 18 }}>{s.appName}</h1>
                 <p className={css.welcomeLead}>{o.welcomeLead}</p>
                 <IonButton expand="block" size="large" onClick={next}>{o.start}</IonButton>
-                <p className="note" style={{ marginTop: 16 }}>{o.startNote}</p>
-                {app.account.available && (
-                  <p className="small" style={{ marginTop: 18 }}>
-                    {o.haveAccount}{' '}
-                    <IonButton fill="clear" size="small" onClick={app.openSignIn}>{s.common.signIn}</IonButton>
-                  </p>
-                )}
+                <p className="note" style={{ marginTop: 16 }}>{app.account.available ? o.startNoteAccount : o.startNote}</p>
               </div>
             )}
 

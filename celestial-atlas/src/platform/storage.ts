@@ -28,6 +28,23 @@ export async function save(key: string, value: unknown): Promise<void> {
   try { await Preferences.set({ key, value: JSON.stringify(value) }); } catch { /* storage unavailable */ }
 }
 
+/** Keys holding a person's data (birth details, journal, charts, membership). Settings are not among them. */
+export const PERSONAL_KEYS = [KEYS.profile, KEYS.journal, KEYS.premium, KEYS.owner, KEYS.charts] as const;
+
+/**
+ * Whether personal data stored on this device may be shown. With accounts, only data saved under the account
+ * that is signed in now; signed out, none. Builds without accounts (previews) keep the device copy.
+ */
+export function deviceDataAllowed(accounts: boolean, userId: string | null, owner: string | null): boolean {
+  if (!accounts) return true;
+  return userId !== null && owner === userId;
+}
+
+/** Delete the personal data stored on this device; settings stay. */
+export async function removePersonal(): Promise<void> {
+  await Promise.all(PERSONAL_KEYS.map(key => Preferences.remove({ key }).catch(() => undefined)));
+}
+
 export async function removeAll(): Promise<void> {
   await Promise.all(Object.values(KEYS).map(key => Preferences.remove({ key }).catch(() => undefined)));
 }

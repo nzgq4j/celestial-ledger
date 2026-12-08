@@ -79,6 +79,7 @@ await page.evaluate(u => {
   const exp = Math.floor(Date.now() / 1000) + 3600;
   const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: u.id, exp, role: 'authenticated', aud: 'authenticated' })}.sig`;
   localStorage.setItem('CapacitorStorage.sb-auth-auth-token', JSON.stringify({ access_token: token, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: exp, user: u }));
+  localStorage.setItem('CapacitorStorage.atlas_owner', JSON.stringify(u.id));
   localStorage.setItem('CapacitorStorage.atlas_profile', JSON.stringify({
     name: 'Amelia Rose Laurent', date: '1991-07-28', time: '06:45', timeUnknown: false,
     place: { id: 3035681, name: 'Avignon', region: "Provence-Alpes-Côte d'Azur", country: 'France', lat: 43.9493, lon: 4.8055, timeZone: 'Europe/Paris' },
@@ -124,6 +125,16 @@ await page.locator('ion-alert').getByRole('button', { name: 'Delete' }).click();
 await page.waitForTimeout(600);
 checks.push((await page.locator('ion-item').filter({ hasText: 'Maya Example' }).count()) === 0 ? 'ok: chart deleted' : 'FAILED: chart still listed');
 await expect('count shows 1 of 7 after delete', page.getByText('1 of 7'));
+
+// Sign out: the device keeps nothing personal and the sign-in page returns.
+await page.goto(`${BASE}profile`);
+await page.locator('ion-segment-button').filter({ hasText: 'Settings' }).click();
+await page.getByRole('button', { name: 'Sign out' }).click();
+await expect('sign-in page after sign out', page.getByText(/Sign in or create an account to open your chart/));
+const kept = await page.evaluate(() => ['atlas_profile', 'atlas_journal', 'atlas_owner', 'atlas_charts', 'atlas_premium'].filter(k => localStorage.getItem(`CapacitorStorage.${k}`) !== null));
+checks.push(kept.length === 0 ? 'ok: personal data removed on sign out' : `FAILED: still stored: ${kept.join(', ')}`);
+checks.push((await page.getByText(/Amelia/).count()) === 0 ? 'ok: name gone after sign out' : 'FAILED: name still shown');
+await shot('C5-signed-out');
 
 console.log(JSON.stringify({ checks, errors, violations }, null, 2));
 await browser.close();
