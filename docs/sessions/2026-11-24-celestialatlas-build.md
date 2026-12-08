@@ -53,6 +53,25 @@ redirects to www.
   strings. Unknown paths return 404. `/` always shows the home page, even
   to visitors who already have a chart (owner's decision, 2026-12-08); the
   installed home-screen app opens at `/m/today`.
+- **Account required (owner's decision, 2026-12-08).** Wherever accounts
+  are configured (the website and the Android app), nothing personal opens
+  without a signed-in account:
+  - Signed out, the app shows a full sign-in page (`SignInPage` in
+    `src/screens/SignIn.tsx`) instead of Today. `/privacy` and `/terms` stay
+    readable.
+  - At start the app reads the session before any personal data. If no one
+    is signed in, or the stored data belongs to no account or another
+    account (`atlas_owner`), it deletes the profile, journal, charts,
+    premium flag and owner key (`deviceDataAllowed` and `removePersonal` in
+    `src/platform/storage.ts`). Guest data left in a browser is deleted on
+    the next visit; Android users of release 1 without an account lose
+    their device-only profile when they update.
+  - A session that stays signed in opens straight to Today with that
+    account's data. While the account's first load runs and no profile is
+    on the device, the splash stays up so onboarding does not flash.
+  - Sign out removes all personal data from the device and returns to the
+    sign-in page.
+  - Builds without Supabase (demos, previews) keep device-only guest mode.
 - Sign-in, email, Stripe and push return addresses all use `/m/...`.
   Supabase already allows `https://www.celestialatlas.app/**`, so no
   dashboard change was needed. The Android app is unaffected.
@@ -379,6 +398,7 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     checks.
   - `celestial-atlas/e2e/signin.mjs`: build with
     `VITE_SUPABASE_URL=https://auth.test VITE_SUPABASE_PUBLISHABLE_KEY=test`;
-    stubbed Supabase.
+    stubbed Supabase. Covers the account gate (stored guest data deleted,
+    no tabs while signed out, legal pages readable).
   - `celestial-atlas/e2e/charts.mjs`: same stub build, with a signed-in
-    Atlas+ member.
+    Atlas+ member; ends with sign out (device data removed).

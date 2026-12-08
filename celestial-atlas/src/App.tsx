@@ -12,7 +12,7 @@ import { Numbers } from './screens/Numbers';
 import { Onboarding } from './screens/Onboarding';
 import { Paywall } from './screens/Paywall';
 import { ReportScreen } from './screens/Report';
-import { SignIn } from './screens/SignIn';
+import { SignIn, SignInPage } from './screens/SignIn';
 import { Splash } from './screens/Splash';
 import { Stars } from './screens/Stars';
 import { Tarot } from './screens/Tarot';
@@ -50,11 +50,16 @@ export function App() {
     return () => clearTimeout(t);
   }, []);
 
-  // Legal pages are reachable without a profile.
+  // Legal pages are reachable without an account.
   const legal = app.tab === 'privacy' || app.tab === 'terms';
+  // With accounts, nothing personal opens without one: sign in first, then the account's data loads.
+  const needsAccount = app.account.available && !app.account.signedIn;
+  const accountLoading = app.account.signedIn && !app.account.ready && !app.profile;
   let content;
   if (!app.loaded || !splashDone) content = <Splash />;
   else if (legal) content = <Shell />;
+  else if (needsAccount) content = <SignInPage />;
+  else if (accountLoading) content = <Splash />;
   else if (!app.profile) content = <Onboarding />;
   else content = <Shell />;
 
@@ -66,7 +71,7 @@ export function App() {
         <IonModal isOpen={app.paywall} onDidDismiss={app.closePaywall} aria-labelledby="paywall-title">
           <Paywall />
         </IonModal>
-        <IonModal isOpen={app.signInOpen} onDidDismiss={app.closeSignIn} aria-labelledby="signin-title">
+        <IonModal isOpen={app.signInOpen && !needsAccount} onDidDismiss={app.closeSignIn} aria-labelledby="signin-title">
           <SignIn />
         </IonModal>
         <IonAlert

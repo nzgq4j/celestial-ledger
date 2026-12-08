@@ -19,6 +19,36 @@ type Message = { tone: 'danger' | 'medium'; text: string };
 
 /** The account window: Sign in, with Create account as its own screen. */
 export function SignIn() {
+  return <SignInForm page={false} />;
+}
+
+/** The full screen shown when no account is signed in: nothing personal opens without one. */
+export function SignInPage() {
+  const strings = useStrings();
+  return (
+    <div className="ion-page">
+      <div className={css.safeTop} aria-hidden="true" />
+      <IonContent fullscreen>
+        <div className={css.onboard}>
+          <div className={css.onboardInner} style={{ textAlign: 'center' }}>
+            <div className={css.welcomeMark} aria-hidden="true">
+              <div className={css.welcomeDash} />
+              <div className={css.crossV} style={{ top: -8, bottom: -8 }} />
+              <div className={css.crossH} style={{ left: -8, right: -8 }} />
+              <div className={css.welcomeCore} />
+            </div>
+            <div className="eyebrow" style={{ letterSpacing: '0.22em', marginBottom: 14 }}>{strings.onboarding.welcomeKicker}</div>
+            <h1 className="display" style={{ fontSize: 54, lineHeight: 1, marginBottom: 18 }}>{strings.appName}</h1>
+            <p className={css.welcomeLead} style={{ marginBottom: 20 }}>{strings.signin.required}</p>
+            <div style={{ textAlign: 'start' }}><SignInForm page /></div>
+          </div>
+        </div>
+      </IonContent>
+    </div>
+  );
+}
+
+function SignInForm({ page }: { page: boolean }) {
   const app = useApp();
   const strings = useStrings();
   const s = strings.signin;
@@ -68,26 +98,9 @@ export function SignIn() {
   const creating = view === 'create';
   // The Android app signs in with Google only; email and password are web-only.
   const googleOnly = isNative();
-  return (
-    <>
-      <IonHeader>
-        <IonToolbar>
-          {creating && (
-            <IonButtons slot="start">
-              <IonButton aria-label={strings.common.back} onClick={() => show('signin')}>
-                <IonIcon aria-hidden="true" slot="icon-only" icon={arrowBackOutline} />
-              </IonButton>
-            </IonButtons>
-          )}
-          <IonTitle id="signin-title">{creating ? s.createTitle : s.title}</IonTitle>
-          <IonButtons slot="end">
-            <IonButton aria-label={strings.common.close} onClick={app.closeSignIn}><IonIcon aria-hidden="true" slot="icon-only" icon={closeOutline} /></IonButton>
-          </IonButtons>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent className="ion-padding">
+  const form = (
         <form className={css.sheetBody} noValidate onSubmit={e => { e.preventDefault(); if (creating) create(); else signIn(); }}>
-          <p className="body" style={{ marginTop: 0 }}>{creating ? s.createLead : s.lead}</p>
+          {(creating || !page) && <p className="body" style={{ marginTop: 0 }}>{creating ? s.createLead : s.lead}</p>}
           <button type="button" className={css.googleButton} disabled={busy} onClick={() => void google()}>
             <GoogleMark />
             <span>{s.google}</span>
@@ -136,7 +149,27 @@ export function SignIn() {
           </>)}
           {busy && <p className="small" role="status">{s.working}</p>}
         </form>
-      </IonContent>
+  );
+
+  if (page) return form;
+  return (
+    <>
+      <IonHeader>
+        <IonToolbar>
+          {creating && (
+            <IonButtons slot="start">
+              <IonButton aria-label={strings.common.back} onClick={() => show('signin')}>
+                <IonIcon aria-hidden="true" slot="icon-only" icon={arrowBackOutline} />
+              </IonButton>
+            </IonButtons>
+          )}
+          <IonTitle id="signin-title">{creating ? s.createTitle : s.title}</IonTitle>
+          <IonButtons slot="end">
+            <IonButton aria-label={strings.common.close} onClick={app.closeSignIn}><IonIcon aria-hidden="true" slot="icon-only" icon={closeOutline} /></IonButton>
+          </IonButtons>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent className="ion-padding">{form}</IonContent>
     </>
   );
 }
