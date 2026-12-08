@@ -8,7 +8,7 @@ import { tap } from '../platform/native';
 import { useApp } from '../state/store';
 import { readable } from '../ui/color';
 import { CardFace, deckArt, deckBack } from '../ui/components';
-import { SPREADS, buildNarrative, drawSpread, type DrawnCard } from '../engine/tarotDecks';
+import { SPREADS, buildNarrative, drawSpread, narrativeParagraphs, type DrawnCard } from '../engine/tarotDecks';
 import css from './screens.module.css';
 import t from './tarot.module.css';
 
@@ -48,7 +48,7 @@ export function Tarot() {
     if (!spread) return;
     const rec = recordDraw(drawn, CARDS.length, null, SPREADS.find(r => r.id === spread.id)!.positions);
     const body = drawn.map(d => `${d.position} — ${d.card.name} (${d.reversed ? strings.common.reversed : strings.common.upright}): ${d.reversed ? d.card.reversed : d.card.upright}`).join('\n')
-      + `\n\n${buildNarrative(drawn, narrative)}`;
+      + `\n\n${buildNarrative(drawn, narrative, spread.paragraphs)}`;
     app.addJournal('Tarot', `${spread.name} · ${deck.name}`, body, { recordIds: [rec.record.id], evidence: rec.evidence });
   };
 
@@ -151,8 +151,10 @@ export function Tarot() {
           </IonCard>
           <IonCard>
             <IonCardHeader><IonCardSubtitle className="eyebrow">{s.together}</IonCardSubtitle></IonCardHeader>
-            <IonCardContent>
-              <p className="body" style={{ lineHeight: 1.75 }}>{buildNarrative(drawn, narrative)}</p>
+            <IonCardContent className="stack" style={{ gap: 14 }}>
+              {narrativeParagraphs(drawn, narrative, spread.paragraphs).map((para, i) => (
+                <p key={i} className="body" style={{ lineHeight: 1.75, margin: 0, whiteSpace: 'pre-line' }}>{para}</p>
+              ))}
             </IonCardContent>
           </IonCard>
           <div className={css.buttonRow}>
