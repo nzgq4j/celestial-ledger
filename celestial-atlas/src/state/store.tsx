@@ -239,7 +239,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Section changes replace the history entry so back leaves the tab, as in standard tab UIs.
   const setStarsTab = useCallback((t: StarsTab) => { const r = { tab: 'stars' as const, sub: t }; replaceRoute(r); setRoute(r); }, []);
   const setNumTab = useCallback((t: NumTab) => { const r = { tab: 'numbers' as const, sub: t }; replaceRoute(r); setRoute(r); }, []);
-  // /journal and /profile both open the Account page; /profile/settings opens its settings.
+  // /m/journal and /m/profile both open the Account page; /m/profile/settings opens its settings.
   const accountTab: AccountTab = route.tab === 'profile' && (route.sub === 'settings' || route.sub === 'charts') ? route.sub : 'journal';
   const setAccountTab = useCallback((t: AccountTab) => {
     const r: Route = t === 'journal' ? { tab: 'profile' } : { tab: 'profile', sub: t };
@@ -282,7 +282,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!supabase) return;
-    // A Google sign-in returns to /profile?code=… (see /auth/callback); the client
+    // A Google sign-in returns to /m/profile?code=… (see /auth/callback); the client
     // exchanges the code while it starts, then the code is removed from the address.
     const oauthReturn = new URLSearchParams(window.location.search).has('code');
     void supabase.auth.getSession().then(({ data }) => {

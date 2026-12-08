@@ -94,8 +94,8 @@ export async function POST(request: Request) {
         celestial_atlas_billing_interval: price.interval,
       },
       automaticTax: flags.automaticTax,
-      successUrl: `${appUrl}/profile?checkout=complete`,
-      cancelUrl: `${appUrl}/profile`,
+      successUrl: `${appUrl}/m/profile?checkout=complete`,
+      cancelUrl: `${appUrl}/m/profile`,
     }),
   );
   if (!session.url)

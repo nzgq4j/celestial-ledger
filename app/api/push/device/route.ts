@@ -142,7 +142,7 @@ export async function POST(request: Request) {
       send_at: i.at.toISOString(),
       title: i.title,
       body: i.body,
-      url: "/today",
+      url: "/m/today",
     }));
   if (rows.length) {
     const { error: insertError } = await admin

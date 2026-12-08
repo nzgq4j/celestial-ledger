@@ -140,7 +140,7 @@ export function onPushTap(open: (path: string) => void): () => void {
   if (!Capacitor.isNativePlatform() || !ANDROID_PUSH) return () => undefined;
   const handle = PushNotifications.addListener('pushNotificationActionPerformed', a => {
     const url = (a.notification.data as { url?: unknown } | undefined)?.url;
-    open(typeof url === 'string' && url.startsWith('/') ? url : '/today');
+    open(typeof url === 'string' && url.startsWith('/') ? url : '/m/today');
   });
   return () => void handle.then(h => h.remove());
 }

@@ -1,6 +1,10 @@
 // URL routing for the app. Every screen has an address, so web links, refreshes
 // and the browser back button work, and Android's back button follows the same
 // history. Deliberately tiny: the app has a fixed set of screens.
+//
+// On the website the app lives under /m; the rest of the site is the public
+// pages (home, support, privacy, terms). Addresses without the prefix, such as
+// links in older notifications, are still understood.
 
 export type TabId = 'home' | 'stars' | 'numbers' | 'tarot' | 'journal' | 'report' | 'profile' | 'privacy' | 'terms';
 
@@ -9,6 +13,9 @@ export interface Route {
   /** Section inside Stars or Numbers, for example "chart" or "cycles". */
   sub?: string;
 }
+
+/** Where the app lives on the website. */
+export const APP_PREFIX = '/m';
 
 const BASE: Record<TabId, string> = {
   home: '/today',
@@ -25,12 +32,13 @@ const BASE: Record<TabId, string> = {
 const BY_PATH = new Map(Object.entries(BASE).map(([tab, path]) => [path, tab as TabId]));
 
 export function pathFor(route: Route): string {
-  return route.sub ? `${BASE[route.tab]}/${route.sub}` : BASE[route.tab];
+  return APP_PREFIX + (route.sub ? `${BASE[route.tab]}/${route.sub}` : BASE[route.tab]);
 }
 
 /** Parse a pathname. Unknown paths open Today. */
 export function parsePath(pathname: string): Route {
-  const clean = pathname.replace(/\/+$/, '') || '/';
+  let clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === APP_PREFIX || clean.startsWith(`${APP_PREFIX}/`)) clean = clean.slice(APP_PREFIX.length) || '/';
   if (clean === '/') return { tab: 'home' };
   const [, first, second] = clean.split('/');
   const tab = BY_PATH.get(`/${first}`);

@@ -33,8 +33,31 @@
 
 ## What is live (as of 2026-12-07)
 
-**Website and app.** www.celestialatlas.app serves the Celestial Atlas app;
-the apex domain redirects to www.
+**Website and app.** www.celestialatlas.app has two parts; the apex domain
+redirects to www.
+
+- **Public pages** (static HTML from `celestial-atlas/prerender.ts`, no app
+  code, styled after Sisma's landing page in Celestial Atlas colours and
+  fonts): `/` home, `/support` (FAQ, billing, contact), `/privacy`, `/terms`.
+  Images live in `celestial-atlas/site/`; the plugin copies them and the
+  fonts to `dist/site/`. The operator shown is Crucible Insight LLC and the
+  contact address is admin@crucibleinsight.com.
+- **The app** lives under `/m` (opens at `/m/today`); `next.config.ts`
+  rewrites `/m/*` to `public/app.html`. The client router
+  (`src/state/router.ts`, `APP_PREFIX`) writes `/m/...` addresses and still
+  reads addresses without the prefix. Old app addresses (`/today`, `/stars`,
+  `/profile` and the rest) redirect permanently to `/m/...`, keeping query
+  strings. Unknown paths return 404. A browser with a saved chart that opens
+  `/` goes straight to `/m/today`.
+- Sign-in, email, Stripe and push return addresses all use `/m/...`.
+  Supabase already allows `https://www.celestialatlas.app/**`, so no
+  dashboard change was needed. The Android app is unaffected.
+- **Google OAuth brand verification:** the appeal was submitted on
+  2026-12-07 and is with Google's Trust and Safety team (first email
+  expected in 3–5 days, review up to 4–6 weeks). Google's URL Inspection
+  live tests of `/` and `/privacy` passed. While it is open, do not change
+  the consent screen's app name, logo, links, domains, scopes or publishing
+  status.
 
 - **Hosting:** Vercel project `prj_oVt5tHMdCow7mz7NnSTXo0Fli0Jm`, team
   `crucible-insight`.
@@ -267,6 +290,11 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 4. **Reviews:** legal review of the privacy policy and terms, and
    native-speaker review of the Spanish, French and German text.
 5. **Real-device tests:** the Android items listed above.
+6. **Google OAuth verification:** answer Google's emails; see "What is
+   live" above.
+7. **Refund policy:** the support page sends website refund requests to
+   the contact address without promising an outcome. The owner should
+   decide a policy and add it to the support page and terms.
 
 ## Tests and checks
 
