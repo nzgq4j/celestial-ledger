@@ -82,8 +82,9 @@ CAPACITOR_SERVER_URL=https://staging.celestialatlas.app npm run android:sync
 That origin must serve the same app layout, and you must also add its host
 to the App Links intent filter if you want deep links there.
 
-Version numbers: `./gradlew bundleRelease -PversionCode=12 -PversionName=1.2.0`
-(every Play upload needs a higher `versionCode`).
+Version numbers: `versionCode` and `versionName` are set in
+`android/app/build.gradle`. Raise both in a commit before every Play upload
+(each upload needs a higher `versionCode`).
 
 ## 4. Signing
 
