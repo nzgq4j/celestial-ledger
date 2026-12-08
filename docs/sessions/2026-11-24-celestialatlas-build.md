@@ -92,6 +92,10 @@ Design mode)
   Cats and Silver Age, all 78 cards each. Every deck has a card back, shown
   on the deck picker. The 20 painted Traditional WebPs were replaced by the
   generated set (owner's choice), and Today's card uses the Traditional art.
+  - Deck picker backs all sit on the neutral card surface (cream in light
+    mode, the card colour in dark mode), at the owner's request: no
+    per-deck panel colour. A deck's `panel` colour is used there only when
+    it has no back file. See `screen === 'deck'` in `src/screens/Tarot.tsx`.
   - All generated art is vector SVG made in-house by scripts in
     `celestial-atlas/scripts/` (no third-party art or plugins); output is
     deterministic. Run each from `celestial-atlas/`:
