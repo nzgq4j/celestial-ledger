@@ -60,12 +60,12 @@ redirects to www.
   `/m/profile`. The live Supabase template still links to `/profile`, which
   redirects there; re-running `scripts/configure-supabase-email-templates.mjs`
   (with owner approval) updates it.
-- **Google OAuth brand verification:** the appeal was submitted on
-  2026-12-07 and is with Google's Trust and Safety team (first email
-  expected in 3–5 days, review up to 4–6 weeks). Google's URL Inspection
-  live tests of `/` and `/privacy` passed. While it is open, do not change
-  the consent screen's app name, logo, links, domains, scopes or publishing
-  status.
+- **Google OAuth brand verification:** approved by Google on 2026-12-08
+  for project `com-celestialatlas-app` (number 767501491656). Any change to
+  the consent screen (app name, logo, links, domains, publishing status) or
+  any new scope needs a new verification request, so leave it as it is
+  unless a change is planned. Keep the Cloud project's Owner and Editor
+  accounts current so Google's emails arrive.
 
 - **Hosting:** Vercel project `prj_oVt5tHMdCow7mz7NnSTXo0Fli0Jm`, team
   `crucible-insight`.
@@ -241,8 +241,8 @@ README's Environment section.
 **Google Play** (`com.celestialatlas.app`)
 
 - **Internal testing:** release 1 (1.0), version code 1, uploaded and
-  available to internal testers since 2026-12-07. The next upload needs
-  `versionCode=2` or higher.
+  available to internal testers since 2026-12-07. The next upload is
+  release 2 (1.1), version code 2; see "Release builds" above.
 - **Atlas+ subscription:** product `atlas`, base plan `yearly` (1 year,
   US$6.99) and offer `free-trial` (3 days, new customers) are active. They
   were created through the Play Developer API with a temporary owner-only
@@ -314,9 +314,17 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   second, unused clone under `development\celestial-ledger`; Android Studio
   builds from `StudioProjects\celestial-ledger`.
 - **Release builds:**
-  1. Put `versionCode=N` in `android/gradle.properties`, locally only, with N
-     above the last Play upload.
-  2. Use Build › Generate Signed App Bundle with the existing upload keystore.
+  1. Put `versionCode=N` and `versionName=X.Y` in
+     `android/gradle.properties`, locally only, with N above the last Play
+     upload. `versionName` defaults to 1.0 when not set.
+  2. Run `npm run build:android`, then `npx cap sync android`.
+  3. Use Build › Generate Signed App Bundle with the existing upload keystore.
+  - **Release 2 (prepared 2026-12-08):** `versionCode=2`, `versionName=1.1`.
+    It carries the five full 78-card decks, the holistic "Reading it
+    together" and the neutral deck backs; release 1 has none of these. A
+    test build in a cloud session compiled, but it was unsigned and had no
+    `google-services.json`, so it was not for upload. The signed bundle must
+    be built on the Windows PC.
 - **Not yet verified on a real phone:**
   - Android push delivery;
   - Google sign-in through the Custom Tab;
@@ -354,7 +362,7 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 4. **Reviews:** legal review of the privacy policy and terms, and
    native-speaker review of the Spanish, French and German text.
 5. **Real-device tests:** the Android items listed above.
-6. **Google OAuth verification:** answer Google's emails; see "What is
+6. **Google OAuth verification:** done (approved 2026-12-08); see "What is
    live" above.
 7. **Refund policy:** the support page sends website refund requests to
    the contact address without promising an outcome. The owner should
