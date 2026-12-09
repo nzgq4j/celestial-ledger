@@ -1,4 +1,7 @@
-import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonItem, IonLabel, IonList, IonNote } from '@ionic/react';
+import {
+  IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonIcon, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption,
+} from '@ionic/react';
+import { bookmarkOutline, refreshOutline, shuffleOutline } from 'ionicons/icons';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { recordDraw } from '../engine/atlas';
 import { type TarotCard } from '../engine/tarotData';
@@ -42,8 +45,6 @@ export function Tarot() {
     timer.current = setTimeout(() => { setDrawn(drawSpread(CARDS, sp.positions)); setScreen('result'); void tap(); }, SHUFFLE_MS);
   };
   const restart = () => { clearTimeout(timer.current); setScreen('deck'); setDeckId(null); setSpreadId(null); setDrawn([]); };
-  const changeReading = () => { clearTimeout(timer.current); setScreen('reading'); setDrawn([]); };
-  const changeDeck = () => { clearTimeout(timer.current); setScreen('deck'); setSpreadId(null); setDrawn([]); };
 
   const save = () => {
     if (!spread) return;
@@ -85,10 +86,21 @@ export function Tarot() {
       )}
 
       {screen !== 'deck' && (
-        <nav className={t.nav} aria-label={s.nav}>
-          <IonButton fill="outline" size="small" onClick={changeDeck}>{fill(s.deck, { name: deck.name })}</IonButton>
-          {spread && screen !== 'reading' && <IonButton fill="outline" size="small" onClick={changeReading}>{fill(s.reading, { name: spread.name })}</IonButton>}
-          <IonButton fill="clear" size="small" onClick={restart}>{s.startOver}</IonButton>
+        // Every deck holds the same 78 cards, so a new deck keeps the cards already drawn and only changes their art.
+        <nav className={t.selectors} aria-label={s.nav}>
+          <IonSelect className={t.selector} label={s.deckLabel} labelPlacement="stacked" interface="action-sheet"
+            value={deck.id} onIonChange={e => setDeckId(String(e.detail.value))}>
+            {DECKS.map(d => <IonSelectOption key={d.id} value={d.id}>{d.name}</IonSelectOption>)}
+          </IonSelect>
+          {spread && screen !== 'reading' && (
+            <IonSelect className={t.selector} label={s.readingLabel} labelPlacement="stacked" interface="action-sheet"
+              value={spread.id} onIonChange={e => { if (e.detail.value !== spread.id) selectSpread(String(e.detail.value)); }}>
+              {SPREADS_IN.map(r => <IonSelectOption key={r.id} value={r.id}>{r.name}</IonSelectOption>)}
+            </IonSelect>
+          )}
+          <IonButton className={t.restart} fill="clear" size="small" aria-label={s.startOver} title={s.startOver} onClick={restart}>
+            <IonIcon aria-hidden="true" slot="icon-only" icon={refreshOutline} />
+          </IonButton>
         </nav>
       )}
 
@@ -158,11 +170,13 @@ export function Tarot() {
               ))}
             </IonCardContent>
           </IonCard>
-          <div className={css.buttonRow}>
-            <IonButton onClick={() => selectSpread(spread.id)}>{s.drawAgain}</IonButton>
-            <IonButton fill="outline" onClick={save}>{strings.common.saveToJournal}</IonButton>
-            <IonButton fill="outline" onClick={changeReading}>{s.differentReading}</IonButton>
-            <IonButton fill="clear" onClick={changeDeck}>{s.changeDeck}</IonButton>
+          <div className={t.actions}>
+            <IonButton expand="block" onClick={() => selectSpread(spread.id)}>
+              <IonIcon aria-hidden="true" slot="start" icon={shuffleOutline} />{s.drawAgain}
+            </IonButton>
+            <IonButton expand="block" fill="outline" onClick={save}>
+              <IonIcon aria-hidden="true" slot="start" icon={bookmarkOutline} />{strings.common.saveToJournal}
+            </IonButton>
           </div>
         </>
       )}
