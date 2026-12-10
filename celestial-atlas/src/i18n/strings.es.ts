@@ -219,7 +219,6 @@ export const es: Strings = {
     emptyCopy: 'Toca «Guardar en el diario» en cualquier horóscopo, número, carta o informe para conservarlo aquí.',
     delete: 'Eliminar entrada',
     confirmDelete: '¿Eliminar esta entrada? No se puede deshacer.',
-    records: 'Registros: {ids}',
     synced: 'Sincronizado con tu cuenta',
     local: 'Guardado en este dispositivo',
     syncHint: 'Inicia sesión para tener tu diario en todos tus dispositivos.',

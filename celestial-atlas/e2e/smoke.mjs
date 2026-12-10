@@ -125,6 +125,9 @@ await tab('Account').click();
 await seg('Journal').click();
 await page.locator('ion-accordion').filter({ hasText: 'Atlas Report' }).first().locator('ion-item').click();
 await axe('journal'); await shot('13-journal');
+// Saved entries keep their calculation record IDs, but the journal no longer shows them.
+if (await page.getByText(/Records:/).count()) throw new Error('journal entry still shows record IDs');
+if (!(await page.getByText('Delete entry').first().isVisible())) throw new Error('expanded journal entry not shown');
 
 await seg('Settings').click();
 await axe('account-settings'); await shot('14-account-settings');

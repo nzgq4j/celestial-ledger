@@ -1,4 +1,4 @@
-import { IonAccordion, IonAccordionGroup, IonButton, IonCard, IonCardContent, IonIcon, IonItem, IonLabel, IonNote, useIonAlert } from '@ionic/react';
+import { IonAccordion, IonAccordionGroup, IonButton, IonCard, IonCardContent, IonIcon, IonItem, IonLabel, useIonAlert } from '@ionic/react';
 import { cloudDoneOutline, phonePortraitOutline } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
 import { useApp } from '../state/store';
@@ -56,9 +56,6 @@ export function Journal() {
               </IonItem>
               <div slot="content" className={css.journalBody}>
                 <div className="body" style={{ whiteSpace: 'pre-line', lineHeight: 1.7 }}>{e.body}</div>
-                {e.recordIds && e.recordIds.length > 0 && (
-                  <IonNote className="note" style={{ overflowWrap: 'anywhere', display: 'block', marginTop: 12 }}>{fill(s.records, { ids: e.recordIds.join(', ') })}</IonNote>
-                )}
                 <IonButton fill="clear" color="danger" className="link-button" onClick={() => askDelete(e.id)}>{s.delete}</IonButton>
               </div>
             </IonAccordion>
