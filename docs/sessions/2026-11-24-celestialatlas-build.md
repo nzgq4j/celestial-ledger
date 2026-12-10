@@ -317,7 +317,7 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   npm run android:sync
   ```
   Then press Run in the `celestial-atlas/android` window.
-  - Since release 3 (1.2) the app loads the live site
+  - Since release 1.2 the app loads the live site
     (`server.url` `https://www.celestialatlas.app/m/today`), as Sisma does.
     Web deploys reach the phone without a Play release; a release is needed
     only for native changes (`capacitor.config.ts`, plugins, icons, Gradle).
@@ -348,7 +348,10 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     test build in a cloud session compiled, but it was unsigned and had no
     `google-services.json`, so it was not for upload. The signed bundle must
     be built on the Windows PC.
-  - **Release 3 (prepared 2026-12-08):** `versionCode 3`, `versionName 1.2`.
+  - **Release 1.2 (prepared 2026-12-08):** `versionName 1.2`, now
+    `versionCode 4`. On 2026-12-10 the owner reported that version code 3
+    was already used in Play Console, so it was raised to 4; the next upload
+    must use 5 or higher.
     It switches the app to load the live site (owner's decision) and so
     also brings the account requirement (nzgq4j/celestial-ledger#59). It
     replaces release 2 if release 2 was not uploaded. Release notes:
