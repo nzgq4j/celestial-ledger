@@ -359,6 +359,16 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     cloud session with a placeholder Firebase file; it has not been run on a
     phone. When it ships, update the Play listing and Data safety form
     (nzgq4j/celestial-ledger#60).
+  - **Release 1.2, version code 5 (prepared 2026-12-10):** Play Console
+    flagged upload "4 (1.2)" with "DEX code optimization is below our
+    threshold: Obfuscation (1%)", fix by February 2027. R8 is now on for
+    release builds (`minifyEnabled true`, `shrinkResources true`,
+    `proguard-android-optimize.txt`), and `versionCode` is 5. Capacitor's
+    consumer rules keep every plugin class and `@PluginMethod`; a cloud
+    release build (placeholder Firebase file, unsigned) passed R8, with
+    2,158 of 2,345 classes renamed and the `PlayBilling` plugin and its
+    methods kept. R8's `mapping.txt` is packaged inside the AAB. Not yet run
+    on a phone: check sign-in, purchase and push on the R8 build.
 - **Not yet verified on a real phone:**
   - Android push delivery;
   - Google sign-in through the Custom Tab;
