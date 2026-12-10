@@ -53,6 +53,18 @@ await page.getByRole('button', { name: 'Create my atlas' }).click();
 await page.getByText('Good morning, Amelia.').or(page.getByText(/Good (afternoon|evening), Amelia\./)).waitFor();
 await axe('today'); await shot('04-today');
 
+// The tab bar marks the current screen: after onboarding, after an in-app link, and after Back.
+const expectTab = async id => {
+  await page.waitForTimeout(300);
+  const on = await page.evaluate(() => [...document.querySelectorAll('ion-tab-button.tab-selected')].map(b => b.getAttribute('tab')));
+  if (on.length !== 1 || on[0] !== id) throw new Error(`tab bar shows ${JSON.stringify(on)}, expected ${id}`);
+};
+await expectTab('home');
+await page.getByText('Full horoscope').click();
+await expectTab('stars');
+await page.goBack();
+await expectTab('home');
+
 const seg = name => page.locator('ion-segment-button').filter({ hasText: name }).first();
 const tab = name => page.locator('ion-tab-bar').getByRole('tab', { name });
 // Stars sections are chosen from the "Section" selector (an action sheet).
@@ -84,6 +96,7 @@ await section('Compatibility');
 await axe('stars-compat');
 
 await tab('Numbers').click();
+await expectTab('numbers');
 await axe('numbers'); await shot('08-numbers');
 // Pick another number from the number selector.
 await page.locator('nav ion-select:visible').nth(1).click();
@@ -123,6 +136,7 @@ await page.getByRole('button', { name: 'Save report to journal' }).click();
 
 await tab('Account').click();
 await seg('Journal').click();
+await expectTab('profile');
 await page.locator('ion-accordion').filter({ hasText: 'Atlas Report' }).first().locator('ion-item').click();
 await axe('journal'); await shot('13-journal');
 // Saved entries keep their calculation record IDs, but the journal no longer shows them.
