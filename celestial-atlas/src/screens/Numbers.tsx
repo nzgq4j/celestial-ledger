@@ -1,5 +1,5 @@
 import {
-  IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonInput, IonItem, IonList,
+  IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonInput, IonItem, IonList,
   IonSelect, IonSelectOption,
 } from '@ionic/react';
 import { NUM_TYPES, lifePathOf, numCompat } from '../engine/atlas';
@@ -8,6 +8,7 @@ import { useApp, type NumTab } from '../state/store';
 import { MIN_DATE, todayISO, validDate } from '../state/validation';
 import { CalcDetails, Meter } from '../ui/components';
 import { PickerField } from '../ui/PickerField';
+import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import css from './screens.module.css';
 
 export function Numbers() {
@@ -67,11 +68,9 @@ export function Numbers() {
                     <div className="body">{a.text}</div>
                   </div>
                 ))}
-                <IonButton fill="outline" onClick={() => app.addJournal('Numerology', `${nd.label} ${nv} · ${nm.title}`,
+                <SaveToJournalButton onClick={() => app.addJournal('Numerology', `${nd.label} ${nv} · ${nm.title}`,
                   `${nd.frame}\n\n${nm.core}\n\n${s.love}: ${nm.love}\n${s.work}: ${nm.work}\n${s.challenge}: ${nm.challenge}`,
-                  { recordIds: [nums.record.id], evidence: { [nums.evidenceIds[sel]]: nums.evidence[nums.evidenceIds[sel]] } })}>
-                  {strings.common.saveToJournal}
-                </IonButton>
+                  { recordIds: [nums.record.id], evidence: { [nums.evidenceIds[sel]]: nums.evidence[nums.evidenceIds[sel]] } })} />
               </div>
             </IonCardContent>
           </IonCard>
@@ -123,7 +122,7 @@ export function Numbers() {
                 </div>
                 <Meter value={nc.score} label={s.score} />
                 <p className="body" style={{ fontSize: 15.5, lineHeight: 1.7 }}>{nc.text}</p>
-                <IonButton fill="outline" onClick={() => app.addJournal('Compatibility', fill(s.journalTitle, { a: nc.a, b: nc.b, band: nc.band }), nc.text)}>{strings.common.saveToJournal}</IonButton>
+                <SaveToJournalButton onClick={() => app.addJournal('Compatibility', fill(s.journalTitle, { a: nc.a, b: nc.b, band: nc.band }), nc.text)} />
               </div>
             )}
           </IonCardContent>

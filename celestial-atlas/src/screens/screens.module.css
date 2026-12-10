@@ -174,4 +174,6 @@
 @media (max-width: 599px) {
   .selectors.three { display: grid; grid-template-columns: 1fr 1fr; }
   .selectors.three .selector:first-child { grid-column: 1 / -1; }
+  /* A trailing icon button (Tarot's restart) keeps its own width beside the second selector. */
+  .selectors.three.trailing { grid-template-columns: 1fr auto; }
 }
