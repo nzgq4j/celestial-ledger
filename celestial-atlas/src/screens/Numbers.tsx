@@ -1,6 +1,6 @@
 import {
-  IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonInput, IonItem, IonLabel, IonList,
-  IonRippleEffect, IonSegment, IonSegmentButton,
+  IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonInput, IonItem, IonList,
+  IonSelect, IonSelectOption,
 } from '@ionic/react';
 import { NUM_TYPES, lifePathOf, numCompat } from '../engine/atlas';
 import { fill, useContent, useStrings } from '../i18n';
@@ -32,32 +32,29 @@ export function Numbers() {
         <div className="eyebrow">{s.eyebrow}</div>
         <h1 className="h1">{s.title}</h1>
       </div>
-      <IonSegment scrollable value={app.numTab} aria-label={s.sections} onIonChange={e => app.setNumTab(e.detail.value as NumTab)}>
-        <IonSegmentButton value="core"><IonLabel>{s.core}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="cycles"><IonLabel>{s.cycles}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="compat"><IonLabel>{s.compat}</IonLabel></IonSegmentButton>
-      </IonSegment>
+      <nav className={css.selectors} aria-label={s.sections}>
+        <IonSelect className={css.selector} label={strings.stars.sectionLabel} labelPlacement="stacked" interface="action-sheet"
+          value={app.numTab} onIonChange={e => app.setNumTab(e.detail.value as NumTab)}>
+          <IonSelectOption value="core">{s.core}</IonSelectOption>
+          <IonSelectOption value="cycles">{s.cycles}</IonSelectOption>
+          <IonSelectOption value="compat">{s.compat}</IonSelectOption>
+        </IonSelect>
+        {app.numTab === 'core' && (
+          <IonSelect className={css.selector} label={s.number} labelPlacement="stacked" interface="action-sheet"
+            value={sel} selectedText={`${nd.label} · ${nv}`} onIonChange={e => app.setUi({ numSel: e.detail.value })}>
+            {types.map(t => <IonSelectOption key={t.key} value={t.key}>{`${t.label} · ${nums[t.key]}`}</IonSelectOption>)}
+          </IonSelect>
+        )}
+      </nav>
 
       {app.numTab === 'core' && (
         <div className="stack" style={{ gap: 16 }}>
-          <div className={css.numberGrid} role="radiogroup" aria-label={s.number}>
-            {types.map(t => {
-              const on = t.key === sel;
-              return (
-                <button key={t.key} type="button" role="radio" aria-checked={on} data-evidence={nums.evidenceIds[t.key]}
-                  className={on ? `ion-activatable ${css.numberCard} ${css.numberCardOn}` : `ion-activatable ${css.numberCard}`} onClick={() => app.setUi({ numSel: t.key })}>
-                  <span className={css.numberValue}>{nums[t.key]}</span>
-                  <span className="label-caps" style={{ display: 'block', letterSpacing: '0.12em', marginTop: 8 }}>{t.label}</span>
-                  <IonRippleEffect />
-                </button>
-              );
-            })}
-          </div>
           {!hasName && <p className="small" style={{ margin: 0 }}>{s.addName}</p>}
           <IonCard>
             <IonCardContent className="grid-auto" style={{ gap: 24 }}>
               <div className="stack" style={{ gap: 12 }} data-evidence={nums.evidenceIds[sel]}>
-                <div className="eyebrow">{nd.label} {nv}</div>
+                <div className="eyebrow">{nd.label}</div>
+                <div className={css.numberValue}>{nv}</div>
                 <h2 className="display" style={{ fontSize: 32 }}>{nm.title}</h2>
                 <div style={{ fontSize: 13, letterSpacing: '0.04em', color: 'var(--gold-bright)' }}>{nm.keywords}</div>
                 <p className="small" style={{ margin: 0, lineHeight: 1.6 }}>{nd.frame}</p>

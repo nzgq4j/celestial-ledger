@@ -118,13 +118,7 @@
 .featureList li span { color: var(--gold-bright); flex: none; line-height: 1.5; }
 .buttonRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chipRow { display: flex; flex-wrap: wrap; gap: 4px; }
-.numberGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-.numberCard {
-  position: relative; overflow: hidden; padding: 18px 12px; text-align: center; color: var(--muted); background: var(--ion-card-background, rgba(255,255,255,0.03));
-  border: 1.5px solid rgb(var(--gold-rgb) / 0.2); border-radius: var(--radius-lg); min-height: 44px; font: inherit;
-}
-.numberCardOn { border-color: var(--gold); background: rgb(var(--gold-rgb) / 0.12); color: var(--gold-bright); }
-.numberValue { font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1; color: var(--gold-bright); }
+.numberValue { font-family: var(--font-display); font-size: 60px; font-weight: 600; line-height: 1; color: var(--gold-bright); }
 .empty { text-align: center; padding: 32px 20px; }
 .journalList { border-radius: var(--radius-lg); overflow: hidden; }
 .journalBody { padding: 4px 16px 18px; white-space: pre-line; }
