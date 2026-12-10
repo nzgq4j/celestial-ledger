@@ -223,7 +223,6 @@ export const en = {
     emptyCopy: 'Tap “Save to journal” on any horoscope, number, card or report to keep it here.',
     delete: 'Delete entry',
     confirmDelete: 'Delete this entry? This cannot be undone.',
-    records: 'Records: {ids}',
     synced: 'Synced to your account',
     local: 'Saved on this device',
     syncHint: 'Sign in to keep your journal on all your devices.',

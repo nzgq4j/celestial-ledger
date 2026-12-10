@@ -219,7 +219,6 @@ export const fr: Strings = {
     emptyCopy: 'Touchez « Enregistrer dans le journal » sur un horoscope, un nombre, une carte ou un rapport pour le conserver ici.',
     delete: 'Supprimer l’entrée',
     confirmDelete: 'Supprimer cette entrée ? Cette action est irréversible.',
-    records: 'Enregistrements : {ids}',
     synced: 'Synchronisé avec votre compte',
     local: 'Enregistré sur cet appareil',
     syncHint: 'Connectez-vous pour retrouver votre journal sur tous vos appareils.',

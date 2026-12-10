@@ -219,7 +219,6 @@ export const de: Strings = {
     emptyCopy: 'Tippe bei einem Horoskop, einer Zahl, einer Karte oder einem Bericht auf „Im Tagebuch speichern“, um es hier aufzubewahren.',
     delete: 'Eintrag löschen',
     confirmDelete: 'Diesen Eintrag löschen? Das lässt sich nicht rückgängig machen.',
-    records: 'Datensätze: {ids}',
     synced: 'Mit deinem Konto synchronisiert',
     local: 'Auf diesem Gerät gespeichert',
     syncHint: 'Melde dich an, um dein Tagebuch auf all deinen Geräten zu haben.',
