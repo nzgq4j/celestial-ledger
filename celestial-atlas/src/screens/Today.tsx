@@ -4,6 +4,7 @@ import { cardsIn } from '../engine/localize';
 import { fill, useContent, useStrings } from '../i18n';
 import { useApp, type TodaySection } from '../state/store';
 import { CardFace, MoonDisc, deckArt } from '../ui/components';
+import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import css from './screens.module.css';
 import tcss from './today.module.css';
 
@@ -144,13 +145,8 @@ export function Today() {
               <IonCardTitle className="serif" style={{ fontSize: 24 }}>{cod.name}</IonCardTitle>
               <div className="label-caps">{cod.orientation}</div>
               <p className="body" style={{ fontSize: 14 }}>{cod.meaning}</p>
-              <div className={tcss.actions}>
-                <IonButton fill="clear" className="link-button"
-                  onClick={() => app.addJournal('Card of the day', `${cod.name} · ${cod.orientation}`, cod.meaning, { recordIds: [draw.record.id], evidence: draw.evidence })}>
-                  {s.common.saveToJournal}
-                </IonButton>
-                <IonButton fill="clear" color="medium" className="link-button" onClick={() => app.go('tarot')}>{t.fullTarot} →</IonButton>
-              </div>
+              <SaveToJournalButton onClick={() => app.addJournal('Card of the day', `${cod.name} · ${cod.orientation}`, cod.meaning, { recordIds: [draw.record.id], evidence: draw.evidence })} />
+              <IonButton fill="clear" color="medium" className="link-button" onClick={() => app.go('tarot')}>{t.fullTarot} →</IonButton>
             </div>
           </IonCardContent>
         </IonCard>

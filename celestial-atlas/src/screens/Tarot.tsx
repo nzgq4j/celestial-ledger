@@ -1,7 +1,7 @@
 import {
   IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonIcon, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption,
 } from '@ionic/react';
-import { bookmarkOutline, refreshOutline, shuffleOutline } from 'ionicons/icons';
+import { refreshOutline, shuffleOutline } from 'ionicons/icons';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { recordDraw } from '../engine/atlas';
 import { type TarotCard } from '../engine/tarotData';
@@ -13,6 +13,7 @@ import { readable } from '../ui/color';
 import { CardFace, deckArt, deckBack } from '../ui/components';
 import { SPREADS, drawSpread, type DrawnCard } from '../engine/tarotDecks';
 import { synthesizeReading } from '../engine/tarotSynthesis';
+import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import css from './screens.module.css';
 import t from './tarot.module.css';
 
@@ -87,7 +88,7 @@ export function Tarot() {
 
       {screen !== 'deck' && (
         // Every deck holds the same 78 cards, so a new deck keeps the cards already drawn and only changes their art.
-        <nav className={css.selectors} aria-label={s.nav}>
+        <nav className={spread && screen !== 'reading' ? `${css.selectors} ${css.three} ${css.trailing}` : css.selectors} aria-label={s.nav}>
           <IonSelect className={css.selector} label={s.deckLabel} labelPlacement="stacked" interface="action-sheet"
             value={deck.id} onIonChange={e => setDeckId(String(e.detail.value))}>
             {DECKS.map(d => <IonSelectOption key={d.id} value={d.id}>{d.name}</IonSelectOption>)}
@@ -174,9 +175,7 @@ export function Tarot() {
             <IonButton expand="block" onClick={() => selectSpread(spread.id)}>
               <IonIcon aria-hidden="true" slot="start" icon={shuffleOutline} />{s.drawAgain}
             </IonButton>
-            <IonButton expand="block" fill="outline" onClick={save}>
-              <IonIcon aria-hidden="true" slot="start" icon={bookmarkOutline} />{strings.common.saveToJournal}
-            </IonButton>
+            <SaveToJournalButton onClick={save} />
           </div>
         </>
       )}

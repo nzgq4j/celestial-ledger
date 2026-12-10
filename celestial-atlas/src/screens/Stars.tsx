@@ -10,6 +10,7 @@ import { useApp, type StarsTab } from '../state/store';
 import { ChartWheel } from '../ui/ChartWheel';
 import { CalcDetails, Meter, MoonDisc, RatingBar } from '../ui/components';
 import { ASPECT_COLOR, buildWheel, type WheelBody } from '../ui/wheel';
+import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import css from './screens.module.css';
 
 export function Stars() {
@@ -122,11 +123,9 @@ function HoroscopeTab() {
                   <div className="serif" style={{ fontSize: 22, fontWeight: 600, color: 'var(--gold-bright)', lineHeight: 1 }}>{h.lucky}</div>
                 </div>
               </div>
-              <IonButton fill="outline" className="link-button-outline" onClick={() => app.addJournal('Horoscope', `${h.sign.name} · ${h.label}`,
+              <SaveToJournalButton onClick={() => app.addJournal('Horoscope', `${h.sign.name} · ${h.label}`,
                 `${h.overview}${h.extra ? '\n\n' + h.extra : ''}\n\n${s.love}: ${h.love}\n${s.workMoney}: ${h.work}\n${s.wellbeing}: ${h.well}`,
-                period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined)}>
-                {strings.common.saveToJournal}
-              </IonButton>
+                period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined)} />
             </div>
           </IonCardContent>
         </IonCard>
@@ -367,7 +366,7 @@ function CompatTab() {
         </div>
         <Meter value={sc.score} label={s.score} />
         <p className="body" style={{ fontSize: 15.5, lineHeight: 1.7 }}>{sc.text}</p>
-        <IonButton fill="outline" onClick={() => app.addJournal('Compatibility', `${c.signs[signA].name} & ${c.signs[signB].name} · ${sc.band}`, sc.text)}>{strings.common.saveToJournal}</IonButton>
+        <SaveToJournalButton onClick={() => app.addJournal('Compatibility', `${c.signs[signA].name} & ${c.signs[signB].name} · ${sc.band}`, sc.text)} />
       </IonCardContent>
     </IonCard>
   );
