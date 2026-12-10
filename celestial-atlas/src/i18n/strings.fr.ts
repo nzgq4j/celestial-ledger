@@ -91,6 +91,8 @@ export const fr: Strings = {
     reportSub: 'Plan de fond · émotions · amour · travail et argent · cette année · axe de progression',
     readReport: 'Lire mon rapport',
     unlock: 'Débloquer',
+    sections: 'Rubriques du jour',
+    all: 'Tout',
   },
   stars: {
     aspectLine: '{a} et {b} {text}',

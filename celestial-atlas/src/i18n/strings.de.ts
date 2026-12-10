@@ -91,6 +91,8 @@ export const de: Strings = {
     reportSub: 'Grundriss · Gefühle · Liebe · Arbeit und Geld · dieses Jahr · Wachstumsfeld',
     readReport: 'Meinen Bericht lesen',
     unlock: 'Freischalten',
+    sections: 'Bereiche von Heute',
+    all: 'Alles',
   },
   stars: {
     aspectLine: '{a} und {b} {text}',

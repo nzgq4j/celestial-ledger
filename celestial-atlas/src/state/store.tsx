@@ -35,11 +35,14 @@ export interface UiState {
   signA: number | null;
   signB: number;
   openEntry: number | null;
+  todaySection: TodaySection;
 }
+
+export type TodaySection = 'all' | 'horoscope' | 'moon' | 'numbers' | 'card';
 
 const INITIAL_UI: UiState = {
   period: 'daily', horoSign: null, numSel: 'lifePath',
-  partnerName: '', partnerDate: '', signA: null, signB: 4, openEntry: null,
+  partnerName: '', partnerDate: '', signA: null, signB: 4, openEntry: null, todaySection: 'all',
 };
 
 export interface Derived {

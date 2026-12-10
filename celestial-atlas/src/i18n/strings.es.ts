@@ -91,6 +91,8 @@ export const es: Strings = {
     reportSub: 'Esencia · emociones · amor · trabajo y dinero · este año · tu reto de crecimiento',
     readReport: 'Leer mi informe',
     unlock: 'Desbloquear',
+    sections: 'Secciones de Hoy',
+    all: 'Todo',
   },
   stars: {
     aspectLine: '{a} y {b} {text}',

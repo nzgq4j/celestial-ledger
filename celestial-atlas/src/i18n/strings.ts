@@ -95,6 +95,8 @@ export const en = {
     reportSub: 'Core blueprint · emotions · love · work & money · this year · growth edge',
     readReport: 'Read my report',
     unlock: 'Unlock',
+    sections: 'Today sections',
+    all: 'All',
   },
   stars: {
     aspectLine: '{a} and {b} {text}',

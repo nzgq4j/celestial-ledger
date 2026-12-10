@@ -61,6 +61,13 @@ const section = async name => {
   await page.locator('ion-action-sheet button').filter({ hasText: name }).first().click();
   await page.waitForTimeout(300);
 };
+// Today: the Section selector shows one card, and All restores the full page.
+await section('Moon');
+await page.getByText('Moon tonight').waitFor();
+if (await page.locator('ion-card:visible').filter({ hasText: 'Your day' }).count()) throw new Error('Today section filter left the horoscope card');
+await axe('today-moon'); await shot('04b-today-moon');
+await section('All');
+await page.locator('ion-card:visible').filter({ hasText: 'The Atlas Report' }).waitFor();
 await tab('Stars').click();
 await axe('stars-horoscope'); await shot('05-horoscope');
 // Pick another sign from the sign selector.
