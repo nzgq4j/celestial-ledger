@@ -1,4 +1,4 @@
-# Release 1.2 (version code 3): release notes
+# Release 1.2 (version code 4): release notes
 
 Paste each block into Play Console › Release › Release notes, in the
 language tags below. Each block is under Play's 500-character limit. They
