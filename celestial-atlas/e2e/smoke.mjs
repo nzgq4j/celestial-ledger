@@ -57,7 +57,7 @@ const seg = name => page.locator('ion-segment-button').filter({ hasText: name })
 const tab = name => page.locator('ion-tab-bar').getByRole('tab', { name });
 // Stars sections are chosen from the "Section" selector (an action sheet).
 const section = async name => {
-  await page.locator('ion-select').filter({ hasText: 'Section' }).first().click();
+  await page.locator('ion-select:visible').filter({ hasText: 'Section' }).first().click();
   await page.locator('ion-action-sheet button').filter({ hasText: name }).first().click();
   await page.waitForTimeout(300);
 };
@@ -78,8 +78,13 @@ await axe('stars-compat');
 
 await tab('Numbers').click();
 await axe('numbers'); await shot('08-numbers');
-await seg('Cycles').click(); await axe('numbers-cycles');
-await seg('Compatibility').click();
+// Pick another number from the number selector.
+await page.locator('nav ion-select:visible').nth(1).click();
+await page.locator('ion-action-sheet button').filter({ hasText: 'Birthday' }).first().click();
+await page.waitForTimeout(300);
+if (!(await page.locator('ion-select:visible').filter({ hasText: 'Birthday' }).count())) throw new Error('number selector did not change');
+await section('Cycles'); await axe('numbers-cycles');
+await section('Compatibility');
 await pick(page, 'Their birth date', '1988-03-14');
 await axe('numbers-compat');
 
