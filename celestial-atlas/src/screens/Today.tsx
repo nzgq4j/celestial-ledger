@@ -1,8 +1,8 @@
-import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle } from '@ionic/react';
+import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonSelect, IonSelectOption } from '@ionic/react';
 import { drawCards, horoscope, recordDraw, report } from '../engine/atlas';
 import { cardsIn } from '../engine/localize';
 import { fill, useContent, useStrings } from '../i18n';
-import { useApp } from '../state/store';
+import { useApp, type TodaySection } from '../state/store';
 import { CardFace, MoonDisc, deckArt } from '../ui/components';
 import css from './screens.module.css';
 import tcss from './today.module.css';
@@ -53,6 +53,8 @@ export function Today() {
       : { label: t.rising, glyph: '?', name: t.addBirthTime, ev: undefined },
   ];
   const pct = Math.round(sky.illum * 100);
+  const sec = app.ui.todaySection;
+  const show = (k: TodaySection) => sec === 'all' || sec === k;
 
   return (
     <div className="screen fade-up" style={{ gap: 18 }}>
@@ -61,6 +63,18 @@ export function Today() {
         <h1 className="display" style={{ fontSize: 40, lineHeight: 1.08 }}>{greeting}</h1>
       </div>
 
+      <nav className={css.selectors} aria-label={t.sections}>
+        <IonSelect className={css.selector} label={s.stars.sectionLabel} labelPlacement="stacked" interface="action-sheet"
+          value={sec} onIonChange={e => app.setUi({ todaySection: e.detail.value as TodaySection })}>
+          <IonSelectOption value="all">{t.all}</IonSelectOption>
+          <IonSelectOption value="horoscope">{s.stars.horoscope}</IonSelectOption>
+          <IonSelectOption value="moon">{t.moon}</IonSelectOption>
+          <IonSelectOption value="numbers">{s.tabs.numbers}</IonSelectOption>
+          <IonSelectOption value="card">{t.cardKicker}</IonSelectOption>
+        </IonSelect>
+      </nav>
+
+      {sec === 'all' && (
       <IonCard className={tcss.big3} aria-label={t.bigThree}>
         {big3.map(b => (
           <div key={b.label} className={tcss.big3Cell} data-evidence={b.ev}>
@@ -70,8 +84,10 @@ export function Today() {
           </div>
         ))}
       </IonCard>
+      )}
 
-      <div className="grid-auto">
+      <div className={sec === 'all' ? 'grid-auto' : 'stack'} style={sec === 'all' ? undefined : { gap: 18, maxWidth: 760 }}>
+        {show('horoscope') && (
         <IonCard>
           <IonCardHeader>
             <IonCardSubtitle className="eyebrow">{fill(t.dayKicker, { sign: chart.sun.sign.name })}</IonCardSubtitle>
@@ -84,7 +100,9 @@ export function Today() {
             </IonButton>
           </IonCardContent>
         </IonCard>
+        )}
 
+        {show('moon') && (
         <IonCard button onClick={() => app.go('stars', 'transits')} data-evidence={sky.phaseEvidenceId}>
           <IonCardContent className={tcss.row}>
             <MoonDisc size={96} illum={sky.illum} waxing={sky.waxing} label={fill(t.moonLabel, { phase: sky.phase, percent: pct })} />
@@ -96,7 +114,9 @@ export function Today() {
             </div>
           </IonCardContent>
         </IonCard>
+        )}
 
+        {show('numbers') && (
         <IonCard button onClick={() => app.go('numbers', 'cycles')}>
           <IonCardHeader>
             <IonCardSubtitle className="eyebrow">{t.numbersKicker}</IonCardSubtitle>
@@ -113,7 +133,9 @@ export function Today() {
             <p className="body">{c.personalDay[nums.personalDay]}</p>
           </IonCardContent>
         </IonCard>
+        )}
 
+        {show('card') && (
         <IonCard data-evidence={draw.evidenceIds[0]}>
           <IonCardContent className={tcss.row} style={{ alignItems: 'flex-start' }}>
             <CardFace card={cd.card} accent="#c9a35a" panel="var(--bg-chip)" art={deckArt('traditional', cd.card)} reversed={cd.reversed} width={96} compact />
@@ -132,8 +154,10 @@ export function Today() {
             </div>
           </IonCardContent>
         </IonCard>
+        )}
       </div>
 
+      {sec === 'all' && (
       <IonCard button className={tcss.reportCta} onClick={openReport}>
         <IonCardContent className={tcss.reportBody}>
           <div style={{ maxWidth: 560 }}>
@@ -144,6 +168,7 @@ export function Today() {
           <span className={tcss.ctaButton}>{app.premium ? t.readReport : t.unlock}</span>
         </IonCardContent>
       </IonCard>
+      )}
     </div>
   );
 }
