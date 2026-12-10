@@ -81,6 +81,13 @@ Version numbers: `versionCode` and `versionName` are set in
 `android/app/build.gradle`. Raise both in a commit before every Play upload
 (each upload needs a higher `versionCode`).
 
+Release builds run R8 (`minifyEnabled true`, `shrinkResources true` in
+`android/app/build.gradle`), which Play Console's code-optimisation check
+requires. Capacitor, the Billing Library and Firebase ship their own keep
+rules; add rules to `android/app/proguard-rules.pro` only for code found by
+reflection that those rules miss. The R8 mapping file is packaged into the
+AAB, so Play Console de-obfuscates crash reports without a separate upload.
+
 ## 4. Signing
 
 Use **Play App Signing** (default for new apps). You keep only the _upload_

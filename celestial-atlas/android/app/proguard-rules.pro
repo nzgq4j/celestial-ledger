@@ -14,8 +14,13 @@
 
 # Uncomment this to preserve the line number information for
 # debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+-keepattributes SourceFile,LineNumberTable
 
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
-#-renamesourcefileattribute SourceFile
+-renamesourcefileattribute SourceFile
+
+# Capacitor's own consumer rules keep classes extending com.getcapacitor.Plugin
+# (including PlayBillingPlugin) and their @PluginMethod methods. The Billing
+# Library and Firebase ship their own consumer rules. Add rules here only for
+# code found by reflection that those rules do not cover.
