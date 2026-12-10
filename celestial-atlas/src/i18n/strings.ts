@@ -107,6 +107,7 @@ export const en = {
     eyebrow: 'Astrology',
     title: 'The Stars',
     sections: 'Astrology sections',
+    sectionLabel: 'Section',
     horoscope: 'Horoscope',
     chart: 'Birth chart',
     transits: 'Transits & moon',

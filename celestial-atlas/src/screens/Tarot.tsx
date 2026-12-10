@@ -87,13 +87,13 @@ export function Tarot() {
 
       {screen !== 'deck' && (
         // Every deck holds the same 78 cards, so a new deck keeps the cards already drawn and only changes their art.
-        <nav className={t.selectors} aria-label={s.nav}>
-          <IonSelect className={t.selector} label={s.deckLabel} labelPlacement="stacked" interface="action-sheet"
+        <nav className={css.selectors} aria-label={s.nav}>
+          <IonSelect className={css.selector} label={s.deckLabel} labelPlacement="stacked" interface="action-sheet"
             value={deck.id} onIonChange={e => setDeckId(String(e.detail.value))}>
             {DECKS.map(d => <IonSelectOption key={d.id} value={d.id}>{d.name}</IonSelectOption>)}
           </IonSelect>
           {spread && screen !== 'reading' && (
-            <IonSelect className={t.selector} label={s.readingLabel} labelPlacement="stacked" interface="action-sheet"
+            <IonSelect className={css.selector} label={s.readingLabel} labelPlacement="stacked" interface="action-sheet"
               value={spread.id} onIonChange={e => { if (e.detail.value !== spread.id) selectSpread(String(e.detail.value)); }}>
               {SPREADS_IN.map(r => <IonSelectOption key={r.id} value={r.id}>{r.name}</IonSelectOption>)}
             </IonSelect>

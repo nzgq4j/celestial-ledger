@@ -103,6 +103,7 @@ export const fr: Strings = {
     eyebrow: 'Astrologie',
     title: 'Les Astres',
     sections: 'Sections d’astrologie',
+    sectionLabel: 'Rubrique',
     horoscope: 'Horoscope',
     chart: 'Thème astral',
     transits: 'Transits et Lune',

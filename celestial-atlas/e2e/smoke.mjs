@@ -55,6 +55,12 @@ await axe('today'); await shot('04-today');
 
 const seg = name => page.locator('ion-segment-button').filter({ hasText: name }).first();
 const tab = name => page.locator('ion-tab-bar').getByRole('tab', { name });
+// Stars sections are chosen from the "Section" selector (an action sheet).
+const section = async name => {
+  await page.locator('ion-select').filter({ hasText: 'Section' }).first().click();
+  await page.locator('ion-action-sheet button').filter({ hasText: name }).first().click();
+  await page.waitForTimeout(300);
+};
 await tab('Stars').click();
 await axe('stars-horoscope'); await shot('05-horoscope');
 // Pick another sign from the sign selector.
@@ -62,12 +68,12 @@ await page.locator('ion-select').filter({ hasText: 'Sign' }).first().click();
 await page.getByRole('button', { name: /^Gemini/ }).or(page.getByRole('radio', { name: /^Gemini/ })).first().click();
 await page.locator('ion-card').filter({ hasText: 'Gemini' }).first().waitFor();
 await axe('stars-sign-selected'); await shot('05b-horoscope-gemini');
-await seg('Birth chart').click();
+await section('Birth chart');
 await page.locator('svg[role=img]').waitFor();
 await axe('stars-chart'); await shot('06-chart');
-await seg('Transits & moon').click();
+await section('Transits & moon');
 await axe('stars-transits'); await shot('07-transits');
-await seg('Compatibility').click();
+await section('Compatibility');
 await axe('stars-compat');
 
 await tab('Numbers').click();
@@ -122,9 +128,9 @@ await axe('light-journal'); await shot('L2-light-journal');
 await tab('Today').click();
 await axe('light-today'); await shot('L3-light-today');
 await tab('Stars').click();
-await seg('Horoscope').click();
+await section('Horoscope');
 await axe('light-horoscope'); await shot('L4-light-horoscope');
-await seg('Birth chart').click();
+await section('Birth chart');
 await axe('light-chart'); await shot('L5-light-chart');
 await tab('Numbers').click();
 await axe('light-numbers'); await shot('L6-light-numbers');
@@ -135,7 +141,7 @@ if (lightKept !== 'light') throw new Error(`theme not remembered: ${lightKept}`)
 
 // Back navigation goes to the previous tab.
 await tab('Stars').click();
-await seg('Birth chart').click();
+await section('Birth chart');
 await shot('15-chart-premium');
 const evidenceMarks = await page.locator('[data-evidence]').count();
 

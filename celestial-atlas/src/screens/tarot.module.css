@@ -1,16 +1,5 @@
 /* Tarot uses the app's page layout and theme. Deck colours (--t-panel, --t-accent)
  * appear only in the deck artwork: previews, the shuffle and the card faces. */
-.selectors {
-  position: sticky; top: var(--safe-top); z-index: 10; display: flex; align-items: stretch; gap: 8px;
-  margin: 0 0 20px; padding: 6px; border: 1px solid rgb(var(--gold-rgb) / 0.35); border-radius: var(--radius-lg);
-  background: var(--bg); box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.35);
-}
-.selector {
-  flex: 1 1 0; min-width: 0; min-height: 48px; padding: 2px 12px; border-radius: calc(var(--radius-lg) - 4px);
-  background: rgb(var(--gold-rgb) / 0.1); --highlight-color-focused: var(--gold);
-}
-.selector::part(label) { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-.selector::part(text) { font-weight: 600; color: var(--ink); }
 .restart { margin: 0; flex: 0 0 auto; align-self: center; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .actions ion-button { margin: 0; }
