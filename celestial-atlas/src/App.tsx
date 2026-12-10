@@ -125,6 +125,8 @@ function Shell() {
     }
   })();
 
+  const currentTab = selectedTab(app.tab);
+
   return (
     <div className="ion-page" id="atlas-shell">
       {/* No header bar: this keeps the status-bar area solid so content never scrolls under the clock. */}
@@ -150,9 +152,11 @@ function Shell() {
       </IonContent>
       {app.profile && (
         <IonFooter>
-          <IonTabBar id="atlas-tabbar" selectedTab={selectedTab(app.tab)} aria-label={s.tabs.label}>
+          {/* Ionic's React tab bar only tracks router links, which this app does not use, so each button gets its
+              own selected state from the current screen. */}
+          <IonTabBar id="atlas-tabbar" aria-label={s.tabs.label}>
             {TABS.map(t => (
-              <IonTabButton key={t.id} tab={t.id} onClick={() => app.go(t.id)}>
+              <IonTabButton key={t.id} tab={t.id} selected={currentTab === t.id} onClick={() => app.go(t.id)}>
                 <IonIcon aria-hidden="true" icon={t.icon} />
                 <IonLabel>{s.tabs[t.label]}</IonLabel>
               </IonTabButton>
