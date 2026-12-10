@@ -103,6 +103,7 @@ export const es: Strings = {
     eyebrow: 'Astrología',
     title: 'Los astros',
     sections: 'Secciones de astrología',
+    sectionLabel: 'Sección',
     horoscope: 'Horóscopo',
     chart: 'Carta natal',
     transits: 'Tránsitos y Luna',

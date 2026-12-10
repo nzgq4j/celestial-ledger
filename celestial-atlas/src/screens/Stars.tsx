@@ -1,8 +1,8 @@
 import {
   IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonItem, IonLabel, IonList, IonNote,
-  IonSegment, IonSegmentButton, IonSelect, IonSelectOption,
+  IonSelect, IonSelectOption,
 } from '@ionic/react';
-import { SIGNS, chartAspects, horoscope, signCompat, signIn, type BodyPlacement, type Chart, type Period, type PlanetPlacement } from '../engine/atlas';
+import { chartAspects, horoscope, signCompat, signIn, type BodyPlacement, type Chart, type Period, type PlanetPlacement } from '../engine/atlas';
 import { placeLabel } from '../engine/places';
 import { aspectText } from '../engine/localize';
 import { fill, useContent, useStrings } from '../i18n';
@@ -15,18 +15,51 @@ import css from './screens.module.css';
 export function Stars() {
   const app = useApp();
   const s = useStrings().stars;
+  const c = useContent();
+  const own = app.derived!.chart.sun.signIdx;
+  const tab = app.starsTab;
+  const sign = app.ui.horoSign ?? own;
+  const signA = app.ui.signA ?? own, signB = app.ui.signB;
+  const extra = tab === 'horoscope' || tab === 'compat';
+  const signOptions = c.signs.map((z, i) => <IonSelectOption key={i} value={i}>{`${z.name} · ${signIn(i, c).dates}`}</IonSelectOption>);
   return (
     <div className="screen fade-up">
       <div className={css.pageHead}>
         <div className="eyebrow">{s.eyebrow}</div>
         <h1 className="h1">{s.title}</h1>
       </div>
-      <IonSegment scrollable value={app.starsTab} aria-label={s.sections} onIonChange={e => app.setStarsTab(e.detail.value as StarsTab)}>
-        <IonSegmentButton value="horoscope"><IonLabel>{s.horoscope}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="chart"><IonLabel>{s.chart}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="transits"><IonLabel>{s.transits}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="compat"><IonLabel>{s.compat}</IonLabel></IonSegmentButton>
-      </IonSegment>
+      <nav className={`${css.selectors} ${extra ? css.three : ''}`} aria-label={s.sections}>
+        <IonSelect className={css.selector} label={s.sectionLabel} labelPlacement="stacked" interface="action-sheet"
+          value={tab} onIonChange={e => app.setStarsTab(e.detail.value as StarsTab)}>
+          <IonSelectOption value="horoscope">{s.horoscope}</IonSelectOption>
+          <IonSelectOption value="chart">{s.chart}</IonSelectOption>
+          <IonSelectOption value="transits">{s.transits}</IonSelectOption>
+          <IonSelectOption value="compat">{s.compat}</IonSelectOption>
+        </IonSelect>
+        {tab === 'horoscope' && (<>
+          <IonSelect className={css.selector} label={s.period} labelPlacement="stacked" interface="action-sheet"
+            value={app.ui.period} selectedText={{ daily: s.daily, weekly: s.weekly, monthly: s.monthly }[app.ui.period]}
+            onIonChange={e => app.setUi({ period: e.detail.value as Period })}>
+            <IonSelectOption value="daily">{s.daily}</IonSelectOption>
+            <IonSelectOption value="weekly">{s.weekly}</IonSelectOption>
+            <IonSelectOption value="monthly">{app.premium ? s.monthly : s.monthlyPlus}</IonSelectOption>
+          </IonSelect>
+          <IonSelect className={css.selector} label={s.sign} labelPlacement="stacked" interface="action-sheet"
+            value={sign} selectedText={c.signs[sign].name} onIonChange={e => app.setUi({ horoSign: Number(e.detail.value) })}>
+            {signOptions}
+          </IonSelect>
+        </>)}
+        {tab === 'compat' && (<>
+          <IonSelect className={css.selector} label={s.you} labelPlacement="stacked" interface="action-sheet"
+            value={signA} selectedText={c.signs[signA].name} onIonChange={e => app.setUi({ signA: Number(e.detail.value) })}>
+            {signOptions}
+          </IonSelect>
+          <IonSelect className={css.selector} label={s.them} labelPlacement="stacked" interface="action-sheet"
+            value={signB} selectedText={c.signs[signB].name} onIonChange={e => app.setUi({ signB: Number(e.detail.value) })}>
+            {signOptions}
+          </IonSelect>
+        </>)}
+      </nav>
       {app.starsTab === 'horoscope' && <HoroscopeTab />}
       {app.starsTab === 'chart' && <BirthChartTab />}
       {app.starsTab === 'transits' && <TransitsTab />}
@@ -52,22 +85,6 @@ function HoroscopeTab() {
 
   return (
     <div className="stack" style={{ gap: 16 }}>
-      <IonSegment value={period} aria-label={s.period} onIonChange={e => app.setUi({ period: e.detail.value as Period })}>
-        <IonSegmentButton value="daily"><IonLabel>{s.daily}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="weekly"><IonLabel>{s.weekly}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="monthly"><IonLabel>{app.premium ? s.monthly : s.monthlyPlus}</IonLabel></IonSegmentButton>
-      </IonSegment>
-      <IonList lines="none" className="field-list">
-        <IonItem>
-          <IonSelect label={s.sign} labelPlacement="stacked" fill="outline" interface="action-sheet" value={sign}
-            selectedText={`${signIn(sign, c).name} · ${signIn(sign, c).dates}`}
-            onIonChange={e => app.setUi({ horoSign: Number(e.detail.value) })}>
-            {SIGNS.map((_, i) => signIn(i, c)).map((z, i) => (
-              <IonSelectOption key={z.name} value={i}>{`${z.name} · ${z.dates}`}</IonSelectOption>
-            ))}
-          </IonSelect>
-        </IonItem>
-      </IonList>
 
       {locked ? (
         <IonCard className={css.lock}>
@@ -344,18 +361,6 @@ function CompatTab() {
   return (
     <IonCard style={{ maxWidth: 760 }}>
       <IonCardContent className="stack" style={{ gap: 20 }}>
-        <IonList lines="full">
-          <IonItem>
-            <IonSelect label={s.you} labelPlacement="stacked" value={signA} interface="action-sheet" onIonChange={e => app.setUi({ signA: Number(e.detail.value) })}>
-              {c.signs.map((z, i) => <IonSelectOption key={i} value={i}>{z.name}</IonSelectOption>)}
-            </IonSelect>
-          </IonItem>
-          <IonItem>
-            <IonSelect label={s.them} labelPlacement="stacked" value={signB} interface="action-sheet" onIonChange={e => app.setUi({ signB: Number(e.detail.value) })}>
-              {c.signs.map((z, i) => <IonSelectOption key={i} value={i}>{z.name}</IonSelectOption>)}
-            </IonSelect>
-          </IonItem>
-        </IonList>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div className="serif" style={{ fontSize: 30, fontWeight: 600, color: 'var(--ink)' }}>{sc.band}</div>
           <div className="serif" style={{ fontSize: 34, fontWeight: 600, color: 'var(--gold-bright)' }}>{sc.score}<span style={{ fontSize: 18, color: 'var(--muted)' }}>/100</span></div>
