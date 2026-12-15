@@ -211,12 +211,21 @@ Design mode)
   in Supabase's Google Client IDs. Fallback to the Custom Tab
   (`com.celestialatlas.app://auth-callback`): app builds without the plugin
   (version code 4 and earlier) and phones with no Google account.
+  Android OAuth client as of 2026-12-15: the existing client "App" in the
+  Web client's project (`767501491656`), package corrected from
+  `com-celestialatlas-app` to `com.celestialatlas.app`; the owner confirmed
+  its SHA-1 matches Play Console. No client for the upload key yet, so on
+  builds installed straight from Android Studio the picker is expected to
+  fail with a sign-in error (only `NO_ACCOUNT` falls back to the Custom
+  Tab). PRs #72 and #74 merged 2026-12-15; the native picker reaches users
+  with the version code 5 upload.
 - **Google sign-in outage (found 2026-12-15):** Supabase auth logs show
   every Google callback failing with
   `invalid_client: The provided client secret is invalid` (Google Cloud rejects the client secret saved in
   Supabase › Authentication › Providers › Google). This breaks Google
   sign-in on the web and in the app. The owner saved a new client secret at
-  06:01 UTC; a successful Google sign-in has not yet been seen in the logs.
+  06:01 UTC; the logs then showed successful Google sign-ins through the
+  app's Custom Tab at 06:03, 06:04 and 06:31 UTC, so the outage is fixed.
 - **Existing address:** a sign-up for an address that already has an account
   returns no email and no error from Supabase. The app detects this and says
   "An account already exists".
