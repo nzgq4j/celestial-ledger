@@ -1,9 +1,13 @@
 // Share an image (a badge card) with other apps.
 //
-// The card is always drawn on the device. It is handed to the system share sheet
-// through the Web Share API wherever the page (or the app's web view) offers it;
-// see shareRoute() for the fallbacks.
-import { Browser } from '@capacitor/browser';
+// The card is always drawn on the device (src/ui/shareCard.ts) and never uploaded.
+// It is sent the same way as Polar Lights' shareOut, best first:
+//   1. the system share sheet with the image, text and link (Web Share API);
+//   2. Android's share sheet through our ShareCard plugin, in app builds that have it;
+//   3. the share sheet with the text and link only;
+//   4. otherwise the text and link are copied (and, on the website, the image is downloaded).
+// The link opens the badge's page, whose preview image on social sites is the same
+// card rendered on the server (app/api/og/badge), so a shared link still shows it.
 import { App } from '@capacitor/app';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { API_BASE } from './api';
@@ -13,27 +17,24 @@ interface ShareCardPlugin {
 }
 const ShareCard = registerPlugin<ShareCardPlugin>('ShareCard');
 
-export type ShareOutcome = 'shared' | 'saved' | 'cancelled' | 'opened';
-export type ShareRoute = 'web_share' | 'plugin' | 'browser' | 'download';
+export type ShareOutcome = 'shared' | 'cancelled' | 'copied' | 'saved';
+export type ShareRoute = 'web_share' | 'plugin' | 'text' | 'clipboard' | 'download';
 
-function fileCanBeShared(file: File): boolean {
+function canShareFile(file: File): boolean {
   try { return typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }); }
   catch { return false; }
 }
 
-/**
- * How a card is shared here, best first: the page's own share sheet (Web Share API, which hands the
- * image to Android's share sheet), then the app's ShareCard plugin, then the share page in Chrome
- * (app builds whose web view cannot share files), then a download (other browsers).
- */
+/** How a card is sent from here (see the order above). */
 export function shareRoute(file: File): ShareRoute {
-  if (fileCanBeShared(file)) return 'web_share';
-  if (!Capacitor.isNativePlatform()) return 'download';
-  return Capacitor.isPluginAvailable('ShareCard') ? 'plugin' : 'browser';
+  if (canShareFile(file)) return 'web_share';
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('ShareCard')) return 'plugin';
+  if (typeof navigator.share === 'function') return 'text';
+  return Capacitor.isNativePlatform() ? 'clipboard' : 'download';
 }
 
 let reported = false;
-/** Tell the server log, once per app start, what this app's web view offers for sharing (no content, no account). */
+/** Tell the server log, once per app start, how this app's web view sent a card (no content, no account). */
 function reportRoute(route: ShareRoute): void {
   if (reported || !Capacitor.isNativePlatform()) return;
   reported = true;
@@ -66,36 +67,50 @@ function toBase64(blob: Blob): Promise<string> {
   });
 }
 
-/**
- * Share `blob` as `filename` with a line of text and the app's address. `sharePage` is the
- * share page for this card, used only by app builds that can do nothing else.
- */
-export async function shareImage(blob: Blob, filename: string, text: string, title: string, url: string, sharePage: string): Promise<ShareOutcome> {
+/** Copy text, with the older copy command where the Clipboard API is refused (some web views). */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+    document.body.appendChild(area); area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    area.remove();
+    return ok;
+  }
+}
+
+const isAbort = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
+
+/** Send the card `blob` (saved as `filename`) with a line of text and a link to the badge's page. */
+export async function shareImage(blob: Blob, filename: string, text: string, title: string, url: string): Promise<ShareOutcome> {
   const file = new File([blob], filename, { type: 'image/png' });
   const route = shareRoute(file);
   reportRoute(route);
   switch (route) {
     case 'web_share':
-      try {
-        await navigator.share({ files: [file], text, url, title });
-        return 'shared';
-      } catch (e) {
-        if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled';
-        throw e;
-      }
+      try { await navigator.share({ files: [file], text, url, title }); return 'shared'; }
+      catch (e) { if (isAbort(e)) return 'cancelled'; throw e; }
     case 'plugin': {
       const r = await ShareCard.share({ base64: await toBase64(blob), filename, text: `${text} ${url}`, title });
       return r.shared ? 'shared' : 'cancelled';
     }
-    case 'browser':
-      await Browser.open({ url: sharePage, presentationStyle: 'popover' });
-      return 'opened';
+    case 'text':
+      try { await navigator.share({ text, url, title }); return 'shared'; }
+      catch (e) { if (isAbort(e)) return 'cancelled'; throw e; }
+    case 'clipboard':
+      if (await copyText(`${text} ${url}`)) return 'copied';
+      throw new Error('copy failed');
     case 'download': {
       const href = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = href; a.download = filename;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(href), 10_000);
+      await copyText(`${text} ${url}`);
       return 'saved';
     }
   }

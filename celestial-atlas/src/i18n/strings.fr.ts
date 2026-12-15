@@ -434,10 +434,10 @@ export const fr: Strings = {
     shareEyebrow: 'Badge obtenu',
     shareText: 'J’ai obtenu le badge {name} sur Celestial Atlas.',
     shareTitle: 'Badge {name}',
-    shareSaved: 'Carte du badge enregistrée dans vos téléchargements.',
+    shareSaved: 'Carte du badge enregistrée et lien copié.',
+    shareCopied: 'Lien copié. Collez-le où vous voulez pour partager votre badge.',
+    shareOpenApp: 'Ouvrir Celestial Atlas',
     shareFailed: 'Impossible de partager la carte du badge. Veuillez réessayer.',
-    shareSave: 'Enregistrer l’image',
-    sharePageHint: 'Partagez la carte de votre badge, ou enregistrez l’image pour la publier où vous voulez.',
     shareNotFound: 'Impossible de créer cette carte de badge.',
     items: {
       first_light: { name: 'Première Lumière', desc: 'Ouvrez Celestial Atlas avec votre thème pour la première fois.' },

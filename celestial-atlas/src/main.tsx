@@ -22,23 +22,16 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { applyTheme, readThemePref } from './platform/theme';
 import { AppProvider } from './state/store';
-import { SharePage } from './screens/SharePage';
-import { SHARE_PAGE_PATH } from './ui/sharePageUrl';
 
 // Material Design on every platform, so the web and Android look the same.
 setupIonicReact({ mode: 'md' });
 // Apply the saved appearance before the first paint.
 applyTheme(readThemePref())(); // paint only; the store follows device changes
 
-// The badge share page (opened in Chrome by the Android app) runs on its own, without the app.
-const sharePage = window.location.pathname.replace(/\/$/, '') === SHARE_PAGE_PATH;
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {sharePage ? <SharePage /> : (
-      <AppProvider>
-        <App />
-      </AppProvider>
-    )}
+    <AppProvider>
+      <App />
+    </AppProvider>
   </StrictMode>,
 );

@@ -1,6 +1,7 @@
 import { BADGE_IDS } from '../state/badges';
 
-export const SHARE_PAGE_PATH = '/m/share/badge';
+/** The badge's public page; its preview image on social sites is the server-rendered card. */
+export const SHARE_PAGE_PATH = '/badge';
 const SITE = 'https://www.celestialatlas.app';
 
 /** A badge reference on the share page: a starter badge id, or "event:<id>". */
@@ -15,7 +16,7 @@ export function localDate(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/** The share page for a badge, opened in Chrome from the app. Holds no personal data. */
+/** The link shared with a badge card. Holds no personal data: the badge, the date earned and the language. */
 export function sharePageUrl(ref: string, earnedAt: string, locale: string): string {
   const q = new URLSearchParams({ b: ref, d: localDate(earnedAt), lang: locale });
   return `${SITE}${SHARE_PAGE_PATH}?${q.toString()}`;
