@@ -51,6 +51,10 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
 The wording follows `AGENTS.md`: no predictions, health claims or promises
 of outcomes.
 
+Release notes for each upload are kept beside the listing:
+[`release-notes-first-release.md`](./release-notes-first-release.md) for the
+first production release, and `release-notes-<version>.md` for later ones.
+
 ## Images
 
 | File                                                          | Play slot               | Size                                              |
