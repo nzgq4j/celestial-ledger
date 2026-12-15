@@ -6,13 +6,15 @@
 .sheetTitle { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
 .preview { width: 100%; max-width: 300px; min-height: 120px; display: flex; align-items: center; justify-content: center; }
 .preview img { width: 100%; height: auto; max-height: 46vh; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
-.networks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 420px; }
+.networks { display: flex; flex-wrap: nowrap; justify-content: center; gap: 8px; width: 100%; max-width: 420px; }
+/* Seven buttons on one row: 44px where there is room, down to 36px on narrow phones (padding 36px + gaps 48px). */
 .network {
-  width: 44px; height: 44px; border-radius: 22px; display: inline-flex; align-items: center; justify-content: center;
+  --size: clamp(36px, calc((100vw - 84px) / 7), 44px);
+  flex: 0 0 var(--size); width: var(--size); height: var(--size); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid rgb(var(--gold-rgb) / 0.45); background: transparent; color: var(--gold-bright); cursor: pointer; padding: 0;
 }
-.network svg { width: 20px; height: 20px; fill: currentColor; }
-.network ion-icon { font-size: 21px; }
+.network svg { width: 19px; height: 19px; fill: currentColor; }
+.network ion-icon { font-size: 20px; }
 .network:hover { background: rgb(var(--gold-rgb) / 0.12); }
 .network:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sheetActions { display: flex; justify-content: center; gap: 12px; width: 100%; }

@@ -28,15 +28,23 @@ export function badgeImageUrl(ref: string, earnedAt: string, locale: string): st
   return `${SITE}/api/og/badge?${q.toString()}`;
 }
 
-/** The link shared with a daily or weekly horoscope: sign, period, day (the week's Monday for weekly) and language. */
-export function horoscopeShareUrl(sign: string, period: 'daily' | 'weekly', day: string, locale: string): string {
-  const q = new URLSearchParams({ sign, period, d: day, lang: locale });
-  return `${SITE}/horoscope?${q.toString()}`;
+/** A horoscope link's query: sign, period, day (the week's Monday for weekly), for daily readings the Moon's sign (0–11, which the overview mentions), and language. */
+function horoscopeQuery(sign: string, period: 'daily' | 'weekly', day: string, moon: number, locale: string): URLSearchParams {
+  const q = new URLSearchParams({ sign, period, d: day });
+  if (period === 'daily') q.set('m', String(moon));
+  q.set('lang', locale);
+  return q;
+}
+
+/** The link shared with a daily or weekly horoscope. Its preview on social sites is the whole reading. */
+export function horoscopeShareUrl(sign: string, period: 'daily' | 'weekly', day: string, moon: number, locale: string): string {
+  return `${SITE}/horoscope?${horoscopeQuery(sign, period, day, moon, locale).toString()}`;
 }
 
 /** The portrait (1000 × 1500) horoscope card, for Pinterest. */
-export function horoscopePortraitUrl(sign: string, period: 'daily' | 'weekly', day: string, locale: string): string {
-  const q = new URLSearchParams({ sign, period, d: day, lang: locale, format: 'portrait' });
+export function horoscopePortraitUrl(sign: string, period: 'daily' | 'weekly', day: string, moon: number, locale: string): string {
+  const q = horoscopeQuery(sign, period, day, moon, locale);
+  q.set('format', 'portrait');
   return `${SITE}/api/og/horoscope?${q.toString()}`;
 }
 

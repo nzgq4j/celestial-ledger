@@ -134,7 +134,7 @@ function HoroscopeTab() {
                 ]),
                 period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined)} />
               {period !== 'monthly' && (
-                <HoroscopeShare signIdx={sign} period={period} name={h.sign.name} label={h.label} overview={h.overview}
+                <HoroscopeShare signIdx={sign} moonIdx={sky.moon.signIdx} period={period} name={h.sign.name} label={h.label} overview={h.overview}
                   extra={h.extra} areas={areas}
                   footer={[...h.ratings.map(r => `${ratingLabels[r.label] ?? r.label} ${r.value}/5`), `${s.lucky} ${h.lucky}`].join(' · ')} />
               )}
