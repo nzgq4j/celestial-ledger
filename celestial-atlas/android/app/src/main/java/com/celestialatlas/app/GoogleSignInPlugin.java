@@ -64,21 +64,31 @@ public class GoogleSignInPlugin extends Plugin {
                             result.put("idToken", google.getIdToken());
                             call.resolve(result);
                         } catch (Exception e) {
-                            call.reject("Google returned an unreadable credential", "INVALID_CREDENTIAL");
+                            JSObject data = new JSObject();
+                            data.put("type", e.getClass().getName());
+                            data.put("detail", String.valueOf(e.getMessage()));
+                            call.reject("Google returned an unreadable credential", "INVALID_CREDENTIAL", data);
                         }
                     } else {
-                        call.reject("Google returned an unexpected credential type", "INVALID_CREDENTIAL");
+                        JSObject data = new JSObject();
+                        data.put("type", credential.getType());
+                        call.reject("Google returned an unexpected credential type", "INVALID_CREDENTIAL", data);
                     }
                 }
 
                 @Override
                 public void onError(@NonNull GetCredentialException e) {
+                    // Google's own error type and message go to the web layer, which shows and reports them.
+                    JSObject data = new JSObject();
+                    data.put("type", e.getType());
+                    data.put("detail", String.valueOf(e.getMessage()));
+                    data.put("exception", e.getClass().getSimpleName());
                     if (e instanceof GetCredentialCancellationException) {
-                        call.reject("Sign-in was cancelled", "CANCELED");
+                        call.reject("Sign-in was cancelled", "CANCELED", data);
                     } else if (e instanceof NoCredentialException) {
-                        call.reject("No Google account is available", "NO_ACCOUNT");
+                        call.reject("No Google account is available", "NO_ACCOUNT", data);
                     } else {
-                        call.reject("Google sign-in failed", "FAILED");
+                        call.reject("Google sign-in failed", "FAILED", data);
                     }
                 }
             }
