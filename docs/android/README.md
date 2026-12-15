@@ -183,12 +183,21 @@ reported ship with a website deploy; only the plugin itself needs a new build.
 
 Earned badges can be shared as a 1080 × 1080 PNG card (badge, name,
 description, date earned and `celestialatlas.app`; nothing personal). The web
-layer draws the card (`src/ui/shareCard.ts`). In the app, our own
-`ShareCardPlugin.java` writes it to `cache/share/` (one file, replaced each
-time), exposes it read-only through the app's FileProvider and opens Android's
-share sheet. App builds without the plugin hide the Share button; on the web,
-the browser's share sheet is used when it can share files, otherwise the PNG
-is downloaded. Requires no permissions.
+layer draws the card (`src/ui/shareCard.ts`), so it ships with website deploys.
+
+- **Installed app builds (no new release needed):** Android's in-app web view
+  has no share sheet, so Share opens the share page
+  `/m/share/badge?b=<badge>&d=<date>&lang=<language>` in Chrome through the
+  Browser plugin every build already has. The page draws the card and offers
+  Share (Chrome's share sheet) and Save image. Event badges are looked up by
+  id through `GET /api/app/badge-event`, which returns only the name,
+  description, icon and colour. The page is `noindex`.
+- **Builds that include `ShareCardPlugin.java`:** Share opens Android's share
+  sheet straight from the app. The plugin writes the card to `cache/share/`
+  (one file, replaced each time) and exposes it read-only through the app's
+  FileProvider. It needs no permissions.
+- **Website:** the browser's share sheet when it can share files; otherwise
+  the PNG is downloaded.
 
 ## 6. Google Play Console
 

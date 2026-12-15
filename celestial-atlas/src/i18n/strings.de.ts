@@ -436,6 +436,9 @@ export const de: Strings = {
     shareTitle: 'Abzeichen {name}',
     shareSaved: 'Abzeichenkarte in deinen Downloads gespeichert.',
     shareFailed: 'Die Abzeichenkarte konnte nicht geteilt werden. Bitte versuche es noch einmal.',
+    shareSave: 'Bild speichern',
+    sharePageHint: 'Teile deine Abzeichenkarte oder speichere das Bild, um es überall zu posten.',
+    shareNotFound: 'Diese Abzeichenkarte konnte nicht erstellt werden.',
     items: {
       first_light: { name: 'Erstes Licht', desc: 'Öffne Celestial Atlas zum ersten Mal mit deinem Horoskop.' },
       seven_dawns: { name: 'Sieben Morgen', desc: 'Öffne die App an sieben verschiedenen Tagen. Sie müssen nicht aufeinander folgen.' },

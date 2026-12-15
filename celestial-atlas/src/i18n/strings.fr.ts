@@ -436,6 +436,9 @@ export const fr: Strings = {
     shareTitle: 'Badge {name}',
     shareSaved: 'Carte du badge enregistrée dans vos téléchargements.',
     shareFailed: 'Impossible de partager la carte du badge. Veuillez réessayer.',
+    shareSave: 'Enregistrer l’image',
+    sharePageHint: 'Partagez la carte de votre badge, ou enregistrez l’image pour la publier où vous voulez.',
+    shareNotFound: 'Impossible de créer cette carte de badge.',
     items: {
       first_light: { name: 'Première Lumière', desc: 'Ouvrez Celestial Atlas avec votre thème pour la première fois.' },
       seven_dawns: { name: 'Sept Aurores', desc: 'Ouvrez l’application sept jours différents, consécutifs ou non.' },

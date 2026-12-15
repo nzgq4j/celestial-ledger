@@ -1,39 +1,24 @@
 import { IonButton, IonCard, IonCardHeader, IonCardSubtitle, IonIcon, IonModal, IonNote, IonProgressBar, useIonAlert } from '@ionic/react';
 import { useState } from 'react';
-import { canShareImages, shareImage } from '../platform/share';
+import { openSharePage, shareImage, shareMode } from '../platform/share';
+import { sharePageUrl } from '../ui/sharePageUrl';
 import { renderBadgeCard } from '../ui/shareCard';
-import {
-  albums, aperture, contrast, create, ellipse, flag, flash, gift, heart, helpOutline, keyOutline, moon, partlySunny, shareSocialOutline,
-  planet, sparkles, star, sunny,
-} from 'ionicons/icons';
+import { helpOutline, keyOutline, shareSocialOutline } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
-import {
-  BADGE_GROUPS, BADGE_IDS, eventText, progressOf, type BadgeGroupId, type BadgeId, type EventBadge, type EventIcon,
-  type ShieldColor,
-} from '../state/badges';
+import { BADGE_GROUPS, BADGE_IDS, eventText, progressOf, type BadgeId, type EventBadge, type ShieldColor } from '../state/badges';
 import { useApp } from '../state/store';
 import { BadgeShield } from '../ui/BadgeShield';
+import { BADGE_ICONS, EVENT_BADGE_ICONS, GROUP_COLORS, badgeColor } from '../ui/badgeArt';
 import css from './screens.module.css';
 
-const ICONS: Record<BadgeId, string> = {
-  first_light: sunny,
-  seven_dawns: partlySunny,
-  first_entry: create,
-  every_lens: aperture,
-  daily_draw: albums,
-  major_arcana: sparkles,
-  new_moon: ellipse,
-  full_moon: moon,
-  solar_return: gift,
-};
-
-const EVENT_ICONS: Record<EventIcon, string> = {
-  star, moon, sun: sunny, eclipse: contrast, comet: flash, planet, gift, heart, flag, sparkles,
-};
+const ICONS = BADGE_ICONS;
+const EVENT_ICONS = EVENT_BADGE_ICONS;
 
 /** What the badge window shows: the shield as it is now, then the text. */
 interface BadgeDetail {
   key: string;
+  /** When it was earned (ISO), for the share card. */
+  earnedAt: string | null;
   icon: string;
   color: ShieldColor;
   earned: boolean;
@@ -43,7 +28,6 @@ interface BadgeDetail {
   progress: { done: number; total: number } | null;
 }
 
-const GROUP_COLORS: Record<BadgeGroupId, ShieldColor> = { practice: 'gold', journal: 'rose', tarot: 'violet', sky: 'blue' };
 
 /** Badges section of the Account page. Nothing here can be lost: no streaks, no counters that go down. */
 export function Badges() {
@@ -52,11 +36,14 @@ export function Badges() {
   const [alert] = useIonAlert();
   const [detail, setDetail] = useState<BadgeDetail | null>(null);
   const [sharing, setSharing] = useState(false);
-  const shareable = canShareImages();
 
   const share = async (d: BadgeDetail) => {
     setSharing(true);
     try {
+      if (shareMode() === 'browser') {
+        if (d.earnedAt) await openSharePage(sharePageUrl(d.key, d.earnedAt, app.locale));
+        return;
+      }
       const card = await renderBadgeCard({ icon: d.icon, color: d.color, name: d.name, desc: d.desc, date: d.status, eyebrow: s.shareEyebrow });
       const file = `celestial-atlas-${d.key.replace(/[^a-z0-9_]/g, '-')}.png`;
       const r = await shareImage(card, file, fill(s.shareText, { name: d.name }), fill(s.shareTitle, { name: d.name }), 'https://www.celestialatlas.app');
@@ -78,27 +65,27 @@ export function Badges() {
     return { earned: false, text: progress ? fill(s.progress, { done: progress.done, total: progress.total }) : s.notYet, progress };
   };
 
-  const colorOf = (id: BadgeId): ShieldColor => GROUP_COLORS[BADGE_GROUPS.find(g => (g.badges as readonly BadgeId[]).includes(id))!.id];
+  const colorOf = badgeColor;
 
   const showBadge = (id: BadgeId) => {
     const item = s.items[id];
     const when = app.badges.earned[id];
     const st = statusOf(id);
     setDetail({
-      key: id, icon: ICONS[id], color: colorOf(id), earned: st.earned, name: item.name, desc: item.desc,
+      key: id, earnedAt: when ?? null, icon: ICONS[id], color: colorOf(id), earned: st.earned, name: item.name, desc: item.desc,
       status: when ? fill(s.earnedOn, { date: date(when) }) : st.progress ? st.text : s.notYet, progress: st.progress,
     });
   };
 
   const showEvent = (e: EventBadge) => {
     setDetail({
-      key: `event:${e.id}`, icon: EVENT_ICONS[e.icon], color: e.color, earned: true, name: eventText(e.names, app.locale),
+      key: `event:${e.id}`, earnedAt: e.earnedAt, icon: EVENT_ICONS[e.icon], color: e.color, earned: true, name: eventText(e.names, app.locale),
       desc: eventText(e.blurbs, app.locale), status: fill(s.earnedOn, { date: date(e.earnedAt) }), progress: null,
     });
   };
 
   const showSecret = () => {
-    setDetail({ key: 'secret', icon: helpOutline, color: 'gold', earned: false, name: s.secret, desc: s.secretDesc, status: s.hidden, progress: null });
+    setDetail({ key: 'secret', earnedAt: null, icon: helpOutline, color: 'gold', earned: false, name: s.secret, desc: s.secretDesc, status: s.hidden, progress: null });
   };
 
   const enterCode = () => {
@@ -218,7 +205,7 @@ export function Badges() {
               <p className={detail.earned ? css.badgeDetailEarned : css.badgeDetailStatus}>{detail.status}</p>
             )}
             <div className={css.badgeDetailActions}>
-              {detail.earned && shareable && (
+              {detail.earned && detail.earnedAt && (
                 <IonButton fill="outline" onClick={() => void share(detail)} disabled={sharing} data-testid="badge-share">
                   <IonIcon slot="start" icon={shareSocialOutline} aria-hidden="true" />{s.share}
                 </IonButton>
