@@ -2,7 +2,7 @@ import {
   IonAlert, IonApp, IonButton, IonContent, IonFooter, IonIcon, IonModal, IonTabBar, IonTabButton, IonLabel, IonToast,
 } from '@ionic/react';
 import { albumsOutline, arrowBackOutline, calculatorOutline, personCircleOutline, sparklesOutline, sunnyOutline } from 'ionicons/icons';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { LocaleContext, fill, stringsFor, useStrings } from './i18n';
 import { updatePassword } from './platform/account';
 import { hideNativeSplash, setupSystemBars } from './platform/native';
@@ -36,6 +36,9 @@ const selectedTab = (tab: TabId): TabId | undefined => (tab === 'journal' ? 'pro
 /** How long the animated web splash shows after the native splash hides. */
 const SPLASH_MS = 1500;
 
+// The Credits page carries every licence text, so it loads only when opened.
+const Credits = lazy(() => import('./screens/Credits').then(m => ({ default: m.Credits })));
+
 export function App() {
   const app = useApp();
   const locale = app.locale;
@@ -50,8 +53,8 @@ export function App() {
     return () => clearTimeout(t);
   }, []);
 
-  // Legal pages are reachable without an account.
-  const legal = app.tab === 'privacy' || app.tab === 'terms';
+  // Legal pages and credits are reachable without an account.
+  const legal = app.tab === 'privacy' || app.tab === 'terms' || app.tab === 'credits';
   // With accounts, nothing personal opens without one: sign in first, then the account's data loads.
   const needsAccount = app.account.available && !app.account.signedIn;
   const accountLoading = app.account.signedIn && !app.account.ready && !app.profile;
@@ -106,6 +109,7 @@ function Shell() {
 
   const screen = (() => {
     if (app.tab === 'privacy' || app.tab === 'terms') return <Legal kind={app.tab} />;
+    if (app.tab === 'credits') return <Suspense fallback={null}><Credits /></Suspense>;
     if (app.tab === 'profile' || app.tab === 'journal') return <Account />;
     if (app.derivedError || !app.derived) {
       return (
