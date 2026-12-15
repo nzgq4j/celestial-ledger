@@ -33,9 +33,7 @@ beforeAll(async () => {
     grant usage on schema auth to authenticated, anon;`);
   for (const file of readdirSync("supabase/migrations").sort())
     await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  await db.exec(
-    `insert into auth.users(id) values ('${alice}'), ('${bob}');`,
-  );
+  await db.exec(`insert into auth.users(id) values ('${alice}'), ('${bob}');`);
 }, 120_000);
 
 afterAll(async () => {
