@@ -28,6 +28,11 @@
   `android/app/src/main/java/com/celestialatlas/app/PlayBillingPlugin.java`,
   on Google's Play Billing Library, not `@capgo/native-purchases` (which
   Sisma uses) or RevenueCat.
+- **Web first (owner, 2026-12-15):** the Android app loads the live site, so
+  build every feature as a website update. Do not reach for native code or a
+  Play release first. Propose an app build only when the web cannot do it,
+  proven on the device (for example the badge share check, which logged
+  `webShare:false` in build 5), and say so before writing native code.
 - **Writing style:** professional and plain. Do not use the word "paradox".
   Report failures honestly and do not change instructions unilaterally.
 
@@ -522,7 +527,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
    events; codes and failed attempts have no member access. The security
    advisor flags `redeem_badge_code` as a signed-in SECURITY DEFINER
    function, which is intended (the same as `atlas_membership`). PR #81
-   still needs "deploy" to put the app side live.
+   still needs "deploy" to put the app side live. Deployed later the same day
+   with the shield window (#82), share cards (#83–#85) and the Launch Night
+   event badge (code handed to the owner; only its hash is stored). Share
+   order: Web Share API, then the `ShareCard` plugin, then the share page in
+   Chrome, then download. Build 5's web view has no Web Share API, so in-app
+   sharing waits for the owner's next Play upload, which includes the plugin.
 
 ## Tests and checks
 
