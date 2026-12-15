@@ -1,7 +1,9 @@
 import { IonButton, IonCard, IonCardHeader, IonCardSubtitle, IonIcon, IonModal, IonNote, IonProgressBar, useIonAlert } from '@ionic/react';
 import { useState } from 'react';
+import { canShareImages, shareImage } from '../platform/share';
+import { renderBadgeCard } from '../ui/shareCard';
 import {
-  albums, aperture, contrast, create, ellipse, flag, flash, gift, heart, helpOutline, keyOutline, moon, partlySunny,
+  albums, aperture, contrast, create, ellipse, flag, flash, gift, heart, helpOutline, keyOutline, moon, partlySunny, shareSocialOutline,
   planet, sparkles, star, sunny,
 } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
@@ -49,6 +51,22 @@ export function Badges() {
   const s = useStrings().badges;
   const [alert] = useIonAlert();
   const [detail, setDetail] = useState<BadgeDetail | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const shareable = canShareImages();
+
+  const share = async (d: BadgeDetail) => {
+    setSharing(true);
+    try {
+      const card = await renderBadgeCard({ icon: d.icon, color: d.color, name: d.name, desc: d.desc, date: d.status, eyebrow: s.shareEyebrow });
+      const file = `celestial-atlas-${d.key.replace(/[^a-z0-9_]/g, '-')}.png`;
+      const r = await shareImage(card, file, fill(s.shareText, { name: d.name }), fill(s.shareTitle, { name: d.name }), 'https://www.celestialatlas.app');
+      if (r === 'saved') app.showToast(s.shareSaved);
+    } catch {
+      app.showToast(s.shareFailed);
+    } finally {
+      setSharing(false);
+    }
+  };
   const earnedCount = BADGE_IDS.filter(id => app.badges.earned[id]).length;
   const events = app.badges.events;
   const date = (iso: string) => new Date(iso).toLocaleDateString(app.locale, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -199,7 +217,14 @@ export function Badges() {
             ) : (
               <p className={detail.earned ? css.badgeDetailEarned : css.badgeDetailStatus}>{detail.status}</p>
             )}
-            <IonButton fill="clear" className={css.badgeDetailClose} onClick={() => setDetail(null)}>{s.close}</IonButton>
+            <div className={css.badgeDetailActions}>
+              {detail.earned && shareable && (
+                <IonButton fill="outline" onClick={() => void share(detail)} disabled={sharing} data-testid="badge-share">
+                  <IonIcon slot="start" icon={shareSocialOutline} aria-hidden="true" />{s.share}
+                </IonButton>
+              )}
+              <IonButton fill="clear" onClick={() => setDetail(null)}>{s.close}</IonButton>
+            </div>
           </div>
         )}
       </IonModal>

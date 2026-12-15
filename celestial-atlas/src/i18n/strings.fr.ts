@@ -430,6 +430,12 @@ export const fr: Strings = {
     codeUsedUp: 'Ce code a déjà été entièrement utilisé.',
     codeTooMany: 'Trop d’essais. Patientez une heure, puis réessayez.',
     codeFailed: 'Impossible de vérifier le code. Vérifiez votre connexion et réessayez.',
+    share: 'Partager',
+    shareEyebrow: 'Badge obtenu',
+    shareText: 'J’ai obtenu le badge {name} sur Celestial Atlas.',
+    shareTitle: 'Badge {name}',
+    shareSaved: 'Carte du badge enregistrée dans vos téléchargements.',
+    shareFailed: 'Impossible de partager la carte du badge. Veuillez réessayer.',
     items: {
       first_light: { name: 'Première Lumière', desc: 'Ouvrez Celestial Atlas avec votre thème pour la première fois.' },
       seven_dawns: { name: 'Sept Aurores', desc: 'Ouvrez l’application sept jours différents, consécutifs ou non.' },

@@ -278,7 +278,7 @@
 .badgeDetailEarned { color: var(--gold); font-weight: 600; }
 .badgeDetailProgress { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 14px; }
 .badgeDetailProgress ion-progress-bar { flex: 1; height: 6px; border-radius: 3px; --background: var(--hairline-soft); --progress-background: var(--gold); }
-.badgeDetailClose { margin-top: 10px; align-self: flex-end; }
+.badgeDetailActions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; width: 100%; margin-top: 14px; }
 
 /* Account sections: four labels; they share the row when they fit and scroll sideways when a language needs more room. */
 .accountSegment { justify-content: flex-start; }

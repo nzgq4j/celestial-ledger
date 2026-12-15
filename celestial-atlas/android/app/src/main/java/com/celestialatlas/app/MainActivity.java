@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         // App-local plugins are registered before the bridge starts.
         registerPlugin(PlayBillingPlugin.class);
         registerPlugin(GoogleSignInPlugin.class);
+        registerPlugin(ShareCardPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
