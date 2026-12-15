@@ -5,6 +5,7 @@ import type { EvidenceMap } from '../engine/records';
 import type { JournalEntry } from '../state/journal';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { postJson } from './api';
 import { isNative } from './native';
 import { supabase } from './supabase';
@@ -61,20 +62,60 @@ export async function signUp(email: string, password: string, redirectTo: string
 export const OAUTH_APP_RETURN = 'com.celestialatlas.app://auth-callback';
 
 /**
- * Continue with Google (signs in, or creates the account the first time).
- * The web leaves the page and returns through /auth/callback with a PKCE code,
- * which the Supabase client exchanges on load. Android opens Google in a
- * Custom Tab (Google refuses sign-in inside app web views) and finishes in
- * onOAuthReturn.
+ * The Web OAuth client ID in Google Cloud (the first entry under Supabase ›
+ * Auth › Providers › Google › Client IDs). It is public: Google puts it in
+ * every ID token as the audience, and Supabase checks it there.
  */
-export async function signInWithGoogle(webReturn: string): Promise<void> {
+export const GOOGLE_WEB_CLIENT_ID = '767501491656-3o0b5ad84nvmqsv083in2ig6opes6tu2.apps.googleusercontent.com';
+
+interface GoogleSignInPlugin {
+  signIn(o: { serverClientId: string; nonce: string }): Promise<{ idToken: string }>;
+}
+const GoogleSignIn = registerPlugin<GoogleSignInPlugin>('GoogleSignIn');
+
+/** A random nonce and its SHA-256 hex digest: Google gets the digest, Supabase the nonce, and Supabase compares them. */
+export async function makeNonce(): Promise<{ raw: string; hashed: string }> {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const raw = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)));
+  return { raw, hashed: Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') };
+}
+
+/** How Continue with Google ended: signed in here, left for Google in a browser, or cancelled by the member. */
+export type GoogleOutcome = 'signed-in' | 'redirected' | 'canceled';
+
+/**
+ * Continue with Google (signs in, or creates the account the first time).
+ * - Android app with the GoogleSignIn plugin: the phone's own Google account
+ *   picker (Credential Manager). Its ID token goes to Supabase; no browser.
+ * - Android with no Google account on the phone, or an older app build
+ *   without the plugin: Google in a Custom Tab, finished in onOAuthReturn.
+ * - Web: the page leaves for Google and returns through /auth/callback with a
+ *   PKCE code, which the Supabase client exchanges on load.
+ */
+export async function signInWithGoogle(webReturn: string): Promise<GoogleOutcome> {
   const native = isNative();
+  if (native && Capacitor.isPluginAvailable('GoogleSignIn')) {
+    const nonce = await makeNonce();
+    try {
+      const { idToken } = await GoogleSignIn.signIn({ serverClientId: GOOGLE_WEB_CLIENT_ID, nonce: nonce.hashed });
+      const { error } = await client().auth.signInWithIdToken({ provider: 'google', token: idToken, nonce: nonce.raw });
+      if (error) throw new AccountError(error.code ?? 'OAUTH_FAILED', error.message);
+      return 'signed-in';
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code === 'CANCELED') return 'canceled';
+      if (code !== 'NO_ACCOUNT') throw e;
+      // No Google account on the phone: Google's own page lets the member add one.
+    }
+  }
   const { data, error } = await client().auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: native ? OAUTH_APP_RETURN : webReturn, skipBrowserRedirect: native },
   });
   if (error) throw new AccountError(error.code ?? 'OAUTH_FAILED', error.message);
   if (native && data.url) await Browser.open({ url: data.url });
+  return 'redirected';
 }
 
 /** Android: completes Google sign-in when the app link opens the app. */
