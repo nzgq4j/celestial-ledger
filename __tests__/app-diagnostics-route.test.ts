@@ -48,4 +48,22 @@ describe("POST /api/app/diagnostics", () => {
   it("scrubs emails, tokens and line breaks", () => {
     expect(scrubDetail("a@b.com\nfailed")).toBe("[email] failed");
   });
+
+  it("records what the app's web view offers for sharing, and nothing else", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const share = {
+      event: "badge_share",
+      webShare: true,
+      canShareFiles: true,
+      plugin: false,
+      route: "web_share",
+      nativeVersion: "1.2 (5)",
+    };
+    expect((await post(share)).status).toBe(204);
+    expect(String(warn.mock.calls[0][1])).toContain('"route":"web_share"');
+    expect(
+      (await post({ ...share, card: "data:image/png;base64,AAAA" })).status,
+    ).toBe(400);
+    expect((await post({ ...share, route: "email" })).status).toBe(400);
+  });
 });

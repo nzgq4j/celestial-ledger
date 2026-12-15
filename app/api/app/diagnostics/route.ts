@@ -10,7 +10,25 @@ import {
 // only the error code, Google's error type and a scrubbed message.
 export const runtime = "nodejs";
 
-const schema = z
+const nativeVersion = z
+  .string()
+  .max(20)
+  .regex(/^[0-9A-Za-z.() -]*$/)
+  .optional();
+
+// What the app's web view offers for sharing a badge card (no content, no account).
+const shareSchema = z
+  .object({
+    event: z.literal("badge_share"),
+    webShare: z.boolean(),
+    canShareFiles: z.boolean(),
+    plugin: z.boolean(),
+    route: z.enum(["web_share", "plugin", "browser", "download"]),
+    nativeVersion,
+  })
+  .strict();
+
+const signInSchema = z
   .object({
     event: z.literal("google_sign_in"),
     code: z.enum([
@@ -47,6 +65,8 @@ export function scrubDetail(text: string): string {
     .slice(0, 300);
 }
 
+const schema = z.discriminatedUnion("event", [signInSchema, shareSchema]);
+
 const done = (status: number) =>
   new Response(null, { status, headers: PRIVATE_RESPONSE_HEADERS });
 
@@ -61,6 +81,10 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return done(400);
   const d = parsed.data;
+  if (d.event === "badge_share") {
+    console.warn("[app-diagnostics]", JSON.stringify(d));
+    return done(204);
+  }
   console.warn(
     "[app-diagnostics]",
     JSON.stringify({

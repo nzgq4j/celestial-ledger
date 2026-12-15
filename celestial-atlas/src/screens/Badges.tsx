@@ -1,6 +1,6 @@
 import { IonButton, IonCard, IonCardHeader, IonCardSubtitle, IonIcon, IonModal, IonNote, IonProgressBar, useIonAlert } from '@ionic/react';
 import { useState } from 'react';
-import { openSharePage, shareImage, shareMode } from '../platform/share';
+import { shareImage } from '../platform/share';
 import { sharePageUrl } from '../ui/sharePageUrl';
 import { renderBadgeCard } from '../ui/shareCard';
 import { helpOutline, keyOutline, shareSocialOutline } from 'ionicons/icons';
@@ -40,13 +40,10 @@ export function Badges() {
   const share = async (d: BadgeDetail) => {
     setSharing(true);
     try {
-      if (shareMode() === 'browser') {
-        if (d.earnedAt) await openSharePage(sharePageUrl(d.key, d.earnedAt, app.locale));
-        return;
-      }
       const card = await renderBadgeCard({ icon: d.icon, color: d.color, name: d.name, desc: d.desc, date: d.status, eyebrow: s.shareEyebrow });
       const file = `celestial-atlas-${d.key.replace(/[^a-z0-9_]/g, '-')}.png`;
-      const r = await shareImage(card, file, fill(s.shareText, { name: d.name }), fill(s.shareTitle, { name: d.name }), 'https://www.celestialatlas.app');
+      const r = await shareImage(card, file, fill(s.shareText, { name: d.name }), fill(s.shareTitle, { name: d.name }), 'https://www.celestialatlas.app',
+        sharePageUrl(d.key, d.earnedAt ?? new Date().toISOString(), app.locale));
       if (r === 'saved') app.showToast(s.shareSaved);
     } catch {
       app.showToast(s.shareFailed);
@@ -206,11 +203,11 @@ export function Badges() {
             )}
             <div className={css.badgeDetailActions}>
               {detail.earned && detail.earnedAt && (
-                <IonButton fill="outline" onClick={() => void share(detail)} disabled={sharing} data-testid="badge-share">
+                <IonButton fill="solid" onClick={() => void share(detail)} disabled={sharing} data-testid="badge-share">
                   <IonIcon slot="start" icon={shareSocialOutline} aria-hidden="true" />{s.share}
                 </IonButton>
               )}
-              <IonButton fill="clear" onClick={() => setDetail(null)}>{s.close}</IonButton>
+              <IonButton fill="outline" onClick={() => setDetail(null)}>{s.close}</IonButton>
             </div>
           </div>
         )}
