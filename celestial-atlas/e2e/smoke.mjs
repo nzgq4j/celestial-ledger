@@ -52,6 +52,8 @@ await axe('onboarding-place'); await shot('03-place');
 await page.getByRole('button', { name: 'Create my atlas' }).click();
 await page.getByText('Good morning, Amelia.').or(page.getByText(/Good (afternoon|evening), Amelia\./)).waitFor();
 await axe('today'); await shot('04-today');
+// Badges: opening the app with a chart earns First Light, announced in a toast.
+await page.getByText(/Badge earned: .*First Light/).waitFor({ timeout: 5000 });
 
 // The tab bar marks the current screen: after onboarding, after an in-app link, and after Back.
 const expectTab = async id => {
@@ -125,7 +127,11 @@ await closePaywall();
 await page.locator('ion-item').filter({ hasText: 'Daily Draw' }).first().click();
 await page.getByText('Your Reading').waitFor({ timeout: 5000 });
 await axe('tarot-result-free'); await shot('10-tarot-result');
+await page.getByText(/Badge earned: .*Daily Draw/).waitFor({ timeout: 5000 });
 await page.getByRole('button', { name: 'Save to journal' }).click();
+// The journal toast shows first, then the badge.
+await page.getByText('Saved to your journal').first().waitFor({ timeout: 3000 });
+await page.getByText(/Badge earned: .*First Entry/).waitFor({ timeout: 6000 });
 
 await tab('Account').click();
 await page.getByRole('button', { name: /Current plan.*Upgrade/ }).click();
@@ -170,6 +176,31 @@ for (const h of ['What it means', 'Reading it together', 'Bringing it together']
 }
 await shot('13b-journal-tarot');
 
+// Badges section: earned badges marked "Earned", the rest with progress or "Not yet earned".
+await seg('Badges').click();
+if (!page.url().endsWith('/m/profile/badges')) throw new Error(`badges address: ${page.url()}`);
+for (const id of ['first_light', 'daily_draw', 'first_entry']) {
+  if ((await page.locator(`[data-badge="${id}"]`).getAttribute('data-earned')) !== 'true') throw new Error(`badge not earned: ${id}`);
+}
+if ((await page.locator('[data-badge="major_arcana"]').getAttribute('data-earned')) !== 'false') throw new Error('Major Arcana earned too early');
+await page.locator('[data-badge="major_arcana"]').getByText(/^\d+ of 22$/).waitFor({ timeout: 3000 });
+await page.locator('[data-badge="seven_dawns"]').getByText('1 of 7').waitFor({ timeout: 3000 });
+await page.getByText(/no streaks to keep and nothing to lose/).waitFor();
+// Badges are grouped as shields; a tile opens its details.
+await page.getByRole('heading', { name: 'Tarot' }).waitFor();
+await page.locator('[data-badge="seven_dawns"]').click();
+await page.locator('ion-alert').getByText(/seven different days/).waitFor();
+await page.locator('ion-alert:not(.overlay-hidden) button').filter({ hasText: /close/i }).click();
+await page.waitForFunction(() => !document.querySelector('ion-alert:not(.overlay-hidden)'));
+// Special events: a hidden placeholder, and codes need an account (this build has none).
+await page.locator('[data-badge="secret"]').getByText('Hidden').waitFor();
+await page.locator('[data-testid="badge-code"]').click();
+await page.locator('ion-alert:not(.overlay-hidden)').getByText(/Sign in to use a code/).waitFor();
+await axe('badge-code'); await shot('13d-badge-code');
+await page.locator('ion-alert:not(.overlay-hidden) button').filter({ hasText: /cancel/i }).click();
+await page.waitForFunction(() => !document.querySelector('ion-alert:not(.overlay-hidden)'));
+await axe('account-badges'); await shot('13c-badges');
+
 await seg('Settings').click();
 await axe('account-settings'); await shot('14-account-settings');
 
@@ -198,6 +229,8 @@ await page.waitForTimeout(400);
 await axe('light-settings'); await shot('L1-light-settings');
 await seg('Journal').click();
 await axe('light-journal'); await shot('L2-light-journal');
+await seg('Badges').click();
+await axe('light-badges'); await shot('L2b-light-badges');
 await tab('Today').click();
 await axe('light-today'); await shot('L3-light-today');
 await tab('Stars').click();

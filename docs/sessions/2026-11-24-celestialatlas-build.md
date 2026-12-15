@@ -476,6 +476,24 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 7. **Refund policy:** the support page sends website refund requests to
    the contact address without promising an outcome. The owner should
    decide a policy and add it to the support page and terms.
+8. **Badges (branch `claude/badges`):** nine one-step starter badges drawn as
+   shields in four groups (Practice, Journal, Tarot, Sky), plus secret
+   special-event badges unlocked with a code. The owner chose one-step
+   badges over Bronze/Silver/Gold tiers (2026-12-15) and asked for the
+   Polar Lights shield style. Codes are checked by `redeem_badge_code` on
+   the server, stored hashed, and rate-limited (ten failures an hour);
+   creating events and codes is in `docs/operations/badge-event-codes.md`.
+   Both migrations were applied to production on 2026-12-15 with the
+   owner's approval: `atlas_badges` (recorded as 20261215145019) and
+   `atlas_badge_events` (20261215145051). Before: no badge tables or
+   functions existed (the change adds objects only). A dry run of both
+   files in an aborted transaction on production created 6 tables and 6
+   functions and left nothing behind. Afterwards: row-level security is on
+   for all six tables; members can read only their own rows and earned
+   events; codes and failed attempts have no member access. The security
+   advisor flags `redeem_badge_code` as a signed-in SECURITY DEFINER
+   function, which is intended (the same as `atlas_membership`). PR #81
+   still needs "deploy" to put the app side live.
 
 ## Tests and checks
 

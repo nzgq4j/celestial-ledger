@@ -51,7 +51,11 @@ export function Tarot() {
     const sp = SPREADS_IN.find(r => r.id === id)!;
     setSpreadId(id); setDrawn([]); setScreen('draw');
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => { setDrawn(drawSpread(CARDS, sp.positions)); setScreen('result'); void tap(); }, SHUFFLE_MS);
+    timer.current = setTimeout(() => {
+      const cards = drawSpread(CARDS, sp.positions);
+      setDrawn(cards); setScreen('result'); void tap();
+      app.recordTarotDraw(cards.map(d => d.card.id));
+    }, SHUFFLE_MS);
   };
   const restart = () => { clearTimeout(timer.current); setScreen('deck'); setDeckId(null); setSpreadId(null); setDrawn([]); };
   const chooseDeck = (id: string) => {

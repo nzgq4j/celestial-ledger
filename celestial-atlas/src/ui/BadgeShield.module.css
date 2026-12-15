@@ -1,0 +1,26 @@
+.shield {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  --shield-locked-top: #39425e;
+  --shield-locked-bottom: #1a2038;
+  --shield-locked-rim: #4d5675;
+  --shield-locked-band: #12172b;
+}
+:global(:root.theme-light) .shield {
+  --shield-locked-top: #b9b2a2;
+  --shield-locked-bottom: #8a8372;
+  --shield-locked-rim: #a39b88;
+  --shield-locked-band: #6f6858;
+}
+.shield svg { display: block; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35)); }
+.icon {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  width: 38%;
+  height: 38%;
+}
+.earned .icon { color: #fffaf0; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.45)); }
+.locked .icon { color: #ffffff; opacity: 0.32; }
