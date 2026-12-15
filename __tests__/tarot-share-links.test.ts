@@ -84,15 +84,24 @@ describe("tarot share links", () => {
     );
     expect(html).toContain('name="robots" content="noindex"');
     expect(html).toContain("Daily Draw tarot reading");
-    expect(
-      (
-        await page(
-          new Request(
-            "https://www.celestialatlas.app/tarot?spread=daily&deck=cat&cards=x",
-          ),
-        )
-      ).status,
-    ).toBe(302);
+    const bad = await page(
+      new Request(
+        "https://www.celestialatlas.app/tarot?spread=daily&deck=cat&cards=x",
+      ),
+    );
+    expect(bad.status).toBe(308);
+    expect(bad.headers.get("location")).toBe(
+      "https://www.celestialatlas.app/m/tarot?spread=daily&deck=cat&cards=x",
+    );
+  });
+
+  it("is not caught by the redirect for old app addresses", async () => {
+    const { default: config } = await import("@/next.config");
+    const rules = (await config.redirects?.()) ?? [];
+    const sources = rules.map((r) => r.source);
+    expect(sources).not.toContain("/tarot/:path*");
+    expect(sources).toContain("/tarot/:path+");
+    expect(sources).toContain("/stars/:path*");
   });
 
   it("renders the landscape and portrait cards", async () => {

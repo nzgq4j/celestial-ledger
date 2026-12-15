@@ -15,7 +15,9 @@ export async function GET(request: Request): Promise<Response> {
     lang: url.searchParams.get("lang"),
   };
   const content = tarotCardContent(q);
-  if (!content) return Response.redirect(`${SITE}/`, 302);
+  // Not a shared reading: an old /tarot bookmark or link, which opens the app's
+  // Tarot screen with its query string, as the earlier redirect did.
+  if (!content) return Response.redirect(`${SITE}/m/tarot${url.search}`, 308);
   const list = content.cards
     .map((c) => `${c.position}: ${c.name} (${c.orientation})`)
     .join(" · ");

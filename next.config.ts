@@ -95,7 +95,9 @@ const nextConfig: NextConfig = {
       "report",
       "profile",
     ].map((screen) => ({
-      source: `/${screen}/:path*`,
+      // "/tarot" itself is the shared-reading page (app/tarot/route.ts), which
+      // sends any other /tarot address to the app; only its sub-paths redirect here.
+      source: screen === "tarot" ? `/${screen}/:path+` : `/${screen}/:path*`,
       destination: `/m/${screen}/:path*`,
       permanent: true,
     })),
