@@ -1,0 +1,12 @@
+.share { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid rgb(var(--gold-rgb) / 0.18); }
+.heading { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.shareButton { min-width: 180px; height: 46px; margin: 0; --border-radius: 23px; font-weight: 600; letter-spacing: 0; }
+.networks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.network {
+  width: 44px; height: 44px; border-radius: 22px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgb(var(--gold-rgb) / 0.45); background: transparent; color: var(--gold-bright); cursor: pointer; padding: 0;
+}
+.network svg { width: 20px; height: 20px; fill: currentColor; }
+.network ion-icon { font-size: 21px; }
+.network:hover { background: rgb(var(--gold-rgb) / 0.12); }
+.network:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

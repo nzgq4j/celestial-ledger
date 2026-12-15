@@ -21,3 +21,22 @@ export function sharePageUrl(ref: string, earnedAt: string, locale: string): str
   const q = new URLSearchParams({ b: ref, d: localDate(earnedAt), lang: locale });
   return `${SITE}${SHARE_PAGE_PATH}?${q.toString()}`;
 }
+
+/** The link shared with a daily or weekly horoscope: sign, period, day (the week's Monday for weekly) and language. */
+export function horoscopeShareUrl(sign: string, period: 'daily' | 'weekly', day: string, locale: string): string {
+  const q = new URLSearchParams({ sign, period, d: day, lang: locale });
+  return `${SITE}/horoscope?${q.toString()}`;
+}
+
+/** The portrait (1000 × 1500) horoscope card, for Pinterest. */
+export function horoscopePortraitUrl(sign: string, period: 'daily' | 'weekly', day: string, locale: string): string {
+  const q = new URLSearchParams({ sign, period, d: day, lang: locale, format: 'portrait' });
+  return `${SITE}/api/og/horoscope?${q.toString()}`;
+}
+
+/** The Monday of `date`'s week (as the engine counts weeks), as a local YYYY-MM-DD. */
+export function weekStart(date: Date): string {
+  const d = new Date(date);
+  d.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  return localDate(d.toISOString());
+}
