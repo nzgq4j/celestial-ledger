@@ -3,6 +3,7 @@ import { cloudDoneOutline, phonePortraitOutline } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
 import { useApp } from '../state/store';
 import css from './screens.module.css';
+import { parseJournal } from '../state/journalFormat';
 
 /** Journal section of the Account page. */
 export function Journal() {
@@ -55,13 +56,29 @@ export function Journal() {
                 )}
               </IonItem>
               <div slot="content" className={css.journalBody}>
-                <div className="body" style={{ whiteSpace: 'pre-line', lineHeight: 1.7 }}>{e.body}</div>
+                <JournalBody body={e.body} />
                 <IonButton fill="clear" color="danger" className="link-button" onClick={() => askDelete(e.id)}>{s.delete}</IonButton>
               </div>
             </IonAccordion>
           ))}
         </IonAccordionGroup>
       )}
+    </div>
+  );
+}
+
+/** An entry's text with a heading above each section and paragraph. */
+function JournalBody({ body }: { body: string }) {
+  return (
+    <div className={css.journalText}>
+      {parseJournal(body).map((b, i) => (
+        <section key={i}>
+          {b.heading && (b.level === 3
+            ? <h4 className={css.journalSub}>{b.heading}</h4>
+            : <h3 className={css.journalHead}>{b.heading}</h3>)}
+          {b.text && <p className="body">{b.text}</p>}
+        </section>
+      ))}
     </div>
   );
 }

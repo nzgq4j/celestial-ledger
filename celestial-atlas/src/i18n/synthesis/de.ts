@@ -68,6 +68,15 @@ export const SYNTHESIS_DE: SynthesisText = {
     friendly: '{a} und {b} sind elementar verwandt ({e1} und {e2}) und unterstützen sich gegenseitig.',
     opposed: '{a} und {b} ziehen in verschiedene Richtungen ({e1} und {e2}); beides auszugleichen gehört zur Aufgabe.',
   },
+  heads: {
+    shape: 'Die Form der Legung',
+    story: 'Die Geschichte',
+    closing: 'Alles zusammen',
+    stories: {
+      celtic: ['Der Kern der Sache', 'Dein Weg nach vorn'],
+      grand: ['Wo du jetzt stehst', 'Liebe', 'Arbeit, Geld und Zuhause', 'Rat und Ausgang'],
+    },
+  },
   stories: {
     daily: [['{0} gibt den Ton für heute an.']],
     ppf: [['Die Geschichte führt von {0} in der Vergangenheit über {1} in der Gegenwart hin zu {2}.']],

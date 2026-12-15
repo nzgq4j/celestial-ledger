@@ -162,7 +162,19 @@ Design mode)
   line that it is a reflection, not a forecast. Wording lives in
   `EN_SYNTHESIS` and `src/i18n/synthesis/{es,fr,de}.ts`; the per-card
   meanings stay in "What it means". The saved journal entry uses the same
-  text.
+  text, with a heading on each paragraph (`synthesizeSections()`, headings
+  in `heads` of each synthesis file).
+- **Tarot access (owner's rule, 2026-12-15):** free members get the
+  one-card Daily Draw with the Traditional deck only. Atlas+ gets every deck
+  and spread. Locked decks and spreads show "Atlas+" with a lock and open the
+  paywall; `FREE_DECK` and `FREE_SPREAD` in `src/screens/Tarot.tsx`. The
+  check is in the client only, like the other Atlas+ screens. Card of the day
+  on Today stays free. The Tarot page title is "Questions for the Cosmos".
+- **Journal headings:** entry bodies stay plain text, with `## ` section
+  and `### ` sub-section heading lines (`src/state/journalFormat.ts`). Every
+  Save to journal button writes them; the journal shows them as headings.
+  Entries saved earlier get headings from their layout (Atlas Report section
+  titles, "Label: text" lines).
 - **Languages:** English, Spanish, French and German.
 
 **Sign-in**

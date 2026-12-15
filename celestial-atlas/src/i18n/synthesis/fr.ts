@@ -68,6 +68,15 @@ export const SYNTHESIS_FR: SynthesisText = {
     friendly: '{a} et {b} sont des éléments amis ({e1} et {e2}) et se soutiennent mutuellement.',
     opposed: '{a} et {b} tirent dans des directions différentes ({e1} et {e2}) ; les équilibrer fait partie du travail.',
   },
+  heads: {
+    shape: 'La forme du tirage',
+    story: 'Le récit',
+    closing: 'En résumé',
+    stories: {
+      celtic: ['Le cœur de la question', 'Votre chemin'],
+      grand: ['Où vous en êtes', 'Amour', 'Travail, argent et foyer', 'Conseil et issue'],
+    },
+  },
   stories: {
     daily: [['{0} donne le ton de la journée.']],
     ppf: [['L’histoire part de {0} dans le passé, passe par {1} aujourd’hui et se dirige vers {2}.']],

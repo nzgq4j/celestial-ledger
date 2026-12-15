@@ -110,15 +110,21 @@ await axe('numbers-compat');
 
 await tab('Tarot').click();
 await axe('tarot-decks'); await shot('09-tarot-decks');
-for (const deck of ['Traditional', 'The Whimsical Cats', 'Neon Circuit', 'Provençal', 'Silver Age']) {
-  await tab('Tarot').click();
-  if (await page.getByRole('button', { name: 'Start Over' }).isVisible()) await page.getByRole('button', { name: 'Start Over' }).click();
-  await page.locator('ion-card').filter({ hasText: deck }).first().click();
-  await page.locator('ion-item').filter({ hasText: 'Past, Present, Future' }).first().click();
-  await page.getByText('Your Reading').waitFor({ timeout: 5000 });
-  await axe(`tarot-result-${deck}`);
-  if (deck === 'Traditional') await shot('10-tarot-result');
-}
+// Free: the one-card Daily Draw with the Traditional deck; other decks and spreads open the paywall.
+await page.getByText('Every deck and spread is part of Atlas+.').waitFor();
+const closePaywall = async () => {
+  await page.locator('ion-modal').getByText('See the whole map.').waitFor();
+  await page.locator('ion-modal').getByRole('button', { name: 'Close' }).click();
+  await page.locator('ion-modal').getByText('See the whole map.').waitFor({ state: 'hidden' });
+};
+await page.locator('ion-card').filter({ hasText: 'Neon Circuit' }).first().click();
+await closePaywall();
+await page.locator('ion-card').filter({ hasText: 'Traditional' }).first().click();
+await page.locator('ion-item').filter({ hasText: 'Past, Present, Future' }).first().click();
+await closePaywall();
+await page.locator('ion-item').filter({ hasText: 'Daily Draw' }).first().click();
+await page.getByText('Your Reading').waitFor({ timeout: 5000 });
+await axe('tarot-result-free'); await shot('10-tarot-result');
 await page.getByRole('button', { name: 'Save to journal' }).click();
 
 await tab('Account').click();
@@ -126,6 +132,17 @@ await page.getByRole('button', { name: 'Atlas+' }).first().click();
 await page.locator('ion-modal').getByText('See the whole map.').waitFor();
 await axe('paywall'); await shot('11-paywall');
 await page.getByRole('button', { name: 'Start 3-day free trial' }).click();
+
+// Atlas+: every deck and spread.
+for (const deck of ['Traditional', 'The Whimsical Cats', 'Neon Circuit', 'Provençal', 'Silver Age']) {
+  await tab('Tarot').click();
+  if (await page.getByRole('button', { name: 'Start Over' }).isVisible()) await page.getByRole('button', { name: 'Start Over' }).click();
+  await page.locator('ion-card').filter({ hasText: deck }).first().click();
+  await page.locator('ion-item').filter({ hasText: 'Past, Present, Future' }).first().click();
+  await page.getByText('Your Reading').waitFor({ timeout: 5000 });
+  await axe(`tarot-result-${deck}`);
+}
+await page.getByRole('button', { name: 'Save to journal' }).click();
 
 await tab('Today').click();
 await page.locator('ion-card').filter({ hasText: 'Read my report' }).click();
@@ -142,6 +159,16 @@ await axe('journal'); await shot('13-journal');
 // Saved entries keep their calculation record IDs, but the journal no longer shows them.
 if (await page.getByText(/Records:/).count()) throw new Error('journal entry still shows record IDs');
 if (!(await page.getByText('Delete entry').first().isVisible())) throw new Error('expanded journal entry not shown');
+// Each section of a saved entry has its own heading.
+for (const h of ['Three cards for this season', 'Love']) {
+  if (!(await page.locator('h3').filter({ hasText: h }).first().isVisible())) throw new Error(`journal heading missing: ${h}`);
+}
+await page.locator('ion-accordion').filter({ hasText: 'Atlas Report' }).first().locator('ion-item').click();
+await page.locator('ion-accordion').filter({ hasText: 'Past, Present, Future' }).first().locator('ion-item').click();
+for (const h of ['What it means', 'Reading it together', 'Bringing it together']) {
+  await page.locator('ion-accordion').filter({ hasText: 'Past, Present, Future' }).first().locator('h3, h4').filter({ hasText: h }).first().waitFor({ timeout: 5000 });
+}
+await shot('13b-journal-tarot');
 
 await seg('Settings').click();
 await axe('account-settings'); await shot('14-account-settings');

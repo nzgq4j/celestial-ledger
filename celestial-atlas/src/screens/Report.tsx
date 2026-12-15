@@ -2,6 +2,7 @@ import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, Ion
 import { fill, useContent, useStrings } from '../i18n';
 import { useApp } from '../state/store';
 import { CalcDetails, ROMAN } from '../ui/components';
+import { composeJournal } from '../state/journalFormat';
 
 export function ReportScreen() {
   const app = useApp();
@@ -17,7 +18,14 @@ export function ReportScreen() {
 
   const saveReport = () => app.addJournal(
     'Atlas Report', fill(s.journalTitle, { date: now.toLocaleDateString(c.locale, { month: 'short', day: 'numeric' }) }),
-    rep.sections.map(x => `${x.h}\n${x.body}`).join('\n\n') + '\n\n' + rep.cards.map(k => `${k.position}: ${k.name} (${k.orientation === 'Reversed' ? strings.common.reversed : strings.common.upright}) — ${k.meaning}`).join('\n'),
+    composeJournal([
+      ...rep.sections.map(x => ({ heading: x.h, level: 2 as const, text: x.body })),
+      { heading: s.cardsTitle, level: 2, text: '' },
+      ...rep.cards.map(k => ({
+        heading: `${k.position} — ${k.name} (${k.orientation === 'Reversed' ? strings.common.reversed : strings.common.upright})`,
+        level: 3 as const, text: k.meaning,
+      })),
+    ]),
     { recordIds: rep.recordIds, evidence: rep.evidence },
   );
 

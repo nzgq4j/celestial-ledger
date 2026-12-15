@@ -7,6 +7,7 @@ import { CardFace, MoonDisc, deckArt } from '../ui/components';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import css from './screens.module.css';
 import tcss from './today.module.css';
+import { composeJournal } from '../state/journalFormat';
 
 /** Opens the Atlas Report for members; shows the paywall otherwise. */
 export function useOpenReport() {
@@ -145,7 +146,7 @@ export function Today() {
               <IonCardTitle className="serif" style={{ fontSize: 24 }}>{cod.name}</IonCardTitle>
               <div className="label-caps">{cod.orientation}</div>
               <p className="body" style={{ fontSize: 14 }}>{cod.meaning}</p>
-              <SaveToJournalButton onClick={() => app.addJournal('Card of the day', `${cod.name} · ${cod.orientation}`, cod.meaning, { recordIds: [draw.record.id], evidence: draw.evidence })} />
+              <SaveToJournalButton onClick={() => app.addJournal('Card of the day', `${cod.name} · ${cod.orientation}`, composeJournal([{ heading: s.tarot.whatItMeans, text: cod.meaning }]), { recordIds: [draw.record.id], evidence: draw.evidence })} />
               <IonButton fill="clear" color="medium" className="link-button" onClick={() => app.go('tarot')}>{t.fullTarot} →</IonButton>
             </div>
           </IonCardContent>

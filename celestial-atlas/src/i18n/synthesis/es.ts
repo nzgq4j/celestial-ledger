@@ -68,6 +68,15 @@ export const SYNTHESIS_ES: SynthesisText = {
     friendly: '{a} y {b} son elementos afines ({e1} y {e2}), así que se apoyan entre sí.',
     opposed: '{a} y {b} tiran en direcciones distintas ({e1} y {e2}); equilibrar ambas es parte del trabajo.',
   },
+  heads: {
+    shape: 'La forma de la tirada',
+    story: 'La historia',
+    closing: 'En conjunto',
+    stories: {
+      celtic: ['El centro del asunto', 'Tu camino'],
+      grand: ['Dónde estás ahora', 'Amor', 'Trabajo, dinero y hogar', 'Consejo y desenlace'],
+    },
+  },
   stories: {
     daily: [['{0} marca el tono de hoy.']],
     ppf: [['La historia va desde {0} en el pasado, pasa por {1} en el presente y se dirige hacia {2}.']],
