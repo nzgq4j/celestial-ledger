@@ -209,7 +209,6 @@ export const fr: Strings = {
     whatItMeans: 'Ce que cela signifie',
     together: 'Lecture d’ensemble',
     drawAgain: 'Tirer à nouveau',
-    disclaimer: 'Pour la réflexion et le divertissement : ne remplace pas l’avis d’un professionnel.',
     lockedSpread: 'Atlas+',
     freeNote: 'Le {spread} avec le jeu {deck} est gratuit. Tous les jeux et tirages font partie d’Atlas+.',
   },
@@ -401,6 +400,7 @@ export const fr: Strings = {
   credits: {
     title: 'Crédits',
     intro: 'Celestial Atlas repose sur des données, des polices et des logiciels libres créés par de nombreuses personnes et de nombreux projets. Merci à tous. Chacun figure ici avec sa licence.',
+    disclaimer: 'Pour la réflexion et le divertissement : ne remplace pas l’avis d’un professionnel.',
     places: 'Lieux',
     geonames: 'La recherche du lieu de naissance utilise les données de villes de GeoNames, sous licence Creative Commons Attribution 4.0. Nous avons réduit les données au nom, à la région, au pays, aux coordonnées, au fuseau horaire et à la population de chaque lieu.',
     geonamesLink: 'Site web de GeoNames',

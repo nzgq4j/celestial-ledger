@@ -82,6 +82,7 @@ export function Credits() {
         <div className="eyebrow">{strings.legal.kicker}</div>
         <h1 className="h1">{s.title}</h1>
         <p className="body" style={{ margin: 0 }}>{s.intro}</p>
+        <p className="small" style={{ margin: 0 }}>{s.disclaimer}</p>
       </div>
 
       {section('places', s.places, (

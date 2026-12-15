@@ -213,7 +213,6 @@ export const en = {
     whatItMeans: 'What it means',
     together: 'Reading it together',
     drawAgain: 'Draw Again',
-    disclaimer: 'For reflection and entertainment — not a substitute for professional advice.',
     lockedSpread: 'Atlas+',
     freeNote: 'The {spread} with the {deck} deck is free. Every deck and spread is part of Atlas+.',
   },
@@ -405,6 +404,7 @@ export const en = {
   credits: {
     title: 'Credits',
     intro: 'Celestial Atlas is built on data, fonts and open-source software from many people and projects. Thank you to all of them. Each one is listed here with its licence.',
+    disclaimer: 'For reflection and entertainment — not a substitute for professional advice.',
     places: 'Places',
     geonames: 'Birthplace search uses city data from GeoNames, licensed under Creative Commons Attribution 4.0. We reduced the data to each place\'s name, region, country, coordinates, time zone and population.',
     geonamesLink: 'GeoNames website',
