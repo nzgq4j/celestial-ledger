@@ -15,7 +15,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Raise both before every Play upload; versionCode must be above the last upload.
-        versionCode 4
+        versionCode 5
         versionName "1.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -39,7 +39,10 @@ android {
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.release
             }
-            minifyEnabled false
+            // R8 shrinks, optimises and obfuscates the release DEX (Play Console code-optimisation check).
+            // The mapping file is packaged into the AAB, so Play Console de-obfuscates crash traces.
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
