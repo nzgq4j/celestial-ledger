@@ -75,7 +75,7 @@ function SignInForm({ page }: { page: boolean }) {
   // Google needs no email typed here; on the web the page leaves for Google.
   const google = async () => {
     setBusy(true); setMessage(null);
-    try { await account.signInWithGoogle(`${siteUrl()}/auth/callback`); }
+    try { if (await account.signInWithGoogle(`${siteUrl()}/auth/callback`) === 'signed-in') done(); }
     catch { setMessage({ tone: 'danger', text: s.googleFailed }); }
     finally { setBusy(false); }
   };

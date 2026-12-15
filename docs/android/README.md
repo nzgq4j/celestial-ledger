@@ -143,6 +143,28 @@ first daily reading they view (never at first launch), or the user turns on
 **Account › Morning reading alert**; only then does Android 13+ show the
 system `POST_NOTIFICATIONS` dialog.
 
+## 5a. Google sign-in (the phone's Google account)
+
+Continue with Google opens the phone's own account picker (Credential
+Manager, `GoogleSignInPlugin.java`); no browser opens. The plugin returns a
+Google ID token and the app signs in with Supabase `signInWithIdToken`.
+
+One-time setup in Google Cloud Console (the project that owns the Web client
+`767501491656-3o0b5ad8…`), APIs & Services › Credentials › Create credentials
+› OAuth client ID › **Android**:
+
+1. Package name: `com.celestialatlas.app`.
+2. SHA-1: the **app signing key** certificate from Play Console › Test and
+   release › App integrity › App signing. Create a second Android client with
+   the **upload key** SHA-1 (same page) so locally built release APKs also
+   work.
+
+Nothing changes in Supabase: the token's audience is the Web client ID, which
+stays first in Authentication › Providers › Google › Client IDs. With no
+Android client, the picker fails and the app shows "Google sign-in did not
+finish". A phone with no Google account, and app builds before this plugin,
+use Google in a Custom Tab instead.
+
 ## 6. Google Play Console
 
 ### 6.1 Create the app

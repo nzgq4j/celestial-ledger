@@ -198,14 +198,25 @@ Design mode)
   One-time-code sign-in was removed.
 - **Android app:** the same email and password form as the web, plus
   Continue with Google. Until 2026-12-15 it was Google only; the owner asked
-  for email and password back. Google opens in a Custom Tab and returns
-  through `com.celestialatlas.app://auth-callback`.
+  for email and password back.
+- **Google on Android (owner's decision, 2026-12-15):** the phone's own
+  Google account picker, as Sisma does, with no browser. The app's own
+  `GoogleSignInPlugin.java` (Credential Manager 1.6.0, `googleid` 1.1.1;
+  1.2.x needs Kotlin 2.4) returns a Google ID token, and the web layer calls
+  Supabase `signInWithIdToken` with a SHA-256 nonce. It needs an **Android**
+  OAuth client in the same Google Cloud project (package
+  `com.celestialatlas.app`, SHA-1 of the Play app signing key and of the
+  upload key). The ID token's audience is the Web client ID in
+  `GOOGLE_WEB_CLIENT_ID` (`src/platform/account.ts`), which must stay first
+  in Supabase's Google Client IDs. Fallback to the Custom Tab
+  (`com.celestialatlas.app://auth-callback`): app builds without the plugin
+  (version code 4 and earlier) and phones with no Google account.
 - **Google sign-in outage (found 2026-12-15):** Supabase auth logs show
   every Google callback failing with
   `invalid_client: The provided client secret is invalid` (Google Cloud rejects the client secret saved in
   Supabase › Authentication › Providers › Google). This breaks Google
-  sign-in on the web and in the app. The owner must paste a current client
-  secret from Google Cloud Console into that Supabase setting.
+  sign-in on the web and in the app. The owner saved a new client secret at
+  06:01 UTC; a successful Google sign-in has not yet been seen in the logs.
 - **Existing address:** a sign-up for an address that already has an account
   returns no email and no error from Supabase. The app detects this and says
   "An account already exists".
