@@ -391,6 +391,7 @@ export const en = {
     google: "Continue with Google",
     or: "or",
     googleFailed: "Google sign-in did not finish. Please try again.",
+    googleDetail: "Google said: {detail}",
   },
   toasts: {
     syncFailed: 'Sync failed. Your changes are saved on this device.',

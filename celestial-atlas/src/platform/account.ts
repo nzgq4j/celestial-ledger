@@ -7,7 +7,7 @@ import { BADGE_IDS, normalizeBadges, type BadgeId, type BadgeState } from '../st
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { postJson } from './api';
+import { API_BASE, postJson } from './api';
 import { isNative } from './native';
 import { supabase } from './supabase';
 
@@ -82,32 +82,94 @@ export async function makeNonce(): Promise<{ raw: string; hashed: string }> {
   return { raw, hashed: Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') };
 }
 
-/** How Continue with Google ended: signed in here, left for Google in a browser, or cancelled by the member. */
-export type GoogleOutcome = 'signed-in' | 'redirected' | 'canceled';
+/** How Continue with Google ended: signed in here, or continued with Google in a browser. */
+export type GoogleOutcome = 'signed-in' | 'redirected';
+
+/** What went wrong, as Google or Supabase reported it (no personal data). */
+export interface GoogleProblem {
+  stage: 'native' | 'supabase';
+  code: string;
+  type?: string;
+  detail?: string;
+}
+
+export interface GoogleResult {
+  outcome: GoogleOutcome;
+  /** Set when the phone's account picker or Supabase refused; the browser route then took over. */
+  problem: GoogleProblem | null;
+}
+
+const PROBLEM_CODES = ['CANCELED', 'NO_ACCOUNT', 'FAILED', 'INVALID_CREDENTIAL', 'INVALID_ARGUMENT', 'SUPABASE'];
+
+/** Read a Capacitor plugin rejection: its code plus the Google error the plugin forwards (app version code 6 on). */
+export function nativeProblem(e: unknown): GoogleProblem {
+  const err = (e ?? {}) as { code?: unknown; message?: unknown; data?: { type?: unknown; detail?: unknown } };
+  const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+  return { stage: 'native', code: str(err.code) ?? 'UNKNOWN', type: str(err.data?.type), detail: str(err.data?.detail) ?? str(err.message) };
+}
+
+/** A short line for the sign-in screen, such as "NO_ACCOUNT · TYPE_NO_CREDENTIAL · No credentials available". */
+export function describeProblem(p: GoogleProblem): string {
+  const type = p.type?.split('.').pop();
+  return [p.code, type, p.detail].filter(Boolean).join(' · ').slice(0, 300);
+}
+
+/** Send a sign-in problem to the server log (no account details), so it can be read without the phone. */
+export function reportGoogleProblem(p: GoogleProblem, fallback: boolean): void {
+  void (async () => {
+    let nativeVersion: string | undefined;
+    if (isNative()) {
+      try { const info = await App.getInfo(); nativeVersion = `${info.version} (${info.build})`.slice(0, 20); } catch { /* unknown */ }
+    }
+    await fetch(`${API_BASE}/api/app/diagnostics`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event: 'google_sign_in',
+        stage: p.stage,
+        code: PROBLEM_CODES.includes(p.code) ? p.code : 'UNKNOWN',
+        type: p.type?.replace(/[^A-Za-z0-9_.$:-]/g, '').slice(0, 160) || undefined,
+        detail: p.detail?.slice(0, 380),
+        fallback,
+        nativeVersion: nativeVersion?.replace(/[^0-9A-Za-z.() -]/g, ''),
+      }),
+      cache: 'no-store',
+      keepalive: true,
+    });
+  })().catch(() => undefined);
+}
 
 /**
  * Continue with Google (signs in, or creates the account the first time).
  * - Android app with the GoogleSignIn plugin: the phone's own Google account
  *   picker (Credential Manager). Its ID token goes to Supabase; no browser.
- * - Android with no Google account on the phone, or an older app build
- *   without the plugin: Google in a Custom Tab, finished in onOAuthReturn.
+ * - Android when the picker or Supabase refuses (no Google account on the
+ *   phone, Google declining to issue a token, a cancelled picker), or an
+ *   older app build without the plugin: Google in a Custom Tab, finished in
+ *   onOAuthReturn.
  * - Web: the page leaves for Google and returns through /auth/callback with a
  *   PKCE code, which the Supabase client exchanges on load.
+ * Every refusal is reported to the server log and returned for the screen to show.
  */
-export async function signInWithGoogle(webReturn: string): Promise<GoogleOutcome> {
+export async function signInWithGoogle(webReturn: string): Promise<GoogleResult> {
   const native = isNative();
+  let problem: GoogleProblem | null = null;
   if (native && Capacitor.isPluginAvailable('GoogleSignIn')) {
     const nonce = await makeNonce();
+    let idToken: string | null = null;
     try {
-      const { idToken } = await GoogleSignIn.signIn({ serverClientId: GOOGLE_WEB_CLIENT_ID, nonce: nonce.hashed });
-      const { error } = await client().auth.signInWithIdToken({ provider: 'google', token: idToken, nonce: nonce.raw });
-      if (error) throw new AccountError(error.code ?? 'OAUTH_FAILED', error.message);
-      return 'signed-in';
+      idToken = (await GoogleSignIn.signIn({ serverClientId: GOOGLE_WEB_CLIENT_ID, nonce: nonce.hashed })).idToken;
     } catch (e) {
-      const code = (e as { code?: string }).code;
-      if (code === 'CANCELED') return 'canceled';
-      if (code !== 'NO_ACCOUNT') throw e;
-      // No Google account on the phone: Google's own page lets the member add one.
+      // Any refusal by the phone's picker (including a "cancelled" Google returns after an account
+      // was chosen) continues with Google in a Custom Tab, so the member can still sign in.
+      problem = nativeProblem(e);
+      reportGoogleProblem(problem, true);
+    }
+    if (idToken) {
+      const { error } = await client().auth.signInWithIdToken({ provider: 'google', token: idToken, nonce: nonce.raw });
+      if (!error) return { outcome: 'signed-in', problem: null };
+      problem = { stage: 'supabase', code: 'SUPABASE', type: error.code ?? undefined, detail: error.message };
+      reportGoogleProblem(problem, true);
     }
   }
   const { data, error } = await client().auth.signInWithOAuth({
@@ -116,7 +178,7 @@ export async function signInWithGoogle(webReturn: string): Promise<GoogleOutcome
   });
   if (error) throw new AccountError(error.code ?? 'OAUTH_FAILED', error.message);
   if (native && data.url) await Browser.open({ url: data.url });
-  return 'redirected';
+  return { outcome: 'redirected', problem };
 }
 
 /** Android: completes Google sign-in when the app link opens the app. */

@@ -75,8 +75,15 @@ function SignInForm({ page }: { page: boolean }) {
   // Google needs no email typed here; on the web the page leaves for Google.
   const google = async () => {
     setBusy(true); setMessage(null);
-    try { if (await account.signInWithGoogle(`${siteUrl()}/auth/callback`) === 'signed-in') done(); }
-    catch { setMessage({ tone: 'danger', text: s.googleFailed }); }
+    try {
+      const r = await account.signInWithGoogle(`${siteUrl()}/auth/callback`);
+      if (r.outcome === 'signed-in') done();
+      // The browser route has taken over; note what the phone's picker said, so a refusal is never silent.
+      else if (r.problem) setMessage({ tone: 'medium', text: fill(s.googleDetail, { detail: account.describeProblem(r.problem) }) });
+    } catch (e) {
+      const detail = e instanceof account.AccountError && e.code === 'OAUTH_FAILED' ? e.message : '';
+      setMessage({ tone: 'danger', text: detail ? `${s.googleFailed} ${fill(s.googleDetail, { detail })}` : s.googleFailed });
+    }
     finally { setBusy(false); }
   };
   const forgot = () => void run(async () => {
