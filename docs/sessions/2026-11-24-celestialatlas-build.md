@@ -170,8 +170,16 @@ Design mode)
 - **Web:** email and password, with Create account on its own screen and
   Forgot password?, plus **Continue with Google** on both screens.
   One-time-code sign-in was removed.
-- **Android app:** Google only. It opens Google in a Custom Tab and returns
+- **Android app:** the same email and password form as the web, plus
+  Continue with Google. Until 2026-12-15 it was Google only; the owner asked
+  for email and password back. Google opens in a Custom Tab and returns
   through `com.celestialatlas.app://auth-callback`.
+- **Google sign-in outage (found 2026-12-15):** Supabase auth logs show
+  every Google callback failing with
+  `invalid_client: The provided client secret is invalid` (Google Cloud rejects the client secret saved in
+  Supabase › Authentication › Providers › Google). This breaks Google
+  sign-in on the web and in the app. The owner must paste a current client
+  secret from Google Cloud Console into that Supabase setting.
 - **Existing address:** a sign-up for an address that already has an account
   returns no email and no error from Supabase. The app detects this and says
   "An account already exists".
@@ -362,7 +370,7 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 - **Not yet verified on a real phone:**
   - Android push delivery;
   - Google sign-in through the Custom Tab;
-  - the Google-only sign-in window;
+  - email and password sign-in inside the app;
   - status-bar colours in the light theme.
 
 ## Open items

@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { fill, useStrings } from '../i18n';
 import * as account from '../platform/account';
 import { API_BASE } from '../platform/api';
-import { isNative } from '../platform/native';
 import { useApp } from '../state/store';
 import css from './screens.module.css';
 
@@ -96,8 +95,6 @@ function SignInForm({ page }: { page: boolean }) {
   };
 
   const creating = view === 'create';
-  // The Android app signs in with Google only; email and password are web-only.
-  const googleOnly = isNative();
   const form = (
         <form className={css.sheetBody} noValidate onSubmit={e => { e.preventDefault(); if (creating) create(); else signIn(); }}>
           {(creating || !page) && <p className="body" style={{ marginTop: 0 }}>{creating ? s.createLead : s.lead}</p>}
@@ -105,9 +102,7 @@ function SignInForm({ page }: { page: boolean }) {
             <GoogleMark />
             <span>{s.google}</span>
           </button>
-          {googleOnly ? (
-            message && <IonText color={message.tone} role="alert"><p className="small-text">{message.text}</p></IonText>
-          ) : (<>
+          <>
             <div className={css.orRule} role="separator"><span>{s.or}</span></div>
             <IonList lines="none" className="field-list" style={{ marginTop: 16 }}>
               <IonItem>
@@ -146,7 +141,7 @@ function SignInForm({ page }: { page: boolean }) {
                 </div>
               </>
             )}
-          </>)}
+          </>
           {busy && <p className="small" role="status">{s.working}</p>}
         </form>
   );
