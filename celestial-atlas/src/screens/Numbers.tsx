@@ -11,6 +11,10 @@ import { PickerField } from '../ui/PickerField';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import css from './screens.module.css';
 import { composeJournal } from '../state/journalFormat';
+import { renderNumbersCard } from '../ui/numbersCard';
+import { ShareSection } from '../ui/ShareSection';
+import { localDate, numbersShareUrl, type NumbersShare } from '../ui/sharePageUrl';
+import type { Block } from '../ui/horoscopeCard';
 
 export function Numbers() {
   const app = useApp();
@@ -26,6 +30,9 @@ export function Numbers() {
   const nd = typesIn.find(t => t.key === sel)!, nv = nums[sel], nm = c.num[nv];
   const myLP = nums.lifePath;
   const partnerOk = validDate(app.ui.partnerDate);
+  const t = strings.shareNumbers;
+  const dateLabel = now.toLocaleDateString(c.locale, { month: 'long', day: 'numeric', year: 'numeric' });
+  const monthLabel = now.toLocaleDateString(c.locale, { month: 'long', year: 'numeric' });
   const nc = partnerOk ? (() => { const b = lifePathOf(app.ui.partnerDate), r = numCompat(myLP, b, c); return { a: myLP, b, ...r, who: app.ui.partnerName.trim() || s.them }; })() : null;
 
   return (
@@ -81,6 +88,18 @@ export function Numbers() {
               </div>
             </IonCardContent>
           </IonCard>
+          <NumbersShareSection share={{ type: sel, n: nv }} filename={`celestial-atlas-${sel}-${nv}.png`}
+            title={fill(t.coreTitle, { type: nd.label, n: nv, title: nm.title })} text={fill(t.coreText, { type: nd.label })}
+            summary={`${nd.label} ${nv}: ${nm.title}. ${nm.keywords}`} tags={['numerology', nd.label, 'CelestialAtlas']}
+            card={{
+              eyebrow: `${t.eyebrow} · ${nd.label}`, figures: [{ value: nv }], title: nm.title, subtitle: nm.keywords,
+              blocks: [
+                { kind: 'text', text: nd.frame }, { kind: 'text', text: nm.core },
+                { kind: 'label', text: s.love }, { kind: 'text', text: nm.love },
+                { kind: 'label', text: s.work }, { kind: 'text', text: nm.work },
+                { kind: 'label', text: s.challenge }, { kind: 'text', text: nm.challenge },
+              ],
+            }} />
           <CalcDetails records={[nums.record]} summary={strings.common.howCalculated} />
         </div>
       )}
@@ -101,6 +120,20 @@ export function Numbers() {
               </IonCardContent>
             </IonCard>
           ))}
+          <NumbersShareSection
+            share={{ type: 'cycles', year: nums.personalYear, month: nums.personalMonth, day: nums.personalDay, date: localDate(now.toISOString()) }}
+            filename="celestial-atlas-numerology-cycles.png" title={t.cyclesTitle} text={fill(t.cyclesText, { date: dateLabel })}
+            summary={`${s.personalYear} ${nums.personalYear} · ${s.personalMonth} ${nums.personalMonth} · ${s.personalDay} ${nums.personalDay}`}
+            tags={['numerology', 'CelestialAtlas']}
+            card={{
+              eyebrow: `${t.eyebrow} · ${s.cycles}`, title: dateLabel,
+              figures: [{ value: nums.personalYear, label: s.personalYear }, { value: nums.personalMonth, label: s.personalMonth }, { value: nums.personalDay, label: s.personalDay }],
+              blocks: [
+                { kind: 'label', text: `${s.personalYear} · ${now.getFullYear()}` }, { kind: 'text', text: c.personalYear[nums.personalYear] },
+                { kind: 'label', text: `${s.personalMonth} · ${monthLabel}` }, { kind: 'text', text: fill(s.monthTheme, { text: c.personalDay[nums.personalMonth] }) },
+                { kind: 'label', text: `${s.personalDay} · ${s.today}` }, { kind: 'text', text: c.personalDay[nums.personalDay] },
+              ],
+            }} />
         </div>
       )}
 
@@ -130,11 +163,41 @@ export function Numbers() {
                 <Meter value={nc.score} label={s.score} />
                 <p className="body" style={{ fontSize: 15.5, lineHeight: 1.7 }}>{nc.text}</p>
                 <SaveToJournalButton onClick={() => app.addJournal('Compatibility', fill(s.journalTitle, { a: nc.a, b: nc.b, band: nc.band }), composeJournal([{ heading: nc.band, text: nc.text }]))} />
+                <NumbersShareSection share={{ type: 'compat', a: nc.a, b: nc.b }} filename={`celestial-atlas-life-paths-${nc.a}-${nc.b}.png`}
+                  title={fill(t.compatTitle, { a: nc.a, b: nc.b, band: nc.band })} text={t.compatText}
+                  summary={`${fill(t.compatTitle, { a: nc.a, b: nc.b, band: nc.band })} · ${nc.score}/100`} tags={['numerology', 'compatibility', 'CelestialAtlas']}
+                  card={{
+                    eyebrow: `${t.eyebrow} · ${t.lifePath}`, figures: [{ value: nc.a }, { value: nc.b }], joiner: '&',
+                    title: nc.band, subtitle: `${nc.score}/100`, blocks: [{ kind: 'text', text: nc.text }],
+                  }} />
               </div>
             )}
           </IonCardContent>
         </IonCard>
       )}
     </div>
+  );
+}
+
+/** Sharing for the Numbers page: the card drawn on the device, the share window and the link. */
+function NumbersShareSection({ share, card, filename, title, text, summary, tags }: {
+  share: NumbersShare; card: { eyebrow: string; figures: { value: number; label?: string }[]; joiner?: string; title: string; subtitle?: string; blocks: Block[] };
+  filename: string; title: string; text: string; summary: string; tags: string[];
+}) {
+  const app = useApp();
+  const t = useStrings().shareNumbers;
+  return (
+    <ShareSection
+      testId="numbers-share"
+      card={() => renderNumbersCard(card)}
+      filename={filename}
+      text={text}
+      title={title}
+      url={numbersShareUrl(share, app.locale)}
+      summary={summary}
+      tags={tags}
+      portraitImage={numbersShareUrl(share, app.locale, 'portrait')}
+      toasts={{ saved: t.saved, copied: t.copied, failed: t.failed }}
+    />
   );
 }

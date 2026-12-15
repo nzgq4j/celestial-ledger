@@ -487,7 +487,26 @@ export const en = {
     saved: 'Reading card saved and link copied.',
     copied: 'Link copied. Paste it anywhere to share your reading.',
     failed: 'The reading card couldn\'t be shared. Please try again.',
+  },  shareNumbers: {
+    eyebrow: 'Numerology',
+    /** {type} {n} {title} */
+    coreTitle: '{type} {n}: {title}',
+    /** {type} */
+    coreText: 'My {type} number from Celestial Atlas.',
+    cyclesTitle: 'My numerology cycles',
+    /** {date} */
+    cyclesText: 'My numerology cycles for {date} from Celestial Atlas.',
+    compatTitle: 'Life Paths {a} & {b}: {band}',
+    compatText: 'Life Path compatibility from Celestial Atlas.',
+    lifePath: 'Life Path',
+    meaning: 'What it means',
+    read: 'Find your own numbers in Celestial Atlas.',
+    openApp: 'Find your numbers in Celestial Atlas',
+    saved: 'Numbers card saved and link copied.',
+    copied: 'Link copied. Paste it anywhere to share your numbers.',
+    failed: 'The numbers card couldn\'t be shared. Please try again.',
   },
+
   credits: {
     title: 'Credits',
     intro: 'Celestial Atlas is built on data, fonts and open-source software from many people and projects. Thank you to all of them. Each one is listed here with its licence.',

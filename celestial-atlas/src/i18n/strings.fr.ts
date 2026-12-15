@@ -483,7 +483,23 @@ export const fr: Strings = {
     saved: 'Carte du tirage enregistrée et lien copié.',
     copied: 'Lien copié. Collez-le où vous voulez pour partager votre tirage.',
     failed: 'Impossible de partager la carte du tirage. Veuillez réessayer.',
+  },  shareNumbers: {
+    eyebrow: 'Numérologie',
+    coreTitle: '{type} {n} : {title}',
+    coreText: 'Mon {type} sur Celestial Atlas.',
+    cyclesTitle: 'Mes cycles numérologiques',
+    cyclesText: 'Mes cycles numérologiques du {date} sur Celestial Atlas.',
+    compatTitle: 'Chemins de vie {a} et {b} : {band}',
+    compatText: 'Compatibilité des chemins de vie sur Celestial Atlas.',
+    lifePath: 'Chemin de vie',
+    meaning: 'Ce que cela signifie',
+    read: 'Découvrez vos propres nombres sur Celestial Atlas.',
+    openApp: 'Découvrir vos nombres sur Celestial Atlas',
+    saved: 'Carte des nombres enregistrée et lien copié.',
+    copied: 'Lien copié. Collez-le où vous voulez pour partager vos nombres.',
+    failed: 'Impossible de partager la carte des nombres. Veuillez réessayer.',
   },
+
   credits: {
     title: 'Crédits',
     intro: 'Celestial Atlas repose sur des données, des polices et des logiciels libres créés par de nombreuses personnes et de nombreux projets. Merci à tous. Chacun figure ici avec sa licence.',
