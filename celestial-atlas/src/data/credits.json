@@ -1,0 +1,813 @@
+{
+ "data": {
+  "name": "GeoNames",
+  "url": "https://www.geonames.org",
+  "licence": "ccby4",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "astronomy": {
+  "name": "astronomy-engine",
+  "version": "2.1.19",
+  "licence": "mit",
+  "copyright": "Copyright (c) 2019-2025 Don Cross"
+ },
+ "fonts": [
+  {
+   "name": "Cormorant Garamond",
+   "version": "5.3.0",
+   "licence": "ofl",
+   "copyright": "Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)"
+  },
+  {
+   "name": "Work Sans",
+   "version": "5.3.0",
+   "licence": "ofl",
+   "copyright": "Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)"
+  },
+  {
+   "name": "Noto Sans Symbols",
+   "version": "5.3.0",
+   "licence": "ofl",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)"
+  },
+  {
+   "name": "Noto Sans Symbols 2",
+   "version": "5.3.0",
+   "licence": "ofl",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)"
+  }
+ ],
+ "web": [
+  {
+   "name": "react",
+   "version": "18.3.1",
+   "licence": "mit",
+   "copyright": "Copyright (c) Facebook, Inc. and its affiliates."
+  },
+  {
+   "name": "react-dom",
+   "version": "18.3.1",
+   "licence": "mit",
+   "copyright": "Copyright (c) Facebook, Inc. and its affiliates."
+  },
+  {
+   "name": "scheduler",
+   "version": "0.23.2",
+   "licence": "mit",
+   "copyright": "Copyright (c) Facebook, Inc. and its affiliates."
+  },
+  {
+   "name": "@ionic/react",
+   "version": "9.0.13",
+   "licence": "mit",
+   "copyright": "Copyright 2015-present Drifty Co."
+  },
+  {
+   "name": "@ionic/core",
+   "version": "9.0.13",
+   "licence": "mit",
+   "copyright": "Copyright 2015-present Drifty Co."
+  },
+  {
+   "name": "ionicons",
+   "version": "8.1.1",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2015-present Ionic (http://ionic.io/)"
+  },
+  {
+   "name": "@stencil/core",
+   "version": "4.45.5",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2019-present Drifty Co."
+  },
+  {
+   "name": "@stencil/react-output-target",
+   "version": "1.8.1",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2019-present Drifty Co."
+  },
+  {
+   "name": "@lit/react",
+   "version": "1.0.8",
+   "licence": "bsd3",
+   "copyright": "Copyright (c) 2017 Google LLC. All rights reserved."
+  },
+  {
+   "name": "@capacitor/core",
+   "version": "8.6.2",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2017-present Drifty Co."
+  },
+  {
+   "name": "@capacitor/app",
+   "version": "8.1.2",
+   "licence": "mit",
+   "copyright": "Copyright 2020-present Ionic"
+  },
+  {
+   "name": "@capacitor/browser",
+   "version": "8.0.5",
+   "licence": "mit",
+   "copyright": "Copyright 2020-present Ionic"
+  },
+  {
+   "name": "@capacitor/haptics",
+   "version": "8.0.2",
+   "licence": "mit",
+   "copyright": "Copyright 2020-present Ionic"
+  },
+  {
+   "name": "@capacitor/local-notifications",
+   "version": "8.3.1",
+   "licence": "mit",
+   "copyright": "Copyright 2020-present Ionic"
+  },
+  {
+   "name": "@capacitor/preferences",
+   "version": "8.0.1",
+   "licence": "mit",
+   "copyright": "Copyright 2020-present Ionic"
+  },
+  {
+   "name": "@capacitor/push-notifications",
+   "version": "8.1.3",
+   "licence": "mit",
+   "copyright": "Copyright 2020-present Ionic"
+  },
+  {
+   "name": "@capacitor/splash-screen",
+   "version": "8.0.2",
+   "licence": "mit",
+   "copyright": "Copyright 2020-present Ionic"
+  },
+  {
+   "name": "@capacitor/status-bar",
+   "version": "8.0.4",
+   "licence": "mit",
+   "copyright": "Copyright 2020-present Ionic"
+  },
+  {
+   "name": "@capacitor/android",
+   "version": "8.6.2",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2017-present Drifty Co."
+  },
+  {
+   "name": "@supabase/supabase-js",
+   "version": "2.119.2",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2020 Supabase"
+  },
+  {
+   "name": "@supabase/auth-js",
+   "version": "2.119.2",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2020 Supabase"
+  },
+  {
+   "name": "@supabase/functions-js",
+   "version": "2.119.2",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2020 Supabase"
+  },
+  {
+   "name": "@supabase/postgrest-js",
+   "version": "2.119.2",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2020 Supabase"
+  },
+  {
+   "name": "@supabase/realtime-js",
+   "version": "2.119.2",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2020 Supabase"
+  },
+  {
+   "name": "@supabase/storage-js",
+   "version": "2.119.2",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2020 Supabase"
+  },
+  {
+   "name": "@supabase/phoenix",
+   "version": "0.4.5",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2014 Chris McCord"
+  },
+  {
+   "name": "iceberg-js",
+   "version": "0.8.1",
+   "licence": "mit",
+   "copyright": "Copyright (c) 2025 Supabase"
+  },
+  {
+   "name": "luxon",
+   "version": "3.7.2",
+   "licence": "mit",
+   "copyright": "Copyright 2019 JS Foundation and other contributors"
+  },
+  {
+   "name": "tslib",
+   "version": "2.9.1",
+   "licence": "0bsd",
+   "copyright": "Copyright (c) Microsoft Corporation."
+  }
+ ],
+ "android": [
+  {
+   "name": "AndroidX",
+   "by": "The Android Open Source Project",
+   "libraries": [
+    {
+     "id": "activity 1.11.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "annotation 1.8.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "annotation-experimental 1.4.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "annotation-jvm 1.8.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "appcompat 1.7.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "appcompat-resources 1.7.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "biometric 1.1.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "browser 1.9.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "collection 1.4.2",
+     "licence": "apache2"
+    },
+    {
+     "id": "collection-jvm 1.4.2",
+     "licence": "apache2"
+    },
+    {
+     "id": "concurrent-futures 1.1.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "coordinatorlayout 1.3.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "core 1.17.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "core-common 2.2.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "core-ktx 1.17.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "core-runtime 2.2.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "core-splashscreen 1.2.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "core-viewtree 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "credentials 1.6.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "credentials-play-services-auth 1.6.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "cursoradapter 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "customview 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-android 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-core 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-core-android 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-core-okio 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-core-okio-jvm 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-preferences 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-preferences-android 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-preferences-core 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-preferences-core-android 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "datastore-preferences-proto 1.1.7",
+     "licence": "apache2"
+    },
+    {
+     "id": "documentfile 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "drawerlayout 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "emoji2 1.3.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "emoji2-views-helper 1.3.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "fragment 1.8.9",
+     "licence": "apache2"
+    },
+    {
+     "id": "interpolator 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "legacy-support-core-utils 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "lifecycle-common 2.6.2",
+     "licence": "apache2"
+    },
+    {
+     "id": "lifecycle-livedata-core 2.6.2",
+     "licence": "apache2"
+    },
+    {
+     "id": "lifecycle-process 2.6.2",
+     "licence": "apache2"
+    },
+    {
+     "id": "lifecycle-runtime 2.6.2",
+     "licence": "apache2"
+    },
+    {
+     "id": "lifecycle-viewmodel 2.6.2",
+     "licence": "apache2"
+    },
+    {
+     "id": "lifecycle-viewmodel-savedstate 2.6.2",
+     "licence": "apache2"
+    },
+    {
+     "id": "loader 1.1.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "localbroadcastmanager 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "print 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "profileinstaller 1.4.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "resourceinspection-annotation 1.0.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "savedstate 1.2.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "startup-runtime 1.1.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "tracing 1.2.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "vectordrawable 1.1.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "vectordrawable-animated 1.1.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "versionedparcelable 1.1.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "viewpager 1.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "webkit 1.14.0",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "Protocol Buffers (in AndroidX DataStore)",
+   "by": "Google Inc.",
+   "libraries": [
+    {
+     "id": "datastore-preferences-external-protobuf 1.1.7",
+     "licence": "bsd3"
+    }
+   ],
+   "licences": [
+    "bsd3"
+   ]
+  },
+  {
+   "name": "Apache Cordova",
+   "by": "The Apache Software Foundation",
+   "libraries": [
+    {
+     "id": "framework 14.0.1",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "Firebase",
+   "by": "Google LLC",
+   "libraries": [
+    {
+     "id": "firebase-annotations 17.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "firebase-common 22.0.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "firebase-components 19.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "firebase-datatransport 18.2.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "firebase-encoders 17.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "firebase-encoders-json 18.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "firebase-encoders-proto 16.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "firebase-iid-interop 17.1.0",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "firebase-installations 18.0.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "firebase-installations-interop 17.1.1",
+     "licence": "apache2"
+    },
+    {
+     "id": "firebase-measurement-connector 19.0.0",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "firebase-messaging 25.0.1",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "androidSdk",
+    "apache2"
+   ]
+  },
+  {
+   "name": "Google Android Data Transport",
+   "by": "Google LLC",
+   "libraries": [
+    {
+     "id": "transport-api 3.1.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "transport-backend-cct 3.1.9",
+     "licence": "apache2"
+    },
+    {
+     "id": "transport-runtime 3.1.9",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "Google Play services",
+   "by": "Google LLC",
+   "libraries": [
+    {
+     "id": "play-services-auth 21.1.1",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-auth-api-phone 18.0.2",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-auth-base 18.0.10",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-auth-blockstore 16.4.0",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-base 18.5.0",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-basement 18.9.0",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-cloud-messaging 17.2.0",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-fido 21.0.0",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-identity-credentials 16.0.0-alpha08",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-location 19.0.0",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-places-placereport 17.0.0",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-stats 17.0.2",
+     "licence": "androidSdk"
+    },
+    {
+     "id": "play-services-tasks 18.2.0",
+     "licence": "androidSdk"
+    }
+   ],
+   "licences": [
+    "androidSdk"
+   ]
+  },
+  {
+   "name": "Google Play Billing Library",
+   "by": "Google LLC",
+   "libraries": [
+    {
+     "id": "billing 8.3.0",
+     "licence": "androidSdk"
+    }
+   ],
+   "licences": [
+    "androidSdk"
+   ]
+  },
+  {
+   "name": "Sign in with Google",
+   "by": "Google LLC",
+   "libraries": [
+    {
+     "id": "googleid 1.1.1",
+     "licence": "androidSdk"
+    }
+   ],
+   "licences": [
+    "androidSdk"
+   ]
+  },
+  {
+   "name": "Kotlin",
+   "by": "JetBrains",
+   "libraries": [
+    {
+     "id": "kotlin-android-extensions-runtime 1.9.22",
+     "licence": "apache2"
+    },
+    {
+     "id": "kotlin-parcelize-runtime 1.9.22",
+     "licence": "apache2"
+    },
+    {
+     "id": "kotlin-stdlib 2.1.20",
+     "licence": "apache2"
+    },
+    {
+     "id": "kotlin-stdlib-jdk7 1.9.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "kotlin-stdlib-jdk8 1.8.0",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "Kotlin coroutines",
+   "by": "JetBrains",
+   "libraries": [
+    {
+     "id": "kotlinx-coroutines-android 1.9.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "kotlinx-coroutines-core 1.9.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "kotlinx-coroutines-core-jvm 1.9.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "kotlinx-coroutines-play-services 1.9.0",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "JetBrains annotations",
+   "by": "JetBrains",
+   "libraries": [
+    {
+     "id": "annotations 23.0.0",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "Okio",
+   "by": "Square, Inc.",
+   "libraries": [
+    {
+     "id": "okio 3.4.0",
+     "licence": "apache2"
+    },
+    {
+     "id": "okio-jvm 3.4.0",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "Guava ListenableFuture",
+   "by": "Google",
+   "libraries": [
+    {
+     "id": "listenablefuture 1.0",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "Error Prone annotations",
+   "by": "Google",
+   "libraries": [
+    {
+     "id": "error_prone_annotations 2.26.0",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "javax.inject",
+   "libraries": [
+    {
+     "id": "javax.inject 1",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  },
+  {
+   "name": "JSpecify",
+   "libraries": [
+    {
+     "id": "jspecify 1.0.0",
+     "licence": "apache2"
+    }
+   ],
+   "licences": [
+    "apache2"
+   ]
+  }
+ ],
+ "androidSdkTermsUrl": "https://developer.android.com/studio/terms",
+ "googleComponents": 92,
+ "licences": {
+  "mit": {
+   "name": "MIT License",
+   "text": "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+  },
+  "bsd3": {
+   "name": "BSD 3-Clause License",
+   "text": "Redistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this\n   list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice,\n   this list of conditions and the following disclaimer in the documentation\n   and/or other materials provided with the distribution.\n\n3. Neither the name of the copyright holder nor the names of its\n   contributors may be used to endorse or promote products derived from\n   this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
+  },
+  "0bsd": {
+   "name": "BSD Zero Clause License",
+   "text": "Permission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH\nREGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY\nAND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,\nINDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM\nLOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR\nOTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR\nPERFORMANCE OF THIS SOFTWARE."
+  },
+  "ofl": {
+   "name": "SIL Open Font License 1.1",
+   "text": "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE."
+  },
+  "apache2": {
+   "name": "Apache License 2.0",
+   "text": "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\n\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n1. Definitions.\n\n\"License\" shall mean the terms and conditions for use, reproduction,\nand distribution as defined by Sections 1 through 9 of this document.\n\n\"Licensor\" shall mean the copyright owner or entity authorized by\nthe copyright owner that is granting the License.\n\n\"Legal Entity\" shall mean the union of the acting entity and all\nother entities that control, are controlled by, or are under common\ncontrol with that entity. For the purposes of this definition,\n\"control\" means (i) the power, direct or indirect, to cause the\ndirection or management of such entity, whether by contract or\notherwise, or (ii) ownership of fifty percent (50%) or more of the\noutstanding shares, or (iii) beneficial ownership of such entity.\n\n\"You\" (or \"Your\") shall mean an individual or Legal Entity\nexercising permissions granted by this License.\n\n\"Source\" form shall mean the preferred form for making modifications,\nincluding but not limited to software source code, documentation\nsource, and configuration files.\n\n\"Object\" form shall mean any form resulting from mechanical\ntransformation or translation of a Source form, including but\nnot limited to compiled object code, generated documentation,\nand conversions to other media types.\n\n\"Work\" shall mean the work of authorship, whether in Source or\nObject form, made available under the License, as indicated by a\ncopyright notice that is included in or attached to the work\n(an example is provided in the Appendix below).\n\n\"Derivative Works\" shall mean any work, whether in Source or Object\nform, that is based on (or derived from) the Work and for which the\neditorial revisions, annotations, elaborations, or other modifications\nrepresent, as a whole, an original work of authorship. For the purposes\nof this License, Derivative Works shall not include works that remain\nseparable from, or merely link (or bind by name) to the interfaces of,\nthe Work and Derivative Works thereof.\n\n\"Contribution\" shall mean any work of authorship, including\nthe original version of the Work and any modifications or additions\nto that Work or Derivative Works thereof, that is intentionally\nsubmitted to Licensor for inclusion in the Work by the copyright owner\nor by an individual or Legal Entity authorized to submit on behalf of\nthe copyright owner. For the purposes of this definition, \"submitted\"\nmeans any form of electronic, verbal, or written communication sent\nto the Licensor or its representatives, including but not limited to\ncommunication on electronic mailing lists, source code control systems,\nand issue tracking systems that are managed by, or on behalf of, the\nLicensor for the purpose of discussing and improving the Work, but\nexcluding communication that is conspicuously marked or otherwise\ndesignated in writing by the copyright owner as \"Not a Contribution.\"\n\n\"Contributor\" shall mean Licensor and any individual or Legal Entity\non behalf of whom a Contribution has been received by Licensor and\nsubsequently incorporated within the Work.\n\n2. Grant of Copyright License. Subject to the terms and conditions of\nthis License, each Contributor hereby grants to You a perpetual,\nworldwide, non-exclusive, no-charge, royalty-free, irrevocable\ncopyright license to reproduce, prepare Derivative Works of,\npublicly display, publicly perform, sublicense, and distribute the\nWork and such Derivative Works in Source or Object form.\n\n3. Grant of Patent License. Subject to the terms and conditions of\nthis License, each Contributor hereby grants to You a perpetual,\nworldwide, non-exclusive, no-charge, royalty-free, irrevocable\n(except as stated in this section) patent license to make, have made,\nuse, offer to sell, sell, import, and otherwise transfer the Work,\nwhere such license applies only to those patent claims licensable\nby such Contributor that are necessarily infringed by their\nContribution(s) alone or by combination of their Contribution(s)\nwith the Work to which such Contribution(s) was submitted. If You\ninstitute patent litigation against any entity (including a\ncross-claim or counterclaim in a lawsuit) alleging that the Work\nor a Contribution incorporated within the Work constitutes direct\nor contributory patent infringement, then any patent licenses\ngranted to You under this License for that Work shall terminate\nas of the date such litigation is filed.\n\n4. Redistribution. You may reproduce and distribute copies of the\nWork or Derivative Works thereof in any medium, with or without\nmodifications, and in Source or Object form, provided that You\nmeet the following conditions:\n\n(a) You must give any other recipients of the Work or\nDerivative Works a copy of this License; and\n\n(b) You must cause any modified files to carry prominent notices\nstating that You changed the files; and\n\n(c) You must retain, in the Source form of any Derivative Works\nthat You distribute, all copyright, patent, trademark, and\nattribution notices from the Source form of the Work,\nexcluding those notices that do not pertain to any part of\nthe Derivative Works; and\n\n(d) If the Work includes a \"NOTICE\" text file as part of its\ndistribution, then any Derivative Works that You distribute must\ninclude a readable copy of the attribution notices contained\nwithin such NOTICE file, excluding those notices that do not\npertain to any part of the Derivative Works, in at least one\nof the following places: within a NOTICE text file distributed\nas part of the Derivative Works; within the Source form or\ndocumentation, if provided along with the Derivative Works; or,\nwithin a display generated by the Derivative Works, if and\nwherever such third-party notices normally appear. The contents\nof the NOTICE file are for informational purposes only and\ndo not modify the License. You may add Your own attribution\nnotices within Derivative Works that You distribute, alongside\nor as an addendum to the NOTICE text from the Work, provided\nthat such additional attribution notices cannot be construed\nas modifying the License.\n\nYou may add Your own copyright statement to Your modifications and\nmay provide additional or different license terms and conditions\nfor use, reproduction, or distribution of Your modifications, or\nfor any such Derivative Works as a whole, provided Your use,\nreproduction, and distribution of the Work otherwise complies with\nthe conditions stated in this License.\n\n5. Submission of Contributions. Unless You explicitly state otherwise,\nany Contribution intentionally submitted for inclusion in the Work\nby You to the Licensor shall be under the terms and conditions of\nthis License, without any additional terms or conditions.\nNotwithstanding the above, nothing herein shall supersede or modify\nthe terms of any separate license agreement you may have executed\nwith Licensor regarding such Contributions.\n\n6. Trademarks. This License does not grant permission to use the trade\nnames, trademarks, service marks, or product names of the Licensor,\nexcept as required for reasonable and customary use in describing the\norigin of the Work and reproducing the content of the NOTICE file.\n\n7. Disclaimer of Warranty. Unless required by applicable law or\nagreed to in writing, Licensor provides the Work (and each\nContributor provides its Contributions) on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\nimplied, including, without limitation, any warranties or conditions\nof TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\nPARTICULAR PURPOSE. You are solely responsible for determining the\nappropriateness of using or redistributing the Work and assume any\nrisks associated with Your exercise of permissions under this License.\n\n8. Limitation of Liability. In no event and under no legal theory,\nwhether in tort (including negligence), contract, or otherwise,\nunless required by applicable law (such as deliberate and grossly\nnegligent acts) or agreed to in writing, shall any Contributor be\nliable to You for damages, including any direct, indirect, special,\nincidental, or consequential damages of any character arising as a\nresult of this License or out of the use or inability to use the\nWork (including but not limited to damages for loss of goodwill,\nwork stoppage, computer failure or malfunction, or any and all\nother commercial damages or losses), even if such Contributor\nhas been advised of the possibility of such damages.\n\n9. Accepting Warranty or Additional Liability. While redistributing\nthe Work or Derivative Works thereof, You may choose to offer,\nand charge a fee for, acceptance of support, warranty, indemnity,\nor other liability obligations and/or rights consistent with this\nLicense. However, in accepting such obligations, You may act only\non Your own behalf and on Your sole responsibility, not on behalf\nof any other Contributor, and only if You agree to indemnify,\ndefend, and hold each Contributor harmless for any liability\nincurred by, or claims asserted against, such Contributor by reason\nof your accepting any such warranty or additional liability.\n\nEND OF TERMS AND CONDITIONS"
+  }
+ }
+}

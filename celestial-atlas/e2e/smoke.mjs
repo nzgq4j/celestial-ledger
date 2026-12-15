@@ -173,6 +173,24 @@ await shot('13b-journal-tarot');
 await seg('Settings').click();
 await axe('account-settings'); await shot('14-account-settings');
 
+// Credits: linked from the Legal group at the bottom of Settings; one page with every attribution.
+await page.locator('ion-item').filter({ hasText: /^Credits$/ }).click();
+await page.getByRole('heading', { level: 1, name: 'Credits' }).waitFor({ timeout: 5000 });
+if (!page.url().endsWith('/m/credits')) throw new Error(`credits address: ${page.url()}`);
+for (const t of ['GeoNames', 'Creative Commons Attribution 4.0', 'Astronomy Engine', 'Cormorant Garamond', '@supabase/supabase-js', 'AndroidX', 'Google Play Billing Library']) {
+  if ((await page.getByText(t, { exact: false }).count()) === 0) throw new Error(`credits missing ${t}`);
+}
+await axe('credits'); await shot('14b-credits');
+await page.locator('ion-accordion').filter({ hasText: 'MIT License' }).locator('ion-item[slot="header"]').click();
+await page.getByText('Permission is hereby granted, free of charge').first().waitFor({ timeout: 5000 });
+await page.locator('ion-accordion').filter({ hasText: 'Notices in Google libraries' }).locator('ion-item[slot="header"]').click();
+await page.locator('details summary').filter({ hasText: /^Kotlin coroutines$/ }).waitFor({ timeout: 10000 });
+await page.locator('details summary').filter({ hasText: /^zlib$/ }).click();
+await page.getByText('Jean-loup Gailly', { exact: false }).first().waitFor({ timeout: 5000 });
+await axe('credits-open'); await shot('14c-credits-notices');
+await page.getByRole('button', { name: 'Back' }).click();
+await seg('Settings').waitFor({ timeout: 5000 });
+
 // Light theme: switch in Settings, then check the main screens for contrast and layout.
 await seg('Light').click();
 await page.waitForFunction(() => document.documentElement.classList.contains('theme-light'));

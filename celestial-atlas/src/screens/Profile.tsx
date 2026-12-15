@@ -4,7 +4,7 @@ import {
 } from '@ionic/react';
 import {
   contrastOutline, documentTextOutline, languageOutline, logInOutline, logOutOutline, mailOutline, megaphoneOutline,
-  notificationsOutline, personCircleOutline, refreshOutline, shieldCheckmarkOutline, timeOutline, trashOutline,
+  notificationsOutline, personCircleOutline, refreshOutline, ribbonOutline, shieldCheckmarkOutline, timeOutline, trashOutline,
 } from 'ionicons/icons';
 import { useState, type ReactNode } from 'react';
 import { AVAILABLE_LOCALES, LANGUAGE_NAMES, useStrings, type Locale } from '../i18n';
@@ -216,14 +216,16 @@ export function AccountSettings() {
             <IonIcon aria-hidden="true" slot="start" icon={shieldCheckmarkOutline} className={css.menuIcon} />
             <IonLabel>{s.privacy}</IonLabel>
           </IonItem>
-          <IonItem button detail lines="none" onClick={() => app.go('terms')}>
+          <IonItem button detail onClick={() => app.go('terms')}>
             <IonIcon aria-hidden="true" slot="start" icon={documentTextOutline} className={css.menuIcon} />
             <IonLabel>{s.terms}</IonLabel>
           </IonItem>
+          <IonItem button detail lines="none" onClick={() => app.go('credits')}>
+            <IonIcon aria-hidden="true" slot="start" icon={ribbonOutline} className={css.menuIcon} />
+            <IonLabel>{s.credits}</IonLabel>
+          </IonItem>
         </IonList>
       ))}
-
-      <IonNote className="note" style={{ lineHeight: 1.6, display: 'block' }}>{s.credits}</IonNote>
 
       <section className={css.dangerZone} aria-labelledby="danger-zone">
         <h2 id="danger-zone" className={css.dangerLabel}><span>{s.dangerZone}</span></h2>
