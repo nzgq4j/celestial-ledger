@@ -217,6 +217,27 @@
 .menuSegment { --padding-bottom: 14px; --inner-padding-end: 16px; }
 .menuSegment ion-segment { width: 100%; }
 
+/* Credits page */
+.creditName { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 2px; }
+.creditVersion { font-weight: 400; color: var(--muted); }
+.creditLine { font-size: 13px; color: var(--muted); margin: 2px 0 0; line-height: 1.45; overflow-wrap: anywhere; }
+.creditNote { margin: 0 6px; color: var(--muted); }
+.creditLinks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; }
+.creditLink { color: var(--gold-bright); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.creditLink:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; border-radius: 4px; }
+.creditLibraries { margin: 0; padding: 4px 16px 14px 34px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink); }
+.creditLibraries code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+.creditText { padding: 12px 16px 16px; overflow-wrap: anywhere; color: var(--ink); font-size: 13px; line-height: 1.55; }
+.creditText p { margin: 0 0 10px; }
+.creditText p:last-child { margin-bottom: 0; }
+.creditNotices { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 14px; align-items: stretch; }
+.creditNotices ion-button { align-self: flex-start; }
+.creditDetails { border-top: 1px solid var(--hairline-soft); }
+.creditDetails:first-child { border-top: 0; }
+.creditDetails summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 0 4px; font-size: 14px; color: var(--ink); }
+.creditDetails summary:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; border-radius: 6px; }
+.creditDetails .creditText { padding: 4px 4px 12px; }
+
 .dangerZone { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
 .dangerLabel {
   display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--danger);

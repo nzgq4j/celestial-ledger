@@ -6,6 +6,8 @@ describe('app addresses', () => {
     expect(pathFor({ tab: 'home' })).toBe('/m/today');
     expect(pathFor({ tab: 'stars', sub: 'chart' })).toBe('/m/stars/chart');
     expect(pathFor({ tab: 'profile' })).toBe('/m/profile');
+    expect(pathFor({ tab: 'credits' })).toBe('/m/credits');
+    expect(parsePath('/m/credits')).toEqual({ tab: 'credits' });
   });
   it('reads addresses with and without /m', () => {
     expect(parsePath('/m')).toEqual({ tab: 'home' });
