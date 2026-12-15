@@ -51,6 +51,14 @@ export interface SynthesisText {
   links: Record<Link, string>;
   /** Per spread: paragraphs of sentences; {0}, {1}… are the cards in position order. */
   stories: Record<string, string[][]>;
+  /** Headings for the paragraphs, used in saved journal entries. */
+  heads: {
+    shape: string;
+    story: string;
+    closing: string;
+    /** Per spread, one heading per story paragraph (else `story`). */
+    stories: Record<string, string[]>;
+  };
   closing: Record<Tone, string> & {
     /** {card} */
     advice: string;
@@ -124,6 +132,15 @@ export const EN_SYNTHESIS: SynthesisText = {
     same: '{a} and {b} share the element of {e1}, so they reinforce each other.',
     friendly: '{a} and {b} are elementally friendly ({e1} and {e2}), so they support each other.',
     opposed: '{a} and {b} pull in different directions ({e1} and {e2}); balancing the two is part of the work.',
+  },
+  heads: {
+    shape: 'The shape of the spread',
+    story: 'The story',
+    closing: 'Bringing it together',
+    stories: {
+      celtic: ['The heart of the matter', 'Your path forward'],
+      grand: ['Where you are now', 'Love', 'Work, money and home', 'Advice and outcome'],
+    },
   },
   stories: {
     daily: [['{0} sets the tone for today.']],
@@ -221,7 +238,11 @@ function shape(cards: Parsed[], drawn: DrawnCard<Card>[], t: SynthesisText, and:
 }
 
 /** The combined reading of a spread as paragraphs; `spreadId` selects the story told across the positions. */
-export function synthesizeReading(drawn: DrawnCard<Card>[], spreadId: string, t: SynthesisText = EN_SYNTHESIS): string[] {
+/** One paragraph of the combined reading with its heading. */
+export interface ReadingSection { head: string; text: string }
+
+/** The combined reading as headed paragraphs (shape, story, closing). */
+export function synthesizeSections(drawn: DrawnCard<Card>[], spreadId: string, t: SynthesisText = EN_SYNTHESIS): ReadingSection[] {
   if (drawn.length === 0) return [];
   const cards = drawn.map(d => parse(d.card.id));
   const name = (i: number) => `${drawn[i].card.name}${drawn[i].reversed ? t.reversed : ''}`;
@@ -230,16 +251,17 @@ export function synthesizeReading(drawn: DrawnCard<Card>[], spreadId: string, t:
     return fill(t.card, { card: drawn[i].card.name, reversed: drawn[i].reversed ? t.reversed : '', theme: drawn[i].reversed ? fill(t.reversedTheme, { theme: th }) : th });
   };
   const values = Object.fromEntries(drawn.map((_, i) => [String(i), full(i)]));
-  const paragraphs: string[] = [];
+  const sections: ReadingSection[] = [];
 
   const sh = shape(cards, drawn, t, t.and);
-  if (sh.length) paragraphs.push(sh.join(' '));
+  if (sh.length) sections.push({ head: t.heads.shape, text: sh.join(' ') });
 
   const story = t.stories[spreadId];
   if (story && story.flat().every(s => (s.match(/\{(\d+)\}/g) ?? []).every(m => Number(m.slice(1, -1)) < drawn.length))) {
-    for (const para of story) paragraphs.push(para.map(s => fill(s, values)).join(' '));
+    const heads = t.heads.stories[spreadId];
+    story.forEach((para, i) => sections.push({ head: heads?.[i] ?? t.heads.story, text: para.map(s => fill(s, values)).join(' ') }));
   } else {
-    paragraphs.push(drawn.map((_, i) => full(i)).join('; ') + '.');
+    sections.push({ head: t.heads.story, text: drawn.map((_, i) => full(i)).join('; ') + '.' });
   }
 
   const links = (LINKS[spreadId] ?? []).filter(([a, b]) => a < drawn.length && b < drawn.length).flatMap(([a, b]) => {
@@ -252,6 +274,10 @@ export function synthesizeReading(drawn: DrawnCard<Card>[], spreadId: string, t:
   const tone: Tone = reversedShare <= 0.3 ? 'open' : reversedShare >= 0.6 ? 'inward' : 'mixed';
   const advice = ADVICE[spreadId];
   const closing = [t.closing[tone], ...(advice !== undefined && advice < drawn.length ? [fill(t.closing.advice, { card: name(advice) })] : []), t.closing.reflect];
-  paragraphs.push([...links, ...closing].join(' '));
-  return paragraphs;
+  sections.push({ head: t.heads.closing, text: [...links, ...closing].join(' ') });
+  return sections;
+}
+
+export function synthesizeReading(drawn: DrawnCard<Card>[], spreadId: string, t: SynthesisText = EN_SYNTHESIS): string[] {
+  return synthesizeSections(drawn, spreadId, t).map(x => x.text);
 }

@@ -10,6 +10,7 @@ import { CalcDetails, Meter } from '../ui/components';
 import { PickerField } from '../ui/PickerField';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import css from './screens.module.css';
+import { composeJournal } from '../state/journalFormat';
 
 export function Numbers() {
   const app = useApp();
@@ -69,7 +70,13 @@ export function Numbers() {
                   </div>
                 ))}
                 <SaveToJournalButton onClick={() => app.addJournal('Numerology', `${nd.label} ${nv} · ${nm.title}`,
-                  `${nd.frame}\n\n${nm.core}\n\n${s.love}: ${nm.love}\n${s.work}: ${nm.work}\n${s.challenge}: ${nm.challenge}`,
+                  composeJournal([
+                    { heading: nd.label, text: nd.frame },
+                    { heading: nm.title, text: nm.core },
+                    { heading: s.love, text: nm.love },
+                    { heading: s.work, text: nm.work },
+                    { heading: s.challenge, text: nm.challenge },
+                  ]),
                   { recordIds: [nums.record.id], evidence: { [nums.evidenceIds[sel]]: nums.evidence[nums.evidenceIds[sel]] } })} />
               </div>
             </IonCardContent>
@@ -122,7 +129,7 @@ export function Numbers() {
                 </div>
                 <Meter value={nc.score} label={s.score} />
                 <p className="body" style={{ fontSize: 15.5, lineHeight: 1.7 }}>{nc.text}</p>
-                <SaveToJournalButton onClick={() => app.addJournal('Compatibility', fill(s.journalTitle, { a: nc.a, b: nc.b, band: nc.band }), nc.text)} />
+                <SaveToJournalButton onClick={() => app.addJournal('Compatibility', fill(s.journalTitle, { a: nc.a, b: nc.b, band: nc.band }), composeJournal([{ heading: nc.band, text: nc.text }]))} />
               </div>
             )}
           </IonCardContent>

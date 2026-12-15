@@ -1,7 +1,7 @@
 import {
   IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonIcon, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption,
 } from '@ionic/react';
-import { refreshOutline, shuffleOutline } from 'ionicons/icons';
+import { lockClosedOutline, refreshOutline, shuffleOutline } from 'ionicons/icons';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { recordDraw } from '../engine/atlas';
 import { type TarotCard } from '../engine/tarotData';
@@ -12,13 +12,17 @@ import { useApp } from '../state/store';
 import { readable } from '../ui/color';
 import { CardFace, deckArt, deckBack } from '../ui/components';
 import { SPREADS, drawSpread, type DrawnCard } from '../engine/tarotDecks';
-import { synthesizeReading } from '../engine/tarotSynthesis';
+import { synthesizeReading, synthesizeSections } from '../engine/tarotSynthesis';
+import { composeJournal, type JournalBlock } from '../state/journalFormat';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import css from './screens.module.css';
 import t from './tarot.module.css';
 
 type Screen = 'deck' | 'reading' | 'draw' | 'result';
 const SHUFFLE_MS = 1700;
+/** Free members read the one-card Daily Draw with the Traditional deck; Atlas+ opens every deck and spread. */
+const FREE_DECK = 'traditional';
+const FREE_SPREAD = 'daily';
 
 export function Tarot() {
   const app = useApp();
@@ -32,6 +36,9 @@ export function Tarot() {
   const [drawn, setDrawn] = useState<DrawnCard<TarotCard>[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  const premium = app.premium;
+  const deckLocked = (id: string) => !premium && id !== FREE_DECK;
+  const spreadLocked = (id: string) => !premium && id !== FREE_SPREAD;
 
   const deck = DECKS.find(d => d.id === deckId) ?? DECKS[0];
   const spread = SPREADS_IN.find(r => r.id === spreadId) ?? null;
@@ -40,18 +47,34 @@ export function Tarot() {
   const deckVars = { '--t-panel': deck.panel, '--t-accent': deck.accent } as CSSProperties;
 
   const selectSpread = (id: string) => {
+    if (spreadLocked(id)) { app.openPaywall(); return; }
     const sp = SPREADS_IN.find(r => r.id === id)!;
     setSpreadId(id); setDrawn([]); setScreen('draw');
     clearTimeout(timer.current);
     timer.current = setTimeout(() => { setDrawn(drawSpread(CARDS, sp.positions)); setScreen('result'); void tap(); }, SHUFFLE_MS);
   };
   const restart = () => { clearTimeout(timer.current); setScreen('deck'); setDeckId(null); setSpreadId(null); setDrawn([]); };
+  const chooseDeck = (id: string) => {
+    if (deckLocked(id)) { app.openPaywall(); return; }
+    setDeckId(id); setScreen('reading');
+  };
+  // If Atlas+ ends while a locked deck or spread is open, show the deck choice again.
+  const lockedNow = !premium && ((deckId !== null && deckId !== FREE_DECK) || (spreadId !== null && spreadId !== FREE_SPREAD));
+  const view: Screen = lockedNow ? 'deck' : screen;
 
   const save = () => {
     if (!spread) return;
     const rec = recordDraw(drawn, CARDS.length, null, SPREADS.find(r => r.id === spread.id)!.positions);
-    const body = drawn.map(d => `${d.position} — ${d.card.name} (${d.reversed ? strings.common.reversed : strings.common.upright}): ${d.reversed ? d.card.reversed : d.card.upright}`).join('\n')
-      + `\n\n${synthesizeReading(drawn, spread.id, synthesis).join('\n\n')}`;
+    const blocks: JournalBlock[] = [
+      { heading: s.whatItMeans, level: 2, text: '' },
+      ...drawn.map(d => ({
+        heading: `${d.position} — ${d.card.name} (${d.reversed ? strings.common.reversed : strings.common.upright})`,
+        level: 3 as const, text: d.reversed ? d.card.reversed : d.card.upright,
+      })),
+      { heading: s.together, level: 2, text: '' },
+      ...synthesizeSections(drawn, spread.id, synthesis).map(x => ({ heading: x.head, level: 3 as const, text: x.text })),
+    ];
+    const body = composeJournal(blocks);
     app.addJournal('Tarot', `${spread.name} · ${deck.name}`, body, { recordIds: [rec.record.id], evidence: rec.evidence });
   };
 
@@ -65,12 +88,13 @@ export function Tarot() {
 
   return (
     <div className="screen fade-up">
-      {screen === 'deck' && (
+      {view === 'deck' && (
         <>
           {head(s.nav, s.chooseTitle, s.chooseLead)}
+          {!premium && <p className="small" style={{ margin: 0, color: 'var(--gold-bright)' }}>{fill(s.freeNote, { spread: SPREADS_IN.find(r => r.id === FREE_SPREAD)?.name ?? '', deck: DECKS.find(d => d.id === FREE_DECK)?.name ?? '' })}</p>}
           <div className={t.deckGrid}>
             {DECKS.map(deck => ({ ...deck, back: deckBack(deck.id) })).map(d => (
-              <IonCard key={d.id} button className={t.deckCard} onClick={() => { setDeckId(d.id); setScreen('reading'); }}>
+              <IonCard key={d.id} button className={t.deckCard} onClick={() => chooseDeck(d.id)}>
                 <div className={t.deckArt} style={d.back ? undefined : { background: d.panel }} aria-hidden="true">
                   {d.back
                     ? <img src={d.back} alt="" className={t.deckBack} />
@@ -79,6 +103,7 @@ export function Tarot() {
                 <IonCardContent className={t.deckText}>
                   <h2 className={t.deckName}>{d.name}</h2>
                   <p className="small" style={{ margin: 0 }}>{d.tagline}</p>
+                  {deckLocked(d.id) && <LockNote label={s.lockedSpread} />}
                 </IonCardContent>
               </IonCard>
             ))}
@@ -86,17 +111,17 @@ export function Tarot() {
         </>
       )}
 
-      {screen !== 'deck' && (
+      {view !== 'deck' && (
         // Every deck holds the same 78 cards, so a new deck keeps the cards already drawn and only changes their art.
-        <nav className={spread && screen !== 'reading' ? `${css.selectors} ${css.three} ${css.trailing}` : css.selectors} aria-label={s.nav}>
+        <nav className={spread && view !== 'reading' ? `${css.selectors} ${css.three} ${css.trailing}` : css.selectors} aria-label={s.nav}>
           <IonSelect className={css.selector} label={s.deckLabel} labelPlacement="stacked" interface="action-sheet"
             value={deck.id} onIonChange={e => setDeckId(String(e.detail.value))}>
-            {DECKS.map(d => <IonSelectOption key={d.id} value={d.id}>{d.name}</IonSelectOption>)}
+            {DECKS.map(d => <IonSelectOption key={d.id} value={d.id} disabled={deckLocked(d.id)}>{deckLocked(d.id) ? `${d.name} · ${s.lockedSpread}` : d.name}</IonSelectOption>)}
           </IonSelect>
-          {spread && screen !== 'reading' && (
+          {spread && view !== 'reading' && (
             <IonSelect className={css.selector} label={s.readingLabel} labelPlacement="stacked" interface="action-sheet"
               value={spread.id} onIonChange={e => { if (e.detail.value !== spread.id) selectSpread(String(e.detail.value)); }}>
-              {SPREADS_IN.map(r => <IonSelectOption key={r.id} value={r.id}>{r.name}</IonSelectOption>)}
+              {SPREADS_IN.map(r => <IonSelectOption key={r.id} value={r.id} disabled={spreadLocked(r.id)}>{spreadLocked(r.id) ? `${r.name} · ${s.lockedSpread}` : r.name}</IonSelectOption>)}
             </IonSelect>
           )}
           <IonButton className={t.restart} fill="clear" size="small" aria-label={s.startOver} title={s.startOver} onClick={restart}>
@@ -105,7 +130,7 @@ export function Tarot() {
         </nav>
       )}
 
-      {screen === 'reading' && (
+      {view === 'reading' && (
         <>
           {head(fill(s.deckSelected, { name: deck.name }), s.depthTitle, s.depthLead)}
           <IonCard>
@@ -119,6 +144,7 @@ export function Tarot() {
                   <IonNote slot="end" className={t.countNote}>
                     <span className={t.count}>{r.count}</span>
                     <span className={t.countLabel}>{fill(s.cards, { time: r.time })}</span>
+                    {spreadLocked(r.id) && <LockNote label={s.lockedSpread} />}
                   </IonNote>
                 </IonItem>
               ))}
@@ -127,7 +153,7 @@ export function Tarot() {
         </>
       )}
 
-      {screen === 'draw' && spread && (
+      {view === 'draw' && spread && (
         <div className="stack" style={{ gap: 24 }} role="status">
           {head(spread.name, fill(s.shuffling, { name: deck.name }))}
           <div className={t.shuffle} style={deckVars} aria-hidden="true">
@@ -138,7 +164,7 @@ export function Tarot() {
         </div>
       )}
 
-      {screen === 'result' && spread && (
+      {view === 'result' && spread && (
         <>
           {head(`${spread.name} · ${deck.name}`, s.yourReading)}
           <div className={t.spreadGrid}>
@@ -182,5 +208,14 @@ export function Tarot() {
 
       <IonNote className="note" style={{ display: 'block' }}>{s.disclaimer}</IonNote>
     </div>
+  );
+}
+
+/** "Atlas+" with a lock, on decks and spreads a free member cannot open. */
+function LockNote({ label }: { label: string }) {
+  return (
+    <span className={t.lockNote}>
+      <IonIcon aria-hidden="true" icon={lockClosedOutline} />{label}
+    </span>
   );
 }

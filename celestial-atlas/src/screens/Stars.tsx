@@ -12,6 +12,7 @@ import { CalcDetails, Meter, MoonDisc, RatingBar } from '../ui/components';
 import { ASPECT_COLOR, buildWheel, type WheelBody } from '../ui/wheel';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import css from './screens.module.css';
+import { composeJournal } from '../state/journalFormat';
 
 export function Stars() {
   const app = useApp();
@@ -124,7 +125,12 @@ function HoroscopeTab() {
                 </div>
               </div>
               <SaveToJournalButton onClick={() => app.addJournal('Horoscope', `${h.sign.name} · ${h.label}`,
-                `${h.overview}${h.extra ? '\n\n' + h.extra : ''}\n\n${s.love}: ${h.love}\n${s.workMoney}: ${h.work}\n${s.wellbeing}: ${h.well}`,
+                composeJournal([
+                  { heading: s.overview, text: h.extra ? `${h.overview}\n${h.extra}` : h.overview },
+                  { heading: s.love, text: h.love },
+                  { heading: s.workMoney, text: h.work },
+                  { heading: s.wellbeing, text: h.well },
+                ]),
                 period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined)} />
             </div>
           </IonCardContent>
@@ -366,7 +372,7 @@ function CompatTab() {
         </div>
         <Meter value={sc.score} label={s.score} />
         <p className="body" style={{ fontSize: 15.5, lineHeight: 1.7 }}>{sc.text}</p>
-        <SaveToJournalButton onClick={() => app.addJournal('Compatibility', `${c.signs[signA].name} & ${c.signs[signB].name} · ${sc.band}`, sc.text)} />
+        <SaveToJournalButton onClick={() => app.addJournal('Compatibility', `${c.signs[signA].name} & ${c.signs[signB].name} · ${sc.band}`, composeJournal([{ heading: sc.band, text: sc.text }]))} />
       </IonCardContent>
     </IonCard>
   );
