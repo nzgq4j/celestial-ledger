@@ -21,7 +21,8 @@ describe("POST /api/app/diagnostics", () => {
       stage: "native",
       code: "NO_ACCOUNT",
       type: "android.credentials.GetCredentialException.TYPE_NO_CREDENTIAL",
-      detail: "No credentials for someone@example.com, token eyJhbGciOiJIUzI1NiJ9.abc.def",
+      detail:
+        "No credentials for someone@example.com, token eyJhbGciOiJIUzI1NiJ9.abc.def",
       fallback: true,
       nativeVersion: "1.2 (6)",
     });

@@ -102,7 +102,7 @@ const PROBLEM_CODES = ['CANCELED', 'NO_ACCOUNT', 'FAILED', 'INVALID_CREDENTIAL',
 
 /** Read a Capacitor plugin rejection: its code plus the Google error the plugin forwards (app version code 6 on). */
 export function nativeProblem(e: unknown): GoogleProblem {
-  const err = e as { code?: unknown; message?: unknown; data?: { type?: unknown; detail?: unknown } };
+  const err = (e ?? {}) as { code?: unknown; message?: unknown; data?: { type?: unknown; detail?: unknown } };
   const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
   return { stage: 'native', code: str(err.code) ?? 'UNKNOWN', type: str(err.data?.type), detail: str(err.data?.detail) ?? str(err.message) };
 }

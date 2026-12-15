@@ -161,9 +161,20 @@ One-time setup in Google Cloud Console (the project that owns the Web client
 
 Nothing changes in Supabase: the token's audience is the Web client ID, which
 stays first in Authentication › Providers › Google › Client IDs. With no
-Android client, the picker fails and the app shows "Google sign-in did not
-finish". A phone with no Google account, and app builds before this plugin,
-use Google in a Custom Tab instead.
+Android client, the picker fails. A phone with no Google account, and app
+builds before this plugin, use Google in a Custom Tab instead.
+
+**Diagnosing a refused sign-in (version code 6 on).** The plugin passes
+Google's error type and message to the web layer, which shows them on the
+sign-in screen ("Google said: …") and posts them to `/api/app/diagnostics`.
+That route validates the report strictly, removes emails and tokens, and
+writes one `[app-diagnostics]` line to the Vercel runtime log: stage
+(`native` or `supabase`), code (`CANCELED`, `NO_ACCOUNT`, `FAILED`, …),
+Google's type and message, whether the Custom Tab took over, and the app
+version. No account, email or birth data is sent. Version code 5 and earlier
+report only the code, because their plugin drops Google's message. Because
+the web layer loads from the live site, changes to how errors are shown or
+reported ship with a website deploy; only the plugin itself needs a new build.
 
 ## 6. Google Play Console
 
