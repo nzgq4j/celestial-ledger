@@ -170,6 +170,20 @@ Design mode)
   paywall; `FREE_DECK` and `FREE_SPREAD` in `src/screens/Tarot.tsx`. The
   check is in the client only, like the other Atlas+ screens. Card of the day
   on Today stays free. The Tarot page title is "Questions for the Cosmos".
+- **Account page layout (owner's request, 2026-12-15, modelled on Sisma's
+  Me page):** avatar, name and email at the top; a plan card (Current plan,
+  Atlas+ or Free plan, Active, renew or end date, Manage or Upgrade); pill
+  segments (`pill-segment`, iOS mode) for Journal, Charts and Settings.
+  Settings is grouped lists under small labels: Account (email, Sign out or
+  Sign in), Notifications, Preferences (Language; Appearance as System,
+  Light, Dark), Profile (Birth details, expanding to the form), Legal, then a
+  Danger zone with Delete account and Reset app.
+- **Saved charts:** free accounts keep one chart (their own). The app sends
+  Add chart to the paywall and disables View and Edit on extra charts; the
+  database trigger `birth_profiles_enforce_allowance` rejects a second chart
+  (allowance 1 for free, 8 for Atlas+). On 2026-12-15 two free accounts still
+  held more than one active chart (4 and 2), from before; they cannot view
+  or edit them, and no data was changed.
 - **Journal headings:** entry bodies stay plain text, with `## ` section
   and `### ` sub-section heading lines (`src/state/journalFormat.ts`). Every
   Save to journal button writes them; the journal shows them as headings.

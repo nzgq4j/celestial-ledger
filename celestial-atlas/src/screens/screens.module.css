@@ -185,3 +185,47 @@
   /* A trailing icon button (Tarot's restart) keeps its own width beside the second selector. */
   .selectors.three.trailing { grid-template-columns: 1fr auto; }
 }
+
+/* Account: plan card and grouped menus (Sisma-style settings layout). */
+.planCard {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: start; cursor: pointer;
+  padding: 16px 18px; border-radius: 18px; border: 1px solid var(--hairline); background: var(--card); color: var(--ink);
+  font: inherit;
+}
+.planActive { background: linear-gradient(135deg, rgb(var(--gold-rgb) / 0.22), rgb(var(--gold-rgb) / 0.08)); border-color: var(--hairline-strong); }
+.planCard:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.planTop { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
+.planKicker { font-size: 12px; font-weight: 600; color: var(--muted); }
+.planBadge { font-size: 12px; font-weight: 600; color: var(--gold-bright); }
+.planName { font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.planNote { font-size: 13px; color: var(--muted); }
+.planAction { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--gold-bright); }
+
+.menuSection { display: flex; flex-direction: column; gap: 8px; }
+.menuLabel { margin: 0 6px; font-family: var(--font-ui); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
+.menuList.menuList, .menuCard {
+  margin: 0; padding: 4px 0; --ion-item-background: transparent; border-radius: 18px; overflow: hidden; border: 1px solid var(--hairline-soft);
+  background: var(--card); box-shadow: none;
+}
+.menuAccordion { background: transparent; }
+.menuAccordion:global(.accordion-expanded) ion-item[slot='header'] { --border-width: 0 0 1px 0; }
+.menuList ion-item { --background: transparent; --border-color: var(--hairline-soft); --min-height: 54px; }
+.menuIcon { color: var(--gold-bright); font-size: 22px; margin-inline-end: 14px; }
+.menuValue { max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--muted); }
+.menuFoot { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px 12px; }
+.menuStacked { --min-height: 46px; }
+.menuSegment { --padding-bottom: 14px; --inner-padding-end: 16px; }
+.menuSegment ion-segment { width: 100%; }
+
+.dangerZone { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.dangerLabel {
+  display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--danger);
+}
+.dangerLabel::before, .dangerLabel::after { content: ''; flex: 1; border-top: 1px dashed var(--danger); opacity: 0.7; }
+.dangerButton {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 18px; cursor: pointer;
+  border-radius: 18px; border: 1.5px solid var(--danger); background: rgb(217 140 122 / 0.08); color: var(--danger);
+  font: inherit; font-size: 15px; font-weight: 600; text-align: start;
+}
+.dangerButton ion-icon { font-size: 20px; }
+.dangerButton:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }

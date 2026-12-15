@@ -1,12 +1,15 @@
 import {
-  IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonInput, IonItem, IonLabel, IonList, IonNote,
-  IonSelect, IonSelectOption, IonText, IonToggle, useIonAlert,
+  IonAccordion, IonAccordionGroup, IonButton, IonIcon, IonInput, IonItem, IonLabel, IonList, IonNote,
+  IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonText, IonToggle, useIonAlert,
 } from '@ionic/react';
-import { useState } from 'react';
-import { AVAILABLE_LOCALES, LANGUAGE_NAMES, fill, useStrings, type Locale } from '../i18n';
+import {
+  contrastOutline, documentTextOutline, languageOutline, logInOutline, logOutOutline, mailOutline, megaphoneOutline,
+  notificationsOutline, personCircleOutline, refreshOutline, shieldCheckmarkOutline, timeOutline, trashOutline,
+} from 'ionicons/icons';
+import { useState, type ReactNode } from 'react';
+import { AVAILABLE_LOCALES, LANGUAGE_NAMES, useStrings, type Locale } from '../i18n';
 import * as account from '../platform/account';
 import { ApiError } from '../platform/api';
-import { billing } from '../platform/billing';
 import { isNative } from '../platform/native';
 import { primePermission, pushSupport } from '../platform/push';
 import type { ThemePref } from '../platform/theme';
@@ -29,13 +32,11 @@ export function AccountSettings() {
   const [draft, setDraft] = useState<Draft>(() => (p ? draftFromProfile(p) : blankDraft));
   const set = (patch: Partial<Draft>) => setDraft(d => ({ ...d, ...patch }));
   const problem = nameProblem(draft.name);
-  const m = app.account.membership;
   const support = pushSupport();
   // The Android app can always use on-device notifications; the web needs push.
   const notifPossible = isNative() || support === 'web';
   // News arrives only by push (the Firebase build on Android, or Web Push).
   const newsPossible = support === 'native' || support === 'web';
-  const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(app.locale, { year: 'numeric', month: 'long', day: 'numeric' }) : '');
 
   const saveProfile = async () => {
     const next = nameUsable(draft.name) ? draftToProfile(draft) : null;
@@ -75,56 +76,49 @@ export function AccountSettings() {
     ],
   });
 
+  const section = (label: string, children: ReactNode) => (
+    <section className={css.menuSection}>
+      <h2 className={css.menuLabel}>{label}</h2>
+      {children}
+    </section>
+  );
+
   return (
-    <div className="stack" style={{ gap: 18 }}>
+    <div className="stack" style={{ gap: 22 }}>
 
-      {p && (
-        <IonCard>
-          <IonCardHeader><IonCardSubtitle className="eyebrow">{s.birthDetails}</IonCardSubtitle></IonCardHeader>
-          <IonCardContent className="stack" style={{ gap: 6 }}>
-            <IonList lines="none" className="field-list">
+      {app.account.available && section(s.account, (
+        <IonList lines="full" className={css.menuList}>
+          {app.account.email ? (
+            <>
               <IonItem>
-                <IonInput label={s.fullName} labelPlacement="stacked" fill="outline" value={draft.name} autocomplete="name"
-                  onIonInput={e => set({ name: String(e.detail.value ?? '') })} />
+                <IonIcon aria-hidden="true" slot="start" icon={mailOutline} className={css.menuIcon} />
+                <IonLabel className="ion-text-wrap">
+                  <h3>{s.email}</h3>
+                  <p>{app.account.syncing ? s.syncing : s.synced}</p>
+                </IonLabel>
+                <IonNote slot="end" className={css.menuValue}>{app.account.email}</IonNote>
               </IonItem>
-            </IonList>
-            {problem && <IonText color="danger" role="alert"><p className="small-text">{o[problem]}</p></IonText>}
-            <DateTimeFields draft={draft} set={set} />
-            <PlaceSearch value={draft.place} onChange={place => set({ place, disambiguation: undefined })} label={s.changePlace} />
-            <TimeZoneCheck draft={draft} set={set} />
-            <IonButton onClick={() => void saveProfile()}>{s.save}</IonButton>
-            {app.derived && <CalcDetails records={[app.derived.chart.record]} summary={strings.common.howCalculated} />}
-          </IonCardContent>
-        </IonCard>
-      )}
+              <IonItem button detail={false} lines="none" onClick={() => void app.signOut()}>
+                <IonIcon aria-hidden="true" slot="start" icon={logOutOutline} className={css.menuIcon} />
+                <IonLabel>{s.signOut}</IonLabel>
+              </IonItem>
+            </>
+          ) : (
+            <IonItem button detail lines="none" onClick={app.openSignIn}>
+              <IonIcon aria-hidden="true" slot="start" icon={logInOutline} className={css.menuIcon} />
+              <IonLabel className="ion-text-wrap">
+                <h3>{s.signInRow}</h3>
+                <p>{s.notSignedIn}</p>
+              </IonLabel>
+            </IonItem>
+          )}
+        </IonList>
+      ))}
 
-      {app.account.available && (
-        <IonCard>
-          <IonCardHeader><IonCardSubtitle className="eyebrow">{s.account}</IonCardSubtitle></IonCardHeader>
-          <IonCardContent className="stack" style={{ gap: 10 }}>
-            {app.account.email ? (
-              <>
-                <p className="body" style={{ margin: 0 }}>{fill(s.signedInAs, { email: app.account.email })}</p>
-                <p className="small" style={{ margin: 0 }}>{app.account.syncing ? s.syncing : s.synced}</p>
-                <div className={css.buttonRow}>
-                  <IonButton fill="outline" onClick={() => void app.signOut()}>{s.signOut}</IonButton>
-                  <IonButton fill="clear" color="danger" onClick={confirmDelete}>{s.deleteAccount}</IonButton>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="small" style={{ margin: 0 }}>{s.notSignedIn}</p>
-                <IonButton onClick={app.openSignIn}>{strings.common.signIn}</IonButton>
-              </>
-            )}
-          </IonCardContent>
-        </IonCard>
-      )}
-
-      <IonCard>
-        <IonCardHeader><IonCardSubtitle className="eyebrow">{s.notifSection}</IonCardSubtitle></IonCardHeader>
-        <IonList lines="full">
+      {section(s.notifSection, (
+        <IonList lines="full" className={css.menuList}>
           <IonItem>
+            <IonIcon aria-hidden="true" slot="start" icon={notificationsOutline} className={css.menuIcon} />
             <IonToggle checked={app.notif.enabled && notifPossible} disabled={!notifPossible}
               onIonChange={e => {
                 // Safari only shows the permission prompt during the tap itself.
@@ -139,11 +133,13 @@ export function AccountSettings() {
           </IonItem>
           {app.notif.enabled && notifPossible && (
             <IonItem>
+              <IonIcon aria-hidden="true" slot="start" icon={timeOutline} className={css.menuIcon} />
               <PickerField kind="time" label={s.notifTime} value={app.notif.time}
                 onChange={time => void app.setNotif({ ...app.notif, time })} />
             </IonItem>
           )}
           <IonItem lines="none">
+            <IonIcon aria-hidden="true" slot="start" icon={megaphoneOutline} className={css.menuIcon} />
             <IonToggle checked={app.notif.news && newsPossible} disabled={!newsPossible}
               onIonChange={e => {
                 if (e.detail.checked) primePermission();
@@ -155,51 +151,91 @@ export function AccountSettings() {
               </IonLabel>
             </IonToggle>
           </IonItem>
+          {(support === 'needs-home-screen' || (support === 'unsupported' && !isNative()) || app.notifIssue) && (
+            <div className={css.menuFoot}>
+              {support === 'needs-home-screen' && <p className="small" style={{ margin: 0 }}>{s.notifHomeScreen}</p>}
+              {support === 'unsupported' && !isNative() && <p className="small" style={{ margin: 0 }}>{s.notifUnsupported}</p>}
+              {app.notifIssue && <IonText color="danger"><p className="small" style={{ margin: 0 }} role="alert">{app.notifIssue === 'blocked' ? s.notifBlocked : s.notifFailed}</p></IonText>}
+            </div>
+          )}
         </IonList>
-        {(support === 'needs-home-screen' || (support === 'unsupported' && !isNative()) || app.notifIssue) && (
-          <IonCardContent className="stack" style={{ gap: 6, paddingTop: 0 }}>
-            {support === 'needs-home-screen' && <p className="small" style={{ margin: 0 }}>{s.notifHomeScreen}</p>}
-            {support === 'unsupported' && !isNative() && <p className="small" style={{ margin: 0 }}>{s.notifUnsupported}</p>}
-            {app.notifIssue && <IonText color="danger"><p className="small" style={{ margin: 0 }} role="alert">{app.notifIssue === 'blocked' ? s.notifBlocked : s.notifFailed}</p></IonText>}
-          </IonCardContent>
-        )}
-      </IonCard>
+      ))}
 
-      <IonCard>
-        <IonList lines="full">
+      {section(s.preferences, (
+        <IonList lines="full" className={css.menuList}>
           <IonItem>
+            <IonIcon aria-hidden="true" slot="start" icon={languageOutline} className={css.menuIcon} />
             <IonSelect label={s.language} interface="action-sheet" value={app.locale}
               onIonChange={e => app.setLocale(e.detail.value as Locale)}>
               {AVAILABLE_LOCALES.map(l => <IonSelectOption key={l} value={l} lang={l}>{LANGUAGE_NAMES[l]}</IonSelectOption>)}
             </IonSelect>
           </IonItem>
-          <IonItem>
-            <IonSelect label={s.appearance} interface="action-sheet" value={app.theme}
-              onIonChange={e => app.setTheme(e.detail.value as ThemePref)}>
-              <IonSelectOption value="system">{s.themeSystem}</IonSelectOption>
-              <IonSelectOption value="light">{s.themeLight}</IonSelectOption>
-              <IonSelectOption value="dark">{s.themeDark}</IonSelectOption>
-            </IonSelect>
+          <IonItem lines="none" className={css.menuStacked}>
+            <IonIcon aria-hidden="true" slot="start" icon={contrastOutline} className={css.menuIcon} />
+            <IonLabel id="appearance-label">{s.appearance}</IonLabel>
           </IonItem>
-          <IonItem>
-            <IonLabel className="ion-text-wrap">
-              <h3>{s.membership}</h3>
-              <p>{app.premium ? s.member : s.free}</p>
-              {m?.currentPeriodEnd && <p>{fill(m.cancelAtPeriodEnd ? s.ends : s.renews, { date: fmt(m.currentPeriodEnd) })}</p>}
-            </IonLabel>
-            <IonButton slot="end" fill="outline" onClick={() => void app.manageMembership()}>
-              {app.premium ? (billing.isDemo ? s.cancelTrial : s.manage) : s.upgrade}
-            </IonButton>
-          </IonItem>
-          <IonItem button detail onClick={() => app.go('privacy')}><IonLabel>{s.privacy}</IonLabel></IonItem>
-          <IonItem button detail onClick={() => app.go('terms')}><IonLabel>{s.terms}</IonLabel></IonItem>
-          <IonItem lines="none">
-            <IonButton fill="clear" color="danger" className="link-button" onClick={confirmReset}>{s.reset}</IonButton>
+          <IonItem lines="none" className={css.menuSegment}>
+            <IonSegment mode="ios" className="pill-segment" value={app.theme} aria-labelledby="appearance-label" onIonChange={e => app.setTheme(e.detail.value as ThemePref)}>
+              <IonSegmentButton value="system"><IonLabel>{s.themeSystem}</IonLabel></IonSegmentButton>
+              <IonSegmentButton value="light"><IonLabel>{s.themeLight}</IonLabel></IonSegmentButton>
+              <IonSegmentButton value="dark"><IonLabel>{s.themeDark}</IonLabel></IonSegmentButton>
+            </IonSegment>
           </IonItem>
         </IonList>
-      </IonCard>
+      ))}
+
+      {p && section(s.eyebrow, (
+        <IonAccordionGroup className={`${css.menuList} menu-card`}>
+          <IonAccordion value="birth" className={css.menuAccordion}>
+            <IonItem slot="header" lines="none">
+              <IonIcon aria-hidden="true" slot="start" icon={personCircleOutline} className={css.menuIcon} />
+              <IonLabel>{s.birthDetails}</IonLabel>
+              <IonNote slot="end" className={css.menuValue}>{p.name}</IonNote>
+            </IonItem>
+            <div slot="content" className="stack" style={{ gap: 6, padding: '4px 16px 16px' }}>
+              <IonList lines="none" className="field-list">
+                <IonItem>
+                  <IonInput label={s.fullName} labelPlacement="stacked" fill="outline" value={draft.name} autocomplete="name"
+                    onIonInput={e => set({ name: String(e.detail.value ?? '') })} />
+                </IonItem>
+              </IonList>
+              {problem && <IonText color="danger" role="alert"><p className="small-text">{o[problem]}</p></IonText>}
+              <DateTimeFields draft={draft} set={set} />
+              <PlaceSearch value={draft.place} onChange={place => set({ place, disambiguation: undefined })} label={s.changePlace} />
+              <TimeZoneCheck draft={draft} set={set} />
+              <IonButton onClick={() => void saveProfile()}>{s.save}</IonButton>
+              {app.derived && <CalcDetails records={[app.derived.chart.record]} summary={strings.common.howCalculated} />}
+            </div>
+          </IonAccordion>
+        </IonAccordionGroup>
+      ))}
+
+      {section(s.legal, (
+        <IonList lines="full" className={css.menuList}>
+          <IonItem button detail onClick={() => app.go('privacy')}>
+            <IonIcon aria-hidden="true" slot="start" icon={shieldCheckmarkOutline} className={css.menuIcon} />
+            <IonLabel>{s.privacy}</IonLabel>
+          </IonItem>
+          <IonItem button detail lines="none" onClick={() => app.go('terms')}>
+            <IonIcon aria-hidden="true" slot="start" icon={documentTextOutline} className={css.menuIcon} />
+            <IonLabel>{s.terms}</IonLabel>
+          </IonItem>
+        </IonList>
+      ))}
 
       <IonNote className="note" style={{ lineHeight: 1.6, display: 'block' }}>{s.credits}</IonNote>
+
+      <section className={css.dangerZone} aria-labelledby="danger-zone">
+        <h2 id="danger-zone" className={css.dangerLabel}><span>{s.dangerZone}</span></h2>
+        {app.account.available && app.account.email && (
+          <button type="button" className={css.dangerButton} onClick={confirmDelete}>
+            <IonIcon aria-hidden="true" icon={trashOutline} />{s.deleteAccount}
+          </button>
+        )}
+        <button type="button" className={css.dangerButton} onClick={confirmReset}>
+          <IonIcon aria-hidden="true" icon={refreshOutline} />{s.reset}
+        </button>
+      </section>
     </div>
   );
 }
