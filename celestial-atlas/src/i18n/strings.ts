@@ -438,10 +438,10 @@ export const en = {
     shareEyebrow: 'Badge earned',
     shareText: 'I earned the {name} badge on Celestial Atlas.',
     shareTitle: '{name} badge',
-    shareSaved: 'Badge card saved to your downloads.',
+    shareSaved: 'Badge card saved and link copied.',
+    shareCopied: 'Link copied. Paste it anywhere to share your badge.',
+    shareOpenApp: 'Open Celestial Atlas',
     shareFailed: 'The badge card couldn\'t be shared. Please try again.',
-    shareSave: 'Save image',
-    sharePageHint: 'Share your badge card, or save the image and post it anywhere.',
     shareNotFound: 'This badge card couldn\'t be made.',
     items: {
       first_light: { name: 'First Light', desc: 'Open Celestial Atlas with your chart for the first time.' },

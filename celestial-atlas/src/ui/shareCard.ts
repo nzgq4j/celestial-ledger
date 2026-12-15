@@ -1,8 +1,7 @@
 // Social share card for an earned badge: a 1080 × 1080 PNG drawn on the device.
 // It shows the badge, its name and description, the date earned and the app's
 // address. Nothing personal (no name, email or birth data) is put on the card.
-import type { ShieldColor } from '../state/badges';
-import { BAND_PATH, SHIELD_PATH, SHIELD_SHADES } from './shieldArt';
+import { BAND_PATH, SHIELD_PATH, SHIELD_SHADES, type ShieldColor } from './shieldArt';
 
 export const CARD_SIZE = 1080;
 

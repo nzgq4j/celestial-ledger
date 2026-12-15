@@ -434,10 +434,10 @@ export const es: Strings = {
     shareEyebrow: 'Insignia obtenida',
     shareText: 'He obtenido la insignia {name} en Celestial Atlas.',
     shareTitle: 'Insignia {name}',
-    shareSaved: 'Tarjeta de la insignia guardada en tus descargas.',
+    shareSaved: 'Tarjeta de la insignia guardada y enlace copiado.',
+    shareCopied: 'Enlace copiado. Pégalo donde quieras para compartir tu insignia.',
+    shareOpenApp: 'Abrir Celestial Atlas',
     shareFailed: 'No se ha podido compartir la tarjeta de la insignia. Inténtalo de nuevo.',
-    shareSave: 'Guardar imagen',
-    sharePageHint: 'Comparte la tarjeta de tu insignia o guarda la imagen para publicarla donde quieras.',
     shareNotFound: 'No se ha podido crear esta tarjeta de insignia.',
     items: {
       first_light: { name: 'Primera Luz', desc: 'Abre Celestial Atlas con tu carta por primera vez.' },

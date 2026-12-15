@@ -23,7 +23,7 @@ const shareSchema = z
     webShare: z.boolean(),
     canShareFiles: z.boolean(),
     plugin: z.boolean(),
-    route: z.enum(["web_share", "plugin", "browser", "download"]),
+    route: z.enum(["web_share", "plugin", "text", "clipboard", "download"]),
     nativeVersion,
   })
   .strict();

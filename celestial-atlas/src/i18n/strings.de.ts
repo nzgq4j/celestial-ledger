@@ -434,10 +434,10 @@ export const de: Strings = {
     shareEyebrow: 'Abzeichen erhalten',
     shareText: 'Ich habe das Abzeichen {name} in Celestial Atlas erhalten.',
     shareTitle: 'Abzeichen {name}',
-    shareSaved: 'Abzeichenkarte in deinen Downloads gespeichert.',
+    shareSaved: 'Abzeichenkarte gespeichert und Link kopiert.',
+    shareCopied: 'Link kopiert. Füge ihn überall ein, um dein Abzeichen zu teilen.',
+    shareOpenApp: 'Celestial Atlas öffnen',
     shareFailed: 'Die Abzeichenkarte konnte nicht geteilt werden. Bitte versuche es noch einmal.',
-    shareSave: 'Bild speichern',
-    sharePageHint: 'Teile deine Abzeichenkarte oder speichere das Bild, um es überall zu posten.',
     shareNotFound: 'Diese Abzeichenkarte konnte nicht erstellt werden.',
     items: {
       first_light: { name: 'Erstes Licht', desc: 'Öffne Celestial Atlas zum ersten Mal mit deinem Horoskop.' },

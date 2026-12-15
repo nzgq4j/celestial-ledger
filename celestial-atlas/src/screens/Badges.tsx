@@ -42,9 +42,9 @@ export function Badges() {
     try {
       const card = await renderBadgeCard({ icon: d.icon, color: d.color, name: d.name, desc: d.desc, date: d.status, eyebrow: s.shareEyebrow });
       const file = `celestial-atlas-${d.key.replace(/[^a-z0-9_]/g, '-')}.png`;
-      const r = await shareImage(card, file, fill(s.shareText, { name: d.name }), fill(s.shareTitle, { name: d.name }), 'https://www.celestialatlas.app',
-        sharePageUrl(d.key, d.earnedAt ?? new Date().toISOString(), app.locale));
+      const r = await shareImage(card, file, fill(s.shareText, { name: d.name }), fill(s.shareTitle, { name: d.name }), sharePageUrl(d.key, d.earnedAt ?? new Date().toISOString(), app.locale));
       if (r === 'saved') app.showToast(s.shareSaved);
+      else if (r === 'copied') app.showToast(s.shareCopied);
     } catch {
       app.showToast(s.shareFailed);
     } finally {

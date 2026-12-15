@@ -181,25 +181,32 @@ reported ship with a website deploy; only the plugin itself needs a new build.
 
 ## 5b. Sharing badge cards
 
-Earned badges can be shared as a 1080 × 1080 PNG card (badge, name,
-description, date earned and `celestialatlas.app`; nothing personal). The card
-is always drawn on the device by the web layer (`src/ui/shareCard.ts`), so it
-ships with website deploys. It is then handed on by the first of these that
-works (`shareRoute()` in `src/platform/share.ts`):
+Badge cards follow the same approach as Polar Lights and ship with website
+deploys. No app build is needed.
 
-1. **Web Share API** (`navigator.share` with the file), which opens Android's
-   share sheet from inside the app or from Chrome. No app build needed.
-2. **`ShareCardPlugin.java`**, in app builds that include it: writes the card to
-   `cache/share/` (one file, replaced each time), exposes it read-only through
-   the app's FileProvider and opens Android's share sheet. No permissions.
-3. **The share page in Chrome** (`/m/share/badge?b=…&d=…&lang=…`), for app
-   builds whose web view offers neither. Event badges are looked up through
-   `GET /api/app/badge-event` (name, description, icon and colour only).
-4. **Download**, for other browsers.
+- **Share button (drawn on the device):** `src/ui/shareCard.ts` draws a
+  1080 × 1080 PNG with Canvas 2D after the app's fonts load (badge, name,
+  description, date earned, `celestialatlas.app`; nothing personal). It is never
+  uploaded. `shareImage()` in `src/platform/share.ts` sends it by the first of
+  these that works:
+  1. the share sheet with the image, text and link (`navigator.share` with files);
+  2. `ShareCardPlugin.java`, only in app builds that already include it;
+  3. the share sheet with the text and link only;
+  4. otherwise the text and link are copied, and on the website the PNG is
+     also downloaded. Build 5's web view has no Web Share API, so the installed
+     app copies the link.
+- **Link previews (drawn on the server):** the shared link is
+  `/badge?b=<badge>&d=<YYYY-MM-DD>&lang=<language>` (`app/badge/route.ts`), a
+  small `noindex` page whose Open Graph and X image is the same card at
+  1200 × 630, rendered by `next/og` in `app/api/og/badge/route.tsx`. The fonts
+  are fetched from Google Fonts as TrueType and cached; without them the card
+  falls back to the built-in face. Badge text and art come from the app's own
+  files (`src/i18n/strings*.ts`, `src/ui/shieldArt.ts`, `src/ui/badgeIconData.ts`),
+  so the two cards always match. Event badges are read from
+  `atlas_badge_events` (name, description, icon and colour only).
 
-The app reports which of these its web view used, once per start, to the
-server log as `[app-diagnostics] {"event":"badge_share",…}` (no card, no
-account).
+The app reports which route it used, once per start, to the server log as
+`[app-diagnostics] {"event":"badge_share",…}` (no card, no account).
 
 ## 6. Google Play Console
 

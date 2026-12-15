@@ -20,11 +20,8 @@ export const BADGE_GROUPS = [
 ] as const satisfies readonly { id: string; badges: readonly BadgeId[] }[];
 export type BadgeGroupId = (typeof BADGE_GROUPS)[number]['id'];
 
-/** Icon and colour keys an event badge may use (the database refuses others). */
-export const EVENT_ICONS = ['star', 'moon', 'sun', 'eclipse', 'comet', 'planet', 'gift', 'heart', 'flag', 'sparkles'] as const;
-export const SHIELD_COLORS = ['gold', 'violet', 'teal', 'rose', 'blue', 'green'] as const;
-export type EventIcon = (typeof EVENT_ICONS)[number];
-export type ShieldColor = (typeof SHIELD_COLORS)[number];
+import { EVENT_ICONS, SHIELD_COLORS, type EventIcon, type ShieldColor } from '../ui/shieldArt';
+export { EVENT_ICONS, SHIELD_COLORS, type EventIcon, type ShieldColor };
 
 /** A special-event badge, unlocked with a code checked on the server. */
 export interface EventBadge {
