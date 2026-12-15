@@ -1,7 +1,7 @@
 // Astronomical positions from astronomy-engine (MIT). The method matches the
 // repository's validated web engine (../lib/astronomy.ts): geocentric apparent
 // ecliptic longitudes of date, true obliquity, and apparent sidereal time.
-import { AstroTime, Body, Ecliptic, GeoVector, SiderealTime, e_tilt } from 'astronomy-engine';
+import { AstroTime, Body, Ecliptic, GeoVector, SearchMoonPhase, SiderealTime, e_tilt } from 'astronomy-engine';
 
 export const ENGINE_NAME = 'astronomy-engine';
 export const ENGINE_VERSION = '2.1.19';
@@ -57,4 +57,12 @@ export function angles(date: Date, latitude: number, longitudeEast: number): Ang
 /** Sun–Moon elongation in degrees, 0..360 (0 = new, 180 = full). */
 export function moonElongation(date: Date): number {
   return normalize(longitude('moon', date) - longitude('sun', date));
+}
+
+/**
+ * The first moment after `start`, within `limitDays`, when the Sun–Moon elongation reaches
+ * `targetDeg` (0 = New Moon, 180 = Full Moon); null if it does not happen in that window.
+ */
+export function nextMoonPhase(targetDeg: number, start: Date, limitDays: number): Date | null {
+  return SearchMoonPhase(targetDeg, start, limitDays)?.date ?? null;
 }

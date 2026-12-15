@@ -6,7 +6,7 @@ import * as account from '../platform/account';
 import { billing, type PlanId } from '../platform/billing';
 import { onBackButton, onResume, tap } from '../platform/native';
 import { localizeChart, localizeSky } from '../engine/localize';
-import { contentFor, detectLocale, isLocale, localeFromSearch, stringsFor, type Locale } from '../i18n';
+import { contentFor, detectLocale, fill, isLocale, localeFromSearch, stringsFor, type Locale } from '../i18n';
 import type { Content } from '../engine/content';
 import { DEFAULT_NOTIF, anyNotif, cancelInsights, normalizeNotif, syncInsights, type NotifSettings } from '../platform/notifications';
 import { disablePush, onPushTap } from '../platform/push';
@@ -15,6 +15,7 @@ import { applyTheme, isThemePref, readThemePref, rememberThemePref, type ThemePr
 import { supabase } from '../platform/supabase';
 import type { JournalEntry } from './journal';
 import { chooseProfile, mergeJournal } from './sync';
+import { EMPTY_BADGES, checkIn, localDay, mergeBadges, normalizeBadges, recordDraw, recordEntry, type BadgeId, type BadgeState, type BadgeUpdate } from './badges';
 import { canGoBack, initHistory, parsePath, pushRoute, replaceRoute, sameRoute, type Route, type TabId } from './router';
 
 export type { TabId } from './router';
@@ -22,8 +23,9 @@ export type StarsTab = 'horoscope' | 'chart' | 'transits' | 'compat';
 export type NumTab = 'core' | 'cycles' | 'compat';
 const STARS_TABS: StarsTab[] = ['horoscope', 'chart', 'transits', 'compat'];
 const NUM_TABS: NumTab[] = ['core', 'cycles', 'compat'];
-/** Sections of the Account page: the journal (default) and settings. */
-export type AccountTab = 'journal' | 'charts' | 'settings';
+/** Sections of the Account page: the journal (default), charts, badges and settings. */
+export type AccountTab = 'journal' | 'charts' | 'badges' | 'settings';
+const ACCOUNT_SUBS: AccountTab[] = ['charts', 'badges', 'settings'];
 
 /** Per-screen choices that survive switching tabs, as in the prototype. */
 export interface UiState {
@@ -103,6 +105,8 @@ interface AppValue {
   derived: Derived | null;
   derivedError: string | null;
   account: AccountState;
+  /** Badges earned and the progress behind them. */
+  badges: BadgeState;
 
   go: (tab: TabId, sub?: string) => void;
   setStarsTab: (t: StarsTab) => void;
@@ -128,6 +132,8 @@ interface AppValue {
   viewChart: (id: string | null) => void;
   saveChart: (p: Profile, id?: string) => Promise<boolean>;
   deleteChart: (id: string) => Promise<void>;
+  /** A tarot reading was drawn (card ids such as "major-0"), for the tarot badges. */
+  recordTarotDraw: (cardIds: string[]) => void;
 }
 
 const Ctx = createContext<AppValue | null>(null);
@@ -187,6 +193,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [membership, setMembership] = useState<account.Membership | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [badges, setBadges] = useState<BadgeState>(EMPTY_BADGES);
+  const badgesRef = useRef<BadgeState>(EMPTY_BADGES);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const showToast = useCallback((msg: string) => {
@@ -213,8 +221,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         load<string | null>(KEYS.locale, null),
         load<string | null>(KEYS.theme, null),
         load<account.SavedChart[]>(KEYS.charts, []),
+        load<unknown>(KEYS.badges, null),
       ]);
-    })().then(([p, j, pr, n, l, t, ch]) => {
+    })().then(([p, j, pr, n, l, t, ch, b]) => {
       if (alive && Array.isArray(ch)) setCharts(ch);
       if (alive && requestedLocale) void save(KEYS.locale, requestedLocale);
       else if (alive && isLocale(l)) setLocaleState(l);
@@ -224,6 +233,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setJournal(Array.isArray(j) ? j : []);
       setLocalPremium(supabase ? false : pr);
       setNotifState(normalizeNotif(n));
+      badgesRef.current = normalizeBadges(b);
+      setBadges(badgesRef.current);
       setLoaded(true);
     });
     return () => { alive = false; };
@@ -265,7 +276,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setStarsTab = useCallback((t: StarsTab) => { const r = { tab: 'stars' as const, sub: t }; replaceRoute(r); setRoute(r); }, []);
   const setNumTab = useCallback((t: NumTab) => { const r = { tab: 'numbers' as const, sub: t }; replaceRoute(r); setRoute(r); }, []);
   // /m/journal and /m/profile both open the Account page; /m/profile/settings opens its settings.
-  const accountTab: AccountTab = route.tab === 'profile' && (route.sub === 'settings' || route.sub === 'charts') ? route.sub : 'journal';
+  const accountTab: AccountTab = route.tab === 'profile' && ACCOUNT_SUBS.includes(route.sub as AccountTab) ? route.sub as AccountTab : 'journal';
   const setAccountTab = useCallback((t: AccountTab) => {
     const r: Route = t === 'journal' ? { tab: 'profile' } : { tab: 'profile', sub: t };
     replaceRoute(r); setRoute(r);
@@ -379,6 +390,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (!alive) return;
         setCharts(others);
         await save(KEYS.charts, others);
+        // Badges: the account's copy merged with this device's (unless the device's belongs to another account).
+        // Kept apart so a failure here does not stop the rest of the sync; it is retried next sign-in.
+        try {
+          const remoteBadges = await account.loadBadges();
+          if (!alive) return;
+          const merged = foreign ? remoteBadges : mergeBadges(remoteBadges, badgesRef.current);
+          badgesRef.current = merged;
+          setBadges(merged);
+          await save(KEYS.badges, merged);
+          await account.saveBadges(merged);
+        } catch { /* badges stay on this device until the next sign-in */ }
       } catch (e) {
         if (alive) showToast(stringsRef.current.toasts.syncFailed);
       } finally {
@@ -429,6 +451,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [showToast]);
 
+  /* ---------- Badges ---------- */
+
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+  const badgeSyncRef = useRef(false);
+  badgeSyncRef.current = userId !== null && readyFor === userId;
+  const applyBadges = useCallback((update: (s: BadgeState) => BadgeUpdate) => {
+    const { state, newly } = update(badgesRef.current);
+    if (state === badgesRef.current) return;
+    badgesRef.current = state;
+    setBadges(state);
+    void save(KEYS.badges, state);
+    if (badgeSyncRef.current) void account.saveBadges(state).catch(() => undefined);
+    if (newly.length) {
+      const names = newly.map((id: BadgeId) => stringsRef.current.badges.items[id].name).join(', ');
+      const msg = fill(stringsRef.current.badges.earned, { name: names });
+      // Let a toast already on screen (such as "Saved to journal") be read first.
+      if (toastRef.current) setTimeout(() => showToast(msg), 1800);
+      else showToast(msg);
+    }
+  }, [showToast]);
+
+  // One check-in per local day once the member's own data is in place (after the account's first load).
+  const zone = useMemo(() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } }, []);
+  const today = localDay(now, zone);
+  const birthDate = profile?.date ?? null;
+  const badgesReady = loaded && profile !== null && (supabase === null || (userId !== null && readyFor === userId));
+  useEffect(() => {
+    if (!badgesReady) return;
+    applyBadges(s => checkIn(s, new Date(), zone, birthDate));
+  }, [badgesReady, today, zone, birthDate, applyBadges]);
+
+  const recordTarotDraw = useCallback((cardIds: string[]) => {
+    applyBadges(s => recordDraw(s, cardIds, new Date()));
+  }, [applyBadges]);
+
   /* ---------- Actions ---------- */
 
   const setUi = useCallback((patch: Partial<UiState>) => setUiState(s => ({ ...s, ...patch })), []);
@@ -449,12 +507,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setJournal(prev => { const next = [entry, ...prev]; void save(KEYS.journal, next); return next; });
     void tap();
     showToast(stringsRef.current.common.savedToJournal);
+    const kind = account.entryKind(type);
+    if (kind) applyBadges(s => recordEntry(s, kind, new Date()));
     if (userId) {
       void account.addJournalEntry(entry).then(remote => {
         setJournal(prev => { const next = prev.map(e => (e.id === entry.id ? { ...remote, id: entry.id } : e)); void save(KEYS.journal, next); return next; });
       }).catch(() => undefined);
     }
-  }, [showToast, userId]);
+  }, [showToast, userId, applyBadges]);
 
   const deleteJournal = useCallback((id: number) => {
     const target = journalRef.current.find(e => e.id === id);
@@ -534,6 +594,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await removePersonal();
     setProfileState(null); setJournal([]); setLocalPremium(false); setMembership(null);
     setCharts([]); setViewingId(null); setReport(null); setUiState(INITIAL_UI); setReadyFor(null);
+    badgesRef.current = EMPTY_BADGES; setBadges(EMPTY_BADGES);
     const home: Route = { tab: 'home' };
     replaceRoute(home); setRoute(home);
   }, []);
@@ -554,6 +615,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await removeAll();
     setProfileState(null); setJournal([]); setLocalPremium(false); setNotifState(DEFAULT_NOTIF);
     setUiState(INITIAL_UI); setReport(null); setMembership(null); setCharts([]); setViewingId(null);
+    badgesRef.current = EMPTY_BADGES; setBadges(EMPTY_BADGES);
     const home: Route = { tab: 'home' };
     replaceRoute(home); setRoute(home);
   }, [userId]);
@@ -564,10 +626,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value: AppValue = {
     loaded, locale, content, setLocale, theme, setTheme, passwordPrompt, closePasswordPrompt: () => setPasswordPrompt(false), profile, journal, premium, notif, notifIssue, route, tab, starsTab, numTab, accountTab, paywall, signInOpen, toast, ui, report, now, charts, viewing, chartProfile, derived: null, derivedError: null,
     account: { available: supabase !== null, email: session?.user.email ?? null, name: account.displayName(session?.user ?? null), membership, syncing, signedIn: session !== null, ready: session !== null && readyFor === session.user.id },
+    badges,
     go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, showToast,
     openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),
-    startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart,
+    startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw,
   };
   const { derived, error: derivedError } = useDerived(chartProfile, now, content);
   value.derived = derived;

@@ -3,12 +3,13 @@ import { chevronForward } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
 import { billing } from '../platform/billing';
 import { useApp, type AccountTab } from '../state/store';
+import { Badges } from './Badges';
 import { Charts } from './Charts';
 import { Journal } from './Journal';
 import { AccountSettings } from './Profile';
 import css from './screens.module.css';
 
-/** The Account tab: who is signed in and the plan, then Journal, Charts and Settings. */
+/** The Account tab: who is signed in and the plan, then Journal, Charts, Badges and Settings. */
 export function Account() {
   const app = useApp();
   const strings = useStrings();
@@ -45,13 +46,14 @@ export function Account() {
         <span className={css.planAction}>{planAction}<IonIcon aria-hidden="true" icon={chevronForward} /></span>
       </button>
 
-      <IonSegment mode="ios" className="pill-segment" value={app.accountTab} aria-label={s.sections} onIonChange={e => app.setAccountTab(e.detail.value as AccountTab)}>
+      <IonSegment mode="ios" scrollable className={`pill-segment ${css.accountSegment}`} value={app.accountTab} aria-label={s.sections} onIonChange={e => app.setAccountTab(e.detail.value as AccountTab)}>
         <IonSegmentButton value="journal"><IonLabel>{strings.journal.title}</IonLabel></IonSegmentButton>
         <IonSegmentButton value="charts"><IonLabel>{strings.charts.section}</IonLabel></IonSegmentButton>
+        <IonSegmentButton value="badges"><IonLabel>{strings.badges.section}</IonLabel></IonSegmentButton>
         <IonSegmentButton value="settings"><IonLabel>{s.settings}</IonLabel></IonSegmentButton>
       </IonSegment>
 
-      {app.accountTab === 'journal' ? <Journal /> : app.accountTab === 'charts' ? <Charts /> : <AccountSettings />}
+      {app.accountTab === 'journal' ? <Journal /> : app.accountTab === 'charts' ? <Charts /> : app.accountTab === 'badges' ? <Badges /> : <AccountSettings />}
     </div>
   );
 }

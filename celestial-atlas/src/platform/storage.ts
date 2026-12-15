@@ -13,6 +13,8 @@ export const KEYS = {
   owner: 'atlas_owner',
   /** Device copy of the account's other charts (Atlas+). */
   charts: 'atlas_charts',
+  /** Badges earned and the counters behind them. */
+  badges: 'atlas_badges',
 } as const;
 
 export async function load<T>(key: string, fallback: T): Promise<T> {
@@ -28,8 +30,8 @@ export async function save(key: string, value: unknown): Promise<void> {
   try { await Preferences.set({ key, value: JSON.stringify(value) }); } catch { /* storage unavailable */ }
 }
 
-/** Keys holding a person's data (birth details, journal, charts, membership). Settings are not among them. */
-export const PERSONAL_KEYS = [KEYS.profile, KEYS.journal, KEYS.premium, KEYS.owner, KEYS.charts] as const;
+/** Keys holding a person's data (birth details, journal, charts, membership, badges). Settings are not among them. */
+export const PERSONAL_KEYS = [KEYS.profile, KEYS.journal, KEYS.premium, KEYS.owner, KEYS.charts, KEYS.badges] as const;
 
 /**
  * Whether personal data stored on this device may be shown. With accounts, only data saved under the account

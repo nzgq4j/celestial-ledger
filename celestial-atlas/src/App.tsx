@@ -96,7 +96,8 @@ export function App() {
             },
           ]}
         />
-        <IonToast isOpen={!!app.toast} message={app.toast ?? ''} duration={2600} position="bottom" positionAnchor="atlas-tabbar" />
+        {/* The store closes the toast 2.6 s after the latest message, so a following message gets its full time. */}
+        <IonToast isOpen={!!app.toast} message={app.toast ?? ''} position="bottom" positionAnchor="atlas-tabbar" />
       </IonApp>
     </LocaleContext.Provider>
   );

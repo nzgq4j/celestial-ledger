@@ -3,6 +3,7 @@
 import type { Profile } from '../engine/atlas';
 import type { EvidenceMap } from '../engine/records';
 import type { JournalEntry } from '../state/journal';
+import { BADGE_IDS, normalizeBadges, type BadgeId, type BadgeState } from '../state/badges';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor, registerPlugin } from '@capacitor/core';
@@ -343,6 +344,58 @@ export async function addJournalEntry(e: JournalEntry): Promise<JournalEntry> {
 export async function deleteJournalEntry(remoteId: string): Promise<void> {
   const { error } = await client().from('atlas_journal_entries').delete().eq('id', remoteId);
   if (error) throw new AccountError('JOURNAL_DELETE_FAILED', error.message);
+}
+
+/* ---------- Badges ---------- */
+
+/** The account code of a journal entry type ("Tarot" → "tarot"), or null when unknown. */
+export function entryKind(type: string): string | null {
+  return ENTRY_TYPES[type] ?? null;
+}
+
+interface BadgeProgressRow {
+  check_in_days: number; last_check_in: string | null; majors_drawn: number[]; journal_kinds: string[];
+}
+
+export async function loadBadges(): Promise<BadgeState> {
+  const c = client();
+  const [badges, progress] = await Promise.all([
+    c.from('atlas_badges').select('badge_id,earned_at'),
+    c.from('atlas_badge_progress').select('check_in_days,last_check_in,majors_drawn,journal_kinds').maybeSingle(),
+  ]);
+  if (badges.error) throw new AccountError('BADGES_LOAD_FAILED', badges.error.message);
+  if (progress.error) throw new AccountError('BADGES_LOAD_FAILED', progress.error.message);
+  const p = progress.data as BadgeProgressRow | null;
+  return normalizeBadges({
+    earned: Object.fromEntries((badges.data as { badge_id: string; earned_at: string }[]).map(b => [b.badge_id, b.earned_at])),
+    checkInDays: p?.check_in_days ?? 0,
+    lastCheckIn: p?.last_check_in ?? null,
+    majors: p?.majors_drawn ?? [],
+    kinds: p?.journal_kinds ?? [],
+  });
+}
+
+const VALID_KINDS = new Set(Object.values(ENTRY_TYPES));
+
+/** Save the counters and every earned badge; badges already saved are left as they are. */
+export async function saveBadges(state: BadgeState): Promise<void> {
+  const c = client();
+  const { data: auth } = await c.auth.getUser();
+  if (!auth.user) throw new AccountError('SIGNED_OUT', 'Sign in to save badges.');
+  const userId = auth.user.id;
+  const progress = await c.from('atlas_badge_progress').upsert({
+    user_id: userId,
+    check_in_days: Math.min(state.checkInDays, 100000),
+    last_check_in: state.lastCheckIn,
+    majors_drawn: state.majors,
+    journal_kinds: state.kinds.filter(k => VALID_KINDS.has(k)),
+  }, { onConflict: 'user_id' });
+  if (progress.error) throw new AccountError('BADGES_SAVE_FAILED', progress.error.message);
+  const earned = BADGE_IDS.filter((id: BadgeId) => state.earned[id]);
+  if (!earned.length) return;
+  const badges = await c.from('atlas_badges')
+    .upsert(earned.map(badge_id => ({ user_id: userId, badge_id })), { onConflict: 'user_id,badge_id', ignoreDuplicates: true });
+  if (badges.error) throw new AccountError('BADGES_SAVE_FAILED', badges.error.message);
 }
 
 /* ---------- Membership ---------- */
