@@ -476,6 +476,16 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 7. **Refund policy:** the support page sends website refund requests to
    the contact address without promising an outcome. The owner should
    decide a policy and add it to the support page and terms.
+8. **Badges (branch `claude/badges`):** nine one-step starter badges drawn as
+   shields in four groups (Practice, Journal, Tarot, Sky), plus secret
+   special-event badges unlocked with a code. The owner chose one-step
+   badges over Bronze/Silver/Gold tiers (2026-12-15) and asked for the
+   Polar Lights shield style. Codes are checked by `redeem_badge_code` on
+   the server, stored hashed, and rate-limited (ten failures an hour);
+   creating events and codes is in `docs/operations/badge-event-codes.md`.
+   Before the web deploy, the migrations `20261215090000_atlas_badges.sql`
+   and `20261216090000_atlas_badge_events.sql` must be applied to
+   production with the owner's approval, after a backup and dry run.
 
 ## Tests and checks
 
