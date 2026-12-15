@@ -219,6 +219,13 @@ Design mode)
   fail with a sign-in error (only `NO_ACCOUNT` falls back to the Custom
   Tab). PRs #72 and #74 merged 2026-12-15; the native picker reaches users
   with the version code 5 upload.
+- **Version code 5 (release name "5 (1.2)")** was uploaded to production on
+  2026-12-15, with release notes in four languages. Play warned that the
+  bundle has native code without debug symbols. The only native code is
+  `libdatastore_shared_counter.so` from AndroidX DataStore, brought in by
+  Firebase Cloud Messaging (push notifications), and present since version
+  code 4. Google ships it already stripped, so there are no symbols to
+  upload; the owner decided to leave it.
 - **Google sign-in outage (found 2026-12-15):** Supabase auth logs show
   every Google callback failing with
   `invalid_client: The provided client secret is invalid` (Google Cloud rejects the client secret saved in
