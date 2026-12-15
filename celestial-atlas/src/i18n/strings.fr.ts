@@ -387,6 +387,7 @@ export const fr: Strings = {
     google: "Continuer avec Google",
     or: "ou",
     googleFailed: "La connexion avec Google n’a pas abouti. Veuillez réessayer.",
+    googleDetail: "Google a indiqué : {detail}",
   },
   toasts: {
     syncFailed: 'La synchronisation a échoué. Vos modifications sont enregistrées sur cet appareil.',

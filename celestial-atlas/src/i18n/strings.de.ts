@@ -387,6 +387,7 @@ export const de: Strings = {
     google: "Weiter mit Google",
     or: "oder",
     googleFailed: "Die Anmeldung mit Google wurde nicht abgeschlossen. Bitte versuche es erneut.",
+    googleDetail: "Google meldete: {detail}",
   },
   toasts: {
     syncFailed: 'Synchronisierung fehlgeschlagen. Deine Änderungen sind auf diesem Gerät gespeichert.',
