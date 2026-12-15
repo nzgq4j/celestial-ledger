@@ -177,7 +177,7 @@ await axe('account-settings'); await shot('14-account-settings');
 await page.locator('ion-item').filter({ hasText: /^Credits$/ }).click();
 await page.getByRole('heading', { level: 1, name: 'Credits' }).waitFor({ timeout: 5000 });
 if (!page.url().endsWith('/m/credits')) throw new Error(`credits address: ${page.url()}`);
-for (const t of ['GeoNames', 'Creative Commons Attribution 4.0', 'Astronomy Engine', 'Cormorant Garamond', '@supabase/supabase-js', 'AndroidX', 'Google Play Billing Library']) {
+for (const t of ['For reflection and entertainment', 'GeoNames', 'Creative Commons Attribution 4.0', 'Astronomy Engine', 'Cormorant Garamond', '@supabase/supabase-js', 'AndroidX', 'Google Play Billing Library']) {
   if ((await page.getByText(t, { exact: false }).count()) === 0) throw new Error(`credits missing ${t}`);
 }
 await axe('credits'); await shot('14b-credits');
@@ -209,6 +209,7 @@ await tab('Numbers').click();
 await axe('light-numbers'); await shot('L6-light-numbers');
 await tab('Tarot').click();
 await axe('light-tarot'); await shot('L7-light-tarot');
+if ((await page.getByText('For reflection and entertainment').count()) !== 0) throw new Error('tarot still shows the caveat');
 const lightKept = await page.evaluate(() => localStorage.getItem('atlas_theme'));
 if (lightKept !== 'light') throw new Error(`theme not remembered: ${lightKept}`);
 

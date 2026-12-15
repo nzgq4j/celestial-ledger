@@ -206,7 +206,6 @@ export function Tarot() {
         </>
       )}
 
-      <IonNote className="note" style={{ display: 'block' }}>{s.disclaimer}</IonNote>
     </div>
   );
 }
