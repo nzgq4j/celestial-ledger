@@ -252,23 +252,23 @@
 .dangerButton:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
 
 /* Badges */
-.badgeList ion-item { --background: transparent; --padding-top: 6px; --padding-bottom: 6px; }
-.badgeMedal {
-  display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 44px; height: 44px; border-radius: 50%; margin-inline-end: 14px; font-size: 22px;
-  border: 1px solid var(--hairline); color: var(--dim);
+.badgeTotal { height: 6px; border-radius: 3px; margin-top: 10px; --background: var(--hairline-soft); --progress-background: var(--gold); }
+.badgeGroup { padding: 0 4px; }
+.badgeGroupHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.badgeGroupHead h3 { margin: 0; font-size: 22px; font-weight: 600; color: var(--ink); }
+.badgeLead { margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
+.badgeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 8px; }
+.badgeTile {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px;
+  background: none; border: 0; border-radius: var(--radius-md); color: inherit; font: inherit; cursor: pointer; text-align: center;
 }
-.badgeEarned .badgeMedal {
-  color: var(--gold-bright); border-color: rgba(var(--gold-bright-rgb), 0.55);
-  background: rgba(var(--gold-bright-rgb), 0.12);
-}
-.badgeName { margin-bottom: 2px; }
+.badgeTile:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.badgeName { margin-top: 4px; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--ink); }
 .badgeOpen .badgeName { color: var(--ink-soft); }
-.badgeStatus { font-size: 13px; color: var(--muted); }
+.badgeStatus { font-size: 12px; color: var(--muted); }
 .badgeEarned .badgeStatus { color: var(--gold); }
-.badgeProgress { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-.badgeProgress ion-progress-bar { flex: 1; height: 6px; border-radius: 3px; --background: var(--hairline-soft); --progress-background: var(--gold); }
 .badgeCount { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.badgeCodeButton { margin-top: 14px; }
 
 /* Account sections: four labels; they share the row when they fit and scroll sideways when a language needs more room. */
 .accountSegment { justify-content: flex-start; }

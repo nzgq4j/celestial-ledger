@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { moonElongation, nextMoonPhase } from '../engine/ephemeris';
 import {
   BADGE_IDS, DAWNS_NEEDED, EMPTY_BADGES, LENS_KINDS, checkIn, localDay, mergeBadges, moonPhaseOnDay,
-  nearBirthday, normalizeBadges, progressOf, recordDraw, recordEntry, type BadgeState,
+  BADGE_GROUPS, addEvent, eventText, nearBirthday, normalizeBadges, normalizeEvent, progressOf, recordDraw, recordEntry,
+  type BadgeState,
 } from './badges';
 
 const UTC = 'UTC';
@@ -135,21 +136,61 @@ describe('tarot and journal', () => {
 
 describe('storage and sync', () => {
   it('merges device and account copies without losing anything', () => {
-    const a: BadgeState = { earned: { first_light: '2026-01-02T00:00:00Z' }, checkInDays: 3, lastCheckIn: '2026-01-05', majors: [0, 4], kinds: ['tarot'] };
-    const b: BadgeState = { earned: { first_light: '2026-01-01T00:00:00Z', daily_draw: '2026-01-03T00:00:00Z' }, checkInDays: 5, lastCheckIn: '2026-01-04', majors: [4, 9], kinds: ['horoscope'] };
+    const a: BadgeState = { earned: { first_light: '2026-01-02T00:00:00Z' }, checkInDays: 3, lastCheckIn: '2026-01-05', majors: [0, 4], kinds: ['tarot'], events: [] };
+    const b: BadgeState = { earned: { first_light: '2026-01-01T00:00:00Z', daily_draw: '2026-01-03T00:00:00Z' }, checkInDays: 5, lastCheckIn: '2026-01-04', majors: [4, 9], kinds: ['horoscope'], events: [] };
     expect(mergeBadges(a, b)).toEqual({
       earned: { first_light: '2026-01-01T00:00:00Z', daily_draw: '2026-01-03T00:00:00Z' },
-      checkInDays: 5, lastCheckIn: '2026-01-05', majors: [0, 4, 9], kinds: ['horoscope', 'tarot'],
+      checkInDays: 5, lastCheckIn: '2026-01-05', majors: [0, 4, 9], kinds: ['horoscope', 'tarot'], events: [],
     });
   });
 
   it('repairs stored values', () => {
     expect(normalizeBadges(null)).toEqual(EMPTY_BADGES);
     expect(normalizeBadges({ earned: { first_light: 'x', nope: 'y' }, checkInDays: -4, lastCheckIn: 'soon', majors: [3, 3, 22, 1.5], kinds: ['tarot', 'tarot'] }))
-      .toEqual({ earned: { first_light: 'x' }, checkInDays: 0, lastCheckIn: null, majors: [3], kinds: ['tarot'] });
+      .toEqual({ earned: { first_light: 'x' }, checkInDays: 0, lastCheckIn: null, majors: [3], kinds: ['tarot'], events: [] });
   });
 
   it('lists nine starter badges', () => {
     expect(BADGE_IDS).toHaveLength(9);
+  });
+});
+
+describe('special-event badges', () => {
+  const raw = {
+    id: 'eclipse_2027',
+    names: { en: 'Eclipse Night', es: 'Noche de eclipse', fr: 'Nuit d’éclipse', de: 'Finsternisnacht' },
+    blurbs: { en: 'You were there.', es: 'Estuviste allí.', fr: 'Vous y étiez.', de: 'Du warst dabei.' },
+    icon: 'eclipse', color: 'violet', earned_at: '2027-08-02T20:00:00Z',
+  };
+
+  it('accepts a well-formed event from the server and drops malformed ones', () => {
+    const e = normalizeEvent(raw);
+    expect(e).toMatchObject({ id: 'eclipse_2027', icon: 'eclipse', color: 'violet', earnedAt: '2027-08-02T20:00:00Z' });
+    expect(normalizeEvent({ ...raw, icon: 'skull' })).toBeNull();
+    expect(normalizeEvent({ ...raw, color: '#ff0000' })).toBeNull();
+    expect(normalizeEvent({ ...raw, id: 'Bad Id' })).toBeNull();
+    expect(normalizeEvent({ ...raw, names: { es: 'Sin inglés' } })).toBeNull();
+    expect(normalizeEvent({ ...raw, earned_at: 'yesterday' })).toBeNull();
+  });
+
+  it('keeps each event once, at its earliest time, through storage and merging', () => {
+    const e = normalizeEvent(raw)!;
+    const later = { ...e, earnedAt: '2027-09-01T00:00:00Z' };
+    const a = addEvent(EMPTY_BADGES, e);
+    expect(addEvent(a, later)).toBe(a);
+    const merged = mergeBadges({ ...EMPTY_BADGES, events: [later] }, a);
+    expect(merged.events).toEqual([e]);
+    expect(normalizeBadges(JSON.parse(JSON.stringify(merged))).events).toEqual([e]);
+    expect(normalizeBadges({ events: [{ id: 'x' }] }).events).toEqual([]);
+  });
+
+  it('shows the member\'s language, or English when missing', () => {
+    expect(eventText({ en: 'Eclipse Night', de: 'Finsternisnacht' }, 'de')).toBe('Finsternisnacht');
+    expect(eventText({ en: 'Eclipse Night' }, 'fr')).toBe('Eclipse Night');
+  });
+
+  it('places every starter badge in exactly one group', () => {
+    const grouped = BADGE_GROUPS.flatMap(g => [...g.badges]).sort();
+    expect(grouped).toEqual([...BADGE_IDS].sort());
   });
 });

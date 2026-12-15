@@ -176,7 +176,7 @@ for (const h of ['What it means', 'Reading it together', 'Bringing it together']
 }
 await shot('13b-journal-tarot');
 
-// Badges section: earned badges with dates, the rest with progress or "Not yet earned".
+// Badges section: earned badges marked "Earned", the rest with progress or "Not yet earned".
 await seg('Badges').click();
 if (!page.url().endsWith('/m/profile/badges')) throw new Error(`badges address: ${page.url()}`);
 for (const id of ['first_light', 'daily_draw', 'first_entry']) {
@@ -186,6 +186,19 @@ if ((await page.locator('[data-badge="major_arcana"]').getAttribute('data-earned
 await page.locator('[data-badge="major_arcana"]').getByText(/^\d+ of 22$/).waitFor({ timeout: 3000 });
 await page.locator('[data-badge="seven_dawns"]').getByText('1 of 7').waitFor({ timeout: 3000 });
 await page.getByText(/no streaks to keep and nothing to lose/).waitFor();
+// Badges are grouped as shields; a tile opens its details.
+await page.getByRole('heading', { name: 'Tarot' }).waitFor();
+await page.locator('[data-badge="seven_dawns"]').click();
+await page.locator('ion-alert').getByText(/seven different days/).waitFor();
+await page.locator('ion-alert:not(.overlay-hidden) button').filter({ hasText: /close/i }).click();
+await page.waitForFunction(() => !document.querySelector('ion-alert:not(.overlay-hidden)'));
+// Special events: a hidden placeholder, and codes need an account (this build has none).
+await page.locator('[data-badge="secret"]').getByText('Hidden').waitFor();
+await page.locator('[data-testid="badge-code"]').click();
+await page.locator('ion-alert:not(.overlay-hidden)').getByText(/Sign in to use a code/).waitFor();
+await axe('badge-code'); await shot('13d-badge-code');
+await page.locator('ion-alert:not(.overlay-hidden) button').filter({ hasText: /cancel/i }).click();
+await page.waitForFunction(() => !document.querySelector('ion-alert:not(.overlay-hidden)'));
 await axe('account-badges'); await shot('13c-badges');
 
 await seg('Settings').click();

@@ -3,7 +3,7 @@
 import type { Profile } from '../engine/atlas';
 import type { EvidenceMap } from '../engine/records';
 import type { JournalEntry } from '../state/journal';
-import { BADGE_IDS, normalizeBadges, type BadgeId, type BadgeState } from '../state/badges';
+import { BADGE_IDS, normalizeBadges, normalizeEvent, type BadgeId, type BadgeState, type EventBadge } from '../state/badges';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor, registerPlugin } from '@capacitor/core';
@@ -421,20 +421,43 @@ interface BadgeProgressRow {
 
 export async function loadBadges(): Promise<BadgeState> {
   const c = client();
-  const [badges, progress] = await Promise.all([
+  const [badges, progress, awards] = await Promise.all([
     c.from('atlas_badges').select('badge_id,earned_at'),
     c.from('atlas_badge_progress').select('check_in_days,last_check_in,majors_drawn,journal_kinds').maybeSingle(),
+    c.from('atlas_event_awards').select('earned_at,event:atlas_badge_events(id,names,blurbs,icon,color)'),
   ]);
   if (badges.error) throw new AccountError('BADGES_LOAD_FAILED', badges.error.message);
   if (progress.error) throw new AccountError('BADGES_LOAD_FAILED', progress.error.message);
+  if (awards.error) throw new AccountError('BADGES_LOAD_FAILED', awards.error.message);
   const p = progress.data as BadgeProgressRow | null;
+  const events = (awards.data as unknown as { earned_at: string; event: Record<string, unknown> | null }[])
+    .map(a => a.event && { ...a.event, earned_at: a.earned_at });
   return normalizeBadges({
     earned: Object.fromEntries((badges.data as { badge_id: string; earned_at: string }[]).map(b => [b.badge_id, b.earned_at])),
     checkInDays: p?.check_in_days ?? 0,
     lastCheckIn: p?.last_check_in ?? null,
     majors: p?.majors_drawn ?? [],
     kinds: p?.journal_kinds ?? [],
+    events,
   });
+}
+
+export type RedeemStatus = 'earned' | 'already' | 'invalid' | 'expired' | 'used_up' | 'too_many';
+const REDEEM_STATUSES: RedeemStatus[] = ['earned', 'already', 'invalid', 'expired', 'used_up', 'too_many'];
+
+/** Redeem a special-event code. The server checks it; the app never holds the list of codes. */
+export async function redeemBadgeCode(code: string): Promise<{ status: RedeemStatus; event: EventBadge | null }> {
+  const c = client();
+  const { data: auth } = await c.auth.getUser();
+  if (!auth.user) throw new AccountError('SIGNED_OUT', 'Sign in to use a code.');
+  const { data, error } = await c.rpc('redeem_badge_code', { p_code: code.slice(0, 64) });
+  if (error) throw new AccountError('REDEEM_FAILED', error.message);
+  const r = (data ?? {}) as { status?: unknown; event?: unknown };
+  const status = REDEEM_STATUSES.find(s => s === r.status);
+  if (!status) throw new AccountError('REDEEM_FAILED', 'Unexpected reply.');
+  const event = r.event ? normalizeEvent(r.event) : null;
+  if ((status === 'earned' || status === 'already') && !event) throw new AccountError('REDEEM_FAILED', 'Unexpected reply.');
+  return { status, event };
 }
 
 const VALID_KINDS = new Set(Object.values(ENTRY_TYPES));

@@ -15,7 +15,7 @@ import { applyTheme, isThemePref, readThemePref, rememberThemePref, type ThemePr
 import { supabase } from '../platform/supabase';
 import type { JournalEntry } from './journal';
 import { chooseProfile, mergeJournal } from './sync';
-import { EMPTY_BADGES, checkIn, localDay, mergeBadges, normalizeBadges, recordDraw, recordEntry, type BadgeId, type BadgeState, type BadgeUpdate } from './badges';
+import { EMPTY_BADGES, addEvent, checkIn, localDay, mergeBadges, normalizeBadges, recordDraw, recordEntry, type BadgeId, type BadgeState, type BadgeUpdate, type EventBadge } from './badges';
 import { canGoBack, initHistory, parsePath, pushRoute, replaceRoute, sameRoute, type Route, type TabId } from './router';
 
 export type { TabId } from './router';
@@ -134,7 +134,13 @@ interface AppValue {
   deleteChart: (id: string) => Promise<void>;
   /** A tarot reading was drawn (card ids such as "major-0"), for the tarot badges. */
   recordTarotDraw: (cardIds: string[]) => void;
+  /** Redeem a special-event code; the badge is added when the server accepts it. */
+  redeemCode: (code: string) => Promise<RedeemResult>;
 }
+
+export type RedeemResult =
+  | { status: 'earned' | 'already'; event: EventBadge }
+  | { status: 'invalid' | 'expired' | 'used_up' | 'too_many' | 'signed_out' | 'failed' };
 
 const Ctx = createContext<AppValue | null>(null);
 
@@ -487,6 +493,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     applyBadges(s => recordDraw(s, cardIds, new Date()));
   }, [applyBadges]);
 
+  const redeemCode = useCallback(async (code: string): Promise<RedeemResult> => {
+    if (!supabase || !userId) return { status: 'signed_out' };
+    try {
+      const r = await account.redeemBadgeCode(code);
+      if ((r.status === 'earned' || r.status === 'already') && r.event) {
+        const event = r.event;
+        const next = addEvent(badgesRef.current, event);
+        if (next !== badgesRef.current) {
+          badgesRef.current = next;
+          setBadges(next);
+          void save(KEYS.badges, next);
+        }
+        return { status: r.status, event };
+      }
+      if (r.status === 'earned' || r.status === 'already') return { status: 'failed' };
+      return { status: r.status };
+    } catch (e) {
+      return { status: e instanceof account.AccountError && e.code === 'SIGNED_OUT' ? 'signed_out' : 'failed' };
+    }
+  }, [userId]);
+
   /* ---------- Actions ---------- */
 
   const setUi = useCallback((patch: Partial<UiState>) => setUiState(s => ({ ...s, ...patch })), []);
@@ -630,7 +657,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, showToast,
     openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),
-    startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw,
+    startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw, redeemCode,
   };
   const { derived, error: derivedError } = useDerived(chartProfile, now, content);
   value.derived = derived;

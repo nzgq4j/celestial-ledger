@@ -11,6 +11,32 @@ export const BADGE_IDS = [
 ] as const;
 export type BadgeId = (typeof BADGE_IDS)[number];
 
+/** How the Badges screen groups the badges, in order. */
+export const BADGE_GROUPS = [
+  { id: 'practice', badges: ['first_light', 'seven_dawns'] },
+  { id: 'journal', badges: ['first_entry', 'every_lens'] },
+  { id: 'tarot', badges: ['daily_draw', 'major_arcana'] },
+  { id: 'sky', badges: ['new_moon', 'full_moon', 'solar_return'] },
+] as const satisfies readonly { id: string; badges: readonly BadgeId[] }[];
+export type BadgeGroupId = (typeof BADGE_GROUPS)[number]['id'];
+
+/** Icon and colour keys an event badge may use (the database refuses others). */
+export const EVENT_ICONS = ['star', 'moon', 'sun', 'eclipse', 'comet', 'planet', 'gift', 'heart', 'flag', 'sparkles'] as const;
+export const SHIELD_COLORS = ['gold', 'violet', 'teal', 'rose', 'blue', 'green'] as const;
+export type EventIcon = (typeof EVENT_ICONS)[number];
+export type ShieldColor = (typeof SHIELD_COLORS)[number];
+
+/** A special-event badge, unlocked with a code checked on the server. */
+export interface EventBadge {
+  id: string;
+  /** Name and one-line description by language code (en, es, fr, de). */
+  names: Record<string, string>;
+  blurbs: Record<string, string>;
+  icon: EventIcon;
+  color: ShieldColor;
+  earnedAt: string;
+}
+
 /** Days the app must be opened (not necessarily in a row) for Seven Dawns. */
 export const DAWNS_NEEDED = 7;
 /** Journal sources for Every Lens: Today, Stars, Numbers and Tarot (all on the free plan). */
@@ -30,9 +56,53 @@ export interface BadgeState {
   majors: number[];
   /** Journal entry types saved at least once (account codes such as "tarot"). */
   kinds: string[];
+  /** Special-event badges unlocked with a code (the server's copy is the record). */
+  events: EventBadge[];
 }
 
-export const EMPTY_BADGES: BadgeState = { earned: {}, checkInDays: 0, lastCheckIn: null, majors: [], kinds: [] };
+export const EMPTY_BADGES: BadgeState = { earned: {}, checkInDays: 0, lastCheckIn: null, majors: [], kinds: [], events: [] };
+
+const isText = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
+function textMap(v: unknown, max: number): Record<string, string> | null {
+  if (!v || typeof v !== 'object') return null;
+  const out: Record<string, string> = {};
+  for (const [k, t] of Object.entries(v)) if (/^[a-z]{2}$/.test(k) && isText(t, max)) out[k] = t;
+  return out.en ? out : null;
+}
+
+/** Check an event badge from the server or from storage; anything malformed is dropped. */
+export function normalizeEvent(raw: unknown): EventBadge | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const names = textMap(r.names, 40);
+  const blurbs = textMap(r.blurbs, 160);
+  const earnedAt = r.earnedAt ?? r.earned_at;
+  if (typeof r.id !== 'string' || !/^[a-z][a-z0-9_]{1,39}$/.test(r.id) || !names || !blurbs) return null;
+  if (!(EVENT_ICONS as readonly unknown[]).includes(r.icon) || !(SHIELD_COLORS as readonly unknown[]).includes(r.color)) return null;
+  if (typeof earnedAt !== 'string' || Number.isNaN(Date.parse(earnedAt))) return null;
+  return { id: r.id, names, blurbs, icon: r.icon as EventIcon, color: r.color as ShieldColor, earnedAt };
+}
+
+/** Event badges by id, earliest earning kept, oldest first. */
+function mergeEvents(...lists: EventBadge[][]): EventBadge[] {
+  const byId = new Map<string, EventBadge>();
+  for (const e of lists.flat()) {
+    const had = byId.get(e.id);
+    if (!had || Date.parse(e.earnedAt) < Date.parse(had.earnedAt)) byId.set(e.id, e);
+  }
+  return [...byId.values()].sort((a, b) => Date.parse(a.earnedAt) - Date.parse(b.earnedAt));
+}
+
+/** Add an event badge just unlocked with a code. */
+export function addEvent(state: BadgeState, event: EventBadge): BadgeState {
+  if (state.events.some(e => e.id === event.id)) return state;
+  return { ...state, events: mergeEvents(state.events, [event]) };
+}
+
+/** An event badge's text in `locale`, falling back to English. */
+export function eventText(map: Record<string, string>, locale: string): string {
+  return map[locale] ?? map.en;
+}
 
 export interface BadgeUpdate {
   state: BadgeState;
@@ -52,7 +122,8 @@ export function normalizeBadges(raw: unknown): BadgeState {
   const last = typeof r.lastCheckIn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.lastCheckIn) ? r.lastCheckIn : null;
   const majors = [...new Set((r.majors ?? []).filter(n => Number.isInteger(n) && n >= 0 && n < MAJORS))].sort((a, b) => a - b);
   const kinds = [...new Set((r.kinds ?? []).filter(k => typeof k === 'string'))].sort();
-  return { earned, checkInDays: days, lastCheckIn: last, majors, kinds };
+  const events = mergeEvents((Array.isArray(r.events) ? r.events : []).map(normalizeEvent).filter((e): e is EventBadge => !!e));
+  return { earned, checkInDays: days, lastCheckIn: last, majors, kinds, events };
 }
 
 function award(state: BadgeState, ids: BadgeId[], at: Date): BadgeUpdate {
@@ -140,6 +211,7 @@ export function mergeBadges(a: BadgeState, b: BadgeState): BadgeState {
     lastCheckIn: last,
     majors: [...new Set([...a.majors, ...b.majors])].sort((x, y) => x - y),
     kinds: [...new Set([...a.kinds, ...b.kinds])].sort(),
+    events: mergeEvents(a.events ?? [], b.events ?? []),
   };
 }
 
