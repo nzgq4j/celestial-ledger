@@ -81,8 +81,8 @@ export async function makeNonce(): Promise<{ raw: string; hashed: string }> {
   return { raw, hashed: Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') };
 }
 
-/** How Continue with Google ended: signed in here, left for Google in a browser, or cancelled by the member. */
-export type GoogleOutcome = 'signed-in' | 'redirected' | 'canceled';
+/** How Continue with Google ended: signed in here, or continued with Google in a browser. */
+export type GoogleOutcome = 'signed-in' | 'redirected';
 
 /** What went wrong, as Google or Supabase reported it (no personal data). */
 export interface GoogleProblem {
@@ -94,7 +94,7 @@ export interface GoogleProblem {
 
 export interface GoogleResult {
   outcome: GoogleOutcome;
-  /** Set when the phone's account picker or Supabase refused, even if the browser route then took over. */
+  /** Set when the phone's account picker or Supabase refused; the browser route then took over. */
   problem: GoogleProblem | null;
 }
 
@@ -142,8 +142,10 @@ export function reportGoogleProblem(p: GoogleProblem, fallback: boolean): void {
  * Continue with Google (signs in, or creates the account the first time).
  * - Android app with the GoogleSignIn plugin: the phone's own Google account
  *   picker (Credential Manager). Its ID token goes to Supabase; no browser.
- * - Android with no Google account on the phone, or an older app build
- *   without the plugin: Google in a Custom Tab, finished in onOAuthReturn.
+ * - Android when the picker or Supabase refuses (no Google account on the
+ *   phone, Google declining to issue a token, a cancelled picker), or an
+ *   older app build without the plugin: Google in a Custom Tab, finished in
+ *   onOAuthReturn.
  * - Web: the page leaves for Google and returns through /auth/callback with a
  *   PKCE code, which the Supabase client exchanges on load.
  * Every refusal is reported to the server log and returned for the screen to show.
@@ -157,21 +159,16 @@ export async function signInWithGoogle(webReturn: string): Promise<GoogleResult>
     try {
       idToken = (await GoogleSignIn.signIn({ serverClientId: GOOGLE_WEB_CLIENT_ID, nonce: nonce.hashed })).idToken;
     } catch (e) {
+      // Any refusal by the phone's picker (including a "cancelled" Google returns after an account
+      // was chosen) continues with Google in a Custom Tab, so the member can still sign in.
       problem = nativeProblem(e);
-      const fallback = problem.code === 'NO_ACCOUNT';
-      reportGoogleProblem(problem, fallback);
-      if (problem.code === 'CANCELED') return { outcome: 'canceled', problem };
-      if (!fallback) throw new AccountError('OAUTH_FAILED', describeProblem(problem));
-      // No Google account on the phone: Google's own page lets the member add one.
+      reportGoogleProblem(problem, true);
     }
     if (idToken) {
       const { error } = await client().auth.signInWithIdToken({ provider: 'google', token: idToken, nonce: nonce.raw });
-      if (error) {
-        const p: GoogleProblem = { stage: 'supabase', code: 'SUPABASE', type: error.code ?? undefined, detail: error.message };
-        reportGoogleProblem(p, false);
-        throw new AccountError('OAUTH_FAILED', describeProblem(p));
-      }
-      return { outcome: 'signed-in', problem: null };
+      if (!error) return { outcome: 'signed-in', problem: null };
+      problem = { stage: 'supabase', code: 'SUPABASE', type: error.code ?? undefined, detail: error.message };
+      reportGoogleProblem(problem, true);
     }
   }
   const { data, error } = await client().auth.signInWithOAuth({

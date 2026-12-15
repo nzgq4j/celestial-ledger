@@ -161,8 +161,11 @@ One-time setup in Google Cloud Console (the project that owns the Web client
 
 Nothing changes in Supabase: the token's audience is the Web client ID, which
 stays first in Authentication › Providers › Google › Client IDs. With no
-Android client, the picker fails. A phone with no Google account, and app
-builds before this plugin, use Google in a Custom Tab instead.
+Android client, the picker fails. Whenever the picker or Supabase refuses
+(no Google account on the phone, Google declining to issue a token after an
+account is chosen, a cancelled picker), the app continues with Google in a
+Custom Tab, so sign-in still completes; app builds before this plugin always
+use the Custom Tab.
 
 **Diagnosing a refused sign-in (version code 6 on).** The plugin passes
 Google's error type and message to the web layer, which shows them on the

@@ -78,8 +78,8 @@ function SignInForm({ page }: { page: boolean }) {
     try {
       const r = await account.signInWithGoogle(`${siteUrl()}/auth/callback`);
       if (r.outcome === 'signed-in') done();
-      // Show what Google said, so a refusal is never silent.
-      else if (r.problem) setMessage({ tone: 'danger', text: fill(s.googleDetail, { detail: account.describeProblem(r.problem) }) });
+      // The browser route has taken over; note what the phone's picker said, so a refusal is never silent.
+      else if (r.problem) setMessage({ tone: 'medium', text: fill(s.googleDetail, { detail: account.describeProblem(r.problem) }) });
     } catch (e) {
       const detail = e instanceof account.AccountError && e.code === 'OAUTH_FAILED' ? e.message : '';
       setMessage({ tone: 'danger', text: detail ? `${s.googleFailed} ${fill(s.googleDetail, { detail })}` : s.googleFailed });
