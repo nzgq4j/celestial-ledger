@@ -33,6 +33,10 @@
   Play release first. Propose an app build only when the web cannot do it,
   proven on the device (for example the badge share check, which logged
   `webShare:false` in build 5), and say so before writing native code.
+- **Share window (owner, 2026-12-15):** the page shows only a Share button.
+  The network buttons, Copy link and Share or Save image belong in the window
+  that button opens (`src/ui/ShareSheet.tsx`), for badges, horoscopes and
+  tarot alike. Never put the network row on the page itself.
 - **Writing style:** professional and plain. Do not use the word "paradox".
   Report failures honestly and do not change instructions unilaterally.
 

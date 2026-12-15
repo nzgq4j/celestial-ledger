@@ -179,10 +179,17 @@ report only the code, because their plugin drops Google's message. Because
 the web layer loads from the live site, changes to how errors are shown or
 reported ship with a website deploy; only the plugin itself needs a new build.
 
-## 5b. Sharing badge cards
+## 5b. Sharing badges, horoscopes and tarot readings
 
-Badge cards follow the same approach as Polar Lights and ship with website
+Sharing follows the same approach as Polar Lights and ships with website
 deploys. No app build is needed.
+
+- **Share window:** every Share button (badge window, Stars, Tarot) shows only
+  the button on the page. Pressing it opens one window, `src/ui/ShareSheet.tsx`,
+  with a preview of the card drawn on the device, the network buttons
+  (Facebook, X, Bluesky, Pinterest, WhatsApp, email, copy link;
+  `src/ui/shareLinks.ts`), **Share image** where the device has a share sheet
+  for files (or the app's plugin), **Save image** on the website, and Close.
 
 - **Share button (drawn on the device):** `src/ui/shareCard.ts` draws a
   1080 × 1080 PNG with Canvas 2D after the app's fonts load (badge, name,
@@ -205,19 +212,27 @@ deploys. No app build is needed.
   so the two cards always match. Event badges are read from
   `atlas_badge_events` (name, description, icon and colour only).
 
-- **Daily and weekly horoscopes (Stars):** the same Share button sends a
+- **Daily and weekly horoscopes (Stars):** the share window's card is a
   1080 × 1350 card drawn on the device (`src/ui/horoscopeCard.ts`) with a short
   but complete summary: overview, love, work and money, wellbeing, the week's
   best day, ratings and lucky number. Text is never cut off; it shrinks until
-  it fits. Below it, network buttons (Facebook, X, Bluesky, Pinterest, WhatsApp,
-  email, copy link; `src/ui/shareLinks.ts`) open each network's share page or
-  app, as the earlier website did. The link is
+  it fits. The network buttons open each network's share page or app, as the
+  earlier website did. The link is
   `/horoscope?sign=…&period=daily|weekly&d=…&lang=…` (`app/horoscope/route.ts`),
   whose preview image is `app/api/og/horoscope/route.tsx` (sign, constellation,
   period and date; `?format=portrait` gives 1000 × 1500 for Pinterest). The
   server does not run the app's engine, so the reading is on the device card
   only. Sign names, glyphs and constellations are in `src/ui/signArt.ts`,
   checked against the app content by a test.
+- **Tarot readings:** the card (`src/ui/tarotCard.ts`) shows the deck's own
+  art for each card (turned over when reversed), each position with its card
+  and orientation, and the full "reading it together" text. It is 1080 × 1350
+  for up to five cards and 1080 × 1920 for larger spreads. The link is
+  `/tarot?spread=…&deck=…&cards=<id>[r],…&lang=…` (`app/tarot/route.ts`); it
+  holds no question or personal data. Its preview image
+  (`app/api/og/tarot/route.tsx`, `?format=portrait` for Pinterest) uses the
+  same deck art from `src/assets/cards/`, and card, spread and deck names come
+  from `src/ui/tarotNames.ts`, checked against the app content by a test.
 
 The app reports which route it used, once per start, to the server log as
 `[app-diagnostics] {"event":"badge_share",…}` (no card, no account).

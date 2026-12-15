@@ -452,6 +452,10 @@ export const fr: Strings = {
     },
   },
   shareHoroscope: {
+    shareImage: 'Partager l’image',
+    saveImage: 'Enregistrer l’image',
+    preview: 'Aperçu de la carte à partager',
+    close: 'Fermer',
     heading: 'Partager cette lecture',
     share: 'Partager',
     daily: 'Horoscope du jour',
@@ -468,6 +472,17 @@ export const fr: Strings = {
     saved: 'Carte de l’horoscope enregistrée et lien copié.',
     copied: 'Lien copié. Collez-le où vous voulez pour partager votre horoscope.',
     failed: 'Impossible de partager la carte de l’horoscope. Veuillez réessayer.',
+  },
+  shareTarot: {
+    eyebrow: 'Tirage de tarot',
+    title: 'Tirage de tarot : {spread}',
+    text: 'Mon tirage de tarot « {spread} » sur Celestial Atlas.',
+    cards: 'Les cartes',
+    read: 'Faites votre propre tirage sur Celestial Atlas.',
+    openApp: 'Faire le vôtre sur Celestial Atlas',
+    saved: 'Carte du tirage enregistrée et lien copié.',
+    copied: 'Lien copié. Collez-le où vous voulez pour partager votre tirage.',
+    failed: 'Impossible de partager la carte du tirage. Veuillez réessayer.',
   },
   credits: {
     title: 'Crédits',

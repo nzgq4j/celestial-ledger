@@ -452,6 +452,10 @@ export const de: Strings = {
     },
   },
   shareHoroscope: {
+    shareImage: 'Bild teilen',
+    saveImage: 'Bild speichern',
+    preview: 'Vorschau der Karte zum Teilen',
+    close: 'Schließen',
     heading: 'Diese Lesung teilen',
     share: 'Teilen',
     daily: 'Tageshoroskop',
@@ -468,6 +472,17 @@ export const de: Strings = {
     saved: 'Horoskopkarte gespeichert und Link kopiert.',
     copied: 'Link kopiert. Füge ihn überall ein, um dein Horoskop zu teilen.',
     failed: 'Die Horoskopkarte konnte nicht geteilt werden. Bitte versuche es noch einmal.',
+  },
+  shareTarot: {
+    eyebrow: 'Tarotlegung',
+    title: 'Tarotlegung: {spread}',
+    text: 'Meine Tarotlegung „{spread}“ von Celestial Atlas.',
+    cards: 'Die Karten',
+    read: 'Lege deine eigenen Karten in Celestial Atlas.',
+    openApp: 'In Celestial Atlas selbst legen',
+    saved: 'Karte der Legung gespeichert und Link kopiert.',
+    copied: 'Link kopiert. Füge ihn überall ein, um deine Legung zu teilen.',
+    failed: 'Die Karte der Legung konnte nicht geteilt werden. Bitte versuche es noch einmal.',
   },
   credits: {
     title: 'Quellenangaben',

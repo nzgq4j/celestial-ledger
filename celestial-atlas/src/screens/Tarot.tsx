@@ -15,6 +15,9 @@ import { SPREADS, drawSpread, type DrawnCard } from '../engine/tarotDecks';
 import { synthesizeReading, synthesizeSections } from '../engine/tarotSynthesis';
 import { composeJournal, type JournalBlock } from '../state/journalFormat';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
+import { ShareSection } from '../ui/ShareSection';
+import { tarotShareUrl } from '../ui/sharePageUrl';
+import { renderTarotCard } from '../ui/tarotCard';
 import css from './screens.module.css';
 import t from './tarot.module.css';
 
@@ -207,6 +210,7 @@ export function Tarot() {
             </IonButton>
             <SaveToJournalButton onClick={save} />
           </div>
+          <TarotShare drawn={drawn} spread={spread} deck={deck} />
         </>
       )}
 
@@ -220,5 +224,35 @@ function LockNote({ label }: { label: string }) {
     <span className={t.lockNote}>
       <IonIcon aria-hidden="true" icon={lockClosedOutline} />{label}
     </span>
+  );
+}
+
+/** Sharing for a tarot reading: a card with the drawn cards and the whole reading, network buttons and a link preview. */
+function TarotShare({ drawn, spread, deck }: {
+  drawn: DrawnCard<TarotCard>[]; spread: { id: string; name: string }; deck: { id: string; name: string; accent: string; panel: string };
+}) {
+  const app = useApp();
+  const strings = useStrings();
+  const t = strings.shareTarot;
+  const together = synthesizeReading(drawn, spread.id, synthesisIn(useContent()));
+  const orientation = (d: DrawnCard<TarotCard>) => (d.reversed ? strings.common.reversed : strings.common.upright);
+  const cards = drawn.map(d => ({ id: d.card.id, reversed: d.reversed }));
+  return (
+    <ShareSection
+      testId="tarot-share"
+      card={() => renderTarotCard({
+        eyebrow: `${t.eyebrow} · ${deck.name}`, spread: spread.name, accent: deck.accent, panel: deck.panel,
+        cards: drawn.map(d => ({ line: `${d.position} — ${d.card.name} (${orientation(d)})`, art: deckArt(deck.id, d.card), reversed: d.reversed })),
+        cardsHeading: t.cards, togetherHeading: strings.tarot.together, together,
+      })}
+      filename={`celestial-atlas-tarot-${spread.id}.png`}
+      text={fill(t.text, { spread: spread.name })}
+      title={fill(t.title, { spread: spread.name })}
+      url={tarotShareUrl(spread.id, deck.id, cards, app.locale)}
+      summary={together[0] ?? ''}
+      tags={['tarot', spread.name, 'CelestialAtlas']}
+      portraitImage={tarotShareUrl(spread.id, deck.id, cards, app.locale, 'portrait')}
+      toasts={{ saved: t.saved, copied: t.copied, failed: t.failed }}
+    />
   );
 }
