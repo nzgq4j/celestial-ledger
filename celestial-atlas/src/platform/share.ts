@@ -1,10 +1,12 @@
 // Share an image (a badge card) with other apps.
 //
-// Android app: our own ShareCard plugin (ShareCardPlugin.java) writes the PNG to
-// the app's cache and opens Android's share sheet. Builds without the plugin
-// (version code 5 and earlier) cannot share, so the button is hidden there.
 // Web: the Web Share API with the file when the browser supports it, otherwise
 // the PNG is downloaded.
+// Android app: Android's in-app web view has no share sheet, so the app opens the
+// share page (/m/share/badge) in Chrome with the Browser plugin every build already
+// has; Chrome shares or saves the card. Builds that include our own ShareCard
+// plugin (ShareCardPlugin.java) share straight from the app instead.
+import { Browser } from '@capacitor/browser';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
 interface ShareCardPlugin {
@@ -14,10 +16,15 @@ const ShareCard = registerPlugin<ShareCardPlugin>('ShareCard');
 
 export type ShareOutcome = 'shared' | 'saved' | 'cancelled';
 
-/** Whether this device can share or save a card. */
-export function canShareImages(): boolean {
-  if (Capacitor.isNativePlatform()) return Capacitor.isPluginAvailable('ShareCard');
-  return typeof document !== 'undefined';
+/** How this device shares a card: straight from the page, through the app's plugin, or on the share page in Chrome. */
+export function shareMode(): 'web' | 'plugin' | 'browser' {
+  if (!Capacitor.isNativePlatform()) return 'web';
+  return Capacitor.isPluginAvailable('ShareCard') ? 'plugin' : 'browser';
+}
+
+/** Open the share page in Chrome (a Custom Tab), for app builds without the plugin. */
+export async function openSharePage(url: string): Promise<void> {
+  await Browser.open({ url, presentationStyle: 'popover' });
 }
 
 function toBase64(blob: Blob): Promise<string> {

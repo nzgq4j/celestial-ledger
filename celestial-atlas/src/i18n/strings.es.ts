@@ -436,6 +436,9 @@ export const es: Strings = {
     shareTitle: 'Insignia {name}',
     shareSaved: 'Tarjeta de la insignia guardada en tus descargas.',
     shareFailed: 'No se ha podido compartir la tarjeta de la insignia. Inténtalo de nuevo.',
+    shareSave: 'Guardar imagen',
+    sharePageHint: 'Comparte la tarjeta de tu insignia o guarda la imagen para publicarla donde quieras.',
+    shareNotFound: 'No se ha podido crear esta tarjeta de insignia.',
     items: {
       first_light: { name: 'Primera Luz', desc: 'Abre Celestial Atlas con tu carta por primera vez.' },
       seven_dawns: { name: 'Siete Amaneceres', desc: 'Abre la app en siete días distintos. No hace falta que sean seguidos.' },

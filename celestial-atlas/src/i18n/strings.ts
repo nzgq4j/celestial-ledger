@@ -440,6 +440,9 @@ export const en = {
     shareTitle: '{name} badge',
     shareSaved: 'Badge card saved to your downloads.',
     shareFailed: 'The badge card couldn\'t be shared. Please try again.',
+    shareSave: 'Save image',
+    sharePageHint: 'Share your badge card, or save the image and post it anywhere.',
+    shareNotFound: 'This badge card couldn\'t be made.',
     items: {
       first_light: { name: 'First Light', desc: 'Open Celestial Atlas with your chart for the first time.' },
       seven_dawns: { name: 'Seven Dawns', desc: 'Open the app on seven different days. They need not be in a row.' },

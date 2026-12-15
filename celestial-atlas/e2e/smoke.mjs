@@ -285,5 +285,16 @@ await axe('today-es'); await shot('16-today-es');
 await page.locator('ion-tab-bar').getByRole('tab', { name: 'Astros' }).or(page.locator('ion-tab-bar').getByRole('tab').nth(1)).first().click();
 await axe('stars-es'); await shot('17-stars-es');
 
+// Badge share page (opened in Chrome by the Android app): the card in the member's language, and Save image.
+await page.goto(`${BASE}m/share/badge?b=first_light&d=2026-12-15&lang=es`);
+await page.locator('[data-share-page="ready"]').waitFor({ timeout: 8000 });
+await page.getByAltText('Insignia Primera Luz').waitFor();
+await page.getByText(/guarda la imagen/).waitFor();
+await axe('share-page'); await shot('18-share-page');
+const [pageCard] = await Promise.all([page.waitForEvent('download'), page.getByText('Guardar imagen').click()]);
+if (pageCard.suggestedFilename() !== 'celestial-atlas-first_light.png') throw new Error(`share page file: ${pageCard.suggestedFilename()}`);
+await page.goto(`${BASE}m/share/badge?b=not_a_badge&d=2026-12-15`);
+await page.locator('[data-share-page="failed"]').getByText("This badge card couldn't be made.").waitFor();
+
 console.log(JSON.stringify({ errors, violations, evidenceMarks }, null, 2));
 await browser.close();
