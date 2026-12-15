@@ -1,4 +1,5 @@
-import { IonButton, IonCard, IonCardHeader, IonCardSubtitle, IonIcon, IonNote, IonProgressBar, useIonAlert } from '@ionic/react';
+import { IonButton, IonCard, IonCardHeader, IonCardSubtitle, IonIcon, IonModal, IonNote, IonProgressBar, useIonAlert } from '@ionic/react';
+import { useState } from 'react';
 import {
   albums, aperture, contrast, create, ellipse, flag, flash, gift, heart, helpOutline, keyOutline, moon, partlySunny,
   planet, sparkles, star, sunny,
@@ -28,6 +29,18 @@ const EVENT_ICONS: Record<EventIcon, string> = {
   star, moon, sun: sunny, eclipse: contrast, comet: flash, planet, gift, heart, flag, sparkles,
 };
 
+/** What the badge window shows: the shield as it is now, then the text. */
+interface BadgeDetail {
+  key: string;
+  icon: string;
+  color: ShieldColor;
+  earned: boolean;
+  name: string;
+  desc: string;
+  status: string;
+  progress: { done: number; total: number } | null;
+}
+
 const GROUP_COLORS: Record<BadgeGroupId, ShieldColor> = { practice: 'gold', journal: 'rose', tarot: 'violet', sky: 'blue' };
 
 /** Badges section of the Account page. Nothing here can be lost: no streaks, no counters that go down. */
@@ -35,6 +48,7 @@ export function Badges() {
   const app = useApp();
   const s = useStrings().badges;
   const [alert] = useIonAlert();
+  const [detail, setDetail] = useState<BadgeDetail | null>(null);
   const earnedCount = BADGE_IDS.filter(id => app.badges.earned[id]).length;
   const events = app.badges.events;
   const date = (iso: string) => new Date(iso).toLocaleDateString(app.locale, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -46,23 +60,27 @@ export function Badges() {
     return { earned: false, text: progress ? fill(s.progress, { done: progress.done, total: progress.total }) : s.notYet, progress };
   };
 
+  const colorOf = (id: BadgeId): ShieldColor => GROUP_COLORS[BADGE_GROUPS.find(g => (g.badges as readonly BadgeId[]).includes(id))!.id];
+
   const showBadge = (id: BadgeId) => {
     const item = s.items[id];
     const when = app.badges.earned[id];
     const st = statusOf(id);
-    void alert({
-      header: item.name,
-      message: `${item.desc} ${when ? fill(s.earnedOn, { date: date(when) }) : st.text}`.trim(),
-      buttons: [s.close],
+    setDetail({
+      key: id, icon: ICONS[id], color: colorOf(id), earned: st.earned, name: item.name, desc: item.desc,
+      status: when ? fill(s.earnedOn, { date: date(when) }) : st.progress ? st.text : s.notYet, progress: st.progress,
     });
   };
 
   const showEvent = (e: EventBadge) => {
-    void alert({
-      header: eventText(e.names, app.locale),
-      message: `${eventText(e.blurbs, app.locale)} ${fill(s.earnedOn, { date: date(e.earnedAt) })}`,
-      buttons: [s.close],
+    setDetail({
+      key: `event:${e.id}`, icon: EVENT_ICONS[e.icon], color: e.color, earned: true, name: eventText(e.names, app.locale),
+      desc: eventText(e.blurbs, app.locale), status: fill(s.earnedOn, { date: date(e.earnedAt) }), progress: null,
     });
+  };
+
+  const showSecret = () => {
+    setDetail({ key: 'secret', icon: helpOutline, color: 'gold', earned: false, name: s.secret, desc: s.secretDesc, status: s.hidden, progress: null });
   };
 
   const enterCode = () => {
@@ -155,7 +173,7 @@ export function Badges() {
             );
           })}
           <button type="button" className={`${css.badgeTile} ${css.badgeOpen}`} data-badge="secret" data-earned="false"
-            onClick={() => void alert({ header: s.secret, message: s.secretDesc, buttons: [s.close] })}>
+            onClick={showSecret}>
             <BadgeShield icon={helpOutline} color="gold" earned={false} />
             <span className={css.badgeName}>{s.secret}</span>
             <span className={css.badgeStatus}>{s.hidden}</span>
@@ -165,6 +183,26 @@ export function Badges() {
           <IonIcon slot="start" icon={keyOutline} aria-hidden="true" />{s.enterCode}
         </IonButton>
       </section>
+      <IonModal isOpen={detail !== null} onDidDismiss={() => setDetail(null)} className={css.badgeModal}
+        aria-labelledby="badge-detail-title">
+        {detail && (
+          <div className={css.badgeDetail} data-badge-detail={detail.key} data-earned={detail.earned ? 'true' : 'false'}>
+            <BadgeShield icon={detail.icon} color={detail.color} earned={detail.earned} size={112} />
+            <h2 id="badge-detail-title" className="serif">{detail.name}</h2>
+            <p className={css.badgeDetailDesc}>{detail.desc}</p>
+            {detail.progress ? (
+              <div className={css.badgeDetailProgress}>
+                <IonProgressBar value={detail.progress.done / detail.progress.total}
+                  aria-label={fill(s.progressLabel, { name: detail.name, done: detail.progress.done, total: detail.progress.total })} />
+                <span className={css.badgeCount}>{detail.status}</span>
+              </div>
+            ) : (
+              <p className={detail.earned ? css.badgeDetailEarned : css.badgeDetailStatus}>{detail.status}</p>
+            )}
+            <IonButton fill="clear" className={css.badgeDetailClose} onClick={() => setDetail(null)}>{s.close}</IonButton>
+          </div>
+        )}
+      </IonModal>
     </div>
   );
 }
