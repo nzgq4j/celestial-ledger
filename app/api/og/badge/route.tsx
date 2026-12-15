@@ -1,4 +1,11 @@
 import { ImageResponse } from "next/og";
+import {
+  CARD_BACKGROUND,
+  CARD_CACHE,
+  base64Svg,
+  cardFonts,
+  starField,
+} from "@/lib/og-card";
 import { badgeCardContent } from "@/lib/badge-card";
 import { shieldSvg, tintIcon } from "@/celestial-atlas/src/ui/shareCard";
 import { SHIELD_SHADES } from "@/celestial-atlas/src/ui/shieldArt";
@@ -11,63 +18,8 @@ export const runtime = "nodejs";
 const W = 1200;
 const H = 630;
 
-type Font = {
-  name: string;
-  data: ArrayBuffer;
-  weight: 400 | 600;
-  style: "normal";
-};
-let fonts: Promise<Font[]> | null = null;
-
-/** Cormorant Garamond and Work Sans as TrueType from Google Fonts, cached per instance. */
-function loadFonts(): Promise<Font[]> {
-  const one = async (
-    family: string,
-    weight: 400 | 600,
-    name: string,
-  ): Promise<Font> => {
-    const css = await (
-      await fetch(
-        `https://fonts.googleapis.com/css2?family=${family}:wght@${weight}`,
-      )
-    ).text();
-    const url = /src: url\((.+?)\) format\('(?:truetype|opentype)'\)/.exec(
-      css,
-    )?.[1];
-    if (!url) throw new Error("font not found");
-    return {
-      name,
-      data: await (await fetch(url)).arrayBuffer(),
-      weight,
-      style: "normal",
-    };
-  };
-  fonts ??= Promise.all([
-    one("Cormorant+Garamond", 600, "Cormorant Garamond"),
-    one("Work+Sans", 400, "Work Sans"),
-    one("Work+Sans", 600, "Work Sans"),
-  ]).catch((e) => {
-    fonts = null; // try again on the next request
-    throw e;
-  });
-  return fonts;
-}
-
-/** Satori draws SVG images most reliably from base64 data URLs. */
-const base64Svg = (dataUrl: string) =>
-  `data:image/svg+xml;base64,${Buffer.from(decodeURIComponent(dataUrl.slice(dataUrl.indexOf(",") + 1))).toString("base64")}`;
-
-/** A fixed scatter of stars, kept clear of the text column. */
-const STARS = Array.from({ length: 70 }, (_, i) => {
-  const r = (n: number) =>
-    (((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1) + 1) % 1;
-  return {
-    x: r(1) * W,
-    y: r(2) * H,
-    size: 2 + r(3) * 3,
-    o: 0.25 + r(4) * 0.55,
-  };
-}).filter((s) => s.x < 470 || s.y < 70 || s.y > 580);
+/** Stars, kept clear of the text column. */
+const STARS = starField(W, H, 70, (x, y) => x < 470 || y < 70 || y > 580);
 
 export async function GET(request: Request): Promise<Response> {
   const q = new URL(request.url).searchParams;
@@ -83,14 +35,7 @@ export async function GET(request: Request): Promise<Response> {
   }
   if (!content) return new Response("not found", { status: 404 });
 
-  let loaded: Font[] = [];
-  try {
-    loaded = await loadFonts();
-  } catch {
-    // Without the fonts the card still renders in the built-in face.
-  }
-  const serif = loaded.length ? "Cormorant Garamond" : "sans-serif";
-  const sans = loaded.length ? "Work Sans" : "sans-serif";
+  const { options, serif, sans } = await cardFonts();
   const glow = SHIELD_SHADES[content.color][0];
 
   return new ImageResponse(
@@ -100,8 +45,7 @@ export async function GET(request: Request): Promise<Response> {
         height: H,
         display: "flex",
         position: "relative",
-        background:
-          "linear-gradient(180deg, #16234a 0%, #0d1633 55%, #070d22 100%)",
+        background: CARD_BACKGROUND,
         fontFamily: sans,
       }}
     >
@@ -115,7 +59,7 @@ export async function GET(request: Request): Promise<Response> {
             width: s.size,
             height: s.size,
             borderRadius: s.size,
-            background: i % 5 === 0 ? "#e3c27e" : "#efe6d2",
+            background: s.gold ? "#e3c27e" : "#efe6d2",
             opacity: s.o,
           }}
         />
@@ -244,9 +188,9 @@ export async function GET(request: Request): Promise<Response> {
     {
       width: W,
       height: H,
-      ...(loaded.length ? { fonts: loaded } : {}),
+      ...options,
       headers: {
-        "Cache-Control": "public, max-age=3600, s-maxage=86400",
+        "Cache-Control": CARD_CACHE,
       },
     },
   );

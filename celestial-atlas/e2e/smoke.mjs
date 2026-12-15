@@ -84,6 +84,19 @@ await section('All');
 await page.locator('ion-card:visible').filter({ hasText: 'The Atlas Report' }).waitFor();
 await tab('Stars').click();
 await axe('stars-horoscope'); await shot('05-horoscope');
+// Horoscope sharing: the network row (links with the reading's address) and Share (the card drawn on the device).
+const hShare = page.locator('[data-testid="horoscope-share"]');
+await hShare.scrollIntoViewIfNeeded();
+const hLink = decodeURIComponent((await hShare.locator('[data-network="whatsapp"]').getAttribute('href')) ?? '');
+if (!/celestialatlas\.app\/horoscope\?sign=\w+&period=daily&d=\d{4}-\d{2}-\d{2}&lang=en/.test(hLink)) throw new Error(`horoscope share link: ${hLink}`);
+for (const n of ['facebook', 'x', 'bluesky', 'pinterest', 'whatsapp', 'email', 'link']) await hShare.locator(`[data-network="${n}"]`).waitFor();
+const [hCard] = await Promise.all([page.waitForEvent('download'), hShare.getByTestId('horoscope-share-button').click()]);
+const hPath = `${out}/share-card-horoscope.png`;
+await hCard.saveAs(hPath);
+const hPng = fs.readFileSync(hPath);
+if (hPng.toString('ascii', 1, 4) !== 'PNG' || hPng.readUInt32BE(16) !== 1080) throw new Error('horoscope card is not a 1080 × 1080 PNG');
+await page.getByText('Horoscope card saved and link copied.').waitFor();
+await axe('horoscope-share'); await shot('05b-horoscope-share');
 // Pick another sign from the sign selector.
 await page.locator('ion-select').filter({ hasText: 'Sign' }).first().click();
 await page.getByRole('button', { name: /^Gemini/ }).or(page.getByRole('radio', { name: /^Gemini/ })).first().click();

@@ -11,6 +11,7 @@ import { ChartWheel } from '../ui/ChartWheel';
 import { CalcDetails, Meter, MoonDisc, RatingBar } from '../ui/components';
 import { ASPECT_COLOR, buildWheel, type WheelBody } from '../ui/wheel';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
+import { HoroscopeShare } from '../ui/HoroscopeShare';
 import css from './screens.module.css';
 import { composeJournal } from '../state/journalFormat';
 
@@ -132,6 +133,11 @@ function HoroscopeTab() {
                   { heading: s.wellbeing, text: h.well },
                 ]),
                 period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined)} />
+              {period !== 'monthly' && (
+                <HoroscopeShare signIdx={sign} period={period} name={h.sign.name} label={h.label} overview={h.overview}
+                  extra={h.extra} areas={areas}
+                  footer={[...h.ratings.map(r => `${ratingLabels[r.label] ?? r.label} ${r.value}/5`), `${s.lucky} ${h.lucky}`].join(' · ')} />
+              )}
             </div>
           </IonCardContent>
         </IonCard>

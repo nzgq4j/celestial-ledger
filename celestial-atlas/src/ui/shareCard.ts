@@ -60,7 +60,7 @@ export function wrapLines(text: string, max: number, measure: (s: string) => num
 }
 
 /** A small seeded generator so a badge's star field is the same every time. */
-function seeded(seed: string): () => number {
+export function seeded(seed: string): () => number {
   let h = 2166136261;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
@@ -75,8 +75,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-const SERIF = "'Cormorant Garamond', Georgia, serif";
-const SANS = "'Work Sans', system-ui, sans-serif";
+export const SERIF = "'Cormorant Garamond', Georgia, serif";
+export const SANS = "'Work Sans', system-ui, sans-serif";
 
 /** Draw the card and return it as a PNG. */
 export async function renderBadgeCard(c: CardContent): Promise<Blob> {

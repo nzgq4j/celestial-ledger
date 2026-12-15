@@ -205,6 +205,20 @@ deploys. No app build is needed.
   so the two cards always match. Event badges are read from
   `atlas_badge_events` (name, description, icon and colour only).
 
+- **Daily and weekly horoscopes (Stars):** the same Share button sends a
+  1080 × 1350 card drawn on the device (`src/ui/horoscopeCard.ts`) with a short
+  but complete summary: overview, love, work and money, wellbeing, the week's
+  best day, ratings and lucky number. Text is never cut off; it shrinks until
+  it fits. Below it, network buttons (Facebook, X, Bluesky, Pinterest, WhatsApp,
+  email, copy link; `src/ui/shareLinks.ts`) open each network's share page or
+  app, as the earlier website did. The link is
+  `/horoscope?sign=…&period=daily|weekly&d=…&lang=…` (`app/horoscope/route.ts`),
+  whose preview image is `app/api/og/horoscope/route.tsx` (sign, constellation,
+  period and date; `?format=portrait` gives 1000 × 1500 for Pinterest). The
+  server does not run the app's engine, so the reading is on the device card
+  only. Sign names, glyphs and constellations are in `src/ui/signArt.ts`,
+  checked against the app content by a test.
+
 The app reports which route it used, once per start, to the server log as
 `[app-diagnostics] {"event":"badge_share",…}` (no card, no account).
 
