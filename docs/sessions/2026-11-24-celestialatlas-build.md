@@ -175,8 +175,8 @@ Design mode)
   for email and password back. Google opens in a Custom Tab and returns
   through `com.celestialatlas.app://auth-callback`.
 - **Google sign-in outage (found 2026-12-15):** Supabase auth logs show
-  every Google callback failing with `invalid_client: The provided client
-  secret is invalid` (Google Cloud rejects the client secret saved in
+  every Google callback failing with
+  `invalid_client: The provided client secret is invalid` (Google Cloud rejects the client secret saved in
   Supabase › Authentication › Providers › Google). This breaks Google
   sign-in on the web and in the app. The owner must paste a current client
   secret from Google Cloud Console into that Supabase setting.
