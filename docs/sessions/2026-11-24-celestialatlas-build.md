@@ -219,6 +219,19 @@ Design mode)
   fail with a sign-in error (only `NO_ACCOUNT` falls back to the Custom
   Tab). PRs #72 and #74 merged 2026-12-15; the native picker reaches users
   with the version code 5 upload.
+- **Native Google sign-in fixed (2026-12-15):** Logcat from the Play build
+  showed Play services rejecting the picker with
+  `UNREGISTERED_ON_API_CONSOLE` (status 16, reported to the app as
+  "cancelled"). `apksigner` on the APK Play installed shows a single signer,
+  SHA-1 `8D:00:04:A6:41:B9:89:86:E9:6A:E6:53:2A:5C:B4:97:C5:70:7E:9D`; that is
+  the fingerprint Play devices present. It was on the Android client
+  "Old Client" in project `767501491656`, but with package
+  `com.celestialatlas.com`. The owner corrected the package to
+  `com.celestialatlas.app` and native sign-in then worked on the Play build
+  with no app release. Keep "Old Client" (it is the one in use). To check a
+  device's fingerprint again: `adb shell pm path com.celestialatlas.app`,
+  `adb pull` the `base.apk`, then `apksigner verify --verbose --print-certs`.
+  A client for the Android Studio debug key is still optional.
 - **Version code 5 (release name "5 (1.2)")** was uploaded to production on
   2026-12-15, with release notes in four languages. Play warned that the
   bundle has native code without debug symbols. The only native code is
