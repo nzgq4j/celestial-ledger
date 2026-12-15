@@ -128,7 +128,7 @@ await axe('tarot-result-free'); await shot('10-tarot-result');
 await page.getByRole('button', { name: 'Save to journal' }).click();
 
 await tab('Account').click();
-await page.getByRole('button', { name: 'Atlas+' }).first().click();
+await page.getByRole('button', { name: /Current plan.*Upgrade/ }).click();
 await page.locator('ion-modal').getByText('See the whole map.').waitFor();
 await axe('paywall'); await shot('11-paywall');
 await page.getByRole('button', { name: 'Start 3-day free trial' }).click();
@@ -174,8 +174,7 @@ await seg('Settings').click();
 await axe('account-settings'); await shot('14-account-settings');
 
 // Light theme: switch in Settings, then check the main screens for contrast and layout.
-await page.locator('ion-select').filter({ hasText: 'Appearance' }).click();
-await page.getByRole('button', { name: 'Light' }).or(page.getByRole('radio', { name: 'Light' })).first().click();
+await seg('Light').click();
 await page.waitForFunction(() => document.documentElement.classList.contains('theme-light'));
 await page.waitForTimeout(400);
 await axe('light-settings'); await shot('L1-light-settings');

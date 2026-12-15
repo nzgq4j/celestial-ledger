@@ -216,3 +216,16 @@ ion-card-header { padding-bottom: 6px; }
 ion-modal.picker-sheet { --height: auto; --border-radius: 12px; --background: var(--card); }
 ion-modal.picker-sheet ion-datetime { --background: var(--card); margin: 0 auto 12px; }
 ion-card .picker-label { background: var(--ion-card-background, #111c3d); }
+.menu-card .picker-label { background: var(--card); }
+
+/* Pill segmented control (Account tabs, Appearance), as in Sisma. */
+ion-segment.pill-segment {
+  --background: var(--bg-chip);
+  border-radius: 14px; padding: 3px; min-height: 42px;
+}
+ion-segment.pill-segment ion-segment-button {
+  --color: var(--muted); --color-checked: var(--ink); --indicator-color: var(--card);
+  --indicator-box-shadow: 0 1px 4px rgb(var(--shadow-rgb) / 0.35); --border-radius: 11px;
+  font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; min-height: 36px;
+}
+ion-segment.pill-segment ion-segment-button::part(indicator-background) { border: 1px solid var(--hairline); }
