@@ -203,6 +203,7 @@ await page.locator('[data-badge="first_light"]').click();
 const firstDetail = page.locator('[data-badge-detail="first_light"]');
 await firstDetail.getByText(/^Earned /).waitFor();
 if ((await firstDetail.getAttribute('data-earned')) !== 'true') throw new Error('First Light window not earned');
+await page.waitForTimeout(500); await shot('13f-badge-earned');
 // Share card: earned badges can be shared; this browser has no share sheet, so the PNG is downloaded.
 if (await sevenDetail.count()) throw new Error('Seven Dawns window still open');
 const [cardDownload] = await Promise.all([page.waitForEvent('download'), firstDetail.getByTestId('badge-share').click()]);
