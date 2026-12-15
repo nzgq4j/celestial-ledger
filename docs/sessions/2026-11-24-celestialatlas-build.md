@@ -211,12 +211,41 @@ Design mode)
   in Supabase's Google Client IDs. Fallback to the Custom Tab
   (`com.celestialatlas.app://auth-callback`): app builds without the plugin
   (version code 4 and earlier) and phones with no Google account.
+  Android OAuth client as of 2026-12-15: the existing client "App" in the
+  Web client's project (`767501491656`), package corrected from
+  `com-celestialatlas-app` to `com.celestialatlas.app`; the owner confirmed
+  its SHA-1 matches Play Console. No client for the upload key yet, so on
+  builds installed straight from Android Studio the picker is expected to
+  fail with a sign-in error (only `NO_ACCOUNT` falls back to the Custom
+  Tab). PRs #72 and #74 merged 2026-12-15; the native picker reaches users
+  with the version code 5 upload.
+- **Native Google sign-in fixed (2026-12-15):** Logcat from the Play build
+  showed Play services rejecting the picker with
+  `UNREGISTERED_ON_API_CONSOLE` (status 16, reported to the app as
+  "cancelled"). `apksigner` on the APK Play installed shows a single signer,
+  SHA-1 `8D:00:04:A6:41:B9:89:86:E9:6A:E6:53:2A:5C:B4:97:C5:70:7E:9D`; that is
+  the fingerprint Play devices present. It was on the Android client
+  "Old Client" in project `767501491656`, but with package
+  `com.celestialatlas.com`. The owner corrected the package to
+  `com.celestialatlas.app` and native sign-in then worked on the Play build
+  with no app release. Keep "Old Client" (it is the one in use). To check a
+  device's fingerprint again: `adb shell pm path com.celestialatlas.app`,
+  `adb pull` the `base.apk`, then `apksigner verify --verbose --print-certs`.
+  A client for the Android Studio debug key is still optional.
+- **Version code 5 (release name "5 (1.2)")** was uploaded to production on
+  2026-12-15, with release notes in four languages. Play warned that the
+  bundle has native code without debug symbols. The only native code is
+  `libdatastore_shared_counter.so` from AndroidX DataStore, brought in by
+  Firebase Cloud Messaging (push notifications), and present since version
+  code 4. Google ships it already stripped, so there are no symbols to
+  upload; the owner decided to leave it.
 - **Google sign-in outage (found 2026-12-15):** Supabase auth logs show
   every Google callback failing with
   `invalid_client: The provided client secret is invalid` (Google Cloud rejects the client secret saved in
   Supabase › Authentication › Providers › Google). This breaks Google
   sign-in on the web and in the app. The owner saved a new client secret at
-  06:01 UTC; a successful Google sign-in has not yet been seen in the logs.
+  06:01 UTC; the logs then showed successful Google sign-ins through the
+  app's Custom Tab at 06:03, 06:04 and 06:31 UTC, so the outage is fixed.
 - **Existing address:** a sign-up for an address that already has an account
   returns no email and no error from Supabase. The app detects this and says
   "An account already exists".
