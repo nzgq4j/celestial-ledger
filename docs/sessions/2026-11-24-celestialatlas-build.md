@@ -483,9 +483,17 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
    Polar Lights shield style. Codes are checked by `redeem_badge_code` on
    the server, stored hashed, and rate-limited (ten failures an hour);
    creating events and codes is in `docs/operations/badge-event-codes.md`.
-   Before the web deploy, the migrations `20261215090000_atlas_badges.sql`
-   and `20261216090000_atlas_badge_events.sql` must be applied to
-   production with the owner's approval, after a backup and dry run.
+   Both migrations were applied to production on 2026-12-15 with the
+   owner's approval: `atlas_badges` (recorded as 20261215145019) and
+   `atlas_badge_events` (20261215145051). Before: no badge tables or
+   functions existed (the change adds objects only). A dry run of both
+   files in an aborted transaction on production created 6 tables and 6
+   functions and left nothing behind. Afterwards: row-level security is on
+   for all six tables; members can read only their own rows and earned
+   events; codes and failed attempts have no member access. The security
+   advisor flags `redeem_badge_code` as a signed-in SECURITY DEFINER
+   function, which is intended (the same as `atlas_membership`). PR #81
+   still needs "deploy" to put the app side live.
 
 ## Tests and checks
 
