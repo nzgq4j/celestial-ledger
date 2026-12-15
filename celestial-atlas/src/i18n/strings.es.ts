@@ -430,6 +430,12 @@ export const es: Strings = {
     codeUsedUp: 'Ese código ya se ha canjeado por completo.',
     codeTooMany: 'Demasiados intentos. Espera una hora e inténtalo de nuevo.',
     codeFailed: 'No se ha podido comprobar el código. Revisa tu conexión e inténtalo de nuevo.',
+    share: 'Compartir',
+    shareEyebrow: 'Insignia obtenida',
+    shareText: 'He obtenido la insignia {name} en Celestial Atlas.',
+    shareTitle: 'Insignia {name}',
+    shareSaved: 'Tarjeta de la insignia guardada en tus descargas.',
+    shareFailed: 'No se ha podido compartir la tarjeta de la insignia. Inténtalo de nuevo.',
     items: {
       first_light: { name: 'Primera Luz', desc: 'Abre Celestial Atlas con tu carta por primera vez.' },
       seven_dawns: { name: 'Siete Amaneceres', desc: 'Abre la app en siete días distintos. No hace falta que sean seguidos.' },

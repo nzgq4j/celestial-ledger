@@ -430,6 +430,12 @@ export const de: Strings = {
     codeUsedUp: 'Dieser Code wurde bereits vollständig eingelöst.',
     codeTooMany: 'Zu viele Versuche. Bitte warte eine Stunde und versuche es dann noch einmal.',
     codeFailed: 'Der Code konnte nicht geprüft werden. Prüfe deine Verbindung und versuche es noch einmal.',
+    share: 'Teilen',
+    shareEyebrow: 'Abzeichen erhalten',
+    shareText: 'Ich habe das Abzeichen {name} in Celestial Atlas erhalten.',
+    shareTitle: 'Abzeichen {name}',
+    shareSaved: 'Abzeichenkarte in deinen Downloads gespeichert.',
+    shareFailed: 'Die Abzeichenkarte konnte nicht geteilt werden. Bitte versuche es noch einmal.',
     items: {
       first_light: { name: 'Erstes Licht', desc: 'Öffne Celestial Atlas zum ersten Mal mit deinem Horoskop.' },
       seven_dawns: { name: 'Sieben Morgen', desc: 'Öffne die App an sieben verschiedenen Tagen. Sie müssen nicht aufeinander folgen.' },

@@ -179,6 +179,17 @@ report only the code, because their plugin drops Google's message. Because
 the web layer loads from the live site, changes to how errors are shown or
 reported ship with a website deploy; only the plugin itself needs a new build.
 
+## 5b. Sharing badge cards
+
+Earned badges can be shared as a 1080 × 1080 PNG card (badge, name,
+description, date earned and `celestialatlas.app`; nothing personal). The web
+layer draws the card (`src/ui/shareCard.ts`). In the app, our own
+`ShareCardPlugin.java` writes it to `cache/share/` (one file, replaced each
+time), exposes it read-only through the app's FileProvider and opens Android's
+share sheet. App builds without the plugin hide the Share button; on the web,
+the browser's share sheet is used when it can share files, otherwise the PNG
+is downloaded. Requires no permissions.
+
 ## 6. Google Play Console
 
 ### 6.1 Create the app

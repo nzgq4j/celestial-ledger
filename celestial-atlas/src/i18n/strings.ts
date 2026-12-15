@@ -434,6 +434,12 @@ export const en = {
     codeUsedUp: 'That code has already been fully claimed.',
     codeTooMany: 'Too many tries. Please wait an hour and try again.',
     codeFailed: 'The code couldn\'t be checked. Check your connection and try again.',
+    share: 'Share',
+    shareEyebrow: 'Badge earned',
+    shareText: 'I earned the {name} badge on Celestial Atlas.',
+    shareTitle: '{name} badge',
+    shareSaved: 'Badge card saved to your downloads.',
+    shareFailed: 'The badge card couldn\'t be shared. Please try again.',
     items: {
       first_light: { name: 'First Light', desc: 'Open Celestial Atlas with your chart for the first time.' },
       seven_dawns: { name: 'Seven Dawns', desc: 'Open the app on seven different days. They need not be in a row.' },

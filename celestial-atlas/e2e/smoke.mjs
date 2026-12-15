@@ -195,6 +195,7 @@ await sevenDetail.getByText(/seven different days/).waitFor();
 if ((await sevenDetail.getAttribute('data-earned')) !== 'false') throw new Error('Seven Dawns window shows earned');
 if (!(await sevenDetail.locator('svg').count())) throw new Error('badge window has no shield');
 await sevenDetail.getByText('1 of 7').waitFor();
+if (await sevenDetail.getByTestId('badge-share').count()) throw new Error('a badge not yet earned offers sharing');
 await axe('badge-detail'); await shot('13e-badge-detail');
 await sevenDetail.getByRole('button', { name: /close/i }).click();
 await sevenDetail.waitFor({ state: 'detached' });
@@ -202,6 +203,15 @@ await page.locator('[data-badge="first_light"]').click();
 const firstDetail = page.locator('[data-badge-detail="first_light"]');
 await firstDetail.getByText(/^Earned /).waitFor();
 if ((await firstDetail.getAttribute('data-earned')) !== 'true') throw new Error('First Light window not earned');
+// Share card: earned badges can be shared; this browser has no share sheet, so the PNG is downloaded.
+if (await sevenDetail.count()) throw new Error('Seven Dawns window still open');
+const [cardDownload] = await Promise.all([page.waitForEvent('download'), firstDetail.getByTestId('badge-share').click()]);
+const cardPath = `${out}/share-card-first_light.png`;
+await cardDownload.saveAs(cardPath);
+const png = fs.readFileSync(cardPath);
+if (png.toString('ascii', 1, 4) !== 'PNG' || png.readUInt32BE(16) !== 1080 || png.readUInt32BE(20) !== 1080) throw new Error('share card is not a 1080 × 1080 PNG');
+if (cardDownload.suggestedFilename() !== 'celestial-atlas-first_light.png') throw new Error(`card file name: ${cardDownload.suggestedFilename()}`);
+await page.getByText('Badge card saved to your downloads.').waitFor();
 await firstDetail.getByRole('button', { name: /close/i }).click();
 await firstDetail.waitFor({ state: 'detached' });
 // Special events: a hidden placeholder, and codes need an account (this build has none).
