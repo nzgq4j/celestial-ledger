@@ -1,0 +1,19 @@
+.shareRow { display: flex; justify-content: center; padding-top: 16px; border-top: 1px solid rgb(var(--gold-rgb) / 0.18); }
+.shareButton { min-width: 180px; height: 46px; margin: 0; --border-radius: 23px; font-weight: 600; letter-spacing: 0; }
+
+.sheet { --height: auto; --border-radius: 14px; --background: var(--card); }
+.sheetBody { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 18px calc(20px + var(--safe-bottom)); }
+.sheetTitle { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.preview { width: 100%; max-width: 300px; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+.preview img { width: 100%; height: auto; max-height: 46vh; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
+.networks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 420px; }
+.network {
+  width: 44px; height: 44px; border-radius: 22px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgb(var(--gold-rgb) / 0.45); background: transparent; color: var(--gold-bright); cursor: pointer; padding: 0;
+}
+.network svg { width: 20px; height: 20px; fill: currentColor; }
+.network ion-icon { font-size: 21px; }
+.network:hover { background: rgb(var(--gold-rgb) / 0.12); }
+.network:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sheetActions { display: flex; justify-content: center; gap: 12px; width: 100%; }
+.sheetActions ion-button { flex: 1 1 0; max-width: 170px; margin: 0; height: 46px; --border-radius: 23px; font-weight: 600; letter-spacing: 0; }

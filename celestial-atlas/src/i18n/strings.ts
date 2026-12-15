@@ -456,6 +456,10 @@ export const en = {
     },
   },
   shareHoroscope: {
+    shareImage: 'Share image',
+    saveImage: 'Save image',
+    preview: 'Preview of the card to share',
+    close: 'Close',
     heading: 'Share this reading',
     share: 'Share',
     daily: 'Daily horoscope',
@@ -472,6 +476,17 @@ export const en = {
     saved: 'Horoscope card saved and link copied.',
     copied: 'Link copied. Paste it anywhere to share your horoscope.',
     failed: 'The horoscope card couldn\'t be shared. Please try again.',
+  },
+  shareTarot: {
+    eyebrow: 'Tarot reading',
+    title: '{spread} tarot reading',
+    text: 'My {spread} tarot reading from Celestial Atlas.',
+    cards: 'The cards',
+    read: 'Draw your own reading in Celestial Atlas.',
+    openApp: 'Draw your own in Celestial Atlas',
+    saved: 'Reading card saved and link copied.',
+    copied: 'Link copied. Paste it anywhere to share your reading.',
+    failed: 'The reading card couldn\'t be shared. Please try again.',
   },
   credits: {
     title: 'Credits',

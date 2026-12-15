@@ -33,6 +33,12 @@ export function shareRoute(file: File): ShareRoute {
   return Capacitor.isNativePlatform() ? 'clipboard' : 'download';
 }
 
+/** What the share window's image button can do here: open a share sheet, save the file, or nothing. */
+export function imageAction(file: File): 'share' | 'save' | null {
+  const r = shareRoute(file);
+  return r === 'web_share' || r === 'plugin' ? 'share' : r === 'download' ? 'save' : null;
+}
+
 let reported = false;
 /** Tell the server log, once per app start, how this app's web view sent a card (no content, no account). */
 function reportRoute(route: ShareRoute): void {

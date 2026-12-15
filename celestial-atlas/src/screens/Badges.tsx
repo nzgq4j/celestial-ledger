@@ -1,9 +1,9 @@
 import { IonButton, IonCard, IonCardHeader, IonCardSubtitle, IonIcon, IonModal, IonNote, IonProgressBar, useIonAlert } from '@ionic/react';
 import { useState } from 'react';
-import { shareImage } from '../platform/share';
-import { sharePageUrl } from '../ui/sharePageUrl';
+import { badgeImageUrl, sharePageUrl } from '../ui/sharePageUrl';
 import { renderBadgeCard } from '../ui/shareCard';
-import { helpOutline, keyOutline, shareSocialOutline } from 'ionicons/icons';
+import { ShareButton, type ShareContent } from '../ui/ShareSheet';
+import { helpOutline, keyOutline } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
 import { BADGE_GROUPS, BADGE_IDS, eventText, progressOf, type BadgeId, type EventBadge, type ShieldColor } from '../state/badges';
 import { useApp } from '../state/store';
@@ -35,22 +35,19 @@ export function Badges() {
   const s = useStrings().badges;
   const [alert] = useIonAlert();
   const [detail, setDetail] = useState<BadgeDetail | null>(null);
-  const [sharing, setSharing] = useState(false);
 
-  const share = async (d: BadgeDetail) => {
-    setSharing(true);
-    try {
-      const card = await renderBadgeCard({ icon: d.icon, color: d.color, name: d.name, desc: d.desc, date: d.status, eyebrow: s.shareEyebrow });
-      const file = `celestial-atlas-${d.key.replace(/[^a-z0-9_]/g, '-')}.png`;
-      const r = await shareImage(card, file, fill(s.shareText, { name: d.name }), fill(s.shareTitle, { name: d.name }), sharePageUrl(d.key, d.earnedAt ?? new Date().toISOString(), app.locale));
-      if (r === 'saved') app.showToast(s.shareSaved);
-      else if (r === 'copied') app.showToast(s.shareCopied);
-    } catch {
-      app.showToast(s.shareFailed);
-    } finally {
-      setSharing(false);
-    }
-  };
+  /** What the share window offers for an earned badge. */
+  const shareContent = (d: BadgeDetail, earnedAt: string): ShareContent => ({
+    card: () => renderBadgeCard({ icon: d.icon, color: d.color, name: d.name, desc: d.desc, date: d.status, eyebrow: s.shareEyebrow }),
+    filename: `celestial-atlas-${d.key.replace(/[^a-z0-9_]/g, '-')}.png`,
+    text: fill(s.shareText, { name: d.name }),
+    title: fill(s.shareTitle, { name: d.name }),
+    url: sharePageUrl(d.key, earnedAt, app.locale),
+    summary: d.desc,
+    tags: ['CelestialAtlas', 'badge'],
+    portraitImage: badgeImageUrl(d.key, earnedAt, app.locale),
+    toasts: { saved: s.shareSaved, copied: s.shareCopied, failed: s.shareFailed },
+  });
   const earnedCount = BADGE_IDS.filter(id => app.badges.earned[id]).length;
   const events = app.badges.events;
   const date = (iso: string) => new Date(iso).toLocaleDateString(app.locale, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -203,9 +200,8 @@ export function Badges() {
             )}
             <div className={css.badgeDetailActions}>
               {detail.earned && detail.earnedAt && (
-                <IonButton fill="solid" onClick={() => void share(detail)} disabled={sharing} data-testid="badge-share">
-                  <IonIcon slot="start" icon={shareSocialOutline} aria-hidden="true" />{s.share}
-                </IonButton>
+                <ShareButton content={shareContent(detail, detail.earnedAt)} heading={fill(s.shareTitle, { name: detail.name })}
+                  testId="badge-share" label={s.share} />
               )}
               <IonButton fill="outline" onClick={() => setDetail(null)}>{s.close}</IonButton>
             </div>

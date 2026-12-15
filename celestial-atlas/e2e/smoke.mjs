@@ -84,19 +84,26 @@ await section('All');
 await page.locator('ion-card:visible').filter({ hasText: 'The Atlas Report' }).waitFor();
 await tab('Stars').click();
 await axe('stars-horoscope'); await shot('05-horoscope');
-// Horoscope sharing: the network row (links with the reading's address) and Share (the card drawn on the device).
+// Horoscope sharing: Share opens the share window, with the card preview, the networks (links with the
+// reading's address) and Save image (this browser has no share sheet, so the card is downloaded).
+await page.getByTestId('horoscope-share-button').scrollIntoViewIfNeeded();
+if (await page.locator('[data-network]:visible').count()) throw new Error('network buttons shown on the page');
+await page.getByTestId('horoscope-share-button').click();
 const hShare = page.locator('[data-testid="horoscope-share"]');
-await hShare.scrollIntoViewIfNeeded();
+await hShare.getByTestId('horoscope-share-preview').waitFor();
 const hLink = decodeURIComponent((await hShare.locator('[data-network="whatsapp"]').getAttribute('href')) ?? '');
 if (!/celestialatlas\.app\/horoscope\?sign=\w+&period=daily&d=\d{4}-\d{2}-\d{2}&lang=en/.test(hLink)) throw new Error(`horoscope share link: ${hLink}`);
 for (const n of ['facebook', 'x', 'bluesky', 'pinterest', 'whatsapp', 'email', 'link']) await hShare.locator(`[data-network="${n}"]`).waitFor();
-const [hCard] = await Promise.all([page.waitForEvent('download'), hShare.getByTestId('horoscope-share-button').click()]);
+await page.waitForTimeout(400); await shot('05b-horoscope-share');
+const [hCard] = await Promise.all([page.waitForEvent('download'), hShare.getByTestId('horoscope-share-image').click()]);
 const hPath = `${out}/share-card-horoscope.png`;
 await hCard.saveAs(hPath);
 const hPng = fs.readFileSync(hPath);
-if (hPng.toString('ascii', 1, 4) !== 'PNG' || hPng.readUInt32BE(16) !== 1080) throw new Error('horoscope card is not a 1080 × 1080 PNG');
+if (hPng.toString('ascii', 1, 4) !== 'PNG' || hPng.readUInt32BE(16) !== 1080 || hPng.readUInt32BE(20) !== 1350) throw new Error('horoscope card is not a 1080 × 1350 PNG');
 await page.getByText('Horoscope card saved and link copied.').waitFor();
-await axe('horoscope-share'); await shot('05b-horoscope-share');
+await axe('horoscope-share');
+await hShare.getByRole('button', { name: 'Close' }).click();
+await hShare.waitFor({ state: 'detached' });
 // Pick another sign from the sign selector.
 await page.locator('ion-select').filter({ hasText: 'Sign' }).first().click();
 await page.getByRole('button', { name: /^Gemini/ }).or(page.getByRole('radio', { name: /^Gemini/ })).first().click();
@@ -161,6 +168,24 @@ for (const deck of ['Traditional', 'The Whimsical Cats', 'Neon Circuit', 'Proven
   await page.getByText('Your Reading').waitFor({ timeout: 5000 });
   await axe(`tarot-result-${deck}`);
 }
+// Tarot sharing: the share window carries the reading's link, and Save image draws the card with the deck's art.
+await page.getByTestId('tarot-share-button').scrollIntoViewIfNeeded();
+await page.getByTestId('tarot-share-button').click();
+const tShare = page.locator('[data-testid="tarot-share"]');
+await tShare.getByTestId('tarot-share-preview').waitFor();
+const tLink = decodeURIComponent((await tShare.locator('[data-network="whatsapp"]').getAttribute('href')) ?? '');
+if (!/celestialatlas\.app\/tarot\?spread=ppf&deck=comic&cards=[a-z]+-\d+r?(,|%2C)[a-z]+-\d+r?(,|%2C)[a-z]+-\d+r?&lang=en/.test(tLink)) throw new Error(`tarot share link: ${tLink}`);
+for (const n of ['facebook', 'x', 'bluesky', 'pinterest', 'whatsapp', 'email', 'link']) await tShare.locator(`[data-network="${n}"]`).waitFor();
+await page.waitForTimeout(400); await shot('10b-tarot-share');
+const [tCard] = await Promise.all([page.waitForEvent('download'), tShare.getByTestId('tarot-share-image').click()]);
+const tPath = `${out}/share-card-tarot.png`;
+await tCard.saveAs(tPath);
+const tPng = fs.readFileSync(tPath);
+if (tPng.toString('ascii', 1, 4) !== 'PNG' || tPng.readUInt32BE(16) !== 1080 || tPng.readUInt32BE(20) !== 1350) throw new Error('tarot card is not a 1080 × 1350 PNG');
+await page.getByText('Reading card saved and link copied.').waitFor();
+await axe('tarot-share');
+await tShare.getByRole('button', { name: 'Close' }).click();
+await tShare.waitFor({ state: 'detached' });
 await page.getByRole('button', { name: 'Save to journal' }).click();
 
 await tab('Today').click();
@@ -208,7 +233,7 @@ await sevenDetail.getByText(/seven different days/).waitFor();
 if ((await sevenDetail.getAttribute('data-earned')) !== 'false') throw new Error('Seven Dawns window shows earned');
 if (!(await sevenDetail.locator('svg').count())) throw new Error('badge window has no shield');
 await sevenDetail.getByText('1 of 7').waitFor();
-if (await sevenDetail.getByTestId('badge-share').count()) throw new Error('a badge not yet earned offers sharing');
+if (await sevenDetail.getByTestId('badge-share-button').count()) throw new Error('a badge not yet earned offers sharing');
 await axe('badge-detail'); await shot('13e-badge-detail');
 await sevenDetail.getByRole('button', { name: /close/i }).click();
 await sevenDetail.waitFor({ state: 'detached' });
@@ -219,13 +244,22 @@ if ((await firstDetail.getAttribute('data-earned')) !== 'true') throw new Error(
 await page.waitForTimeout(500); await shot('13f-badge-earned');
 // Share card: earned badges can be shared; this browser has no share sheet, so the PNG is downloaded.
 if (await sevenDetail.count()) throw new Error('Seven Dawns window still open');
-const [cardDownload] = await Promise.all([page.waitForEvent('download'), firstDetail.getByTestId('badge-share').click()]);
+await firstDetail.getByTestId('badge-share-button').click();
+const bShare = page.locator('[data-testid="badge-share"]');
+await bShare.getByTestId('badge-share-preview').waitFor();
+const bLink = decodeURIComponent((await bShare.locator('[data-network="whatsapp"]').getAttribute('href')) ?? '');
+if (!/celestialatlas\.app\/badge\?b=first_light&d=\d{4}-\d{2}-\d{2}&lang=en/.test(bLink)) throw new Error(`badge share link: ${bLink}`);
+await page.waitForTimeout(400); await shot('13g-badge-share');
+const [cardDownload] = await Promise.all([page.waitForEvent('download'), bShare.getByTestId('badge-share-image').click()]);
 const cardPath = `${out}/share-card-first_light.png`;
 await cardDownload.saveAs(cardPath);
 const png = fs.readFileSync(cardPath);
 if (png.toString('ascii', 1, 4) !== 'PNG' || png.readUInt32BE(16) !== 1080 || png.readUInt32BE(20) !== 1080) throw new Error('share card is not a 1080 × 1080 PNG');
 if (cardDownload.suggestedFilename() !== 'celestial-atlas-first_light.png') throw new Error(`card file name: ${cardDownload.suggestedFilename()}`);
 await page.getByText('Badge card saved and link copied.').waitFor();
+await axe('badge-share');
+await bShare.getByRole('button', { name: 'Close' }).click();
+await bShare.waitFor({ state: 'detached' });
 await firstDetail.getByRole('button', { name: /close/i }).click();
 await firstDetail.waitFor({ state: 'detached' });
 // Special events: a hidden placeholder, and codes need an account (this build has none).

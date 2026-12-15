@@ -22,6 +22,12 @@ export function sharePageUrl(ref: string, earnedAt: string, locale: string): str
   return `${SITE}${SHARE_PAGE_PATH}?${q.toString()}`;
 }
 
+/** The badge card rendered on the server (1200 × 630), for Pinterest. */
+export function badgeImageUrl(ref: string, earnedAt: string, locale: string): string {
+  const q = new URLSearchParams({ b: ref, d: localDate(earnedAt), lang: locale });
+  return `${SITE}/api/og/badge?${q.toString()}`;
+}
+
 /** The link shared with a daily or weekly horoscope: sign, period, day (the week's Monday for weekly) and language. */
 export function horoscopeShareUrl(sign: string, period: 'daily' | 'weekly', day: string, locale: string): string {
   const q = new URLSearchParams({ sign, period, d: day, lang: locale });
@@ -39,4 +45,16 @@ export function weekStart(date: Date): string {
   const d = new Date(date);
   d.setDate(date.getDate() - ((date.getDay() + 6) % 7));
   return localDate(d.toISOString());
+}
+
+/** Drawn cards in a link: ids in order, "r" added for reversed (card ids end in a digit). */
+export function encodeTarotCards(cards: { id: string; reversed: boolean }[]): string {
+  return cards.map(c => `${c.id}${c.reversed ? 'r' : ''}`).join(',');
+}
+
+/** The link shared with a tarot reading: spread, deck, the drawn cards and language. No question or personal data. */
+export function tarotShareUrl(spread: string, deck: string, cards: { id: string; reversed: boolean }[], locale: string, format?: 'portrait'): string {
+  const q = new URLSearchParams({ spread, deck, cards: encodeTarotCards(cards), lang: locale });
+  if (format) { q.set('format', format); return `${SITE}/api/og/tarot?${q.toString()}`; }
+  return `${SITE}/tarot?${q.toString()}`;
 }
