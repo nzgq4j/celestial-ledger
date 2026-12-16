@@ -37,6 +37,16 @@
   The network buttons, Copy link and Share or Save image belong in the window
   that button opens (`src/ui/ShareSheet.tsx`), for badges, horoscopes and
   tarot alike. Never put the network row on the page itself.
+- **Share controls (owner, 2026-12-16):** share is a round icon on the card
+  (horoscope, tarot, numbers, badge window), and windows close with an X in the
+  top-right corner instead of a Close button.
+- **Link previews (owner, 2026-12-16):** previews show the full card content,
+  rendered on the server with the app's own engine and text. Daily horoscope
+  links carry `m` (the Moon's sign) because the overview depends on it. The
+  network buttons fit one row.
+- **Bluesky (2026-12-16):** a Bluesky composer showing an earlier post after a
+  new share was a stale draft in Bluesky, not an app fault; the owner confirmed
+  badge shares post the badge link and card.
 - **Writing style:** professional and plain. Do not use the word "paradox".
   Report failures honestly and do not change instructions unilaterally.
 

@@ -88,7 +88,9 @@ export function tarotCardContent(q: TarotCardQuery): TarotCardContent | null {
   const t = TABLES[locale].shareTarot;
   const content = CONTENT[locale];
   const byId = new Map(cardsIn(content).map((c) => [c.id, c]));
-  const positions = spreadsIn(content).find((x) => x.id === q.spread)!.positions;
+  const positions = spreadsIn(content).find(
+    (x) => x.id === q.spread,
+  )!.positions;
   const together = synthesizeReading(
     cards.map((c, i) => ({
       card: byId.get(c.id)!,

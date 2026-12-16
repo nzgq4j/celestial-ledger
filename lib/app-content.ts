@@ -14,7 +14,12 @@ import { fr } from "@/celestial-atlas/src/i18n/strings.fr";
 
 export const STRINGS = { en, es, fr, de } as const;
 export type ShareLocale = keyof typeof STRINGS;
-export const CONTENT: Record<ShareLocale, Content> = { en: EN, es: ES, fr: FR, de: DE };
+export const CONTENT: Record<ShareLocale, Content> = {
+  en: EN,
+  es: ES,
+  fr: FR,
+  de: DE,
+};
 
 export const shareLocale = (v: unknown): ShareLocale =>
   typeof v === "string" && v in STRINGS ? (v as ShareLocale) : "en";

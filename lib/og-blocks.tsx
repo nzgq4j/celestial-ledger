@@ -134,7 +134,15 @@ export const caps = (size: number, spacing: number, color = "#c9a35a") => ({
 });
 
 /** The thin gold frame inset `inset` px. */
-export const Frame = ({ w, h, inset }: { w: number; h: number; inset: number }) => (
+export const Frame = ({
+  w,
+  h,
+  inset,
+}: {
+  w: number;
+  h: number;
+  inset: number;
+}) => (
   <div
     style={{
       position: "absolute",

@@ -4,7 +4,14 @@ import {
   tarotCardContent,
   type TarotCardContent,
 } from "@/lib/tarot-card";
-import { Blocks, Frame, caps, drawStars, fitSize, type TextBlock } from "@/lib/og-blocks";
+import {
+  Blocks,
+  Frame,
+  caps,
+  drawStars,
+  fitSize,
+  type TextBlock,
+} from "@/lib/og-blocks";
 import {
   CARD_BACKGROUND,
   CARD_CACHE,
@@ -182,7 +189,7 @@ function portrait(c: TarotCardContent, art: Art, serif: string, sans: string) {
   const H = 1500;
   const blocks = readingBlocks(c);
   const textW = 820;
-  const artW = c.cards.length === 1 ? 200 : c.cards.length > 7 ? 120 : 150;
+  const artW = c.cards.length === 1 ? 200 : c.cards.length > 7 ? 96 : 150;
   const rows = c.cards.length > 7 ? 2 : 1;
   const perRow = Math.ceil(c.cards.length / rows);
   const cardW = Math.min(artW, Math.floor((820 - 10 * (perRow - 1)) / perRow));

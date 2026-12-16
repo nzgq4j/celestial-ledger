@@ -7,7 +7,13 @@ import {
   SIGN_SLUGS,
   type SignSlug,
 } from "@/celestial-atlas/src/ui/signArt";
-import { CONTENT, STRINGS, noonOf, shareLocale, type ShareLocale } from "./app-content";
+import {
+  CONTENT,
+  STRINGS,
+  noonOf,
+  shareLocale,
+  type ShareLocale,
+} from "./app-content";
 import type { TextBlock } from "./og-blocks";
 
 // A shared horoscope link (/horoscope?sign=…&period=daily|weekly&d=…&m=…&lang=…) turned into
