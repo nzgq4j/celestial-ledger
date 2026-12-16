@@ -1,5 +1,5 @@
-import { IonIcon, IonLabel, IonSegment, IonSegmentButton } from '@ionic/react';
-import { chevronForward } from 'ionicons/icons';
+import { IonButton, IonIcon, IonLabel, IonSegment, IonSegmentButton } from '@ionic/react';
+import { chevronForward, settingsOutline } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
 import { billing } from '../platform/billing';
 import { useApp, type AccountTab } from '../state/store';
@@ -10,7 +10,7 @@ import { ReadingRoom } from './ReadingRoom';
 import { AccountSettings } from './Profile';
 import css from './screens.module.css';
 
-/** The Account tab: who is signed in and the plan, then Journal, Reading Room, Charts, Badges and Settings. */
+/** The More tab: who is signed in and the plan, then Journal, Reading Room, Charts and Badges. Settings opens from the gear. */
 export function Account() {
   const app = useApp();
   const strings = useStrings();
@@ -20,6 +20,7 @@ export function Account() {
   const email = app.account.email;
   const m = app.account.membership;
   const date = (iso: string) => new Date(iso).toLocaleDateString(app.locale, { year: 'numeric', month: 'long', day: 'numeric' });
+  const settings = app.accountTab === 'settings';
   const planAction = app.premium ? (billing.isDemo ? s.cancelTrial : s.manage) : s.upgrade;
 
   return (
@@ -32,6 +33,10 @@ export function Account() {
             <p className="small" style={{ margin: 0, overflowWrap: 'anywhere' }}>{email ?? s.notSignedInShort}</p>
           )}
         </div>
+        <IonButton fill="clear" className={`${css.settingsGear} ${settings ? css.settingsGearOn : ''}`} aria-label={s.settings} aria-pressed={settings}
+          onClick={() => app.setAccountTab('settings')}>
+          <IonIcon slot="icon-only" aria-hidden="true" icon={settingsOutline} />
+        </IonButton>
       </div>
 
       <button type="button" className={`${css.planCard} ${app.premium ? css.planActive : ''}`}
@@ -47,15 +52,19 @@ export function Account() {
         <span className={css.planAction}>{planAction}<IonIcon aria-hidden="true" icon={chevronForward} /></span>
       </button>
 
-      <IonSegment mode="ios" className={`pill-segment ${css.accountSegment}`} value={app.accountTab} aria-label={s.sections} onIonChange={e => app.setAccountTab(e.detail.value as AccountTab)}>
+      <IonSegment mode="ios" className={`pill-segment ${css.accountSegment}`} value={settings ? undefined : app.accountTab} aria-label={s.sections} onIonChange={e => app.setAccountTab(e.detail.value as AccountTab)}>
         <IonSegmentButton value="journal"><IonLabel>{strings.journal.title}</IonLabel></IonSegmentButton>
         <IonSegmentButton value="reading"><IonLabel>{strings.reading.section}</IonLabel></IonSegmentButton>
         <IonSegmentButton value="charts"><IonLabel>{strings.charts.section}</IonLabel></IonSegmentButton>
         <IonSegmentButton value="badges"><IonLabel>{strings.badges.section}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="settings"><IonLabel>{s.settings}</IonLabel></IonSegmentButton>
       </IonSegment>
 
-      {app.accountTab === 'journal' ? <Journal /> : app.accountTab === 'reading' ? <ReadingRoom /> : app.accountTab === 'charts' ? <Charts /> : app.accountTab === 'badges' ? <Badges /> : <AccountSettings />}
+      {app.accountTab === 'journal' ? <Journal /> : app.accountTab === 'reading' ? <ReadingRoom /> : app.accountTab === 'charts' ? <Charts /> : app.accountTab === 'badges' ? <Badges /> : (
+        <section className="stack" style={{ gap: 12 }} aria-labelledby="settings-h">
+          <h2 id="settings-h" className={css.settingsTitle}>{s.settings}</h2>
+          <AccountSettings />
+        </section>
+      )}
     </div>
   );
 }

@@ -582,11 +582,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const manageMembership = useCallback(async () => {
     if (!premium) { setPaywall(true); return; }
-    const outcome = await billing.manage();
+    let outcome;
+    try { outcome = await billing.manage(); }
+    catch (e) { showToast(e instanceof Error ? e.message : String(e)); return; }
     if (outcome === 'redirect') return;
     if (billing.needsAccount) await refreshMembership();
     else setLocalPremium(outcome === 'active');
-  }, [premium, refreshMembership]);
+  }, [premium, refreshMembership, showToast]);
 
   // Returning from Stripe Checkout: the webhook may take a moment, so check the membership a few times.
   useEffect(() => {

@@ -105,9 +105,9 @@ export function AccountSettings() {
                 <IonIcon aria-hidden="true" slot="start" icon={mailOutline} className={css.menuIcon} />
                 <IonLabel className="ion-text-wrap">
                   <h3>{s.email}</h3>
+                  <p className={css.menuEmail}>{app.account.email}</p>
                   <p>{app.account.syncing ? s.syncing : s.synced}</p>
                 </IonLabel>
-                <IonNote slot="end" className={css.menuValue}>{app.account.email}</IonNote>
               </IonItem>
               <IonItem button detail={false} lines="none" onClick={() => void app.signOut()}>
                 <IonIcon aria-hidden="true" slot="start" icon={logOutOutline} className={css.menuIcon} />
