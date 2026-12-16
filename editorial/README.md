@@ -78,3 +78,12 @@ with three or more `##` sections show a contents list.
 
 From `celestial-atlas/`, `npm run build` builds the website pages into
 `dist/reading-room/` and reports any rule above that an article breaks.
+
+## Languages
+
+Every article is published in English, Spanish, French and German. Write and
+approve the English text first; it is the source for the translations. Each
+translation is reviewed before it is published. The translated article pages
+are not built yet: the proposed addresses are `/es/reading-room/<slug>`,
+`/fr/reading-room/<slug>` and `/de/reading-room/<slug>`, with the same slug in
+every language and `hreflang` links between the versions.

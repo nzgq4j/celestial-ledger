@@ -11,7 +11,7 @@ Bluesky library.
   account as the app (sign in at `/m/profile` first); every request to `/api/admin/deck` checks
   the role on the server. Members see "BlueDeck is for Celestial Atlas administrators only."
 - `/deck` is not indexed (`noindex`, robots disallow) and is not linked from public pages. The
-  app's Account › Settings › Administration › Bluesky screen links to it.
+  app's More › Settings › Administration › Bluesky screen links to it.
 
 ## Accounts
 
@@ -23,7 +23,7 @@ Bluesky library.
   in again" and its scheduled posts wait; sign in again from Manage accounts.
 - Removing an account signs it out on Bluesky and deletes its drafts, scheduled posts and their
   images. Columns reading as it show as unavailable.
-- BlueDeck's accounts are separate from the automatic posting account (Account › Settings ›
+- BlueDeck's accounts are separate from the automatic posting account (More › Settings ›
   Bluesky). To use the Celestial Atlas account in the deck, add it here too, with its own app
   password; it is marked "Automatic posts".
 

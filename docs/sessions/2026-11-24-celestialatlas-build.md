@@ -712,9 +712,14 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     serves a folder's `index.json` at the folder's address ahead of the rewrite. Follow-up
     branch `claude/reading-room-index`: the list is `/reading-room/articles.json`, the slugs
     `index` and `articles` are refused, a test checks that no index file is written, and the
-    copy step clears the old Reading Room output before copying. For the
-    owner to confirm: the `/reading-room` address, the Reading Room link in the website header
-    and footer, and English-only articles. Medium's canonical-link support must be checked
+    copy step clears the old Reading Room output before copying. Owner decisions after
+    deploy (2026-12-16): keep the `/reading-room` address; keep the Reading Room link in the
+    website header and footer; publish every article in English, Spanish, French and German
+    (English is the source, approved first; each translation is reviewed before publication).
+    The translated pages are not built yet; proposed addresses are `/es/reading-room/<slug>`
+    (and `/fr/`, `/de/`) with `hreflang` links, English unprefixed. The website pages are
+    English only; the app is translated. The Support, Privacy and operations docs now name
+    the More menu and its Settings gear instead of "Account". Medium's canonical-link support must be checked
     against Medium's help pages when the first article is republished.
 15. **More menu settings and Manage Atlas+ (branch `claude/more-settings-gear`, 2026-12-16):**
     at the owner's request, Settings moved out of the More menu's segment to a gear button at

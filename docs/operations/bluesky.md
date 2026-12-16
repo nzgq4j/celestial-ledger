@@ -8,7 +8,7 @@ Bluesky library.
 ## How it works
 
 - **Who can use it:** administrators only (`public.admin_roles`, role `site_admin`). They see
-  Account › Settings › Administration › Bluesky (`/m/bluesky`). Every request to
+  More › Settings › Administration › Bluesky (`/m/bluesky`). Every request to
   `/api/admin/bluesky` checks the role on the server.
 - **Connecting the account:** sign in on that screen with the handle and an app password
   (Bluesky › Settings › Privacy and security › App passwords). The password is used for that
