@@ -1,9 +1,8 @@
 // Native integrations. Every call is a no-op in a plain browser.
 import { App } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { SplashScreen } from '@capacitor/splash-screen';
-import { StatusBar, Style } from '@capacitor/status-bar';
 
 export const isNative = (): boolean => Capacitor.isNativePlatform();
 
@@ -12,7 +11,7 @@ export async function setupSystemBars(): Promise<void> {
   try {
     // The app draws edge to edge; Capacitor's SystemBars passes the bar insets to CSS.
     // The glyph colour follows the theme (src/platform/theme.ts); light glyphs until it applies.
-    await StatusBar.setStyle({ style: document.documentElement.classList.contains('theme-light') ? Style.Light : Style.Dark });
+    await SystemBars.setStyle({ style: document.documentElement.classList.contains('theme-light') ? SystemBarsStyle.Light : SystemBarsStyle.Dark });
   } catch { /* older Android or not available */ }
 }
 

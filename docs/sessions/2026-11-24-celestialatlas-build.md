@@ -56,6 +56,18 @@
   `docs/android/README.md` §5c.
 - **Next app build (owner, 2026-12-16):** `versionCode 7`, `versionName 1.2`.
   It carries the App Links manifest filter and `ShareCardPlugin`.
+- **Play recommendations on 5 (1.2), 2026-12-16:**
+  - Deprecated `Window.setStatusBarColor`/`getStatusBarColor` came from
+    `@capacitor/status-bar`, used only to set the glyph style. It is replaced
+    by Capacitor 8's built-in `SystemBars.setStyle` and the plugin is removed;
+    the warning clears from the first build made after that change (build 7
+    still contains the plugin).
+  - Edge-to-edge: the app targets SDK 37 and already draws edge to edge, with
+    Capacitor `SystemBars` passing the bar insets to CSS (`insetsHandling:
+'css'`). No change made; `EdgeToEdge.enable()` for Android 14 and older
+    would need testing on such a device first.
+  - R8 / Android Gradle plugin 9: deferred. Capacitor 8 builds with AGP 8.13;
+    AGP 9 is a major upgrade to make when Capacitor supports it.
 - **Writing style:** professional and plain. Do not use the word "paradox".
   Report failures honestly and do not change instructions unilaterally.
 
