@@ -651,8 +651,7 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     app, journal and share card) no longer closes with "Taken together, the cards…", only the
     reflection line, in all four languages. Planned Bluesky posts get Post now beside Skip
     (action `publish`, same 15-minute rule; a post planned for a later day moves to today).
-    No database change. The Bluesky job now runs every minute instead of every 10: the 12:33
-    post on 2026-12-16 went out at 12:40 because the runs fell at :30 and :40.
+    No database change. The Bluesky job ran every 10 minutes (the 12:33 post on 2026-12-16 went out at 12:40), then every minute (PR #104); the owner then chose every 5 minutes, so a post goes out within 5 minutes of its time.
 
 ## Tests and checks
 
