@@ -179,6 +179,36 @@ check('new post held back while reading', (await page.getByText('Fresh post from
 await following.getByRole('button', { name: 'Show 1 new' }).click();
 await expect('new post shown after Show new', page.getByText('Fresh post from Luna.'));
 
+// Deleting the account's own post removes it at once, and a refresh does not bring it back even
+// while Bluesky still returns it for a moment.
+const me = { did: 'did:plc:atlas', handle: 'celestialatlas.app', displayName: 'Celestial Atlas', avatar: null };
+const freshItem = newOnTop;
+const ownItem = { key: 'at://did:plc:atlas/app.bsky.feed.post/3mine', post: mkPost('3mine', me, 'A post to delete from the deck.', 0), at: new Date().toISOString() };
+newOnTop = ownItem;
+timeline = [freshItem, ...timeline];
+await following.locator('.bd-col-list').evaluate(el => { el.scrollTop = 0; });
+await following.getByRole('button', { name: 'Refresh Following' }).click();
+const ownCard = following.getByRole('article').filter({ hasText: 'A post to delete from the deck.' });
+await expect('own post shown', ownCard);
+await ownCard.getByRole('button', { name: 'More actions' }).click();
+page.once('dialog', d => void d.accept());
+await ownCard.getByRole('menuitem', { name: 'Delete post…' }).click();
+await expect('deleted notice', page.getByText('Post deleted.'));
+check('delete sent for the post', calls.some(c => c.action === 'act' && c.kind === 'delete' && c.uri === ownItem.post.uri));
+check('deleted post gone from the column', (await following.getByText('A post to delete from the deck.').count()) === 0);
+await following.getByRole('button', { name: 'Refresh Following' }).click();
+await page.waitForTimeout(600);
+check('deleted post stays gone after a refresh', (await following.getByText('A post to delete from the deck.').count()) === 0);
+// A post deleted elsewhere (no longer in Bluesky's page) leaves on the next refresh.
+timeline = timeline.filter(i => !i.post.text.startsWith('Drew the Star'));
+newOnTop = null;
+// (Luna's fresh post stays in Bluesky's page, so it stays in the column.)
+await following.getByRole('button', { name: 'Refresh Following' }).click();
+await page.waitForTimeout(600);
+check('post deleted elsewhere leaves on refresh', (await following.getByText('Drew the Star card this morning.', { exact: false }).count()) === 0);
+check('other posts stay', (await following.getByText('The Moon enters Pisces tonight.', { exact: false }).count()) === 1
+  && (await following.getByText('Fresh post from Luna.').count()) === 1);
+
 // Filters on loaded posts: zero results are told apart from posts filtered out.
 await following.getByRole('button', { name: 'Following settings' }).click();
 await following.getByLabel(/Must include/).fill('nothing-matches-this');

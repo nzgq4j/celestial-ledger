@@ -109,8 +109,14 @@ export function Deck() {
     });
   }, [setColumns, notify]);
 
+  const [deleted, setDeleted] = useState<ReadonlySet<string>>(() => new Set());
   const run = useCallback<DeckApi['run']>(async (account: string, kind: ActKind, o) => {
-    try { return (await act(account, kind, o)).record; } catch (e) { notify((e as Error).message || 'That did not work.'); return undefined; }
+    try {
+      const r = (await act(account, kind, o)).record;
+      const uri = o.uri;
+      if (kind === 'delete' && uri) setDeleted(d => new Set(d).add(uri));
+      return r;
+    } catch (e) { notify((e as Error).message || 'That did not work.'); return undefined; }
   }, [notify]);
 
   const api = useMemo<DeckApi>(() => ({
@@ -123,9 +129,10 @@ export function Deck() {
     addColumn,
     notify,
     run,
+    deleted,
     outboxVersion,
     bumpOutbox: () => setOutboxVersion(v => v + 1),
-  }), [boot, addColumn, notify, run, outboxVersion]);
+  }), [boot, addColumn, notify, run, deleted, outboxVersion]);
 
   const closePanel = () => {
     setPanel(null);

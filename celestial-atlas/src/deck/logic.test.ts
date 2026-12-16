@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorFrom, appendPage, columnTitle, emptyFilters, filtersActive, firstLink, mentionAt, mergeTop, move, newColumn, passes, unreadCount } from './logic';
+import { actorFrom, appendPage, isGone, vanished, columnTitle, emptyFilters, filtersActive, firstLink, mentionAt, mergeTop, move, newColumn, passes, unreadCount } from './logic';
 import type { DeckPost, FeedItem, NotificationItem } from './types';
 
 const post = (o: Partial<DeckPost> = {}): DeckPost => ({
@@ -81,5 +81,33 @@ describe('BlueDeck profile handles', () => {
     expect(actorFrom('C-A Profile')).toBeNull();
     expect(actorFrom('celestial')).toBeNull();
     expect(actorFrom('')).toBeNull();
+  });
+});
+
+describe('BlueDeck deleted posts', () => {
+  const at = (m: number) => new Date(Date.UTC(2026, 11, 16, 12, m)).toISOString();
+  const it3 = (k: string, m: number) => item(k, at(m), { post: post({ uri: `at://did:plc:a/app.bsky.feed.post/${k}` }) });
+  it('drops shown posts a fresh page no longer has, within the time it covers', () => {
+    const shown = [it3('c', 30), it3('b', 20), it3('a', 10)];
+    expect([...vanished('following', shown, [it3('d', 40), it3('c', 30), it3('a', 10)])]).toEqual(['b']);
+    // Full page: only its own time span counts; older posts may simply be further down.
+    const full = Array.from({ length: 30 }, (_, i) => it3(`n${i}`, 59 - i)).concat([]);
+    const shownFull = [...full.slice(0, 5), it3('old', 1)];
+    expect(vanished('following', shownFull, full).size).toBe(0);
+  });
+  it('leaves custom feeds alone and needs an overlap', () => {
+    const shown = [it3('c', 30), it3('b', 20)];
+    expect(vanished('feed', shown, [it3('c', 30)]).size).toBe(0);
+    expect(vanished('following', shown, [it3('x', 50)]).size).toBe(0);
+    expect(vanished('following', shown, []).size).toBe(0);
+  });
+  it('hides posts and notifications about posts deleted from the deck', () => {
+    const p = it3('z', 5);
+    const deleted = new Set([p.post.uri]);
+    expect(isGone(p, deleted)).toBe(true);
+    expect(isGone(it3('y', 5), deleted)).toBe(false);
+    const like: NotificationItem = { key: 'n', reason: 'like', author: p.post.author, at: at(6), isRead: false, post: null, subjectUri: p.post.uri };
+    expect(isGone(like, deleted)).toBe(true);
+    expect(isGone(p, new Set())).toBe(false);
   });
 });

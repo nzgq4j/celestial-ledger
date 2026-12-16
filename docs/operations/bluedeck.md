@@ -41,6 +41,10 @@ Bluesky library.
   before the column is added, and can be changed in the column's settings (Save handle) with the
   same check. A column name typed into the handle field is refused with that explanation.
 - Each column reads as one account, shown in its header and beside every action.
+- A post deleted from the deck leaves every column and the side panel at once, and stays hidden
+  even while Bluesky briefly keeps returning it. A refresh also removes shown posts that Bluesky's
+  fresh page no longer has (deleted elsewhere), within the time that page covers; custom feed
+  columns are left alone, since a feed orders its own posts.
 - Columns refresh every minute unless paused. While you are scrolled down or focused in a column,
   new posts wait behind "Show N new". When a refresh returns a full page with nothing already
   shown, a "There may be more posts here · Load more" marker fills the gap. A failed refresh keeps

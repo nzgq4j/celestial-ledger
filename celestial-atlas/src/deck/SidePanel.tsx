@@ -71,10 +71,11 @@ export function SidePanel({ state, onClose }: { state: PanelState; onClose: () =
         {!error && !thread && !profile && <p className="bd-muted">Loading…</p>}
         {thread && (
           <>
-            {thread.parents.map(p => <PostCard key={p.uri} post={p} account={state.account} compact />)}
-            {thread.post ? <div className="bd-focus-post"><PostCard post={thread.post} account={state.account} /></div>
+            {thread.parents.filter(p => !deck.deleted.has(p.uri)).map(p => <PostCard key={p.uri} post={p} account={state.account} compact />)}
+            {thread.post && deck.deleted.has(thread.post.uri) ? <p className="bd-muted">This post was deleted.</p>
+              : thread.post ? <div className="bd-focus-post"><PostCard post={thread.post} account={state.account} /></div>
               : <p className="bd-muted">This post is unavailable.</p>}
-            {thread.replies.map(r => (
+            {thread.replies.filter(r => !deck.deleted.has(r.post.uri)).map(r => (
               <div key={r.post.uri} style={{ marginLeft: Math.min(r.depth - 1, 5) * 14 }}><PostCard post={r.post} account={state.account} compact /></div>
             ))}
           </>
@@ -104,7 +105,7 @@ export function SidePanel({ state, onClose }: { state: PanelState; onClose: () =
                 </div>
               )}
             </section>
-            {posts.map(i => <PostCard key={i.key} post={i.post} account={state.account} repostBy={i.repostBy} replyTo={i.replyTo} compact />)}
+            {posts.filter(i => !deck.deleted.has(i.post.uri)).map(i => <PostCard key={i.key} post={i.post} account={state.account} repostBy={i.repostBy} replyTo={i.replyTo} compact />)}
           </>
         )}
       </div>

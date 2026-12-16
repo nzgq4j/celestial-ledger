@@ -15,6 +15,8 @@ export interface DeckApi {
   notify: (text: string, undo?: () => void) => void;
   /** Runs an action as an account and reports failures; resolves to the new record or null. */
   run: (account: string, kind: ActKind, o: Parameters<typeof import('./api').act>[2]) => Promise<string | null | undefined>;
+  /** Posts deleted from this deck since it opened; columns and the panel stop showing them at once. */
+  deleted: ReadonlySet<string>;
   outboxVersion: number;
   bumpOutbox: () => void;
 }

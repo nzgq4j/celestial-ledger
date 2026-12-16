@@ -105,6 +105,26 @@ export function mergeTop(existing: Item[], fetched: Item[]): { fresh: Item[]; ga
   return { fresh, gap: fetched.length >= PAGE };
 }
 
+/**
+ * Keys of shown items that a fresh first page no longer has (deleted, or hidden by moderation), within
+ * the time that page covers. Only when the page overlaps what is shown, and only for columns in time
+ * order: a custom feed orders its own posts, so a missing post there may only have moved.
+ */
+export function vanished(type: ColumnType, shown: Item[], fetched: Item[]): Set<string> {
+  const gone = new Set<string>();
+  if (type === 'feed' || type === 'outbox' || !fetched.length) return gone;
+  const keys = new Set(fetched.map(i => i.key));
+  if (!shown.some(i => keys.has(i.key))) return gone;
+  // A page shorter than a full one is the whole column; otherwise only its time span counts.
+  const oldest = fetched.length < PAGE ? '' : fetched.reduce((m, i) => (i.at < m ? i.at : m), fetched[0].at);
+  for (const i of shown) if (!keys.has(i.key) && i.at >= oldest) gone.add(i.key);
+  return gone;
+}
+
+/** Whether an item shows a post deleted from this deck (its own post, or the post a notification is about). */
+export const isGone = (i: Item, deleted: ReadonlySet<string>): boolean =>
+  deleted.size > 0 && ((!!i.post && deleted.has(i.post.uri)) || (isNotification(i) && !!i.subjectUri && deleted.has(i.subjectUri)));
+
 /** Appends an older page, without items already shown. */
 export function appendPage(existing: Item[], page: Item[]): Item[] {
   const known = new Set(existing.map(i => i.key));
