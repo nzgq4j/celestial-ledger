@@ -625,8 +625,11 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     read a Vault session, leaving nothing behind. Afterwards: RLS on both tables with no
     policies, no access for `anon` or `authenticated`, the service role can call the session
     functions, settings row off with 3 posts a day, no posts, no secret. The security advisor
-    adds only the expected "RLS enabled, no policy" notices. Automatic posting stays off until
-    the owner connects the account and switches it on.
+    adds only the expected "RLS enabled, no policy" notices. Deployed as PR #101. The owner
+    connected the account and made the first post by hand (Aries, 2026-12-16).
+    Calendar (branch `claude/bluesky-calendar`): the screen shows a month of planned and
+    posted posts; the scheduler now plans seven days ahead so the calendar shows the week.
+    No database change.
 
 ## Tests and checks
 

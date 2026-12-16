@@ -28,31 +28,30 @@ const expect = async (name, locator) => {
   try { await locator.waitFor({ timeout: 5000 }); checks.push(`ok: ${name}`); }
   catch { checks.push(`FAILED: ${name}`); }
 };
-async function pick(label, value) {
-  await page.locator('.picker-field').filter({ hasText: label }).last().click();
-  const sheet = page.locator('ion-modal.picker-sheet').last();
-  const dt = sheet.locator('ion-datetime');
-  await dt.waitFor();
-  await page.waitForTimeout(400);
-  await dt.evaluate((el, v) => { el.value = v; }, value);
-  await sheet.getByRole('button', { name: 'Done' }).click();
-  await page.waitForTimeout(400);
-}
-
 const user = { id: '9a000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'member@example.com', user_metadata: { full_name: 'Amelia Laurent' }, app_metadata: { provider: 'email' }, identities: [], created_at: '2026-01-01T00:00:00Z' };
 
 let admin = true;
 let settings = { enabled: false, perDay: 3 };
 const calls = [];
-const now = new Date();
+// Posts around today (UTC): today posted by hand and planned, yesterday failed, the next days planned.
+const DAY = 86_400_000;
+const dayOf = off => new Date(Date.now() + off * DAY).toISOString().slice(0, 10);
+const at = (off, hh) => `${dayOf(off)}T${hh}:00Z`;
+let n = 0;
+const post = (off, sign, status, hh, extra = {}) => ({
+  id: `a0000000-0000-4000-8000-${String(++n).padStart(12, '0')}`, sign, period: 'daily', day: dayOf(off), slot_at: at(off, hh), manual: false,
+  status, error: null, post_url: null, posted_at: null, ...extra,
+});
+const posts = [
+  post(0, 'aries', 'posted', '09:32', { manual: true, post_url: 'https://bsky.app/profile/celestialatlas.app/post/3abc', posted_at: at(0, '09:32') }),
+  post(0, 'leo', 'planned', '23:58'),
+  post(-1, 'pisces', 'failed', '21:05', { error: 'com.atproto.repo.createRecord 500' }),
+  post(1, 'virgo', 'planned', '04:10'), post(1, 'libra', 'planned', '12:40'), post(1, 'scorpio', 'planned', '19:20'),
+  post(2, 'cancer', 'planned', '06:00'), post(2, 'gemini', 'skipped', '14:00'),
+];
 const status = () => ({
   connected: true, handle: 'celestialatlas.app', connectedAt: '2026-12-16T08:00:00Z', enabled: settings.enabled, perDay: settings.perDay,
-  lastError: null, today: now.toISOString().slice(0, 10),
-  posts: [
-    { id: 'a0000000-0000-4000-8000-000000000001', sign: 'leo', period: 'daily', day: '2026-12-16', slot_at: '2026-12-16T19:12:00Z', manual: false, status: 'planned', error: null, post_url: null, posted_at: null },
-    { id: 'a0000000-0000-4000-8000-000000000002', sign: 'pisces', period: 'daily', day: '2026-12-16', slot_at: '2026-12-16T11:40:00Z', manual: false, status: 'posted', error: null, post_url: 'https://bsky.app/profile/celestialatlas.app/post/3abc', posted_at: '2026-12-16T11:40:30Z' },
-    { id: 'a0000000-0000-4000-8000-000000000003', sign: 'aries', period: 'daily', day: '2026-12-15', slot_at: '2026-12-15T21:05:00Z', manual: false, status: 'failed', error: 'com.atproto.repo.createRecord 500', post_url: null, posted_at: null },
-  ],
+  lastError: null, today: dayOf(0), posts,
 });
 await page.route('**/api/admin/bluesky', async route => {
   const body = route.request().postDataJSON();
@@ -60,6 +59,7 @@ await page.route('**/api/admin/bluesky', async route => {
   const json = (b, s = 200) => route.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(b) });
   if (!admin) return json({ code: 'FORBIDDEN', error: 'Administrators only.' }, 403);
   if (body.action === 'status') return json(status());
+  if (body.action === 'calendar') return json({ posts: posts.filter(p => p.day >= body.from && p.day <= body.to) });
   if (body.action === 'settings') { settings = { ...settings, ...Object.fromEntries(Object.entries(body).filter(([k]) => k !== 'action')) }; return json({ ok: true }); }
   if (body.action === 'preview') return json({ text: '♈︎ Aries · Daily horoscope\nWednesday, December 16\n\nA sample overview.\n\nFull reading: celestialatlas.app\n\n#Aries #astrology #horoscope #dailyhoroscope', alt: 'Celestial Atlas daily horoscope card for Aries.', link: 'https://www.celestialatlas.app/horoscope?sign=aries', image: '/api/og/horoscope?sign=aries&period=daily&d=2026-12-16&lang=en&format=portrait' });
   return json({ ok: true });
@@ -95,9 +95,25 @@ await expect('Administration › Bluesky item for an administrator', page.locato
 await page.locator('ion-item').filter({ hasText: 'Bluesky' }).click();
 await expect('Bluesky screen', page.getByRole('heading', { name: 'Bluesky', level: 1 }));
 await expect('connected account', page.getByText('@celestialatlas.app'));
-await expect('planned post with Skip', page.locator('ion-item').filter({ hasText: 'Leo · Daily' }).getByText('Skip'));
-await expect('failed post with Retry', page.locator('ion-item').filter({ hasText: 'Aries · Daily' }).getByText('Retry'));
+await expect('calendar shows the month', page.getByRole('button', { name: /Next month/ }));
+await expect('today lists the post made by hand', page.locator('ion-item').filter({ hasText: 'Aries · Daily · by hand' }).getByText('Open'));
+await expect('today lists the planned post with Skip', page.locator('ion-item').filter({ hasText: 'Leo · Daily' }).getByText('Skip'));
 await axe('bluesky'); await shot('B1-bluesky');
+const calendar = page.locator('section[aria-labelledby="bsky-calendar"]');
+await calendar.scrollIntoViewIfNeeded();
+await page.waitForTimeout(300);
+await calendar.screenshot({ path: `${out}/B3-calendar.png` });
+// Tomorrow: three planned posts (tomorrow may fall in next month; move there if so).
+const tomorrow = dayOf(1);
+if (tomorrow.slice(0, 7) !== dayOf(0).slice(0, 7)) await page.getByRole('button', { name: 'Next month' }).click();
+await page.getByRole('button', { name: new RegExp(`^\\w+ ${Number(tomorrow.slice(8))} .*Virgo planned, Libra planned, Scorpio planned`) }).click();
+await expect('tomorrow lists three planned posts', page.locator('ion-item').filter({ hasText: 'Scorpio · Daily' }));
+checks.push((await page.locator('ion-item').filter({ hasText: 'Planned' }).count()) === 3 ? 'ok: three planned tomorrow' : 'FAILED: tomorrow count');
+if (dayOf(-1).slice(0, 7) === tomorrow.slice(0, 7)) {
+  await page.getByRole('button', { name: /Pisces failed/ }).click();
+  await expect('failed post with Retry', page.locator('ion-item').filter({ hasText: 'Pisces · Daily' }).getByText('Retry'));
+}
+await axe('bluesky-calendar');
 await page.locator('ion-toggle').filter({ hasText: 'Post automatically' }).click();
 await page.waitForTimeout(500);
 checks.push(settings.enabled === true ? 'ok: switch saves enabled' : 'FAILED: switch did not save');

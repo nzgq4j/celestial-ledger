@@ -15,11 +15,15 @@ Bluesky library.
   (`atlas_bluesky_session`) and renewed automatically. If renewal fails (for example the app
   password was deleted), the screen shows the error; connect again to fix it.
 - **Automatic posts:** off until switched on. Vercel Cron calls `/api/internal/bluesky` every 10
-  minutes with `CRON_SECRET`. On the first run of each UTC day it plans the day's posts (1–6,
+  minutes with `CRON_SECRET`. Each run keeps the next seven UTC days planned (1–6 posts a day,
   default 3) at random times, for signs drawn at random from those not yet posted in the current
-  round of twelve. Each run publishes at most one due post, never within 10 minutes of the last
-  one; a planned post more than three hours late is marked missed. A change to posts a day
-  applies from the next day.
+  round of twelve, continuing the round from day to day. Switching on plans the week at once.
+  Each run publishes at most one due post, never within 10 minutes of the last one; a planned
+  post more than three hours late is marked missed. Switching off removes the posts still
+  planned; changing posts a day re-plans the days after today.
+- **Calendar:** the Bluesky screen shows a month of UTC days, each with its posts as sign glyphs
+  (filled: posted, outlined: planned, red: failed, dashed: missed, struck: skipped). Tap a day
+  for its posts, with Open, Skip or Retry.
 - **Each post:** the sign's daily horoscope from the app's own engine (no language model):
   sign and date, as much of the overview as fits in 300 characters, "Full reading:
   celestialatlas.app" linking to the shared-link page, and hashtags. The image is the portrait
