@@ -13,7 +13,11 @@ export default defineConfig({
   // Vercel preview builds run as a demo: no accounts and no payments, as on the old site.
   define: { __ATLAS_PREVIEW__: JSON.stringify(process.env.VERCEL_ENV === 'preview') },
   // The GeoNames city list (~2.4 MB) is its own lazily loaded chunk, used only by the birthplace search.
-  build: { chunkSizeWarningLimit: 2600 },
+  // deck.html is BlueDeck, the administrators' Bluesky deck, served at /deck (web builds only).
+  build: {
+    chunkSizeWarningLimit: 2600,
+    rollupOptions: { input: { main: 'index.html', deck: 'deck.html' } },
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],

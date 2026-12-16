@@ -178,6 +178,17 @@ export function BlueskyAdmin() {
         <p className="body" style={{ margin: 0 }}>Horoscope, tarot and numerology posts with their cards, on random rotations. No post goes out within 15 minutes of another.</p>
       </div>
 
+      {section('deck', 'BlueDeck', (
+        <IonList lines="full" className={css.menuList}>
+          <IonItem href="/deck" detail lines="none">
+            <IonLabel className="ion-text-wrap">
+              <h3>Open BlueDeck</h3>
+              <p>Read, reply and schedule posts across several Bluesky accounts in columns. Best on a wide screen.</p>
+            </IonLabel>
+          </IonItem>
+        </IonList>
+      ))}
+
       {section('account', 'Account', s.connected ? (
         <IonList lines="full" className={css.menuList}>
           <IonItem>
