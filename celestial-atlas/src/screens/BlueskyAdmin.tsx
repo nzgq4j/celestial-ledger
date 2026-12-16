@@ -6,8 +6,11 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { API_BASE } from '../platform/api';
 import {
   blueskyCheck, blueskyConnect, blueskyDisconnect, blueskyPost, blueskyPreview, blueskyRetry, blueskySettings, blueskySkip,
-  blueskyStatus, type BlueskyPost, type BlueskyPreview, type BlueskyStatus,
+  blueskyCalendar, blueskyStatus, type BlueskyPost, type BlueskyPreview, type BlueskyStatus,
 } from '../platform/bluesky';
+import { STATUS_NAMES, dayTitle, glyph, monthRange, signName } from '../state/blueskyCalendar';
+import { BlueskyCalendar } from './BlueskyCalendar';
+import cal from './blueskyCalendar.module.css';
 import { useApp } from '../state/store';
 import { SIGN_SLUGS } from '../ui/signArt';
 import css from './screens.module.css';
@@ -16,10 +19,9 @@ import css from './screens.module.css';
 // only, like the rest of the operator tools. Automatic posts: a few signs a day on a random
 // rotation, each the sign's daily horoscope with its card. Manual posts: preview, then post now.
 
-const name = (slug: string) => slug.charAt(0).toUpperCase() + slug.slice(1);
-const STATUS: Record<BlueskyPost['status'], string> = {
-  planned: 'Planned', posting: 'Posting', posted: 'Posted', failed: 'Failed', missed: 'Missed', skipped: 'Skipped',
-};
+const name = signName;
+const utcToday = () => new Date().toISOString().slice(0, 10);
+const utcTime = (iso: string) => `${new Date(iso).toISOString().slice(11, 16)} UTC`;
 const ERRORS: Record<string, string> = {
   WRONG_PASSWORD: 'Bluesky did not accept the handle or password.',
   TWO_FACTOR: 'This account asks for a sign-in code. Use an app password instead.',
@@ -45,6 +47,19 @@ export function BlueskyAdmin() {
   const [sign, setSign] = useState<string>('aries');
   const [period, setPeriod] = useState<'daily' | 'weekly'>('daily');
   const [preview, setPreview] = useState<BlueskyPreview | null>(null);
+  const [month, setMonth] = useState(() => utcToday().slice(0, 7));
+  const [selected, setSelected] = useState(utcToday);
+  const [calendar, setCalendar] = useState<BlueskyPost[] | null>(null);
+  const loadCalendar = useCallback((m: string) => {
+    const { from, to } = monthRange(m);
+    return blueskyCalendar(from, to).then(r => setCalendar(r.posts), () => setCalendar([]));
+  }, []);
+  useEffect(() => {
+    let live = true;
+    const { from, to } = monthRange(month);
+    blueskyCalendar(from, to).then(r => { if (live) setCalendar(r.posts); }, () => { if (live) setCalendar([]); });
+    return () => { live = false; };
+  }, [month]);
 
   const load = useCallback(() => blueskyStatus().then(setStatus, (e: unknown) => {
     setStatus((e as { status?: number })?.status === 403 ? 'forbidden' : 'error');
@@ -59,7 +74,7 @@ export function BlueskyAdmin() {
 
   const run = async (key: string, task: () => Promise<unknown>, done?: string) => {
     setBusy(key);
-    try { await task(); if (done) app.showToast(done); await load(); } catch (e) { app.showToast(message(e)); } finally { setBusy(null); }
+    try { await task(); if (done) app.showToast(done); await Promise.all([load(), loadCalendar(month)]); } catch (e) { app.showToast(message(e)); } finally { setBusy(null); }
   };
 
   const section = (id: string, label: string, children: ReactNode, note?: string) => (
@@ -146,7 +161,7 @@ export function BlueskyAdmin() {
             </IonSelect>
           </IonItem>
         </IonList>
-      ), 'Each UTC day, posts are planned at random times for signs not yet posted in the current round of twelve. A change to posts a day applies from the next day.')}
+      ), 'The next seven UTC days are planned at random times, for signs not yet posted in the current round of twelve. Switching off removes the planned posts; a new posts a day re-plans the days after today.')}
 
       {section('manual', 'Post by hand', (
         <div className="stack" style={{ gap: 12 }}>
@@ -177,22 +192,36 @@ export function BlueskyAdmin() {
         </div>
       ))}
 
-      {section('posts', 'Recent and planned posts', s.posts.length ? (
-        <IonList lines="full" className={css.menuList}>
-          {s.posts.map((p, i) => (
-            <IonItem key={p.id} lines={i === s.posts.length - 1 ? 'none' : 'full'}>
-              <IonLabel className="ion-text-wrap">
-                <h3>{name(p.sign)} · {p.period === 'daily' ? 'Daily' : 'Weekly'}{p.manual ? ' · by hand' : ''}</h3>
-                <p>{when(p.posted_at ?? p.slot_at)} · {STATUS[p.status]}</p>
-                {p.error && p.status !== 'posted' && <IonText color="danger"><p>{p.error}</p></IonText>}
-              </IonLabel>
-              {p.post_url && <IonButton slot="end" fill="clear" href={p.post_url} target="_blank" rel="noopener noreferrer">Open</IonButton>}
-              {p.status === 'planned' && <IonButton slot="end" fill="clear" disabled={!!busy} onClick={() => void run(p.id, () => blueskySkip(p.id), 'Skipped.')}>Skip</IonButton>}
-              {(p.status === 'failed' || p.status === 'missed') && <IonButton slot="end" fill="clear" disabled={!!busy || !s.connected} onClick={() => void run(p.id, () => blueskyRetry(p.id), 'Posted.')}>Retry</IonButton>}
-            </IonItem>
-          ))}
-        </IonList>
-      ) : <IonNote className="small">No posts yet.</IonNote>)}
+      {section('calendar', 'Calendar', (
+        <div>
+          {calendar === null ? <IonSpinner name="dots" aria-label="Loading the calendar" /> : (
+            <BlueskyCalendar month={month} posts={calendar} today={s.today} selected={selected}
+              onSelect={setSelected} onMonth={m => { setMonth(m); setSelected(m === s.today.slice(0, 7) ? s.today : `${m}-01`); }} />
+          )}
+          <h3 className={cal.dayTitle}>{dayTitle(selected)}</h3>
+          {(() => {
+            const list = (calendar ?? []).filter(p => p.day === selected);
+            if (!list.length) return <IonNote className="small">{selected > s.today && !s.enabled ? 'Nothing planned. Switch on automatic posts to plan the week ahead.' : 'No posts on this day.'}</IonNote>;
+            return (
+              <IonList lines="full" className={css.menuList}>
+                {list.map((p, i) => (
+                  <IonItem key={p.id} lines={i === list.length - 1 ? 'none' : 'full'}>
+                    <span slot="start" className={`${cal.mark} ${cal[p.status]}`} aria-hidden="true">{glyph(p.sign)}</span>
+                    <IonLabel className="ion-text-wrap">
+                      <h3>{name(p.sign)} · {p.period === 'daily' ? 'Daily' : 'Weekly'}{p.manual ? ' · by hand' : ''}</h3>
+                      <p>{utcTime(p.posted_at ?? p.slot_at)} · {STATUS_NAMES[p.status]}</p>
+                      {p.error && p.status !== 'posted' && <IonText color="danger"><p>{p.error}</p></IonText>}
+                    </IonLabel>
+                    {p.post_url && <IonButton slot="end" fill="clear" href={p.post_url} target="_blank" rel="noopener noreferrer">Open</IonButton>}
+                    {p.status === 'planned' && <IonButton slot="end" fill="clear" disabled={!!busy} onClick={() => void run(p.id, () => blueskySkip(p.id), 'Skipped.')}>Skip</IonButton>}
+                    {(p.status === 'failed' || p.status === 'missed') && <IonButton slot="end" fill="clear" disabled={!!busy || !s.connected} onClick={() => void run(p.id, () => blueskyRetry(p.id), 'Posted.')}>Retry</IonButton>}
+                  </IonItem>
+                ))}
+              </IonList>
+            );
+          })()}
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   checkConnection,
+  connected,
   connectAccount,
   disconnectAccount,
   errorCode,
@@ -9,7 +10,9 @@ import {
 import {
   SIGNS,
   claim,
+  clearPlanned,
   draftHoroscope,
+  planAhead,
   publishRow,
   utcDay,
 } from "@/lib/bluesky-plan";
@@ -28,7 +31,9 @@ export const OPTIONS = appPreflight;
 //   connect     { identifier, password, service? }: signs in; the password is used once, never stored
 //   disconnect  signs out and switches automatic posting off
 //   check       asks Bluesky whose the stored session is
-//   settings    { enabled?, perDay? }
+//   settings    { enabled?, perDay? }: switching on plans the week ahead at once; switching off
+//               removes posts still planned; a new posts a day re-plans the days after today
+//   calendar    { from, to }: every post on those UTC days (at most 45 days), for the calendar
 //   preview     { sign, period, day? }: the post exactly as it would be published
 //   post        { sign, period, day? }: publishes it now
 //   retry       { id }: publishes a failed or missed post
@@ -60,6 +65,13 @@ const Body = z.discriminatedUnion("action", [
       action: z.literal("settings"),
       enabled: z.boolean().optional(),
       perDay: z.number().int().min(1).max(6).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("calendar"),
+      from: z.iso.date(),
+      to: z.iso.date(),
     })
     .strict(),
   z.object({ action: z.literal("preview"), ...horoscope }).strict(),
@@ -146,6 +158,11 @@ export async function POST(request: Request) {
         return fail(errorCode(e).toUpperCase(), "Bluesky did not answer.", 502);
       }
     case "settings": {
+      const { data: before } = await db
+        .from("atlas_bluesky_settings")
+        .select("enabled, per_day")
+        .eq("id", 1)
+        .maybeSingle();
       const patch: { enabled?: boolean; per_day?: number } = {};
       if (body.enabled !== undefined) patch.enabled = body.enabled;
       if (body.perDay !== undefined) patch.per_day = body.perDay;
@@ -158,7 +175,30 @@ export async function POST(request: Request) {
         })
         .eq("id", 1);
       if (error) return fail("FAILED", "Could not save.", 500);
+      const now = Date.now();
+      const enabled = patch.enabled ?? before?.enabled ?? false;
+      const perDay = patch.per_day ?? before?.per_day ?? 3;
+      if (!enabled) await clearPlanned(db, now, "all");
+      else if (patch.per_day !== undefined && patch.per_day !== before?.per_day)
+        await clearPlanned(db, now, "later_days");
+      if (enabled && (await connected(db))) await planAhead(db, now, perDay);
       return ok({ ok: true });
+    }
+    case "calendar": {
+      const span = (Date.parse(body.to) - Date.parse(body.from)) / 86_400_000;
+      if (!(span >= 0 && span <= 45))
+        return fail("INVALID", "Choose up to 45 days.", 400);
+      const { data, error } = await db
+        .from("atlas_bluesky_posts")
+        .select(
+          "id, sign, period, day, slot_at, manual, status, error, post_url, posted_at",
+        )
+        .gte("day", body.from)
+        .lte("day", body.to)
+        .order("slot_at", { ascending: true })
+        .limit(500);
+      if (error) return fail("FAILED", "Could not load the calendar.", 500);
+      return ok({ posts: data ?? [] });
     }
     case "preview": {
       const d = draftHoroscope(

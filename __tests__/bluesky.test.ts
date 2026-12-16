@@ -14,8 +14,10 @@ import {
 } from "@/lib/bluesky";
 import {
   SIGNS,
+  PLAN_DAYS,
   currentRound,
   draftHoroscope,
+  planDays,
   pickSigns,
   planSlots,
 } from "@/lib/bluesky-plan";
@@ -195,6 +197,48 @@ describe("Bluesky rotation", () => {
     // Late in the day: fewer posts; under an hour left: none.
     expect(planSlots(midnight + 20 * 3600_000, 6, Math.random)).toHaveLength(1);
     expect(planSlots(midnight + 23.5 * 3600_000, 3)).toEqual([]);
+  });
+});
+
+describe("Bluesky planning ahead", () => {
+  const noon = Date.UTC(2026, 11, 16, 12);
+  it("plans the next seven UTC days, today only for the rest of the day", () => {
+    const rows = planDays(noon, 3, new Set(), new Set());
+    const days = [...new Set(rows.map((r) => r.day))];
+    expect(days).toEqual([
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+    ]);
+    expect(days).toHaveLength(PLAN_DAYS);
+    expect(rows.filter((r) => r.day === "2026-12-16")).toHaveLength(3);
+    expect(rows.filter((r) => r.day === "2026-12-17")).toHaveLength(3);
+    for (const r of rows) {
+      expect(r.slot_at.slice(0, 10)).toBe(r.day);
+      if (r.day === "2026-12-16")
+        expect(Date.parse(r.slot_at)).toBeGreaterThan(noon);
+    }
+  });
+
+  it("skips days already planned and continues the round across days", () => {
+    const rows = planDays(
+      noon,
+      3,
+      new Set(["2026-12-16", "2026-12-17"]),
+      new Set(["aries", "taurus", "gemini"]),
+      seq(0.1, 0.5, 0.9, 0.3, 0.7),
+    );
+    expect(rows.some((r) => r.day <= "2026-12-17")).toBe(false);
+    // Five days of three posts: the first three days use the nine signs left in this round
+    // before any sign repeats.
+    const firstNine = rows.slice(0, 9).map((r) => r.sign);
+    expect(new Set(firstNine).size).toBe(9);
+    expect(firstNine).not.toContain("aries");
+    expect(rows).toHaveLength(15);
   });
 });
 

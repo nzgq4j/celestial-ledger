@@ -14,10 +14,11 @@ import {
 } from "@/lib/bluesky";
 import type { Database } from "@/lib/supabase/database.types";
 
-// Automatic Bluesky posts: a few signs a day on a random rotation. Each UTC day the scheduled job
-// (/api/internal/bluesky, every 10 minutes) plans `per_day` posts at random times, for signs drawn
-// at random from those not yet posted in the current round of twelve; when every sign has had a
-// post, a new round starts. Each post is that sign's daily horoscope from the app's own engine,
+// Automatic Bluesky posts: a few signs a day on a random rotation. The scheduled job
+// (/api/internal/bluesky, every 10 minutes) keeps the next seven UTC days planned: `per_day` posts
+// a day at random times, for signs drawn at random from those not yet posted in the current round
+// of twelve; when every sign has had a post, a new round starts. Switching posting off removes the
+// posts still planned; changing posts a day re-plans the days after today. Each post is that sign's daily horoscope from the app's own engine,
 // with its card (the same image as a shared horoscope link) and alt text holding the whole reading.
 //
 // Rules: at most one post per run; none within 10 minutes of the previous post; a planned post
@@ -271,49 +272,115 @@ async function lastPosted(db: Db): Promise<number> {
   return data?.[0]?.posted_at ? Date.parse(data[0].posted_at) : 0;
 }
 
-/** Plans today's automatic posts if none are planned yet. Returns how many were planned. */
-export async function planToday(
+/** How many UTC days ahead automatic posts are planned (today included), so the calendar shows them. */
+export const PLAN_DAYS = 7;
+
+export interface PlannedPost {
+  sign: Sign;
+  day: string;
+  slot_at: string;
+}
+
+/**
+ * The automatic posts to add: for each of the next PLAN_DAYS UTC days that has none yet, `perDay`
+ * random times (today: only the rest of the day) and signs drawn from the rotation, continuing
+ * the current round from day to day. Pure, for tests.
+ */
+export function planDays(
+  now: number,
+  perDay: number,
+  plannedDays: Set<string>,
+  roundUsed: Set<string>,
+  rand = Math.random,
+): PlannedPost[] {
+  const out: PlannedPost[] = [];
+  const used = new Set(roundUsed);
+  for (let i = 0; i < PLAN_DAYS; i++) {
+    const start = dayStart(now) + i * DAY;
+    const day = utcDay(start);
+    if (plannedDays.has(day)) continue;
+    const slots = planSlots(i === 0 ? now : start, perDay, rand);
+    if (!slots.length) continue;
+    const signs = pickSigns(used, slots.length, rand);
+    for (const sg of signs) {
+      used.add(sg);
+      if (used.size === SIGNS.length) used.clear();
+    }
+    slots.forEach((t, k) =>
+      out.push({ sign: signs[k], day, slot_at: new Date(t).toISOString() }),
+    );
+  }
+  return out;
+}
+
+/** Plans automatic posts for the next PLAN_DAYS days that have none yet. Returns how many were planned. */
+export async function planAhead(
   db: Db,
   now: number,
   perDay: number,
   rand = Math.random,
 ): Promise<number> {
-  const day = utcDay(now);
-  const { count } = await db
+  const today = utcDay(now);
+  const last = utcDay(dayStart(now) + (PLAN_DAYS - 1) * DAY);
+  const { data: existing } = await db
     .from("atlas_bluesky_posts")
-    .select("id", { count: "exact", head: true })
-    .eq("day", day)
-    .eq("manual", false);
-  if (count) return 0;
-  const slots = planSlots(now, perDay, rand);
-  if (!slots.length) return 0;
+    .select("day")
+    .eq("manual", false)
+    .gte("day", today)
+    .lte("day", last);
+  const plannedDays = new Set((existing ?? []).map((r) => r.day));
+  if (plannedDays.size >= PLAN_DAYS) return 0;
   const { data: recent } = await db
     .from("atlas_bluesky_posts")
     .select("sign, slot_at")
     .eq("manual", false)
     .in("status", ["planned", "posting", "posted"])
     .order("slot_at", { ascending: false })
-    .limit(48);
+    .limit(96);
   const oldestFirst = (recent ?? []).map((r) => r.sign).reverse();
-  const signs = pickSigns(currentRound(oldestFirst), slots.length, rand);
+  const rows = planDays(
+    now,
+    perDay,
+    plannedDays,
+    currentRound(oldestFirst),
+    rand,
+  );
+  if (!rows.length) return 0;
   const { error } = await db.from("atlas_bluesky_posts").insert(
-    slots.map((t, i) => ({
-      sign: signs[i],
+    rows.map((r) => ({
+      ...r,
       period: "daily",
-      day,
-      slot_at: new Date(t).toISOString(),
       manual: false,
       status: "planned",
     })),
   );
-  return error ? 0 : slots.length;
+  return error ? 0 : rows.length;
+}
+
+/**
+ * Removes automatic posts still planned after `now`, so they are planned again with the current
+ * settings: when posting is switched off (all of them) or posts a day changes (days after today).
+ */
+export async function clearPlanned(
+  db: Db,
+  now: number,
+  scope: "all" | "later_days",
+): Promise<void> {
+  let q = db
+    .from("atlas_bluesky_posts")
+    .delete()
+    .eq("manual", false)
+    .eq("status", "planned")
+    .gt("slot_at", new Date(now).toISOString());
+  if (scope === "later_days") q = q.gt("day", utcDay(now));
+  await q;
 }
 
 export type RunResult =
   | { skipped: "off" | "not_connected" | "none_due" | "gap" | "taken" }
   | { planned: number; posted: boolean; error?: string };
 
-/** One run of the scheduled job: plan today, mark late posts missed, publish at most one due post. */
+/** One run of the scheduled job: plan the week ahead, mark late posts missed, publish at most one due post. */
 export async function runBluesky(db: Db, now = Date.now()): Promise<RunResult> {
   const { data: s } = await db
     .from("atlas_bluesky_settings")
@@ -322,7 +389,7 @@ export async function runBluesky(db: Db, now = Date.now()): Promise<RunResult> {
     .maybeSingle();
   if (!s?.enabled) return { skipped: "off" };
   if (!(await connected(db))) return { skipped: "not_connected" };
-  const planned = await planToday(db, now, s.per_day);
+  const planned = await planAhead(db, now, s.per_day);
   await db
     .from("atlas_bluesky_posts")
     .update({ status: "missed", error: "more than three hours late" })

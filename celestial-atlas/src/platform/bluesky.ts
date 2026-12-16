@@ -29,3 +29,4 @@ export const blueskySkip = (id: string) => call<{ ok: true }>({ action: 'skip', 
 export async function isBlueskyAdmin(): Promise<boolean> {
   try { await blueskyStatus(); return true; } catch { return false; }
 }
+export const blueskyCalendar = (from: string, to: string) => call<{ posts: BlueskyPost[] }>({ action: 'calendar', from, to });
