@@ -271,14 +271,13 @@
 .badgeCodeButton { margin-top: 14px; }
 .badgeModal { --width: min(340px, calc(100vw - 32px)); --height: auto; --border-radius: 10px; }
 .badgeModal :global(.ion-page) { position: relative; contain: content; }
-.badgeDetail { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 22px 26px; }
+.badgeDetail { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 22px 18px; }
 .badgeDetail h2 { margin: 14px 0 6px; font-size: 26px; font-weight: 600; color: var(--ink); }
 .badgeDetailDesc { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-body); }
 .badgeDetailStatus, .badgeDetailEarned { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .badgeDetailEarned { color: var(--gold); font-weight: 600; }
 .badgeDetailProgress { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 14px; }
 .badgeDetailProgress ion-progress-bar { flex: 1; height: 6px; border-radius: 3px; --background: var(--hairline-soft); --progress-background: var(--gold); }
-.badgeDetailActions { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; }
 
 /* Account sections: four labels; they share the row when they fit and scroll sideways when a language needs more room. */
 .accountSegment { justify-content: flex-start; }
