@@ -677,6 +677,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     Forward recovery, if ever needed: drop the four tables, the bucket and the three deck
     functions, and restore the previous `atlas_bluesky_claim` body from
     `20261216102338_atlas_bluesky_kinds.sql`.
+    Deployed as PR 106. First use: a profile column was saved with a column name in its handle
+    field, so Bluesky refused it ("Bluesky did not accept that."). Follow-up branch
+    `claude/bluedeck-profile-column`: the Add column dialog has a separate Name field and checks the
+    handle with Bluesky first; profile column settings can change the handle; an unknown handle
+    now reads "No Bluesky account has that handle". The stored deck was left as it is; the owner
+    fixes that column from its settings (or removes it) once the change is deployed.
 
 ## Tests and checks
 

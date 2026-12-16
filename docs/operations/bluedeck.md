@@ -34,7 +34,12 @@ Bluesky library.
   unsent composer text stay on each device (browser storage).
 - Column types: Following, Notifications (choose reasons), Mentions (mentions, replies, quotes),
   Search (saved query, latest first), Custom feed and List (pasted bsky.app address, checked and
-  named when added), Profile, Likes (the account's own) and Outbox.
+  named when added), Profile, Likes (the account's own) and Outbox. Every column can be given
+  its own name when added (Name) or later in its settings.
+- Profile columns take a handle (`name.bsky.social`, `@name`, a DID or a bsky.app profile address)
+  or nothing, which shows the reading account's own posts. The handle is checked with Bluesky
+  before the column is added, and can be changed in the column's settings (Save handle) with the
+  same check. A column name typed into the handle field is refused with that explanation.
 - Each column reads as one account, shown in its header and beside every action.
 - Columns refresh every minute unless paused. While you are scrolled down or focused in a column,
   new posts wait behind "Show N new". When a refresh returns a full page with nothing already

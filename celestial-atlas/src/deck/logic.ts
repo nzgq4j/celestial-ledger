@@ -37,7 +37,23 @@ export function columnTitle(c: ColumnDef, feedName = ''): string {
   return COLUMN_NAMES[c.type];
 }
 
-export const filtersActive = (f: Filters): boolean =>
+const HANDLE = /^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/;
+const DID = /^did:(plc|web):[a-zA-Z0-9._:%-]{1,200}$/;
+
+/**
+ * A Bluesky handle or DID from what was typed: "@name.bsky.social", "name.bsky.social", a DID or a
+ * bsky.app profile address. Null when it is none of those (for example a column name typed into the
+ * handle field).
+ */
+export function actorFrom(input: string): string | null {
+  let s = input.trim().replace(/^@/, '');
+  const link = /^https:\/\/(www\.)?bsky\.app\/profile\/([^/?#]+)/i.exec(s);
+  if (link) s = decodeURIComponent(link[2]).replace(/^@/, '');
+  if (DID.test(s)) return s;
+  return HANDLE.test(s) && s.length <= 253 ? s.toLowerCase() : null;
+}
+
+export const filtersActive =(f: Filters): boolean =>
   f.include.length > 0 || f.exclude.length > 0 || !!f.author || !!f.tag || !!f.domain || !!f.lang || !!f.since ||
   f.media || f.hideReplies || f.hideReposts || f.minLikes > 0;
 

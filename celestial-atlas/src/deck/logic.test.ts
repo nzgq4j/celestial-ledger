@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendPage, columnTitle, emptyFilters, filtersActive, firstLink, mentionAt, mergeTop, move, newColumn, passes, unreadCount } from './logic';
+import { actorFrom, appendPage, columnTitle, emptyFilters, filtersActive, firstLink, mentionAt, mergeTop, move, newColumn, passes, unreadCount } from './logic';
 import type { DeckPost, FeedItem, NotificationItem } from './types';
 
 const post = (o: Partial<DeckPost> = {}): DeckPost => ({
@@ -69,5 +69,17 @@ describe('BlueDeck helpers', () => {
     expect(firstLink('no link')).toBeNull();
     expect(mentionAt('hi @ali', 7)).toEqual({ start: 3, query: 'ali' });
     expect(mentionAt('mail@ali', 8)).toBeNull();
+  });
+});
+
+describe('BlueDeck profile handles', () => {
+  it('accepts handles, DIDs and profile addresses, and refuses names', () => {
+    expect(actorFrom('@CelestialAtlas.app')).toBe('celestialatlas.app');
+    expect(actorFrom(' sisma.io ')).toBe('sisma.io');
+    expect(actorFrom('https://bsky.app/profile/polarlights.io/post/3abc')).toBe('polarlights.io');
+    expect(actorFrom('did:plc:abc123')).toBe('did:plc:abc123');
+    expect(actorFrom('C-A Profile')).toBeNull();
+    expect(actorFrom('celestial')).toBeNull();
+    expect(actorFrom('')).toBeNull();
   });
 });
