@@ -653,6 +653,21 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     (action `publish`, same 15-minute rule; a post planned for a later day moves to today).
     No database change. The Bluesky job ran every 10 minutes (the 12:33 post on 2026-12-16 went out at 12:40), then every minute (PR #104); the owner then chose every 5 minutes, so a post goes out within 5 minutes of its time.
 
+13. **BlueDeck (branch `claude/bluedeck`, 2026-12-16):** the owner supplied the BlueDeck PRD
+    (a TweetDeck-style Bluesky deck) and asked for it on the website side, administrators only.
+    The owner chose several accounts added by app password, and a first release that reads,
+    posts and schedules (decks and columns, thread and profile panel, Show new, actions, a
+    composer with images and alt text, scheduled posts with an Outbox reusing the 15-minute
+    rule and the posting job). Served at `/deck` as a second page of the web app build, so it
+    shares the app's sign-in; see `docs/operations/bluedeck.md`. Alerts (PRD M3) and
+    drag-and-drop reordering are not in this release. Migration `atlas_bluedeck` adds four
+    tables, the private `deck-media` bucket, per-account Vault session functions and
+    `atlas_deck_claim`, and replaces `atlas_bluesky_claim` so the automatic posts and the
+    deck's posts from the same account share the 15-minute rule. **Not yet applied to
+    production; needs the owner's approval, and should be applied before the code deploys**:
+    `/deck` cannot load without its tables. The posting job's deck share reads no settings row
+    without them and does nothing, so automatic posts are unaffected either way.
+
 ## Tests and checks
 
 - **Full check:** `npm run verify` at the root runs the server typecheck,

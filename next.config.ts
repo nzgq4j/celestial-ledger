@@ -1,20 +1,27 @@
 import type { NextConfig } from "next";
 
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "object-src 'none'",
-  "frame-ancestors 'none'",
-  "form-action 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google.com https://www.gstatic.com`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co https://*.google-analytics.com",
-  "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://www.google.com",
-  "frame-src https://www.google.com https://recaptcha.google.com",
-  "worker-src 'self' blob:",
-  "upgrade-insecure-requests",
-].join("; ");
+const policy = (img: string) =>
+  [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google.com https://www.gstatic.com`,
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: blob: https://*.supabase.co https://*.google-analytics.com${img}`,
+    "font-src 'self' data:",
+    "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://www.google.com",
+    "frame-src https://www.google.com https://recaptcha.google.com",
+    "worker-src 'self' blob:",
+    "upgrade-insecure-requests",
+  ].join("; ");
+const contentSecurityPolicy = policy("");
+// BlueDeck (/deck, administrators only) shows Bluesky's images, avatars, video thumbnails and link
+// card images; its own calls still go to this site only.
+const deckSecurityPolicy = policy(
+  " https://cdn.bsky.app https://video.bsky.app https://video.cdn.bsky.app https://cardyb.bsky.app",
+);
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -47,6 +54,7 @@ const nextConfig: NextConfig = {
       { source: "/support", destination: "/support.html" },
       { source: "/privacy", destination: "/privacy.html" },
       { source: "/terms", destination: "/terms.html" },
+      { source: "/deck", destination: "/deck.html" },
       { source: "/m", destination: "/app.html" },
       { source: "/m/:path*", destination: "/app.html" },
     ],
@@ -148,6 +156,15 @@ const nextConfig: NextConfig = {
         },
       ],
     },
+    ...["/deck", "/deck.html"].map((source) => ({
+      source,
+      headers: [
+        { key: "Content-Security-Policy", value: deckSecurityPolicy },
+        { key: "Cache-Control", value: "no-cache" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        { key: "Referrer-Policy", value: "same-origin" },
+      ],
+    })),
   ],
 };
 

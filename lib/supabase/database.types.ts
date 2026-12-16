@@ -320,6 +320,168 @@ export type Database = {
         };
         Relationships: [];
       };
+      atlas_deck_settings: {
+        Row: {
+          id: number;
+          writes_paused: boolean;
+          dispatch_paused: boolean;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          id?: number;
+          writes_paused?: boolean;
+          dispatch_paused?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          id?: number;
+          writes_paused?: boolean;
+          dispatch_paused?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      atlas_deck_accounts: {
+        Row: {
+          id: string;
+          did: string;
+          handle: string;
+          display_name: string | null;
+          avatar: string | null;
+          service: string;
+          status: string;
+          last_error: string | null;
+          added_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          did: string;
+          handle: string;
+          display_name?: string | null;
+          avatar?: string | null;
+          service: string;
+          status?: string;
+          last_error?: string | null;
+          added_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          did?: string;
+          handle?: string;
+          display_name?: string | null;
+          avatar?: string | null;
+          service?: string;
+          status?: string;
+          last_error?: string | null;
+          added_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      atlas_deck_decks: {
+        Row: {
+          id: string;
+          owner: string;
+          name: string;
+          position: number;
+          columns: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner: string;
+          name: string;
+          position?: number;
+          columns?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          owner?: string;
+          name?: string;
+          position?: number;
+          columns?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      atlas_deck_posts: {
+        Row: {
+          id: string;
+          account_id: string;
+          status: string;
+          text: string;
+          langs: string[];
+          images: Json;
+          reply: Json | null;
+          quote: Json | null;
+          link_card: Json | null;
+          scheduled_at: string | null;
+          time_zone: string | null;
+          claimed_at: string | null;
+          post_uri: string | null;
+          post_url: string | null;
+          published_at: string | null;
+          error: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          account_id: string;
+          status?: string;
+          text?: string;
+          langs?: string[];
+          images?: Json;
+          reply?: Json | null;
+          quote?: Json | null;
+          link_card?: Json | null;
+          scheduled_at?: string | null;
+          time_zone?: string | null;
+          claimed_at?: string | null;
+          post_uri?: string | null;
+          post_url?: string | null;
+          published_at?: string | null;
+          error?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          account_id?: string;
+          status?: string;
+          text?: string;
+          langs?: string[];
+          images?: Json;
+          reply?: Json | null;
+          quote?: Json | null;
+          link_card?: Json | null;
+          scheduled_at?: string | null;
+          time_zone?: string | null;
+          claimed_at?: string | null;
+          post_uri?: string | null;
+          post_url?: string | null;
+          published_at?: string | null;
+          error?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       atlas_bluesky_settings: {
         Row: {
           id: number;
@@ -1824,6 +1986,18 @@ export type Database = {
       atlas_bluesky_session_set: {
         Args: { p_session: Json | null };
         Returns: undefined;
+      };
+      atlas_deck_session_get: {
+        Args: { p_account: string };
+        Returns: Json;
+      };
+      atlas_deck_session_set: {
+        Args: { p_account: string; p_session: Json | null };
+        Returns: undefined;
+      };
+      atlas_deck_claim: {
+        Args: { p_id: string; p_from: string[]; p_gap_seconds: number };
+        Returns: string;
       };
       atlas_bluesky_claim: {
         Args: { p_id: string; p_from: string[]; p_gap_seconds: number };
