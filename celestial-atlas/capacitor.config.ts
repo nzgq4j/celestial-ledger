@@ -36,9 +36,6 @@ const config: CapacitorConfig = {
       initialViewportFitValueHint: 'cover',
       style: 'DARK',
     },
-    StatusBar: {
-      style: 'DARK',
-    },
     LocalNotifications: {
       smallIcon: 'ic_stat_atlas',
       iconColor: '#c9a35a',

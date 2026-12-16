@@ -141,12 +141,6 @@
    "copyright": "Copyright 2020-present Ionic"
   },
   {
-   "name": "@capacitor/status-bar",
-   "version": "8.0.4",
-   "licence": "mit",
-   "copyright": "Copyright 2020-present Ionic"
-  },
-  {
    "name": "@capacitor/android",
    "version": "8.6.2",
    "licence": "mit",

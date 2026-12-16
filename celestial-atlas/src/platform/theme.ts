@@ -1,7 +1,7 @@
 // Appearance: dark (the default), light, or follow the device ("system").
 // The choice is mirrored to localStorage so the right theme is applied before the
 // first paint; Capacitor Preferences (KEYS.theme) remains the saved copy.
-import { StatusBar, Style } from '@capacitor/status-bar';
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { isNative } from './native';
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -41,8 +41,9 @@ function paint(mode: 'light' | 'dark'): void {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOR[mode]);
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', mode);
   if (isNative()) {
-    // Capacitor's Style.Dark means light glyphs for a dark background, and Style.Light the reverse.
-    void StatusBar.setStyle({ style: mode === 'light' ? Style.Light : Style.Dark }).catch(() => undefined);
+    // SystemBarsStyle.Dark means light glyphs for a dark background, and Light the reverse. Capacitor's
+    // own SystemBars (not the status-bar plugin, whose colour APIs are deprecated in Android 15).
+    void SystemBars.setStyle({ style: mode === 'light' ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => undefined);
   }
 }
 

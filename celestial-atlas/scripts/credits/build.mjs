@@ -29,7 +29,7 @@ const WEB = [
   'react', 'react-dom', 'scheduler',
   '@ionic/react', '@ionic/core', 'ionicons', '@stencil/core', '@stencil/react-output-target', '@lit/react',
   '@capacitor/core', '@capacitor/app', '@capacitor/browser', '@capacitor/haptics', '@capacitor/local-notifications',
-  '@capacitor/preferences', '@capacitor/push-notifications', '@capacitor/splash-screen', '@capacitor/status-bar',
+  '@capacitor/preferences', '@capacitor/push-notifications', '@capacitor/splash-screen',
   '@capacitor/android',
   '@supabase/supabase-js', '@supabase/auth-js', '@supabase/functions-js', '@supabase/postgrest-js',
   '@supabase/realtime-js', '@supabase/storage-js', '@supabase/phoenix', 'iceberg-js',
