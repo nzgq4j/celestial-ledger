@@ -17,7 +17,7 @@ export function takeTag(): string {
 
 export type IndexLoad = { state: 'loading' } | { state: 'error' } | { state: 'ready'; articles: ArticleCard[] };
 
-/** The published list (/reading-room/index.json), with a retry. */
+/** The published list (/reading-room/articles.json), with a retry. */
 export function useReadingIndex(): [IndexLoad, () => void] {
   const [result, setResult] = useState<{ attempt: number; load: IndexLoad } | null>(null);
   const [attempt, setAttempt] = useState(0);

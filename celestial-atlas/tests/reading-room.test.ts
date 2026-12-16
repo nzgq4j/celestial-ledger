@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { articleHtml, readingRoomHtml } from '../prerender';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { articleHtml, readingRoomHtml, writeReadingRoom } from '../prerender';
 import { buildReadingRoom, cardOf, readPackages, type ArticlePackage } from '../reading-room';
 
 // Test packages only. They are not articles and are never written to editorial/articles.
@@ -92,6 +95,12 @@ describe('Reading Room build', () => {
     expect(room).toEqual({ articles: [], errors: [] });
   });
 
+  it('refuses slugs the Reading Room uses for its own files', () => {
+    const text = buildReadingRoom([pkg('CA-001', 'index', 'x'), pkg('CA-002', 'articles', 'x')]).errors.join('\n');
+    expect(text).toContain('slug "index" is reserved');
+    expect(text).toContain('slug "articles" is reserved');
+  });
+
   it('requires the canonical address to be the site page', () => {
     const medium = meta('CA-001', 'first').replace('canonical_url: null', 'canonical_url: "https://medium.com/x"');
     const room = buildReadingRoom([{ ...pkg('CA-001', 'first', 'x'), metadata: medium }]);
@@ -145,5 +154,15 @@ describe('Reading Room pages', () => {
     expect(html).toContain('<h2 id="related-h">Related reading</h2>');
     expect(html).toContain('href="/m/today">Open Celestial Atlas</a>');
     expect(html.match(/og:type/g)).toHaveLength(1);
+  });
+});
+
+describe('Reading Room build output', () => {
+  it('writes no index file in /reading-room, which the host would serve in place of the page', () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-'));
+    writeReadingRoom(path.join(out, 'no-articles'), out);
+    expect(fs.existsSync(path.join(out, 'reading-room.html'))).toBe(true);
+    expect(fs.readdirSync(path.join(out, 'reading-room'))).toEqual(['articles.json']);
+    fs.rmSync(out, { recursive: true, force: true });
   });
 });

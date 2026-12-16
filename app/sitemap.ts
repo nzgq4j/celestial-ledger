@@ -20,7 +20,7 @@ function readingRoom(): ReadingRoomCard[] {
       process.cwd(),
       "public",
       "reading-room",
-      "index.json",
+      "articles.json",
     );
     const data = JSON.parse(fs.readFileSync(file, "utf8")) as {
       articles?: ReadingRoomCard[];

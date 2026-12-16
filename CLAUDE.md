@@ -76,7 +76,7 @@ These rules apply alongside the guide:
      Open Graph and social card, BlogPosting JSON-LD, tags, contents list,
      inline links to other published articles, related reading and the CTA;
    - sitemap entries, the site's security headers and accessibility checks;
-   - `/reading-room/index.json` and `/reading-room/<slug>.json`, which the app
+   - `/reading-room/articles.json` and `/reading-room/<slug>.json`, which the app
      reads, so a new article reaches the app with a website deploy.
 
    Owner decisions: the section sits second in the app's More menu (the tab
