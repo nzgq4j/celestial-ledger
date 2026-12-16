@@ -8,6 +8,10 @@
     {
       "path": "/api/internal/push-dispatch",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/internal/bluesky",
+      "schedule": "*/10 * * * *"
     }
   ]
 }

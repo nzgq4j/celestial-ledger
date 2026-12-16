@@ -38,6 +38,8 @@ const SPLASH_MS = 1500;
 
 // The Credits page carries every licence text, so it loads only when opened.
 const Credits = lazy(() => import('./screens/Credits').then(m => ({ default: m.Credits })));
+// Bluesky posting: administrators only, so it loads only when opened.
+const BlueskyAdmin = lazy(() => import('./screens/BlueskyAdmin').then(m => ({ default: m.BlueskyAdmin })));
 
 export function App() {
   const app = useApp();
@@ -111,6 +113,7 @@ function Shell() {
   const screen = (() => {
     if (app.tab === 'privacy' || app.tab === 'terms') return <Legal kind={app.tab} />;
     if (app.tab === 'credits') return <Suspense fallback={null}><Credits /></Suspense>;
+    if (app.tab === 'bluesky') return <Suspense fallback={null}><BlueskyAdmin /></Suspense>;
     if (app.tab === 'profile' || app.tab === 'journal') return <Account />;
     if (app.derivedError || !app.derived) {
       return (

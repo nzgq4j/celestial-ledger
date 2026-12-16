@@ -6,10 +6,11 @@ import {
   contrastOutline, documentTextOutline, languageOutline, logInOutline, logOutOutline, mailOutline, megaphoneOutline,
   notificationsOutline, personCircleOutline, refreshOutline, ribbonOutline, shieldCheckmarkOutline, timeOutline, trashOutline,
 } from 'ionicons/icons';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AVAILABLE_LOCALES, LANGUAGE_NAMES, useStrings, type Locale } from '../i18n';
 import * as account from '../platform/account';
 import { ApiError } from '../platform/api';
+import { isBlueskyAdmin } from '../platform/bluesky';
 import { isNative } from '../platform/native';
 import { primePermission, pushSupport } from '../platform/push';
 import type { ThemePref } from '../platform/theme';
@@ -75,6 +76,16 @@ export function AccountSettings() {
       },
     ],
   });
+
+  // Administrators also see Bluesky posting; the server decides who is one.
+  const [admin, setAdmin] = useState(false);
+  const signedIn = app.account.signedIn;
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    void isBlueskyAdmin().then(ok => { if (live) setAdmin(ok); });
+    return () => { live = false; };
+  }, [signedIn]);
 
   const section = (label: string, children: ReactNode) => (
     <section className={css.menuSection}>
@@ -223,6 +234,15 @@ export function AccountSettings() {
           <IonItem button detail lines="none" onClick={() => app.go('credits')}>
             <IonIcon aria-hidden="true" slot="start" icon={ribbonOutline} className={css.menuIcon} />
             <IonLabel>{s.credits}</IonLabel>
+          </IonItem>
+        </IonList>
+      ))}
+
+      {admin && signedIn && section('Administration', (
+        <IonList lines="full" className={css.menuList}>
+          <IonItem button detail lines="none" onClick={() => app.go('bluesky')}>
+            <IonIcon aria-hidden="true" slot="start" icon={megaphoneOutline} className={css.menuIcon} />
+            <IonLabel>Bluesky</IonLabel>
           </IonItem>
         </IonList>
       ))}
