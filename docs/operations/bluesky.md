@@ -15,8 +15,8 @@ Bluesky library.
   one request and never stored. The session tokens are kept encrypted in Supabase Vault
   (`atlas_bluesky_session`) and renewed automatically. If renewal fails (for example the app
   password was deleted), the screen shows the error; connect again to fix it.
-- **Automatic posts:** off until switched on. Vercel Cron calls `/api/internal/bluesky` every 10
-  minutes with `CRON_SECRET`. Three kinds, each with its own switch and posts a day (1–6):
+- **Automatic posts:** off until switched on. Vercel Cron calls `/api/internal/bluesky` every
+  minute, so a post goes out within about a minute of its time, with `CRON_SECRET`. Three kinds, each with its own switch and posts a day (1–6):
   - **Horoscope** (on by default, 3 a day): a sign's daily horoscope, for signs drawn at random
     from those not yet posted in the current round of twelve.
   - **Tarot** (off by default, 1 a day): a card of the day, Daily Draw, upright, from a random
