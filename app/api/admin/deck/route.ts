@@ -245,7 +245,9 @@ export async function POST(request: Request) {
           ? "Bluesky is limiting requests. Try again in a minute."
           : code === "unreachable"
             ? "Bluesky could not be reached."
-            : "Bluesky did not accept that.",
+            : own === "bad_actor"
+              ? "No Bluesky account has that handle. Change it in the column's settings (⚙)."
+              : "Bluesky did not accept that.",
       code === "not_connected" || code === "expired" ? 409 : 502,
     );
   };

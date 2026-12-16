@@ -1,8 +1,8 @@
 // BlueDeck's dialogs: adding a column, the accounts (added with an app password), and the switches.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { addAccount, deckSettings, removeAccount, resolveSource } from './api';
+import { addAccount, deckSettings, readProfile, removeAccount, resolveSource } from './api';
 import { useDeck } from './context';
-import { COLUMN_NAMES, newColumn } from './logic';
+import { COLUMN_NAMES, actorFrom, newColumn } from './logic';
 import { Avatar } from './PostCard';
 import type { Account, ColumnDef, ColumnType, Reason } from './types';
 
@@ -47,26 +47,44 @@ export function AddColumnDialog({ onAdd, onClose, initialAccount }: { onAdd: (c:
   const [query, setQuery] = useState('');
   const [link, setLink] = useState('');
   const [actor, setActor] = useState('');
+  const [name, setName] = useState('');
   const [reasons, setReasons] = useState<Reason[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const readAs = deck.accounts.find(a => a.id === account);
 
   const add = async () => {
     setError('');
     if (type === 'search' && !query.trim()) return setError('Enter what to search for.');
-    if (type === 'profile' && !actor.trim()) return setError('Enter a handle.');
+    let who = '';
+    if (type === 'profile' && actor.trim()) {
+      const a = actorFrom(actor);
+      if (!a) return setError(`“${actor.trim().slice(0, 60)}” is not a Bluesky handle. A handle looks like name.bsky.social. Put a column name in Name instead.`);
+      who = a;
+    }
     setBusy(true);
     try {
+      const title = name.trim().slice(0, 60);
       if (type === 'feed' || type === 'list') {
         const r = await resolveSource(account, link);
         if (r.type !== type) throw new Error(`That address is a ${r.type === 'feed' ? 'custom feed' : 'list'}. Choose that column type.`);
-        onAdd(newColumn(type, account, { feed: r.uri, title: r.name }), r.name);
-      } else if (type === 'outbox') onAdd(newColumn('outbox', null, { account: account || null }));
-      else onAdd(newColumn(type, account, {
-        query: type === 'search' ? query.trim().slice(0, 200) : '',
-        actor: type === 'profile' ? actor.trim().replace(/^@/, '').replace(/^https:\/\/bsky\.app\/profile\//, '').split('/')[0] : '',
-        reasons: type === 'notifications' ? reasons : [],
-      }));
+        onAdd(newColumn(type, account, { feed: r.uri, title: title || r.name.slice(0, 60) }), r.name);
+      } else if (type === 'outbox') onAdd(newColumn('outbox', null, { account: account || null, title }));
+      else {
+        if (who) {
+          // Check the account exists before the column is saved, and keep its current handle.
+          const p = await readProfile(account, who).catch(() => {
+            throw new Error(`No Bluesky account was found for “${who}”.`);
+          });
+          who = p.handle || who;
+        }
+        onAdd(newColumn(type, account, {
+          title,
+          query: type === 'search' ? query.trim().slice(0, 200) : '',
+          actor: type === 'profile' ? who : '',
+          reasons: type === 'notifications' ? reasons : [],
+        }));
+      }
       onClose();
     } catch (e) {
       setError((e as Error).message || 'Could not add that column.');
@@ -97,7 +115,13 @@ export function AddColumnDialog({ onAdd, onClose, initialAccount }: { onAdd: (c:
           <input value={link} maxLength={500} placeholder={`https://bsky.app/profile/…/${type === 'feed' ? 'feed' : 'lists'}/…`} onChange={e => setLink(e.target.value)} />
         </label>
       )}
-      {type === 'profile' && <label>Handle<input value={actor} maxLength={253} placeholder="name.bsky.social" onChange={e => setActor(e.target.value)} /></label>}
+      {type === 'profile' && (
+        <label>Handle (empty for {readAs ? `@${readAs.handle}` : 'this account'})
+          <input value={actor} maxLength={253} placeholder={readAs?.handle ?? 'name.bsky.social'} autoCapitalize="none" spellCheck={false}
+            onChange={e => setActor(e.target.value)} />
+        </label>
+      )}
+      <label>Name (optional)<input value={name} maxLength={60} placeholder={COLUMN_NAMES[type]} onChange={e => setName(e.target.value)} /></label>
       {type === 'notifications' && (
         <fieldset className="bd-inline-set">
           <legend>Show (none ticked shows all)</legend>

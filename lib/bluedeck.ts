@@ -5,6 +5,7 @@ import {
   MAX_ALT,
   MAX_IMAGE_BYTES,
   detectFacets,
+  errorCode,
   jwtExpiry,
   textProblem,
   xrpc,
@@ -255,14 +256,19 @@ async function actorDid(s: Session, actor: string): Promise<string> {
   const handle = actor.replace(/^@/, "");
   if (!HANDLE.test(handle))
     throw new BlueskyError("bad_actor", "Unknown account.");
-  const r = await get<{ did: string }>(
-    s,
-    "com.atproto.identity.resolveHandle",
-    {
-      handle,
-    },
-  );
-  return r.did;
+  try {
+    const r = await get<{ did: string }>(
+      s,
+      "com.atproto.identity.resolveHandle",
+      { handle },
+    );
+    return r.did;
+  } catch (e) {
+    // A handle no account holds: say so, rather than "Bluesky did not accept that".
+    if (errorCode(e) === "failed")
+      throw new BlueskyError("bad_actor", "Unknown account.");
+    throw e;
+  }
 }
 
 /** One page of a column, as its account. */

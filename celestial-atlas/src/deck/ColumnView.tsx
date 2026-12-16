@@ -2,10 +2,10 @@
 // "Show new" while reading, a gap marker when a refresh may have skipped items, filters on the loaded
 // posts, and its settings (rename, width, pause, duplicate, move, clear, remove).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { readColumn } from './api';
+import { readColumn, readProfile } from './api';
 import { useDeck } from './context';
 import { clearedAt, readAt, setClearedAt, setReadAt } from './local';
-import { COLUMN_NAMES, appendPage, columnTitle, filtersActive, mergeTop, passes, unreadCount } from './logic';
+import { COLUMN_NAMES, actorFrom, appendPage, columnTitle, filtersActive, mergeTop, passes, unreadCount } from './logic';
 import { AccountTag, Avatar, PostCard } from './PostCard';
 import type { ColumnDef, Filters, Item, NotificationItem } from './types';
 import { isNotification } from './types';
@@ -86,6 +86,9 @@ export function ColumnView({ def, controls, feedName }: { def: ColumnDef; contro
   const [cleared, setCleared] = useState(() => clearedAt(def.id));
   const [settings, setSettings] = useState(false);
   const [title, setTitle] = useState(def.title);
+  const [who, setWho] = useState(def.actor);
+  const [whoError, setWhoError] = useState('');
+  const [whoBusy, setWhoBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef(items);
   const pendingRef = useRef(pending);
@@ -172,6 +175,23 @@ export function ColumnView({ def, controls, feedName }: { def: ColumnDef; contro
 
   const visible = useMemo(() => items.filter(i => !cleared || i.at > cleared), [items, cleared]);
   const shown = useMemo(() => visible.filter(i => passes(i, def.filters)), [visible, def.filters]);
+  const saveWho = async () => {
+    setWhoError('');
+    if (!who.trim()) return controls.onChange({ ...def, actor: '' });
+    const a = actorFrom(who);
+    if (!a) return setWhoError(`“${who.trim().slice(0, 60)}” is not a Bluesky handle. A handle looks like name.bsky.social; the column's name goes in Name.`);
+    if (!def.account) return;
+    setWhoBusy(true);
+    try {
+      const p = await readProfile(def.account, a);
+      setWho(p.handle || a);
+      controls.onChange({ ...def, actor: p.handle || a });
+    } catch {
+      setWhoError(`No Bluesky account was found for “${a}”.`);
+    }
+    setWhoBusy(false);
+  };
+
   const unread = unreadCount([...pending, ...items], read);
   const name = columnTitle(def, feedName);
   const status = def.paused ? 'Paused' : failed ? `Couldn't refresh · ${time(failed.at)}` : loading ? 'Refreshing…' : updated ? `Updated ${time(updated)}` : '';
@@ -197,6 +217,16 @@ export function ColumnView({ def, controls, feedName }: { def: ColumnDef; contro
         <div className="bd-col-settings">
           <label>Name<input value={title} maxLength={60} placeholder={COLUMN_NAMES[def.type]} onChange={e => setTitle(e.target.value)}
             onBlur={() => controls.onChange({ ...def, title: title.trim() })} /></label>
+          {def.type === 'profile' && (
+            <div className="bd-row bd-handle-row">
+              <label>Handle (empty for {acc ? `@${acc.handle}` : 'this account'})
+                <input value={who} maxLength={253} placeholder={acc?.handle ?? 'name.bsky.social'} autoCapitalize="none" spellCheck={false}
+                  onChange={e => { setWho(e.target.value); setWhoError(''); }} />
+              </label>
+              <button type="button" className="bd-btn bd-btn-small" disabled={whoBusy || who.trim() === def.actor} onClick={() => void saveWho()}>Save handle</button>
+              {whoError && <p className="bd-error" role="alert">{whoError}</p>}
+            </div>
+          )}
           <label>Width
             <select value={def.width} onChange={e => controls.onChange({ ...def, width: e.target.value as ColumnDef['width'] })}>
               <option value="narrow">Narrow</option><option value="medium">Medium</option><option value="wide">Wide</option>

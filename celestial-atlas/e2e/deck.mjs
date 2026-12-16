@@ -251,6 +251,35 @@ await expect('removed with Undo', page.getByRole('button', { name: 'Undo' }));
 await page.getByRole('button', { name: 'Undo' }).click();
 await expect('Undo brings it back', page.getByRole('region', { name: 'Search: #tarot column' }));
 
+// A profile column: a column name typed as the handle is refused with a clear message; the
+// name goes in Name and the handle is checked with Bluesky before the column is added.
+await page.getByRole('button', { name: '＋ Add column' }).first().click();
+const addDlg = page.getByRole('dialog', { name: 'Add column' });
+await addDlg.getByRole('radio', { name: /^Profile/ }).check();
+await addDlg.getByRole('textbox', { name: /^Handle/ }).fill('C-A Profile');
+await addDlg.getByRole('button', { name: 'Add column' }).click();
+await expect('name typed as a handle is refused', addDlg.getByRole('alert').filter({ hasText: 'is not a Bluesky handle' }));
+check('no profile check sent for a non-handle', !calls.some(c => c.action === 'profile' && c.actor === 'C-A Profile'));
+await addDlg.getByRole('textbox', { name: /^Handle/ }).fill('@Luna.bsky.social');
+await addDlg.getByRole('textbox', { name: /^Name/ }).fill('C-A Profile');
+await axe('add-profile-column');
+await addDlg.getByRole('button', { name: 'Add column' }).click();
+const prof = page.getByRole('region', { name: 'C-A Profile column' });
+await expect('profile column with its own name', prof);
+await page.waitForTimeout(1000);
+check('profile column saved with a handle and a name', deck.columns.some(c => c.type === 'profile' && c.actor === 'luna.bsky.social' && c.title === 'C-A Profile'), JSON.stringify(deck.columns.filter(c => c.type === 'profile')));
+// Its handle can be changed in the column's settings, with the same check.
+await prof.getByRole('button', { name: 'C-A Profile settings' }).click();
+await prof.getByRole('textbox', { name: /^Handle/ }).fill('celestial');
+await prof.getByRole('button', { name: 'Save handle' }).click();
+await expect('settings refuse a non-handle', prof.getByRole('alert').filter({ hasText: 'is not a Bluesky handle' }));
+await prof.getByRole('textbox', { name: /^Handle/ }).fill('');
+await prof.getByRole('button', { name: 'Save handle' }).click();
+await page.waitForTimeout(1000);
+check('empty handle reads the account itself', deck.columns.some(c => c.type === 'profile' && c.actor === '' && c.title === 'C-A Profile'));
+await axe('profile-column-settings'); await shot('D5b-profile-column');
+await prof.getByRole('button', { name: 'C-A Profile settings' }).click();
+
 // Accounts and settings.
 await page.getByRole('button', { name: 'Manage accounts' }).click();
 await expect('accounts dialog', page.getByRole('dialog', { name: 'Accounts' }));

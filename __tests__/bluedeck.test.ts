@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/lib/bluesky";
-import { act, runDeck, sendRow, type PostRow } from "@/lib/bluedeck";
+import {
+  act,
+  readColumn,
+  runDeck,
+  sendRow,
+  type PostRow,
+} from "@/lib/bluedeck";
 import {
   Column,
   feedItems,
@@ -501,6 +507,42 @@ describe("BlueDeck posting", () => {
     expect(calls).toEqual([
       "https://pds.test/xrpc/com.atproto.repo.deleteRecord",
     ]);
+  });
+});
+
+describe("BlueDeck profile columns", () => {
+  const col = (actor: string) =>
+    Column.parse({ id: "c1", type: "profile", account: ACC, actor });
+
+  it("names an unknown or malformed handle instead of a general refusal", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      calls.push(url);
+      return Response.json(
+        { error: "InvalidRequest", message: "Unable to resolve handle" },
+        { status: 400 },
+      );
+    });
+    const { db } = fakeDb();
+    await expect(readColumn(db, col("C-A Profile"))).rejects.toMatchObject({
+      code: "bad_actor",
+    });
+    expect(calls).toEqual([]);
+    await expect(readColumn(db, col("nobody.example"))).rejects.toMatchObject({
+      code: "bad_actor",
+    });
+  });
+
+  it("reads the account's own posts when no handle is set", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      calls.push(url);
+      return Response.json({ feed: [] });
+    });
+    const { db } = fakeDb();
+    await readColumn(db, col(""));
+    expect(calls[0]).toContain("app.bsky.feed.getAuthorFeed");
+    expect(calls[0]).toContain(encodeURIComponent("did:plc:me"));
   });
 });
 
