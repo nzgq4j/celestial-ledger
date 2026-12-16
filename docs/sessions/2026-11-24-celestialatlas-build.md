@@ -663,10 +663,20 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     drag-and-drop reordering are not in this release. Migration `atlas_bluedeck` adds four
     tables, the private `deck-media` bucket, per-account Vault session functions and
     `atlas_deck_claim`, and replaces `atlas_bluesky_claim` so the automatic posts and the
-    deck's posts from the same account share the 15-minute rule. **Not yet applied to
-    production; needs the owner's approval, and should be applied before the code deploys**:
-    `/deck` cannot load without its tables. The posting job's deck share reads no settings row
-    without them and does nothing, so automatic posts are unaffected either way.
+    deck's posts from the same account share the 15-minute rule. **Applied to production on
+    2026-12-16 with the owner's approval, as version `20261216143853`** (file renamed to match).
+    Before: no deck tables, bucket, functions or Vault secrets; `atlas_bluesky_claim` md5
+    `7e421277…` without deck references; automatic posts planned:41, posted:2, none posting;
+    last migration `20261216102338`. The dry run (the whole migration in a block that raised
+    at the end) reported 4 tables, a private 1 MB bucket, the three functions, RLS on all four
+    tables, no anon access, both switches off and the claim referencing the deck, and left
+    nothing behind. After: the same values read back, with JPEG/PNG allowed in the bucket, no
+    access for `authenticated` to the tables or session functions, and automatic posts
+    unchanged (planned:41, posted:2). The security advisor shows only the expected
+    "RLS enabled, no policy" notices for the four new server-only tables; no new warnings.
+    Forward recovery, if ever needed: drop the four tables, the bucket and the three deck
+    functions, and restore the previous `atlas_bluesky_claim` body from
+    `20261216102338_atlas_bluesky_kinds.sql`.
 
 ## Tests and checks
 
