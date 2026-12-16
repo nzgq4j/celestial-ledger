@@ -569,6 +569,31 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
    Chrome, then download. Build 5's web view has no Web Share API, so in-app
    sharing waits for the owner's next Play upload, which includes the plugin.
 
+9. **Store listing sync (branch `claude/support-and-listing`, 2026-12-16):**
+   `docs/store/google-play/` is now the source of truth for the Play main
+   store listing. `scripts/play-listing.mjs` checks the files, does a dry run
+   (Play `edits:validate`, then discards the edit) or publishes only what
+   differs (text per field, images by SHA-256). The workflow
+   `.github/workflows/play-listing.yml` runs a dry run on pull requests and
+   publishes on merge to `main`.
+   - **Owner step:** add the service account key JSON as the GitHub
+     repository secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. Until then the
+     workflow only checks the files. Claude cannot read the Vercel copy
+     (sensitive).
+   - The old temporary route `/api/internal/play-listing` is gone; once the
+     workflow has published once, `PLAY_CATALOG_ADMIN_SECRET` in Vercel has
+     no use at all (delete only with approval).
+   - Screenshots use layout A (framed phone, caption on top) on the owner's
+     background art; screenshot 8 is now Badges instead of the light theme.
+   - Support page rewritten for sign-in, the free plan, tarot limits,
+     badges, event codes, sharing, app links, cancelling from the Current
+     plan card, and a `#delete-account` section for Play's Data safety
+     "Delete account URL".
+   - Still stale and not changed (legal text, needs the owner's decision):
+     the privacy policy says the app can be used without an account
+     (`prerender.ts` privacy section and the in-app privacy summary
+     "Signing in is optional").
+
 ## Tests and checks
 
 - **Full check:** `npm run verify` at the root runs the server typecheck,

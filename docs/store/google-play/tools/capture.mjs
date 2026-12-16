@@ -52,6 +52,20 @@ async function pick(label, value) {
 const seg = (name) =>
   page.locator("ion-segment-button").filter({ hasText: name }).first();
 const tab = (name) => page.locator("ion-tab-bar").getByRole("tab", { name });
+// Stars and Numbers sections are chosen from the "Section" selector (an action sheet).
+async function section(name) {
+  await page
+    .locator("ion-select:visible")
+    .filter({ hasText: "Section" })
+    .first()
+    .click();
+  await page
+    .locator("ion-action-sheet button")
+    .filter({ hasText: name })
+    .first()
+    .click();
+  await page.waitForTimeout(400);
+}
 
 // Onboarding with a fictional person.
 await page.goto(BASE);
@@ -78,7 +92,8 @@ await page.getByText(/Good (morning|afternoon|evening), Amelia\./).waitFor();
 
 // Demo Atlas+ trial so the Atlas+ screens can be shown.
 await tab("Account").click();
-await page.getByRole("button", { name: "Atlas+" }).first().click();
+await page.getByRole("button", { name: /Current plan.*Upgrade/ }).click();
+await page.locator("ion-modal").getByText("See the whole map.").waitFor();
 await page.getByRole("button", { name: "Start 3-day free trial" }).click();
 await settle(800);
 
@@ -87,16 +102,19 @@ await toTop();
 await shot("01-today");
 
 await tab("Stars").click();
-await seg("Horoscope").click();
 await toTop();
 await shot("02-horoscope");
-await seg("Birth chart").click();
+await section("Birth chart");
 await page.locator("svg[role=img]").waitFor();
 await toTop();
 await shot("03-chart");
+// The chart wheel alone, for the feature graphic.
+await page
+  .locator("svg[role=img]")
+  .first()
+  .screenshot({ path: `${out}/wheel.png` });
 
 await tab("Numbers").click();
-await seg("Core numbers").click();
 await toTop();
 await shot("04-numbers");
 
@@ -150,14 +168,26 @@ await page
   .click();
 await shot("07-journal");
 
+// Badges earned along the way.
+await seg("Badges").click();
+await page.locator("[data-badge]").first().waitFor();
+// Start the view at the badge summary card so more shields show.
+await page.evaluate(async () => {
+  const el = await document.querySelector("ion-content")?.getScrollElement();
+  const card = [...document.querySelectorAll("ion-card")].find((x) =>
+    /\d+ of \d+ earned/.test(x.textContent ?? ""),
+  );
+  if (el && card)
+    el.scrollTop = Math.max(
+      0,
+      card.getBoundingClientRect().top + el.scrollTop - 24,
+    );
+});
+await shot("09-badges");
+
 // Light theme.
 await seg("Settings").click();
-await page.locator("ion-select").filter({ hasText: "Appearance" }).click();
-await page
-  .getByRole("button", { name: "Light" })
-  .or(page.getByRole("radio", { name: "Light" }))
-  .first()
-  .click();
+await seg("Light").click();
 await page.waitForFunction(() =>
   document.documentElement.classList.contains("theme-light"),
 );

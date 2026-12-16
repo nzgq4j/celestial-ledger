@@ -50,16 +50,6 @@ const DARK = {
   frame: "rgba(201,163,90,0.55)",
   star: "#e3c27e",
 };
-const LIGHT = {
-  bg1: "#f4eee2",
-  bg2: "#e6dcc6",
-  ink: "#1b2140",
-  gold: "#7d5a1c",
-  ring: "rgba(125,90,28,0.20)",
-  frame: "rgba(125,90,28,0.55)",
-  star: "#7d5a1c",
-};
-
 export const SHOTS = [
   {
     raw: "01-today",
@@ -97,30 +87,35 @@ export const SHOTS = [
     title: "Keep the readings that matter to you",
   },
   {
-    raw: "08-today-light",
-    eyebrow: "Your way",
-    title: "Light or dark, in four languages",
-    light: true,
+    raw: "09-badges",
+    eyebrow: "Badges",
+    title: "Badges that stay once earned",
   },
 ];
 
-function phonePage({ raw, eyebrow, title, light }, i) {
-  const c = light ? LIGHT : DARK;
+// The owner's background art (1024 x 1024), scaled to the full height. Each
+// screenshot shows a different part of it so the set reads as one panorama.
+const BACKGROUND = pathToFileURL(
+  fileURLToPath(
+    new URL("../graphics/source/screenshot-background.webp", import.meta.url),
+  ),
+).href;
+const bgX = (i) => `${Math.round((i / (SHOTS.length - 1)) * 100)}%`;
+
+function phonePage({ raw, eyebrow, title }, i) {
+  const c = DARK;
   const img = pathToFileURL(path.join(rawDir, `${raw}.png`)).href;
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
   *{box-sizing:border-box;margin:0}
-  body{width:1080px;height:1920px;overflow:hidden;position:relative;background:radial-gradient(120% 70% at 50% 0%, ${c.bg2} 0%, ${c.bg1} 60%);font-family:'Work Sans',sans-serif}
-  .stars i{position:absolute;border-radius:50%}
-  .ring{position:absolute;border:2px solid ${c.ring};border-radius:50%}
+  body{width:1080px;height:1920px;overflow:hidden;position:relative;background:${c.bg1} url('${BACKGROUND}') ${bgX(i)} 50%/auto 100% no-repeat;font-family:'Work Sans',sans-serif}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,22,.85) 0%,rgba(5,8,22,.2) 30%,rgba(5,8,22,.2) 70%,rgba(5,8,22,.6) 100%)}
   .cap{position:absolute;left:90px;right:90px;top:120px;text-align:center}
   .eyebrow{color:${c.gold};font-weight:600;font-size:30px;letter-spacing:.22em;text-transform:uppercase}
-  h1{color:${c.ink};font-family:'Cormorant Garamond',serif;font-weight:600;font-size:84px;line-height:1.02;margin-top:22px;text-wrap:balance}
-  .phone{position:absolute;left:50%;top:470px;width:812px;transform:translateX(-50%);border-radius:56px;padding:14px;background:${light ? "#fffaf0" : "#060b1c"};border:2px solid ${c.frame};box-shadow:0 30px 80px rgba(0,0,0,${light ? 0.18 : 0.45})}
+  h1{color:${c.ink};font-family:'Cormorant Garamond',serif;font-weight:600;font-size:84px;line-height:1.02;margin-top:22px;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+  .phone{position:absolute;left:50%;top:470px;width:812px;transform:translateX(-50%);border-radius:56px;padding:14px;background:#060b1c;border:2px solid ${c.frame};box-shadow:0 30px 90px rgba(0,0,0,.7)}
   .phone img{display:block;width:100%;border-radius:44px}
   </style></head><body>
-  <div class="stars">${stars(90, 1080, 1920, 17 + i * 31, c.star)}</div>
-  <div class="ring" style="width:1500px;height:1500px;left:-210px;top:-980px"></div>
-  <div class="ring" style="width:1200px;height:1200px;left:420px;top:1300px"></div>
+  <div class="shade"></div>
   <div class="cap"><div class="eyebrow">${eyebrow}</div><h1>${title}</h1></div>
   <div class="phone"><img src="${img}"></div>
   </body></html>`;

@@ -193,7 +193,7 @@ export function homeHtml(): string {
 <p class="tagline">Your chart, your numbers and the tarot, in one app.</p>
 <p class="lead">Celestial Atlas is an astrology, numerology and tarot app. It shows daily horoscopes, astrology charts, numerology and tarot readings, written in plain language for personal reflection.</p>
 <div class="actions"><a class="btn btn-gold" href="${APP}">Open the app</a><a class="btn btn-line" href="#pricing">See pricing</a></div>
-<p class="note">Free in your browser at www.celestialatlas.app. The Android app is coming to Google Play.</p>
+<p class="note">Free on Android from <a href="https://play.google.com/store/apps/details?id=com.celestialatlas.app">Google Play</a> and in your browser at www.celestialatlas.app.</p>
 </div>
 <div class="phone"><img src="/site/phone-today.webp" width="560" height="980" alt="The Today screen of Celestial Atlas, showing a daily reading with Sun, Moon and rising signs and the Moon tonight." /></div>
 </section>
@@ -210,7 +210,7 @@ ${card(ICONS.tarot, 'Tarot', 'Five illustrated decks of 78 cards. Draw one card 
 <div class="grid4">
 ${inside.map(([t, d], i) => mini(i + 1, t, d)).join('\n')}
 </div>
-<p class="note">If you don't know your time of birth, the app leaves out the parts of your chart that depend on it. Celestial Atlas works without an account; your chart and journal then stay on your device.</p>
+<p class="note">If you don't know your time of birth, the app leaves out the parts of your chart that depend on it. Your chart, journal and badges are kept in your account, on every device you sign in on.</p>
 </section>
 
 <section id="pricing" class="block">
@@ -219,15 +219,15 @@ ${inside.map(([t, d], i) => mini(i + 1, t, d)).join('\n')}
 <div class="plan">
 <p class="label">Free</p>
 <p class="price">$0</p>
-<p class="sub">No account needed</p>
-<ul class="ticks"><li>Daily readings</li><li>Horoscopes for every sign</li><li>Your Sun, Moon and rising sign</li><li>Your numerology profile</li><li>Tarot readings</li><li>A private journal</li></ul>
+<p class="sub">Sign in with Google or email</p>
+<ul class="ticks"><li>Daily readings</li><li>Daily and weekly horoscopes for every sign</li><li>Your Sun, Moon and rising sign</li><li>Your numerology profile</li><li>A daily tarot card</li><li>A private journal and badges</li></ul>
 <a class="btn btn-line" href="${APP}">Open the app</a>
 </div>
 <div class="plan plan-plus">
 <p class="label">Atlas+</p>
 <p class="price">US$6.99 <small>/ year</small></p>
 <p class="sub">About US$0.58 a month, with a 3-day free trial. Cancel any time.</p>
-<ul class="ticks"><li>Everything in Free, plus</li><li>Your full chart, from Mercury to Pluto</li><li>Monthly forecasts with key dates for every sign</li><li>Up to 8 saved charts for family and friends</li></ul>
+<ul class="ticks"><li>Everything in Free, plus</li><li>Your full chart, from Mercury to Pluto</li><li>Monthly forecasts with key dates for every sign</li><li>The Atlas Report: chart, numbers and tarot in one reading</li><li>Every tarot deck and spread</li><li>Up to 8 saved charts for family and friends</li></ul>
 <a class="btn btn-gold" href="/m/profile">Start 3-day free trial</a>
 </div>
 </div>
@@ -255,45 +255,65 @@ const qa = (q: string, a: string) => `<h3>${q}</h3>
 export function supportHtml(): string {
   return page(
     'Support — Celestial Atlas',
-    'Answers to common questions about Celestial Atlas, Atlas+ billing, and how to contact us.',
+    'Answers to common questions about Celestial Atlas: your account, Atlas+ billing, tarot, badges, sharing, deleting your account and how to contact us.',
     `<h1>Support</h1>
 <p>Answers to common questions about Celestial Atlas. If you can't find what you need, <a href="#contact">contact us</a>.</p>
-<p><a href="#getting-started">Getting started</a> · <a href="#account">Your account</a> · <a href="#billing">Billing and Atlas+</a> · <a href="#privacy">Privacy and data</a> · <a href="#contact">Contact</a></p>
+<p><a href="#getting-started">Getting started</a> · <a href="#account">Your account</a> · <a href="#using">Using the app</a> · <a href="#billing">Billing and Atlas+</a> · <a href="#privacy">Privacy and data</a> · <a href="#delete-account">Delete your account</a> · <a href="#contact">Contact</a></p>
 
 <h2 id="getting-started">Getting started</h2>
-${qa('Do I need an account?', `No. Celestial Atlas works without an account, and your chart, readings and journal stay on your device. Create an account only if you want them on more than one device, or to subscribe to Atlas+.`)}
-${qa('Where can I use Celestial Atlas?', `In any modern browser at <a href="${APP}">www.celestialatlas.app/m</a>. The Android app is coming to Google Play.`)}
+${qa('Where can I use Celestial Atlas?', `On Android, from <a href="https://play.google.com/store/apps/details?id=com.celestialatlas.app">Google Play</a>, and in any modern browser at <a href="${APP}">www.celestialatlas.app/m</a>. Sign in with the same account on each and your chart, journal and Atlas+ follow you.`)}
+${qa('Do I need an account?', `Yes. You sign in with Google or with an email address and password. Your account keeps your birth details, saved charts, journal and badges, so they are there on every device you sign in on.`)}
 ${qa("What if I don't know my time of birth?", `Choose "Birth time unknown". The app then leaves out your rising sign, houses and anything else that depends on the exact time.`)}
-${qa('How do I change my birth details?', `Open the app and go to Account › Settings › Birth details, make your changes, and choose Save changes.`)}
-${qa('How do I change the language or appearance?', `Go to Account › Settings. Celestial Atlas is available in English, Spanish, French and German.`)}
-${qa('How do I turn daily notifications on or off?', `Go to Account › Settings › Notifications and choose the time you want your daily insight. On iPhone, first add Celestial Atlas to your Home Screen (Share, then Add to Home Screen) and open it from there. If notifications are blocked, allow them for Celestial Atlas in your phone or browser settings.`)}
+${qa('How do I change my birth details?', `Go to Account › Settings › Birth details, make your changes, and choose Save changes.`)}
+${qa('How do I change the language or appearance?', `Go to Account › Settings. Celestial Atlas is available in English, Spanish, French and German, with light, dark and system themes.`)}
+${qa('How do I turn daily notifications on or off?', `Go to Account › Settings › Notifications and choose the time you want your daily insight. If notifications are blocked, allow them for Celestial Atlas in your phone or browser settings. On iPhone, first add Celestial Atlas to your Home Screen (Share, then Add to Home Screen) and open it from there.`)}
 ${qa('Is astrology a prediction?', `No. Astrology, numerology and tarot are presented as symbolic traditions for reflection and entertainment. They are not scientific prediction and are not medical, legal, financial or other professional advice.`)}
 
 <h2 id="account">Your account</h2>
-${qa('How do I sign in on another device?', `Open the app on the other device, go to Account and sign in with the same email address and password, or with the same Google account. Your chart, saved charts, journal and Atlas+ follow your account.`)}
-${qa('I forgot my password.', `On the sign-in screen, choose Forgot password? and enter your email address. If an account exists for it, we send a link to set a new password. If you signed up with Google, sign in with Google instead.`)}
+${qa('How do I sign in on another device?', `Open the app on the other device and sign in with the same Google account, or the same email address and password.`)}
+${qa('I forgot my password.', `On the sign-in screen, choose Forgot password? and enter your email address. If an account exists for it, we send a link to set a new password. If you signed up with Google, choose Continue with Google instead.`)}
 ${qa("I didn't receive an email from Celestial Atlas.", `Emails come from no-reply@celestialatlas.app. Check your spam or junk folder, and make sure you entered the right address. If it still hasn't arrived after a few minutes, try again or contact us.`)}
-${qa('How do I delete my account?', `Sign in, go to Account › Settings and choose Delete account. If your Atlas+ subscription is set to renew, cancel it first (see below). Deleting your account permanently deletes your account, birth details, saved charts and journal. Uninstalling the app does not delete your account. Full details are in our <a href="/privacy">privacy policy</a>.`)}
-${qa('How do I erase everything from this device?', `Go to Account › Settings and choose Reset app &amp; start over. This deletes your profile and journal from this device only; it does not delete your account.`)}
+${qa('How do I sign out?', `Go to Account › Settings and choose Sign out. Your birth details and journal stay in your account and are removed from the device.`)}
+${qa('What does Reset app &amp; start over do?', `It signs you out and clears Celestial Atlas from this device. It does not delete your account; to do that, see <a href="#delete-account">Delete your account</a>.`)}
+
+<h2 id="using">Using the app</h2>
+${qa('Which tarot readings are free?', `The Daily Draw, one card with the Traditional deck, is free. Atlas+ adds every deck and spread: five illustrated decks of 78 cards, and spreads from three cards to the 14-card Life &amp; Love Grand Spread.`)}
+${qa('How many birth charts can I keep?', `The free plan keeps your own chart. With Atlas+ you can keep up to 7 more for family and friends, 8 in all. Manage them in Account › Charts.`)}
+${qa('What are badges?', `Small marks of time spent with the sky, earned as you use the app: opening it on different days, saving to your journal, drawing tarot cards, and moments such as a new or full Moon. There are no streaks to keep and nothing to lose: once earned, a badge stays. See them in Account › Badges.`)}
+${qa('How do I use a special event code?', `Some events give out a code for a secret badge. Go to Account › Badges, choose Enter a code, and type the code exactly as you received it.`)}
+${qa('How do I share a reading or a badge?', `Choose the share icon on a horoscope, a number or a tarot reading, or Share in an earned badge's window. Pick a network, copy the link, or save the image card. Shared links show the card as their preview and open straight in the app for anyone who has it installed on Android, or on the website for everyone else.`)}
+${qa('A shared link opened in my browser instead of the app.', `Make sure the Celestial Atlas app from Google Play is installed and up to date. On Android, open Settings › Apps › Celestial Atlas › Open by default and check that links to www.celestialatlas.app are allowed.`)}
 
 <h2 id="billing">Billing and Atlas+</h2>
-${qa('What does Atlas+ include?', `Your full chart from Mercury to Pluto, monthly forecasts with key dates for every sign, and up to 8 saved charts for family and friends.`)}
-${qa('How much does it cost?', `Atlas+ costs US$6.99 a year, with a 3-day free trial. It renews automatically each year until you cancel.`)}
+${qa('What does Atlas+ include?', `Monthly forecasts with key dates for every sign; your full birth chart from Mercury to Pluto; the Atlas Report, your chart, numbers and tarot in one reading on life and love; every tarot deck and spread; and up to 8 saved charts.`)}
+${qa('How much does it cost?', `Atlas+ costs US$6.99 a year, with a 3-day free trial. It renews automatically each year until you cancel. Google Play may show the price in your local currency.`)}
 ${qa('Will I be charged for the free trial?', `No. If you cancel before the 3-day trial ends, you are not charged.`)}
-${qa('How do I cancel?', `Cancel through the same place you subscribed:</p>
+${qa('How do I cancel?', `Cancel through the same place you subscribed. In the app, choose the Current plan card at the top of Account, then Manage; it opens the right place for your subscription:</p>
 <ul>
-<li><strong>On the website (Stripe):</strong> sign in, go to Account › Settings › Membership and choose Manage. This opens Stripe's secure billing page, where you can cancel.</li>
-<li><strong>On Android (Google Play):</strong> open Google Play, tap your profile picture, then Payments &amp; subscriptions › Subscriptions, choose Celestial Atlas and tap Cancel subscription.</li>
+<li><strong>Google Play (Android):</strong> or open Google Play, tap your profile picture, then Payments &amp; subscriptions › Subscriptions, choose Celestial Atlas and tap Cancel subscription.</li>
+<li><strong>Website (Stripe):</strong> Manage opens Stripe's secure billing page, where you can cancel.</li>
 </ul>
 <p>When you cancel, Atlas+ stays active until the end of the period you have paid for.`)}
-${qa('How do I update my payment method or see my invoices?', `For a website subscription, go to Account › Settings › Membership and choose Manage. This opens Stripe's secure billing page, where you can change your card and download invoices. For Google Play, manage your payment method in Google Play › Payments &amp; subscriptions.`)}
+${qa('How do I update my payment method or see my invoices?', `For a website subscription, choose the Current plan card in Account, then Manage. Stripe's secure billing page lets you change your card and download invoices. For Google Play, manage your payment method in Google Play › Payments &amp; subscriptions.`)}
 ${qa("I subscribed but don't see Atlas+.", `Make sure you are signed in to the same Celestial Atlas account you used to subscribe. On Android, open the Atlas+ screen and choose Restore purchases. If a Google Play payment is pending, Atlas+ starts as soon as Google Play confirms it. If it still doesn't appear, contact us.`)}
 ${qa('Can I get a refund?', `For a Google Play purchase, request a refund through Google Play; Google's refund policy applies. For a website purchase, <a href="#contact">contact us</a> with the email address on your account.`)}
-${qa('Do you see my card details?', `No. Payments are handled by Stripe on the website and by Google Play on Android. We receive only your subscription status, renewal date and the identifiers needed to keep it in sync.`)}
+${qa('Do you see my card details?', `No. Payments are handled by Google Play on Android and by Stripe on the website. We receive only your subscription status, renewal date and the identifiers needed to keep it in sync.`)}
 
 <h2 id="privacy">Privacy and data</h2>
-${qa('What do you do with my birth details?', `They are used only to calculate and show your chart and readings. Charts, numbers and tarot draws are calculated on your device. If you sign in, your birth details are stored with your account so they appear on your other devices. They are never sold, shared or used for advertising.`)}
+${qa('What do you do with my birth details?', `They are used only to calculate and show your chart and readings. Charts, numbers and tarot draws are calculated on your device, and your birth details are stored with your account so they appear on your other devices. They are never sold, shared or used for advertising, and they are never put in shared links.`)}
 ${qa('Where can I read the full policy?', `In our <a href="/privacy">privacy policy</a> and <a href="/terms">terms of use</a>.`)}
+
+<h2 id="delete-account">Delete your account</h2>
+<p>You can delete your Celestial Atlas account and its data at any time.</p>
+<ol>
+<li>Open Celestial Atlas on Android or at <a href="${APP}">www.celestialatlas.app/m</a> and sign in.</li>
+<li>Go to Account › Settings.</li>
+<li>Choose Delete account and confirm.</li>
+</ol>
+<p>If your Atlas+ subscription is set to renew, cancel it first (see <a href="#billing">How do I cancel?</a>). Uninstalling the app does not delete your account.</p>
+<p><strong>What is deleted:</strong> your account, email address, name, birth details, saved charts, journal entries, badges, membership record and notification devices. Deletion is permanent and happens straight away.</p>
+<p><strong>What is kept:</strong> Stripe and Google Play keep their own payment records as tax law requires, and minimal transaction records may be kept where the law requires it.</p>
+<p>If you can't sign in, email <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a> from the address on your account and we will delete it within 30 days. Full details are in our <a href="/privacy">privacy policy</a>.</p>
 
 <h2 id="contact">Contact</h2>
 <p>Email <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a>. For questions about your account or a purchase, write from the email address on your Celestial Atlas account so we can find it. Never send us your password or card details.</p>
@@ -365,7 +385,7 @@ ${rows}
 <h2>8. Deleting your account</h2>
 <ol>
 <li>Open Celestial Atlas and sign in, then go to Account › Settings.</li>
-<li>If you have an Atlas+ subscription that will renew, cancel it first: on Android in Google Play › Payments &amp; subscriptions; for a website subscription, under Membership in Account › Settings.</li>
+<li>If you have an Atlas+ subscription that will renew, cancel it first: on Android in Google Play › Payments &amp; subscriptions; for a website subscription, choose the Current plan card at the top of Account, then Manage.</li>
 <li>Choose Delete account and confirm.</li>
 </ol>
 <p>This immediately deletes your account, email address, saved charts, journal entries, membership record and notification devices. Stripe and Google Play keep their own payment records as tax law requires, and minimal transaction records may be kept where the law requires it. Cannot sign in? Email <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a> from your account's address and we will delete it within 30 days. Uninstalling the app does not delete your account.</p>
