@@ -54,6 +54,8 @@
   `/badge`, `/horoscope`, `/tarot`, `/numbers` needs the next app build; the
   routing (`src/platform/appLinks.ts`) ships with the website. See
   `docs/android/README.md` §5c.
+- **Next app build (owner, 2026-12-16):** `versionCode 7`, `versionName 1.2`.
+  It carries the App Links manifest filter and `ShareCardPlugin`.
 - **Writing style:** professional and plain. Do not use the word "paradox".
   Report failures honestly and do not change instructions unilaterally.
 
