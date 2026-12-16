@@ -173,7 +173,10 @@ export function Tarot() {
 
       {view === 'result' && spread && (
         <>
-          {head(`${spread.name} · ${deck.name}`, s.yourReading)}
+          <div style={{ position: 'relative' }}>
+            {head(`${spread.name} · ${deck.name}`, s.yourReading)}
+            <TarotShare drawn={drawn} spread={spread} deck={deck} />
+          </div>
           <div className={t.spreadGrid}>
             {drawn.map(d => (
               <div key={d.position} className={t.slot}>
@@ -210,7 +213,6 @@ export function Tarot() {
             </IonButton>
             <SaveToJournalButton onClick={save} />
           </div>
-          <TarotShare drawn={drawn} spread={spread} deck={deck} />
         </>
       )}
 
@@ -240,6 +242,7 @@ function TarotShare({ drawn, spread, deck }: {
   return (
     <ShareSection
       testId="tarot-share"
+      placement="corner"
       card={() => renderTarotCard({
         eyebrow: `${t.eyebrow} · ${deck.name}`, spread: spread.name, accent: deck.accent, panel: deck.panel,
         cards: drawn.map(d => ({ line: `${d.position} — ${d.card.name} (${orientation(d)})`, art: deckArt(deck.id, d.card), reversed: d.reversed })),

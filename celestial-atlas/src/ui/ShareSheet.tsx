@@ -1,5 +1,5 @@
 import { IonButton, IonIcon, IonModal, IonSpinner } from '@ionic/react';
-import { downloadOutline, linkOutline, shareSocialOutline } from 'ionicons/icons';
+import { closeOutline, downloadOutline, linkOutline, shareSocialOutline } from 'ionicons/icons';
 import { useEffect, useRef, useState } from 'react';
 import { fill, useStrings } from '../i18n';
 import { copyText, imageAction, shareImage } from '../platform/share';
@@ -84,6 +84,9 @@ export function ShareSheet({ open, onClose, heading, content, testId }: {
     <IonModal isOpen={open} onDidDismiss={onClose} initialBreakpoint={1} breakpoints={[0, 1]} className={css.sheet}
       aria-labelledby={`${testId}-title`}>
       <div className={css.sheetBody} data-testid={testId}>
+        <IonButton fill="clear" className={`${css.iconButton} ${css.sheetClose}`} onClick={onClose} aria-label={t.close} title={t.close}>
+          <IonIcon slot="icon-only" icon={closeOutline} aria-hidden="true" />
+        </IonButton>
         <h2 id={`${testId}-title`} className={css.sheetTitle}>{heading}</h2>
         <div className={css.preview}>
           {card ? <img src={card.url} alt={t.preview} data-testid={`${testId}-preview`} />
@@ -104,27 +107,29 @@ export function ShareSheet({ open, onClose, heading, content, testId }: {
             <IonIcon icon={linkOutline} aria-hidden="true" />
           </button>
         </div>
-        <div className={css.sheetActions}>
-          {action && (
+        {action && (
+          <div className={css.sheetActions}>
             <IonButton fill="solid" onClick={() => void shareCard()} disabled={busy || !card} data-testid={`${testId}-image`}>
               <IonIcon slot="start" icon={action === 'share' ? shareSocialOutline : downloadOutline} aria-hidden="true" />
               {action === 'share' ? t.shareImage : t.saveImage}
             </IonButton>
-          )}
-          <IonButton fill="outline" onClick={onClose}>{t.close}</IonButton>
-        </div>
+          </div>
+        )}
       </div>
     </IonModal>
   );
 }
 
-/** A Share button that opens the share window. */
-export function ShareButton({ content, heading, testId, label }: { content: ShareContent; heading: string; testId: string; label: string }) {
+/** A share icon that opens the share window; `label` is its accessible name. */
+export function ShareButton({ content, heading, testId, label, className }: {
+  content: ShareContent; heading: string; testId: string; label: string; className?: string;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <IonButton fill="solid" className={css.shareButton} onClick={() => setOpen(true)} data-testid={`${testId}-button`}>
-        <IonIcon slot="start" icon={shareSocialOutline} aria-hidden="true" />{label}
+      <IonButton fill="clear" className={`${css.iconButton} ${className ?? ''}`} onClick={() => setOpen(true)}
+        aria-label={label} title={label} data-testid={`${testId}-button`}>
+        <IonIcon slot="icon-only" icon={shareSocialOutline} aria-hidden="true" />
       </IonButton>
       <ShareSheet open={open} onClose={() => setOpen(false)} heading={heading} content={content} testId={testId} />
     </>

@@ -92,7 +92,7 @@ await page.getByTestId('horoscope-share-button').click();
 const hShare = page.locator('[data-testid="horoscope-share"]');
 await hShare.getByTestId('horoscope-share-preview').waitFor();
 const hLink = decodeURIComponent((await hShare.locator('[data-network="whatsapp"]').getAttribute('href')) ?? '');
-if (!/celestialatlas\.app\/horoscope\?sign=\w+&period=daily&d=\d{4}-\d{2}-\d{2}&lang=en/.test(hLink)) throw new Error(`horoscope share link: ${hLink}`);
+if (!/celestialatlas\.app\/horoscope\?sign=\w+&period=daily&d=\d{4}-\d{2}-\d{2}&m=\d{1,2}&lang=en/.test(hLink)) throw new Error(`horoscope share link: ${hLink}`);
 for (const n of ['facebook', 'x', 'bluesky', 'pinterest', 'whatsapp', 'email', 'link']) await hShare.locator(`[data-network="${n}"]`).waitFor();
 await page.waitForTimeout(400); await shot('05b-horoscope-share');
 const [hCard] = await Promise.all([page.waitForEvent('download'), hShare.getByTestId('horoscope-share-image').click()]);
@@ -125,10 +125,26 @@ await page.locator('nav ion-select:visible').nth(1).click();
 await page.locator('ion-action-sheet button').filter({ hasText: 'Birthday' }).first().click();
 await page.waitForTimeout(300);
 if (!(await page.locator('ion-select:visible').filter({ hasText: 'Birthday' }).count())) throw new Error('number selector did not change');
+// Numbers sharing: each tab offers a share icon whose window carries that tab's link and card.
+const numbersShare = async (name, re) => {
+  const btn = page.locator('[data-testid="numbers-share-button"]:visible').first();
+  await btn.click();
+  const sheet = page.locator('[data-testid="numbers-share"]');
+  await sheet.getByTestId('numbers-share-preview').waitFor();
+  const link = await sheet.locator('[data-network="whatsapp"]').getAttribute('href');
+  if (!re.test(decodeURIComponent(link ?? ''))) throw new Error(`numbers ${name} share link: ${link}`);
+  await page.waitForTimeout(300); await shot(`08-numbers-share-${name}`);
+  await axe(`numbers-share-${name}`);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await sheet.waitFor({ state: 'hidden' });
+};
+await numbersShare('core', /celestialatlas\.app\/numbers\?type=birthday&n=\d+&lang=en/);
 await section('Cycles'); await axe('numbers-cycles');
+await numbersShare('cycles', /celestialatlas\.app\/numbers\?type=cycles&y=\d+&m=\d+&d=\d+&date=\d{4}-\d{2}-\d{2}&lang=en/);
 await section('Compatibility');
 await pick(page, 'Their birth date', '1988-03-14');
 await axe('numbers-compat');
+await numbersShare('compat', /celestialatlas\.app\/numbers\?type=compat&a=\d+&b=\d+&lang=en/);
 
 await tab('Tarot').click();
 await axe('tarot-decks'); await shot('09-tarot-decks');

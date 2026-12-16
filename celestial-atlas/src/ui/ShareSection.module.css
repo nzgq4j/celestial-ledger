@@ -1,8 +1,15 @@
-.shareRow { display: flex; justify-content: center; padding-top: 16px; border-top: 1px solid rgb(var(--gold-rgb) / 0.18); }
-.shareButton { min-width: 180px; height: 46px; margin: 0; --border-radius: 23px; font-weight: 600; letter-spacing: 0; }
+/* A round icon button: share, and the ✕ that closes a window. 44px tap target. */
+.iconButton {
+  width: 44px; height: 44px; margin: 0; --padding-start: 0; --padding-end: 0; --border-radius: 50%;
+  --color: var(--gold-bright); --background-hover: rgb(var(--gold-rgb) / 0.12); font-size: 21px;
+}
+/* Placement: after .iconButton so its margin: 0 does not override margin-left: auto. */
+.iconButton.shareInline { margin-left: auto; flex-shrink: 0; align-self: flex-start; }
+.iconButton.shareCorner { position: absolute; top: 0; right: 0; z-index: 2; }
+.sheetClose { position: absolute; top: 8px; right: 8px; }
 
 .sheet { --height: auto; --border-radius: 14px; --background: var(--card); }
-.sheetBody { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 18px calc(20px + var(--safe-bottom)); }
+.sheetBody { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 18px calc(20px + var(--safe-bottom)); }
 .sheetTitle { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
 .preview { width: 100%; max-width: 300px; min-height: 120px; display: flex; align-items: center; justify-content: center; }
 .preview img { width: 100%; height: auto; max-height: 46vh; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
@@ -18,4 +25,4 @@
 .network:hover { background: rgb(var(--gold-rgb) / 0.12); }
 .network:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sheetActions { display: flex; justify-content: center; gap: 12px; width: 100%; }
-.sheetActions ion-button { flex: 1 1 0; max-width: 170px; margin: 0; height: 46px; --border-radius: 23px; font-weight: 600; letter-spacing: 0; }
+.sheetActions ion-button { flex: 1 1 0; max-width: 220px; margin: 0; height: 46px; --border-radius: 23px; font-weight: 600; letter-spacing: 0; }
