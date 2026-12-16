@@ -128,7 +128,7 @@ await expect('count shows 1 of 7 after delete', page.getByText('1 of 7'));
 
 // Sign out: the device keeps nothing personal and the sign-in page returns.
 await page.goto(`${BASE}profile`);
-await page.locator('ion-segment-button').filter({ hasText: 'Settings' }).click();
+await page.getByRole('button', { name: 'Settings', exact: true }).click();
 await page.getByRole('button', { name: 'Sign out' }).click();
 await expect('sign-in page after sign out', page.getByText(/Sign in or create an account to open your chart/));
 const kept = await page.evaluate(() => ['atlas_profile', 'atlas_journal', 'atlas_owner', 'atlas_charts', 'atlas_premium'].filter(k => localStorage.getItem(`CapacitorStorage.${k}`) !== null));

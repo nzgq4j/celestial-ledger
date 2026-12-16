@@ -711,6 +711,16 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     owner to confirm: the `/reading-room` address, the Reading Room link in the website header
     and footer, and English-only articles. Medium's canonical-link support must be checked
     against Medium's help pages when the first article is republished.
+15. **More menu settings and Manage Atlas+ (branch `claude/more-settings-gear`, 2026-12-16):**
+    at the owner's request, Settings moved out of the More menu's segment to a gear button at
+    the top right of the More page (the segment now holds Journal, Reading Room, Charts and
+    Badges on one row), and the account email in Settings sits under its "Email" label at full
+    width instead of squeezed beside it. Manage Atlas+ did nothing for the site administrator:
+    that account's Atlas+ comes from the `site_admin` role, with no subscription and no billing
+    customer, so `/api/app/portal` answered 404 and the app dropped the error. The portal now
+    answers 409 `ADMIN` ("Your Atlas+ comes with your administrator role. There is no billing
+    to manage.") for a site administrator without a billing customer, and the app shows any
+    Manage error as a toast. No database change.
 
 ## Tests and checks
 

@@ -242,6 +242,19 @@ describe("POST /api/app/portal", () => {
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ code: "COMPLIMENTARY" });
   });
+  it("tells site administrators their Atlas+ has no billing", async () => {
+    mocks.tables.billing_customers = null;
+    mocks.tables.admin_roles = { role: "site_admin" };
+    const res = await portal(req("/api/app/portal", {}));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: "ADMIN" });
+  });
+  it("says there is nothing to manage without a billing profile", async () => {
+    mocks.tables.billing_customers = null;
+    const res = await portal(req("/api/app/portal", {}));
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({ code: "NO_BILLING_PROFILE" });
+  });
   it("opens the Stripe portal for web members", async () => {
     expect(await (await portal(req("/api/app/portal", {}))).json()).toEqual({
       url: "https://billing.stripe.test/p",

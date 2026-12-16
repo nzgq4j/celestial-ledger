@@ -68,6 +68,8 @@ await page.goBack();
 await expectTab('home');
 
 const seg = name => page.locator('ion-segment-button').filter({ hasText: name }).first();
+// Settings opens from the gear at the top right of More.
+const gear = () => page.getByRole('button', { name: 'Settings', exact: true });
 const tab = name => page.locator('ion-tab-bar').getByRole('tab', { name });
 // Stars sections are chosen from the "Section" selector (an action sheet).
 const section = async name => {
@@ -287,8 +289,14 @@ await page.locator('ion-alert:not(.overlay-hidden) button').filter({ hasText: /c
 await page.waitForFunction(() => !document.querySelector('ion-alert:not(.overlay-hidden)'));
 await axe('account-badges'); await shot('13c-badges');
 
-await seg('Settings').click();
+await gear().click();
 await axe('account-settings'); await shot('14-account-settings');
+// The gear sits at the top right of More, and Settings is no longer a section in the menu.
+{
+  const g = await gear().boundingBox(), vw = page.viewportSize().width;
+  if (!g || g.x + g.width < vw - 60 || g.y > 140) throw new Error(`settings gear position: ${JSON.stringify(g)}`);
+  if (await page.locator('ion-segment-button').filter({ hasText: 'Settings' }).count()) throw new Error('Settings still in the menu');
+}
 
 // Credits: linked from the Legal group at the bottom of Settings; one page with every attribution.
 await page.locator('ion-item').filter({ hasText: /^Credits$/ }).click();
@@ -306,7 +314,7 @@ await page.locator('details summary').filter({ hasText: /^zlib$/ }).click();
 await page.getByText('Jean-loup Gailly', { exact: false }).first().waitFor({ timeout: 5000 });
 await axe('credits-open'); await shot('14c-credits-notices');
 await page.getByRole('button', { name: 'Back' }).click();
-await seg('Settings').waitFor({ timeout: 5000 });
+await page.getByRole('heading', { name: 'Settings' }).waitFor({ timeout: 5000 });
 
 // Light theme: switch in Settings, then check the main screens for contrast and layout.
 await seg('Light').click();
@@ -340,7 +348,7 @@ const evidenceMarks = await page.locator('[data-evidence]').count();
 
 // Switch the language to Spanish and check the reading content follows.
 await tab('More').click();
-await seg('Settings').click();
+await gear().click();
 await page.locator('ion-select').filter({ hasText: 'English' }).click();
 await page.getByRole('radio', { name: 'Español' }).or(page.getByRole('button', { name: 'Español' })).first().click();
 await page.locator('ion-tab-bar').getByRole('tab', { name: 'Hoy' }).click();

@@ -49,8 +49,22 @@ export async function POST(request: Request) {
     .select("stripe_customer_id")
     .eq("user_id", userId)
     .maybeSingle();
-  if (!customer)
+  if (!customer) {
+    // Site administrators have Atlas+ through their role, with no subscription behind it.
+    const { data: adminRole } = await admin
+      .from("admin_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "site_admin")
+      .maybeSingle();
+    if (adminRole)
+      return fail(
+        "ADMIN",
+        "Your Atlas+ comes with your administrator role. There is no billing to manage.",
+        409,
+      );
     return fail("NO_BILLING_PROFILE", "There is no membership to manage.", 404);
+  }
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
   if (!appUrl) return fail("NOT_CONFIGURED", "Billing is not configured.", 500);
 
