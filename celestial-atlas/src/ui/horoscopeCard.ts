@@ -43,7 +43,7 @@ export function drawConstellation(ctx: CanvasRenderingContext2D, slug: SignSlug,
   });
 }
 
-type Block = { kind: 'text' | 'label' | 'gold'; text: string };
+export type Block = { kind: 'text' | 'label' | 'gold'; text: string };
 
 /** Lay the summary out at font size `size`; returns the lines and the height they need. */
 export function layoutSummary(blocks: Block[], size: number, width: number, measure: (font: string, s: string) => number) {

@@ -101,12 +101,17 @@ function HoroscopeTab() {
         <IonCard>
           <IonCardContent className="grid-auto" style={{ gap: 26 }}>
             <div className="stack" style={{ gap: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%' }}>
                 <div className="glyph" style={{ fontSize: 42, color: 'var(--gold-bright)', lineHeight: 1 }} aria-hidden="true">{h.sign.glyph}</div>
                 <div>
                   <h2 className="display" style={{ fontSize: 30, lineHeight: 1 }}>{h.sign.name}</h2>
                   <div className="small" style={{ marginTop: 4 }}>{h.label}</div>
                 </div>
+                {period !== 'monthly' && (
+                  <HoroscopeShare signIdx={sign} moonIdx={sky.moon.signIdx} period={period} name={h.sign.name} label={h.label} overview={h.overview}
+                    extra={h.extra} areas={areas}
+                    footer={[...h.ratings.map(r => `${ratingLabels[r.label] ?? r.label} ${r.value}/5`), `${s.lucky} ${h.lucky}`].join(' · ')} />
+                )}
               </div>
               <p className="lead" data-evidence={period === 'daily' ? sky.moon.evidenceId : undefined}>{h.overview}</p>
               {h.extra && <p className="body" style={{ color: 'var(--gold-bright)' }}>{h.extra}</p>}
@@ -133,11 +138,6 @@ function HoroscopeTab() {
                   { heading: s.wellbeing, text: h.well },
                 ]),
                 period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined)} />
-              {period !== 'monthly' && (
-                <HoroscopeShare signIdx={sign} period={period} name={h.sign.name} label={h.label} overview={h.overview}
-                  extra={h.extra} areas={areas}
-                  footer={[...h.ratings.map(r => `${ratingLabels[r.label] ?? r.label} ${r.value}/5`), `${s.lucky} ${h.lucky}`].join(' · ')} />
-              )}
             </div>
           </IonCardContent>
         </IonCard>

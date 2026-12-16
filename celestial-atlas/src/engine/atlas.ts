@@ -16,6 +16,7 @@ import { fillTemplate as fill, type Content } from './content';
 import TAROT_CARDS from './tarotData';
 import { DECKS, SPREADS } from './tarotDecks';
 import { EN_SYNTHESIS } from './tarotSynthesis';
+import { numCompatKind } from './numCompatKind';
 import { resolveBirthTime, type Disambiguation } from './time';
 
 const VS = '︎';
@@ -645,15 +646,9 @@ export function signCompat(a: number, b: number, c: Content = EN): Compat {
 }
 
 export function numCompat(a: number, b: number, c: Content = EN): Compat {
-  const base = (n: number): number => n === 11 ? 2 : n === 22 ? 4 : n === 33 ? 6 : n;
-  const x = base(a), y = base(b), t = c.compat.num;
-  const group = (n: number): number => [1,5,7].includes(n) ? 0 : [2,4,8].includes(n) ? 1 : 2;
-  const good = ['1-3','1-9','2-6','2-9','3-5','4-6','4-7','5-7','6-9','1-5','8-4'];
-  let score: number, band: string, body: string;
-  if (x === y) { score = 84; ({ band, body } = t.mirror); }
-  else if (group(x) === group(y)) { score = 90; ({ band, body } = t.natural); }
-  else if (good.includes([x,y].sort().join('-')) || good.includes([y,x].join('-'))) { score = 74; ({ band, body } = t.complementary); }
-  else { score = 56; ({ band, body } = t.growth); }
+  const t = c.compat.num;
+  const { kind, score } = numCompatKind(a, b);
+  const { band, body } = t[kind];
   return { score, band, text: `${body} ${fill(t.tail, { a, aTitle: c.num[a].title, aKeywords: keywordList(c, c.num[a].keywords), b, bTitle: c.num[b].title, bKeywords: keywordList(c, c.num[b].keywords) })}` };
 }
 

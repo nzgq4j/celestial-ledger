@@ -28,15 +28,23 @@ export function badgeImageUrl(ref: string, earnedAt: string, locale: string): st
   return `${SITE}/api/og/badge?${q.toString()}`;
 }
 
-/** The link shared with a daily or weekly horoscope: sign, period, day (the week's Monday for weekly) and language. */
-export function horoscopeShareUrl(sign: string, period: 'daily' | 'weekly', day: string, locale: string): string {
-  const q = new URLSearchParams({ sign, period, d: day, lang: locale });
-  return `${SITE}/horoscope?${q.toString()}`;
+/** A horoscope link's query: sign, period, day (the week's Monday for weekly), for daily readings the Moon's sign (0–11, which the overview mentions), and language. */
+function horoscopeQuery(sign: string, period: 'daily' | 'weekly', day: string, moon: number, locale: string): URLSearchParams {
+  const q = new URLSearchParams({ sign, period, d: day });
+  if (period === 'daily') q.set('m', String(moon));
+  q.set('lang', locale);
+  return q;
+}
+
+/** The link shared with a daily or weekly horoscope. Its preview on social sites is the whole reading. */
+export function horoscopeShareUrl(sign: string, period: 'daily' | 'weekly', day: string, moon: number, locale: string): string {
+  return `${SITE}/horoscope?${horoscopeQuery(sign, period, day, moon, locale).toString()}`;
 }
 
 /** The portrait (1000 × 1500) horoscope card, for Pinterest. */
-export function horoscopePortraitUrl(sign: string, period: 'daily' | 'weekly', day: string, locale: string): string {
-  const q = new URLSearchParams({ sign, period, d: day, lang: locale, format: 'portrait' });
+export function horoscopePortraitUrl(sign: string, period: 'daily' | 'weekly', day: string, moon: number, locale: string): string {
+  const q = horoscopeQuery(sign, period, day, moon, locale);
+  q.set('format', 'portrait');
   return `${SITE}/api/og/horoscope?${q.toString()}`;
 }
 
@@ -57,4 +65,30 @@ export function tarotShareUrl(spread: string, deck: string, cards: { id: string;
   const q = new URLSearchParams({ spread, deck, cards: encodeTarotCards(cards), lang: locale });
   if (format) { q.set('format', format); return `${SITE}/api/og/tarot?${q.toString()}`; }
   return `${SITE}/tarot?${q.toString()}`;
+}
+
+/**
+ * What a shared numbers link names: one core number, today's cycles, or two Life Paths compared.
+ * Only the numbers go in the link, never a name or birth date.
+ */
+export type NumbersShare =
+  | { type: 'lifePath' | 'expression' | 'soulUrge' | 'personality' | 'birthday'; n: number }
+  | { type: 'cycles'; year: number; month: number; day: number; date: string }
+  | { type: 'compat'; a: number; b: number };
+
+/** The query string of a numbers link (also the preview image's). */
+export function numbersQuery(share: NumbersShare, locale: string): URLSearchParams {
+  const q = new URLSearchParams({ type: share.type });
+  if (share.type === 'cycles') { q.set('y', String(share.year)); q.set('m', String(share.month)); q.set('d', String(share.day)); q.set('date', share.date); }
+  else if (share.type === 'compat') { q.set('a', String(share.a)); q.set('b', String(share.b)); }
+  else q.set('n', String(share.n));
+  q.set('lang', locale);
+  return q;
+}
+
+/** The link shared with numbers; with `format`, the portrait preview card (for Pinterest). */
+export function numbersShareUrl(share: NumbersShare, locale: string, format?: 'portrait'): string {
+  const q = numbersQuery(share, locale);
+  if (format) { q.set('format', format); return `${SITE}/api/og/numbers?${q.toString()}`; }
+  return `${SITE}/numbers?${q.toString()}`;
 }

@@ -483,7 +483,23 @@ export const de: Strings = {
     saved: 'Karte der Legung gespeichert und Link kopiert.',
     copied: 'Link kopiert. Füge ihn überall ein, um deine Legung zu teilen.',
     failed: 'Die Karte der Legung konnte nicht geteilt werden. Bitte versuche es noch einmal.',
+  },  shareNumbers: {
+    eyebrow: 'Numerologie',
+    coreTitle: '{type} {n}: {title}',
+    coreText: 'Meine Zahl „{type}“ von Celestial Atlas.',
+    cyclesTitle: 'Meine numerologischen Zyklen',
+    cyclesText: 'Meine numerologischen Zyklen für {date} von Celestial Atlas.',
+    compatTitle: 'Lebenswege {a} und {b}: {band}',
+    compatText: 'Lebensweg-Kompatibilität von Celestial Atlas.',
+    lifePath: 'Lebensweg',
+    meaning: 'Was sie bedeutet',
+    read: 'Finde deine eigenen Zahlen in Celestial Atlas.',
+    openApp: 'Deine Zahlen in Celestial Atlas finden',
+    saved: 'Zahlenkarte gespeichert und Link kopiert.',
+    copied: 'Link kopiert. Füge ihn überall ein, um deine Zahlen zu teilen.',
+    failed: 'Die Zahlenkarte konnte nicht geteilt werden. Bitte versuche es noch einmal.',
   },
+
   credits: {
     title: 'Quellenangaben',
     intro: 'Celestial Atlas beruht auf Daten, Schriften und Open-Source-Software vieler Menschen und Projekte. Vielen Dank an alle. Jedes davon ist hier mit seiner Lizenz aufgeführt.',

@@ -1,35 +1,36 @@
 import "server-only";
-import { fill, en } from "@/celestial-atlas/src/i18n/strings";
-import { es } from "@/celestial-atlas/src/i18n/strings.es";
-import { fr } from "@/celestial-atlas/src/i18n/strings.fr";
-import { de } from "@/celestial-atlas/src/i18n/strings.de";
+import { horoscope, sky } from "@/celestial-atlas/src/engine/atlas";
+import { fill } from "@/celestial-atlas/src/i18n/strings";
 import {
   CONSTELLATIONS,
   SIGN_GLYPHS,
-  SIGN_NAMES,
   SIGN_SLUGS,
-  WEEK_OF,
   type SignSlug,
 } from "@/celestial-atlas/src/ui/signArt";
+import {
+  CONTENT,
+  STRINGS,
+  noonOf,
+  shareLocale,
+  type ShareLocale,
+} from "./app-content";
+import type { TextBlock } from "./og-blocks";
 
-// A shared horoscope link (/horoscope?sign=…&period=daily|weekly&d=…&lang=…) turned into
-// what its preview card shows: the sign, period and date, and an invitation to read it.
-// The reading itself is drawn on the device card; the server does not run the app's engine.
-
-const TABLES = { en, es, fr, de } as const;
-type Locale = keyof typeof TABLES;
-const isLocale = (v: unknown): v is Locale =>
-  typeof v === "string" && v in TABLES;
+// A shared horoscope link (/horoscope?sign=…&period=daily|weekly&d=…&m=…&lang=…) turned into
+// the reading its preview card shows, made by the app's own engine and text: the same overview,
+// areas, ratings and lucky number as the card drawn on the device. `m` is the Moon's sign when
+// the reading was shared (the daily overview mentions it); links without it use the Moon at noon.
 
 export interface HoroscopeCardQuery {
   sign?: string | null;
   period?: string | null;
   d?: string | null;
+  m?: string | null;
   lang?: string | null;
 }
 
 export interface HoroscopeCardContent {
-  locale: Locale;
+  locale: ShareLocale;
   slug: SignSlug;
   period: "daily" | "weekly";
   name: string;
@@ -38,8 +39,12 @@ export interface HoroscopeCardContent {
   kind: string;
   /** "Tuesday, December 15" or "Week of December 14". */
   date: string;
+  /** The reading, as on the device card. */
+  blocks: TextBlock[];
   title: string;
   text: string;
+  /** A one-line description for the link preview. */
+  description: string;
   read: string;
   openApp: string;
 }
@@ -47,30 +52,38 @@ export interface HoroscopeCardContent {
 export function horoscopeCardContent(
   q: HoroscopeCardQuery,
 ): HoroscopeCardContent | null {
-  const locale: Locale = isLocale(q.lang) ? q.lang : "en";
-  const t = TABLES[locale].shareHoroscope;
+  const locale = shareLocale(q.lang);
+  const t = STRINGS[locale].shareHoroscope;
+  const s = STRINGS[locale].stars;
   const idx = SIGN_SLUGS.indexOf(q.sign as SignSlug);
   if (idx < 0) return null;
   if (q.period !== "daily" && q.period !== "weekly") return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(q.d ?? "")) return null;
-  const at = new Date(`${q.d}T12:00:00Z`);
-  if (Number.isNaN(at.getTime())) return null;
-  const name = SIGN_NAMES[locale][idx];
-  const date =
-    q.period === "daily"
-      ? at.toLocaleDateString(locale, {
-          weekday: "long",
-          month: "long",
-          day: "numeric",
-          timeZone: "UTC",
-        })
-      : fill(WEEK_OF[locale], {
-          date: at.toLocaleDateString(locale, {
-            month: "long",
-            day: "numeric",
-            timeZone: "UTC",
-          }),
-        });
+  const at = noonOf(q.d);
+  if (!at) return null;
+  const moon =
+    q.m != null && /^(\d|1[01])$/.test(q.m) ? +q.m : sky(at).moon.signIdx;
+  const h = horoscope(idx, q.period, at, moon, CONTENT[locale]);
+  const ratings: Record<string, string> = {
+    Love: s.ratingLove,
+    Work: s.ratingWork,
+    Energy: s.ratingEnergy,
+  };
+  const footer = [
+    ...h.ratings.map((r) => `${ratings[r.label] ?? r.label} ${r.value}/5`),
+    `${s.lucky} ${h.lucky}`,
+  ].join(" · ");
+  const blocks: TextBlock[] = [
+    { kind: "text", text: h.overview },
+    ...(h.extra ? [{ kind: "gold" as const, text: h.extra }] : []),
+    { kind: "label", text: s.love },
+    { kind: "text", text: h.love },
+    { kind: "label", text: s.workMoney },
+    { kind: "text", text: h.work },
+    { kind: "label", text: s.wellbeing },
+    { kind: "text", text: h.well },
+    { kind: "gold", text: footer },
+  ];
+  const name = h.sign.name;
   return {
     locale,
     slug: SIGN_SLUGS[idx],
@@ -78,11 +91,13 @@ export function horoscopeCardContent(
     name,
     glyph: SIGN_GLYPHS[idx],
     kind: q.period === "daily" ? t.daily : t.weekly,
-    date,
+    date: h.label,
+    blocks,
     title: fill(t.title, { sign: name }),
     text: fill(q.period === "daily" ? t.textDaily : t.textWeekly, {
       sign: name,
     }),
+    description: h.overview,
     read: fill(t.read, { sign: name }),
     openApp: t.openApp,
   };
@@ -111,7 +126,7 @@ export function horoscopeImagePath(
   format?: "portrait",
 ): string {
   const p = new URLSearchParams();
-  for (const k of ["sign", "period", "d", "lang"] as const)
+  for (const k of ["sign", "period", "d", "m", "lang"] as const)
     if (q[k]) p.set(k, q[k]!);
   if (format) p.set("format", format);
   return `/api/og/horoscope?${p.toString()}`;

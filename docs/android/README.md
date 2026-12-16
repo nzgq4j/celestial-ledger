@@ -179,17 +179,19 @@ report only the code, because their plugin drops Google's message. Because
 the web layer loads from the live site, changes to how errors are shown or
 reported ship with a website deploy; only the plugin itself needs a new build.
 
-## 5b. Sharing badges, horoscopes and tarot readings
+## 5b. Sharing badges, horoscopes, tarot readings and numbers
 
 Sharing follows the same approach as Polar Lights and ships with website
 deploys. No app build is needed.
 
-- **Share window:** every Share button (badge window, Stars, Tarot) shows only
-  the button on the page. Pressing it opens one window, `src/ui/ShareSheet.tsx`,
-  with a preview of the card drawn on the device, the network buttons
-  (Facebook, X, Bluesky, Pinterest, WhatsApp, email, copy link;
-  `src/ui/shareLinks.ts`), **Share image** where the device has a share sheet
-  for files (or the app's plugin), **Save image** on the website, and Close.
+- **Share window:** sharing is a round share icon on the card (badge window,
+  Stars horoscope card, Tarot result, each Numbers tab); nothing else is on the
+  page. Pressing it opens one window, `src/ui/ShareSheet.tsx`, with a preview of
+  the card drawn on the device, the network buttons on one row (Facebook, X,
+  Bluesky, Pinterest, WhatsApp, email, copy link; `src/ui/shareLinks.ts`),
+  **Share image** where the device has a share sheet for files (or the app's
+  plugin), **Save image** on the website, and an X in the top-right corner that
+  closes it. The badge window also closes with an X.
 
 - **Share button (drawn on the device):** `src/ui/shareCard.ts` draws a
   1080 × 1080 PNG with Canvas 2D after the app's fonts load (badge, name,
@@ -218,12 +220,14 @@ deploys. No app build is needed.
   best day, ratings and lucky number. Text is never cut off; it shrinks until
   it fits. The network buttons open each network's share page or app, as the
   earlier website did. The link is
-  `/horoscope?sign=…&period=daily|weekly&d=…&lang=…` (`app/horoscope/route.ts`),
-  whose preview image is `app/api/og/horoscope/route.tsx` (sign, constellation,
-  period and date; `?format=portrait` gives 1000 × 1500 for Pinterest). The
-  server does not run the app's engine, so the reading is on the device card
-  only. Sign names, glyphs and constellations are in `src/ui/signArt.ts`,
-  checked against the app content by a test.
+  `/horoscope?sign=…&period=daily|weekly&d=…&m=<Moon sign 0–11, daily only>&lang=…`
+  (`app/horoscope/route.ts`), whose preview image is
+  `app/api/og/horoscope/route.tsx` (`?format=portrait` gives 1000 × 1500 for
+  Pinterest). The server runs the app's own engine and text
+  (`lib/horoscope-card.ts`, `lib/app-content.ts`), so the preview shows the whole
+  reading, as on the device card; `m` is needed because the daily overview
+  depends on the Moon's sign. Sign names, glyphs and constellations are in
+  `src/ui/signArt.ts`, checked against the app content by a test.
 - **Tarot readings:** the card (`src/ui/tarotCard.ts`) shows the deck's own
   art for each card (turned over when reversed), each position with its card
   and orientation, and the full "reading it together" text. It is 1080 × 1350
@@ -232,7 +236,20 @@ deploys. No app build is needed.
   holds no question or personal data. Its preview image
   (`app/api/og/tarot/route.tsx`, `?format=portrait` for Pinterest) uses the
   same deck art from `src/assets/cards/`, and card, spread and deck names come
-  from `src/ui/tarotNames.ts`, checked against the app content by a test.
+  from `src/ui/tarotNames.ts`, checked against the app content by a test. The
+  preview shows every card in its position and the whole "reading it together",
+  made by the app's own synthesis.
+- **Numbers:** each Numbers tab shares its own card (`src/ui/numbersCard.ts`,
+  1080 × 1350): a core number with its title, keywords, love, work and
+  challenge; today's Personal Year, Month and Day with their texts; or two
+  Life Paths with the compatibility reading. The partner's name and birth date
+  are never shared. The link is `/numbers?type=<core type>&n=…`,
+  `/numbers?type=cycles&y=…&m=…&d=…&date=…` or `/numbers?type=compat&a=…&b=…`,
+  each with `&lang=…` (`app/numbers/route.ts`, `lib/numbers-card.ts`); the
+  server checks that cycle numbers follow from the date. Its preview is
+  `app/api/og/numbers/route.tsx`. Other `/numbers` addresses go to `/m/numbers`.
+- **Full-content previews (owner, 2026-12-16):** a link preview shows the same
+  content as the card drawn on the device. Text shrinks to fit and is never cut.
 
 The app reports which route it used, once per start, to the server log as
 `[app-diagnostics] {"event":"badge_share",…}` (no card, no account).

@@ -5,6 +5,14 @@ import {
   type TarotCardContent,
 } from "@/lib/tarot-card";
 import {
+  Blocks,
+  Frame,
+  caps,
+  drawStars,
+  fitSize,
+  type TextBlock,
+} from "@/lib/og-blocks";
+import {
   CARD_BACKGROUND,
   CARD_CACHE,
   base64Svg,
@@ -13,36 +21,23 @@ import {
 } from "@/lib/og-card";
 
 // A tarot reading card rendered on the server with next/og: 1200 × 630 for link previews, or
-// 1000 × 1500 with ?format=portrait for Pinterest. It shows the drawn cards' art from the deck
-// (turned over when reversed), the spread and the deck; the portrait card also lists each card
-// with its position. The reading itself is on the card the app draws on the device.
+// 1000 × 1500 with ?format=portrait for Pinterest. Like the card the app draws on the device,
+// it shows the drawn cards' art from the deck (turned over when reversed), the spread and deck,
+// each card in its position, and the whole "Reading it together".
 export const runtime = "nodejs";
 
 type Art = (string | null)[];
 
-const drawStars = (stars: ReturnType<typeof starField>) =>
-  stars.map((s, i) => (
-    <div
-      key={i}
-      style={{
-        position: "absolute",
-        left: s.x,
-        top: s.y,
-        width: s.size,
-        height: s.size,
-        borderRadius: s.size,
-        background: s.gold ? "#e3c27e" : "#efe6d2",
-        opacity: s.o,
-      }}
-    />
-  ));
-
-const caps = (size: number, spacing: number, color = "#c9a35a") => ({
-  fontSize: size,
-  fontWeight: 600,
-  letterSpacing: spacing,
-  color,
-});
+/** The cards and the reading, as on the device card. */
+const readingBlocks = (c: TarotCardContent): TextBlock[] => [
+  { kind: "label", text: c.cardsHeading },
+  ...c.cards.map((x) => ({
+    kind: "text" as const,
+    text: `${x.position} — ${x.name} (${x.orientation})`,
+  })),
+  { kind: "label", text: c.togetherHeading },
+  ...c.together.map((p) => ({ kind: "text" as const, text: p })),
+];
 
 /** The drawn cards in rows within a box of the given width. */
 function cardRows(c: TarotCardContent, art: Art, width: number, maxW: number) {
@@ -93,6 +88,10 @@ function cardRows(c: TarotCardContent, art: Art, width: number, maxW: number) {
 function landscape(c: TarotCardContent, art: Art, serif: string, sans: string) {
   const W = 1200;
   const H = 630;
+  const blocks = readingBlocks(c);
+  const textW = 640;
+  const textH = 530;
+  const size = fitSize(blocks, textW, textH, 23, 11);
   return (
     <div
       style={{
@@ -104,85 +103,82 @@ function landscape(c: TarotCardContent, art: Art, serif: string, sans: string) {
         fontFamily: sans,
       }}
     >
-      {drawStars(starField(W, H, 60, (x, y) => y < 60 || y > 575 || x < 60))}
+      {drawStars(
+        starField(W, H, 60, (x, y) => y < 50 || y > 585 || x < 50 || x > 1150),
+      )}
+      <Frame w={W} h={H} inset={28} />
       <div
         style={{
           position: "absolute",
-          left: 28,
-          top: 28,
-          width: W - 56,
-          height: H - 56,
-          border: "2px solid rgba(201,163,90,0.55)",
-          display: "flex",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 80,
-          top: 70,
-          width: 420,
-          height: 490,
+          left: 56,
+          top: 52,
+          width: 400,
+          height: 526,
           display: "flex",
           flexDirection: "column",
+          alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <div style={caps(22, 7)}>CELESTIAL ATLAS</div>
-        <div style={{ ...caps(22, 5, "#e3c27e"), marginTop: 30 }}>
+        <div style={caps(18, 6)}>CELESTIAL ATLAS</div>
+        <div style={{ ...caps(16, 4, "#e3c27e"), marginTop: 16 }}>
           {c.eyebrow.toUpperCase()}
         </div>
         <div
           style={{
-            marginTop: 8,
-            fontSize: c.spread.length > 18 ? 52 : 68,
+            marginTop: 4,
+            fontSize: c.spread.length > 18 ? 44 : 56,
             fontWeight: 600,
             lineHeight: 1.05,
             color: "#efe6d2",
             fontFamily: serif,
+            textAlign: "center",
+            justifyContent: "center",
+            maxWidth: 400,
           }}
         >
           {c.spread}
         </div>
         <div
           style={{
-            marginTop: 14,
-            fontSize: 26,
+            marginTop: 6,
+            fontSize: 20,
             fontWeight: 600,
             color: "#c9a35a",
           }}
         >
           {c.deck}
         </div>
-        <div
-          style={{
-            marginTop: 22,
-            paddingTop: 18,
-            borderTop: "1px solid rgba(226,191,112,0.5)",
-            fontSize: 24,
-            lineHeight: 1.4,
-            color: "#c4c9d8",
-          }}
-        >
-          {c.read}
+        <div style={{ marginTop: 18, display: "flex" }}>
+          {cardRows(c, art, 380, c.cards.length === 1 ? 170 : 120)}
         </div>
-        <div style={{ marginTop: 12, fontSize: 21, color: "#8d96b3" }}>
+        <div style={{ marginTop: 16, fontSize: 18, color: "#8d96b3" }}>
           celestialatlas.app
         </div>
       </div>
       <div
         style={{
           position: "absolute",
-          left: 530,
-          top: 60,
-          width: 600,
-          height: 510,
+          left: 478,
+          top: 70,
+          width: 1,
+          height: 490,
+          background: "rgba(201,163,90,0.35)",
+          display: "flex",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 506,
+          top: 50,
+          width: textW,
+          height: textH,
           display: "flex",
           alignItems: "center",
-          justifyContent: "center",
         }}
       >
-        {cardRows(c, art, 600, c.cards.length === 1 ? 260 : 180)}
+        <Blocks blocks={blocks} size={size} width={textW} />
       </div>
     </div>
   );
@@ -191,7 +187,15 @@ function landscape(c: TarotCardContent, art: Art, serif: string, sans: string) {
 function portrait(c: TarotCardContent, art: Art, serif: string, sans: string) {
   const W = 1000;
   const H = 1500;
-  const listSize = c.cards.length > 10 ? 23 : c.cards.length > 5 ? 27 : 32;
+  const blocks = readingBlocks(c);
+  const textW = 820;
+  const artW = c.cards.length === 1 ? 200 : c.cards.length > 7 ? 96 : 150;
+  const rows = c.cards.length > 7 ? 2 : 1;
+  const perRow = Math.ceil(c.cards.length / rows);
+  const cardW = Math.min(artW, Math.floor((820 - 10 * (perRow - 1)) / perRow));
+  const artH = rows * Math.round(cardW * 1.6) + (rows - 1) * 10;
+  const textH = 1500 - 96 - 36 - 34 - 92 - 12 - 30 - 28 - artH - 34 - 140;
+  const size = fitSize(blocks, textW, textH, 32, 14);
   return (
     <div
       style={{
@@ -200,33 +204,23 @@ function portrait(c: TarotCardContent, art: Art, serif: string, sans: string) {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        justifyContent: "center",
         position: "relative",
         background: CARD_BACKGROUND,
         fontFamily: sans,
+        paddingTop: 96,
       }}
     >
       {drawStars(
         starField(W, H, 140, (x, y) => y < 70 || y > 1440 || x < 60 || x > 940),
       )}
-      <div
-        style={{
-          position: "absolute",
-          left: 34,
-          top: 34,
-          width: W - 68,
-          height: H - 68,
-          border: "2px solid rgba(201,163,90,0.55)",
-          display: "flex",
-        }}
-      />
-      <div style={{ ...caps(26, 9) }}>CELESTIAL ATLAS</div>
-      <div style={{ ...caps(24, 5, "#e3c27e"), marginTop: 34 }}>
-        {c.eyebrow.toUpperCase()}
+      <Frame w={W} h={H} inset={34} />
+      <div style={caps(24, 9)}>CELESTIAL ATLAS</div>
+      <div style={{ ...caps(22, 5, "#e3c27e"), marginTop: 26 }}>
+        {`${c.eyebrow} · ${c.deck}`.toUpperCase()}
       </div>
       <div
         style={{
-          marginTop: 8,
+          marginTop: 6,
           fontSize: 76,
           fontWeight: 600,
           color: "#efe6d2",
@@ -239,48 +233,24 @@ function portrait(c: TarotCardContent, art: Art, serif: string, sans: string) {
       >
         {c.spread}
       </div>
-      <div
-        style={{
-          marginTop: 10,
-          fontSize: 30,
-          fontWeight: 600,
-          color: "#c9a35a",
-        }}
-      >
-        {c.deck}
-      </div>
-      <div style={{ marginTop: 40, display: "flex" }}>
-        {cardRows(c, art, 820, c.cards.length === 1 ? 340 : 220)}
+      <div style={{ marginTop: 30, display: "flex" }}>
+        {cardRows(c, art, 820, artW)}
       </div>
       <div
         style={{
-          marginTop: 36,
-          width: 800,
+          marginTop: 34,
+          width: textW,
+          height: textH,
           display: "flex",
-          flexDirection: "column",
-          gap: Math.round(listSize * 0.45),
+          alignItems: "flex-start",
         }}
       >
-        {c.cards.map((card) => (
-          <div
-            key={card.id}
-            style={{ display: "flex", fontSize: listSize, color: "#d3d7e3" }}
-          >
-            <span
-              style={{ color: "#e3c27e", fontWeight: 600, marginRight: 10 }}
-            >
-              {card.position}:
-            </span>
-            <span>
-              {card.name} ({card.orientation})
-            </span>
-          </div>
-        ))}
+        <Blocks blocks={blocks} size={size} width={textW} />
       </div>
       <div
         style={{
           position: "absolute",
-          bottom: 80,
+          bottom: 72,
           fontSize: 26,
           color: "#8d96b3",
         }}

@@ -6,6 +6,13 @@ import { es } from "@/celestial-atlas/src/i18n/strings.es";
 import { fr } from "@/celestial-atlas/src/i18n/strings.fr";
 import { de } from "@/celestial-atlas/src/i18n/strings.de";
 import {
+  cardsIn,
+  spreadsIn,
+  synthesisIn,
+} from "@/celestial-atlas/src/engine/localize";
+import { synthesizeReading } from "@/celestial-atlas/src/engine/tarotSynthesis";
+import { CONTENT } from "./app-content";
+import {
   TAROT_CARD_NAMES,
   TAROT_DECK_NAMES,
   TAROT_ORIENTATION,
@@ -14,8 +21,9 @@ import {
 } from "@/celestial-atlas/src/ui/tarotNames";
 
 // A shared tarot link (/tarot?spread=…&deck=…&cards=…&lang=…) turned into what its preview card
-// shows: the spread, the deck, and each drawn card with its position. The link holds only the
-// spread, deck, card ids (with "r" for reversed) and language; nothing personal.
+// shows: the spread, the deck, each drawn card with its position, and "Reading it together",
+// made by the app's own synthesis so it matches the card drawn on the device. The link holds
+// only the spread, deck, card ids (with "r" for reversed) and language; nothing personal.
 
 const TABLES = { en, es, fr, de } as const;
 const isLocale = (v: unknown): v is TarotLocale =>
@@ -49,6 +57,9 @@ export interface TarotCardContent {
   read: string;
   openApp: string;
   cardsHeading: string;
+  togetherHeading: string;
+  /** "Reading it together", as paragraphs. */
+  together: string[];
 }
 
 export function tarotCardContent(q: TarotCardQuery): TarotCardContent | null {
@@ -75,6 +86,20 @@ export function tarotCardContent(q: TarotCardQuery): TarotCardContent | null {
     });
   }
   const t = TABLES[locale].shareTarot;
+  const content = CONTENT[locale];
+  const byId = new Map(cardsIn(content).map((c) => [c.id, c]));
+  const positions = spreadsIn(content).find(
+    (x) => x.id === q.spread,
+  )!.positions;
+  const together = synthesizeReading(
+    cards.map((c, i) => ({
+      card: byId.get(c.id)!,
+      reversed: c.reversed,
+      position: positions[i],
+    })),
+    q.spread!,
+    synthesisIn(content),
+  );
   return {
     locale,
     spreadId: q.spread!,
@@ -88,6 +113,8 @@ export function tarotCardContent(q: TarotCardQuery): TarotCardContent | null {
     read: t.read,
     openApp: t.openApp,
     cardsHeading: t.cards,
+    togetherHeading: TABLES[locale].tarot.together,
+    together,
   };
 }
 

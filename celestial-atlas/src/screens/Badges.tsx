@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { badgeImageUrl, sharePageUrl } from '../ui/sharePageUrl';
 import { renderBadgeCard } from '../ui/shareCard';
 import { ShareButton, type ShareContent } from '../ui/ShareSheet';
-import { helpOutline, keyOutline } from 'ionicons/icons';
+import { closeOutline, helpOutline, keyOutline } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
 import { BADGE_GROUPS, BADGE_IDS, eventText, progressOf, type BadgeId, type EventBadge, type ShieldColor } from '../state/badges';
 import { useApp } from '../state/store';
 import { BadgeShield } from '../ui/BadgeShield';
 import { BADGE_ICONS, EVENT_BADGE_ICONS, GROUP_COLORS, badgeColor } from '../ui/badgeArt';
 import css from './screens.module.css';
+import shareCss from '../ui/ShareSection.module.css';
 
 const ICONS = BADGE_ICONS;
 const EVENT_ICONS = EVENT_BADGE_ICONS;
@@ -186,6 +187,15 @@ export function Badges() {
         aria-labelledby="badge-detail-title">
         {detail && (
           <div className={css.badgeDetail} data-badge-detail={detail.key} data-earned={detail.earned ? 'true' : 'false'}>
+            <div className={css.badgeDetailActions}>
+              {detail.earned && detail.earnedAt && (
+                <ShareButton content={shareContent(detail, detail.earnedAt)} heading={fill(s.shareTitle, { name: detail.name })}
+                  testId="badge-share" label={s.share} />
+              )}
+              <IonButton fill="clear" className={shareCss.iconButton} onClick={() => setDetail(null)} aria-label={s.close} title={s.close}>
+                <IonIcon slot="icon-only" icon={closeOutline} aria-hidden="true" />
+              </IonButton>
+            </div>
             <BadgeShield icon={detail.icon} color={detail.color} earned={detail.earned} size={112} />
             <h2 id="badge-detail-title" className="serif">{detail.name}</h2>
             <p className={css.badgeDetailDesc}>{detail.desc}</p>
@@ -198,13 +208,6 @@ export function Badges() {
             ) : (
               <p className={detail.earned ? css.badgeDetailEarned : css.badgeDetailStatus}>{detail.status}</p>
             )}
-            <div className={css.badgeDetailActions}>
-              {detail.earned && detail.earnedAt && (
-                <ShareButton content={shareContent(detail, detail.earnedAt)} heading={fill(s.shareTitle, { name: detail.name })}
-                  testId="badge-share" label={s.share} />
-              )}
-              <IonButton fill="outline" onClick={() => setDetail(null)}>{s.close}</IonButton>
-            </div>
           </div>
         )}
       </IonModal>
