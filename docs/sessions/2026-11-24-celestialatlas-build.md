@@ -638,9 +638,15 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     Birthday 33). Each kind has its own switch and posts a day (new kinds start off, one a
     day); the old switch stays the master switch. The 15-minute rule covers every kind and
     posts by hand, enforced in the database by `atlas_bluesky_claim` under an advisory lock,
-    and planned times are kept 15 minutes apart. Needs the additive migration
-    `20261216150000_atlas_bluesky_kinds.sql` (owner approval, then rename to the recorded
-    version) before deploying: the new server code reads its columns.
+    and planned times are kept 15 minutes apart. Migration `atlas_bluesky_kinds` applied to
+    production on 2026-12-16 with the owner's approval (recorded as 20261216102338), before
+    the code deploys because the new server code reads its columns. Before: settings enabled
+    with 4 a day, 28 planned and 1 posted horoscope, no kind columns or claim function. A dry
+    run in a rolled-back block added the 8 columns, kept all 29 rows as horoscopes and left
+    nothing behind. Afterwards: tarot and numerology off at 1 a day, horoscopes on at 4, all 29
+    rows `horoscope`, `sign` nullable, 6 indexes, `atlas_bluesky_claim` callable by the service
+    role only (not `anon` or `authenticated`), RLS still on. The security advisor shows nothing
+    new. Opened as PR #103.
 
 ## Tests and checks
 
