@@ -607,6 +607,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     keep Supabase's GitHub integration from applying it automatically.
     Rule: when applying a migration through the Supabase tools, rename the
     file to the version production records.
+11. **Store listing experiments (2026-12-16):** variants in
+    `docs/store/google-play/experiments/` (3 screenshot sets, 3 short
+    descriptions, 1 feature graphic) built by `tools/experiments.mjs`. The Play
+    Developer API has no experiments endpoint, so the owner sets them up in
+    Play Console; record each experiment and its result in that README. A
+    winner goes live by copying it into the main listing files and merging.
 
 ## Tests and checks
 
