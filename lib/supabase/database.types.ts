@@ -325,6 +325,11 @@ export type Database = {
           id: number;
           enabled: boolean;
           per_day: number;
+          horoscope_enabled: boolean;
+          tarot_enabled: boolean;
+          tarot_per_day: number;
+          numerology_enabled: boolean;
+          numerology_per_day: number;
           account_handle: string | null;
           account_did: string | null;
           connected_at: string | null;
@@ -336,6 +341,11 @@ export type Database = {
           id?: number;
           enabled?: boolean;
           per_day?: number;
+          horoscope_enabled?: boolean;
+          tarot_enabled?: boolean;
+          tarot_per_day?: number;
+          numerology_enabled?: boolean;
+          numerology_per_day?: number;
           account_handle?: string | null;
           account_did?: string | null;
           connected_at?: string | null;
@@ -347,6 +357,11 @@ export type Database = {
           id?: number;
           enabled?: boolean;
           per_day?: number;
+          horoscope_enabled?: boolean;
+          tarot_enabled?: boolean;
+          tarot_per_day?: number;
+          numerology_enabled?: boolean;
+          numerology_per_day?: number;
           account_handle?: string | null;
           account_did?: string | null;
           connected_at?: string | null;
@@ -359,7 +374,10 @@ export type Database = {
       atlas_bluesky_posts: {
         Row: {
           id: string;
-          sign: string;
+          kind: string;
+          sign: string | null;
+          subject: string | null;
+          claimed_at: string | null;
           period: string;
           day: string;
           slot_at: string;
@@ -376,7 +394,10 @@ export type Database = {
         };
         Insert: {
           id?: string;
-          sign: string;
+          kind?: string;
+          sign?: string | null;
+          subject?: string | null;
+          claimed_at?: string | null;
           period?: string;
           day: string;
           slot_at: string;
@@ -393,7 +414,10 @@ export type Database = {
         };
         Update: {
           id?: string;
-          sign?: string;
+          kind?: string;
+          sign?: string | null;
+          subject?: string | null;
+          claimed_at?: string | null;
           period?: string;
           day?: string;
           slot_at?: string;
@@ -1800,6 +1824,10 @@ export type Database = {
       atlas_bluesky_session_set: {
         Args: { p_session: Json | null };
         Returns: undefined;
+      };
+      atlas_bluesky_claim: {
+        Args: { p_id: string; p_from: string[]; p_gap_seconds: number };
+        Returns: string;
       };
       atlas_membership: {
         Args: Record<PropertyKey, never>;

@@ -6,9 +6,12 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { API_BASE } from '../platform/api';
 import {
   blueskyCheck, blueskyConnect, blueskyDisconnect, blueskyPost, blueskyPreview, blueskyRetry, blueskySettings, blueskySkip,
-  blueskyCalendar, blueskyStatus, type BlueskyPost, type BlueskyPreview, type BlueskyStatus,
+  blueskyCalendar, blueskyStatus, type BlueskyPost, type BlueskyPreview, type BlueskyStatus, type PostKind, type PostSpec,
 } from '../platform/bluesky';
-import { STATUS_NAMES, dayTitle, glyph, monthRange, signName } from '../state/blueskyCalendar';
+import {
+  CORE_NUMBERS, KIND_NAMES, NUMBER_TYPES, STATUS_NAMES, TAROT_CARDS, TAROT_DECKS, cardName, dayTitle, deckName, monthRange,
+  postGlyph, postSubject, signName,
+} from '../state/blueskyCalendar';
 import { BlueskyCalendar } from './BlueskyCalendar';
 import cal from './blueskyCalendar.module.css';
 import { useApp } from '../state/store';
@@ -16,10 +19,19 @@ import { SIGN_SLUGS } from '../ui/signArt';
 import css from './screens.module.css';
 
 // Bluesky posting (administrators only; the server checks the role on every request). English
-// only, like the rest of the operator tools. Automatic posts: a few signs a day on a random
-// rotation, each the sign's daily horoscope with its card. Manual posts: preview, then post now.
+// only, like the rest of the operator tools. Automatic posts of three kinds, each with its own
+// switch and posts a day: horoscopes (signs on a random rotation), a tarot card of the day and a
+// numerology number meaning. No post goes out within 15 minutes of another. Manual posts:
+// preview, then post now.
 
 const name = signName;
+const KINDS: PostKind[] = ['horoscope', 'tarot', 'numerology'];
+const RANDOM = 'random';
+const KIND_NOTES: Record<PostKind, string> = {
+  horoscope: 'A sign\'s daily horoscope, for signs not yet posted in the current round of twelve.',
+  tarot: 'A card of the day, upright, from a random deck, for cards not yet posted in the current round of 78.',
+  numerology: 'One core number\'s meaning (Life Path, Expression, Soul Urge, Personality or Birthday), on a rotation of all 59.',
+};
 const utcToday = () => new Date().toISOString().slice(0, 10);
 const utcTime = (iso: string) => `${new Date(iso).toISOString().slice(11, 16)} UTC`;
 const ERRORS: Record<string, string> = {
@@ -44,8 +56,13 @@ export function BlueskyAdmin() {
   const [busy, setBusy] = useState<string | null>(null);
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [kind, setKind] = useState<PostKind>('horoscope');
   const [sign, setSign] = useState<string>('aries');
   const [period, setPeriod] = useState<'daily' | 'weekly'>('daily');
+  const [deck, setDeck] = useState<string>(RANDOM);
+  const [card, setCard] = useState<string>(RANDOM);
+  const [numType, setNumType] = useState<string>(RANDOM);
+  const [num, setNum] = useState<string>(RANDOM);
   const [preview, setPreview] = useState<BlueskyPreview | null>(null);
   const [month, setMonth] = useState(() => utcToday().slice(0, 7));
   const [selected, setSelected] = useState(utcToday);
@@ -97,14 +114,44 @@ export function BlueskyAdmin() {
   }
 
   const s = status;
-  const confirmPost = () => void alert({
-    header: 'Post now?',
-    message: `${name(sign)} ${period} horoscope goes to @${s.handle ?? 'Bluesky'} now.`,
-    buttons: [
-      { text: 'Cancel', role: 'cancel' },
-      { text: 'Post', handler: () => { void run('post', async () => { const r = await blueskyPost(sign, period); window.open(r.url, '_blank', 'noopener'); }, 'Posted.'); } },
-    ],
-  });
+  /** The post chosen by hand; a tarot or numerology choice left on Random is taken from the last preview. */
+  const chosen = (): PostSpec | null => {
+    if (kind === 'horoscope') return { kind, sign, period };
+    if (kind === 'tarot') {
+      if (deck !== RANDOM && card !== RANDOM) return { kind, subject: `${deck}:${card}` };
+      return preview?.kind === 'tarot' && preview.subject ? { kind, subject: preview.subject } : null;
+    }
+    if (numType !== RANDOM && num !== RANDOM) return { kind, subject: `${numType}:${num}` };
+    return preview?.kind === 'numerology' && preview.subject ? { kind, subject: preview.subject } : null;
+  };
+  const previewSpec = (): PostSpec => {
+    if (kind === 'horoscope') return { kind, sign, period };
+    if (kind === 'tarot') return deck !== RANDOM && card !== RANDOM ? { kind, subject: `${deck}:${card}` } : { kind };
+    return numType !== RANDOM && num !== RANDOM ? { kind, subject: `${numType}:${num}` } : { kind };
+  };
+  const showPreview = async () => {
+    const p = await blueskyPreview(previewSpec());
+    setPreview(p);
+    // A random pick fills in the choices, so Post now publishes what was previewed.
+    if (p.kind === 'tarot' && p.subject) { const [d, c] = p.subject.split(':'); setDeck(d); setCard(c); }
+    if (p.kind === 'numerology' && p.subject) { const [t, n] = p.subject.split(':'); setNumType(t); setNum(n); }
+  };
+  const describe = (spec: PostSpec) => spec.kind === 'horoscope'
+    ? `${name(spec.sign ?? '')} ${spec.period} horoscope`
+    : `${KIND_NAMES[spec.kind]} post (${postSubject({ kind: spec.kind, sign: null, subject: spec.subject ?? null })})`;
+  const confirmPost = () => {
+    const spec = chosen();
+    if (!spec) { app.showToast('Choose a post or preview a random one first.'); return; }
+    void alert({
+      header: 'Post now?',
+      message: `${describe(spec)} goes to @${s.handle ?? 'Bluesky'} now.`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        { text: 'Post', handler: () => { void run('post', async () => { const r = await blueskyPost(spec); window.open(r.url, '_blank', 'noopener'); }, 'Posted.'); } },
+      ],
+    });
+  };
+  const clearPreview = () => setPreview(null);
   const confirmDisconnect = () => void alert({
     header: 'Disconnect Bluesky?',
     message: 'Automatic posting switches off until the account is connected again.',
@@ -119,7 +166,7 @@ export function BlueskyAdmin() {
       <div className={css.pageHead}>
         <div className="eyebrow">Administration</div>
         <h1 className="h1">Bluesky</h1>
-        <p className="body" style={{ margin: 0 }}>Daily horoscope posts with their cards, for a few signs a day on a random rotation.</p>
+        <p className="body" style={{ margin: 0 }}>Horoscope, tarot and numerology posts with their cards, on random rotations. No post goes out within 15 minutes of another.</p>
       </div>
 
       {section('account', 'Account', s.connected ? (
@@ -151,35 +198,84 @@ export function BlueskyAdmin() {
       ), s.connected ? undefined : 'Use an app password from Bluesky (Settings › Privacy and security › App passwords). It is used once to sign in and is not stored.')}
 
       {section('auto', 'Automatic posts', (
-        <IonList lines="full" className={css.menuList}>
-          <IonItem>
-            <IonToggle checked={s.enabled} disabled={!s.connected || !!busy} onIonChange={e => void run('enabled', () => blueskySettings({ enabled: e.detail.checked }))}>Post automatically</IonToggle>
-          </IonItem>
-          <IonItem lines="none">
-            <IonSelect label="Posts a day" interface="popover" value={s.perDay} disabled={!!busy} onIonChange={e => void run('perDay', () => blueskySettings({ perDay: Number(e.detail.value) }))}>
-              {[1, 2, 3, 4, 5, 6].map(n => <IonSelectOption key={n} value={n}>{n}</IonSelectOption>)}
-            </IonSelect>
-          </IonItem>
-        </IonList>
-      ), 'The next seven UTC days are planned at random times, for signs not yet posted in the current round of twelve. Switching off removes the planned posts; a new posts a day re-plans the days after today.')}
+        <div className="stack" style={{ gap: 12 }}>
+          <IonList lines="full" className={css.menuList}>
+            <IonItem lines="none">
+              <IonToggle checked={s.enabled} disabled={!s.connected || !!busy} onIonChange={e => void run('enabled', () => blueskySettings({ enabled: e.detail.checked }))}>Post automatically</IonToggle>
+            </IonItem>
+          </IonList>
+          {KINDS.map(k => (
+            <IonList key={k} lines="full" className={css.menuList} aria-label={`${KIND_NAMES[k]} posts`}>
+              <IonItem>
+                <IonToggle checked={s.kinds[k].on} disabled={!!busy} onIonChange={e => void run(`${k}-on`, () => blueskySettings({ kinds: { [k]: { on: e.detail.checked } } }))}>
+                  <IonLabel className="ion-text-wrap"><h3>{KIND_NAMES[k]}</h3><p>{KIND_NOTES[k]}</p></IonLabel>
+                </IonToggle>
+              </IonItem>
+              <IonItem lines="none">
+                <IonSelect label={`${KIND_NAMES[k]} posts a day`} interface="popover" value={s.kinds[k].perDay} disabled={!!busy || !s.kinds[k].on}
+                  onIonChange={e => void run(`${k}-perDay`, () => blueskySettings({ kinds: { [k]: { perDay: Number(e.detail.value) } } }))}>
+                  {[1, 2, 3, 4, 5, 6].map(n => <IonSelectOption key={n} value={n}>{n}</IonSelectOption>)}
+                </IonSelect>
+              </IonItem>
+            </IonList>
+          ))}
+        </div>
+      ), 'The next seven UTC days are planned at random times, at least 15 minutes from every other post. Switching posting or a kind off removes its planned posts; a new posts a day re-plans that kind from tomorrow.')}
 
       {section('manual', 'Post by hand', (
         <div className="stack" style={{ gap: 12 }}>
-          <IonList lines="full" className={css.menuList}>
-            <IonItem>
-              <IonSelect label="Sign" interface="popover" value={sign} onIonChange={e => { setSign(String(e.detail.value)); setPreview(null); }}>
-                {SIGN_SLUGS.map(x => <IonSelectOption key={x} value={x}>{name(x)}</IonSelectOption>)}
-              </IonSelect>
-            </IonItem>
-            <IonItem lines="none">
-              <IonSegment mode="ios" className="pill-segment" value={period} aria-label="Period" onIonChange={e => { setPeriod(e.detail.value as 'daily' | 'weekly'); setPreview(null); }}>
-                <IonSegmentButton value="daily"><IonLabel>Daily</IonLabel></IonSegmentButton>
-                <IonSegmentButton value="weekly"><IonLabel>Weekly</IonLabel></IonSegmentButton>
-              </IonSegment>
-            </IonItem>
-          </IonList>
+          <IonSegment mode="ios" className="pill-segment" value={kind} aria-label="Kind of post" onIonChange={e => { setKind(e.detail.value as PostKind); clearPreview(); }}>
+            {KINDS.map(k => <IonSegmentButton key={k} value={k}><IonLabel>{KIND_NAMES[k]}</IonLabel></IonSegmentButton>)}
+          </IonSegment>
+          {kind === 'horoscope' && (
+            <IonList lines="full" className={css.menuList}>
+              <IonItem>
+                <IonSelect label="Sign" interface="popover" value={sign} onIonChange={e => { setSign(String(e.detail.value)); clearPreview(); }}>
+                  {SIGN_SLUGS.map(x => <IonSelectOption key={x} value={x}>{name(x)}</IonSelectOption>)}
+                </IonSelect>
+              </IonItem>
+              <IonItem lines="none">
+                <IonSegment mode="ios" className="pill-segment" value={period} aria-label="Period" onIonChange={e => { setPeriod(e.detail.value as 'daily' | 'weekly'); clearPreview(); }}>
+                  <IonSegmentButton value="daily"><IonLabel>Daily</IonLabel></IonSegmentButton>
+                  <IonSegmentButton value="weekly"><IonLabel>Weekly</IonLabel></IonSegmentButton>
+                </IonSegment>
+              </IonItem>
+            </IonList>
+          )}
+          {kind === 'tarot' && (
+            <IonList lines="full" className={css.menuList}>
+              <IonItem>
+                <IonSelect label="Deck" interface="popover" value={deck} onIonChange={e => { setDeck(String(e.detail.value)); clearPreview(); }}>
+                  <IonSelectOption value={RANDOM}>Random</IonSelectOption>
+                  {TAROT_DECKS.map(x => <IonSelectOption key={x} value={x}>{deckName(x)}</IonSelectOption>)}
+                </IonSelect>
+              </IonItem>
+              <IonItem lines="none">
+                <IonSelect label="Card" interface="action-sheet" value={card} onIonChange={e => { setCard(String(e.detail.value)); clearPreview(); }}>
+                  <IonSelectOption value={RANDOM}>Random</IonSelectOption>
+                  {TAROT_CARDS.map(x => <IonSelectOption key={x} value={x}>{cardName(x)}</IonSelectOption>)}
+                </IonSelect>
+              </IonItem>
+            </IonList>
+          )}
+          {kind === 'numerology' && (
+            <IonList lines="full" className={css.menuList}>
+              <IonItem>
+                <IonSelect label="Number" interface="popover" value={numType} onIonChange={e => { setNumType(String(e.detail.value)); clearPreview(); }}>
+                  <IonSelectOption value={RANDOM}>Random</IonSelectOption>
+                  {Object.entries(NUMBER_TYPES).map(([k, v]) => <IonSelectOption key={k} value={k}>{v}</IonSelectOption>)}
+                </IonSelect>
+              </IonItem>
+              <IonItem lines="none">
+                <IonSelect label="Value" interface="popover" value={num} onIonChange={e => { setNum(String(e.detail.value)); clearPreview(); }}>
+                  <IonSelectOption value={RANDOM}>Random</IonSelectOption>
+                  {CORE_NUMBERS.filter(n => !(numType === 'birthday' && n === 33)).map(n => <IonSelectOption key={n} value={String(n)}>{n}</IonSelectOption>)}
+                </IonSelect>
+              </IonItem>
+            </IonList>
+          )}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <IonButton fill="outline" disabled={!!busy} onClick={() => void run('preview', async () => setPreview(await blueskyPreview(sign, period)))}>Preview</IonButton>
+            <IonButton fill="outline" disabled={!!busy} onClick={() => void run('preview', showPreview)}>Preview</IonButton>
             <IonButton disabled={!!busy || !s.connected} onClick={confirmPost}>Post now</IonButton>
           </div>
           {preview && (
@@ -206,9 +302,9 @@ export function BlueskyAdmin() {
               <IonList lines="full" className={css.menuList}>
                 {list.map((p, i) => (
                   <IonItem key={p.id} lines={i === list.length - 1 ? 'none' : 'full'}>
-                    <span slot="start" className={`${cal.mark} ${cal[p.status]}`} aria-hidden="true">{glyph(p.sign)}</span>
+                    <span slot="start" className={`${cal.mark} ${cal[p.status]}`} aria-hidden="true">{postGlyph(p)}</span>
                     <IonLabel className="ion-text-wrap">
-                      <h3>{name(p.sign)} · {p.period === 'daily' ? 'Daily' : 'Weekly'}{p.manual ? ' · by hand' : ''}</h3>
+                      <h3>{p.kind === 'horoscope' ? `${postSubject(p)} · ${p.period === 'daily' ? 'Daily' : 'Weekly'}` : `${KIND_NAMES[p.kind]} · ${postSubject(p)}`}{p.manual ? ' · by hand' : ''}</h3>
                       <p>{utcTime(p.posted_at ?? p.slot_at)} · {STATUS_NAMES[p.status]}</p>
                       {p.error && p.status !== 'posted' && <IonText color="danger"><p>{p.error}</p></IonText>}
                     </IonLabel>

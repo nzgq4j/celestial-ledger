@@ -1,16 +1,18 @@
 import type { BlueskyPost } from '../platform/bluesky';
-import { STATUS_NAMES, dayTitle, glyph, monthName, monthRange, shiftMonth, signName } from '../state/blueskyCalendar';
+import { STATUS_NAMES, dayTitle, glyph, monthName, monthRange, postGlyph, postSubject, shiftMonth } from '../state/blueskyCalendar';
 import cal from './blueskyCalendar.module.css';
 
-// A month of UTC days (Monday first). Each day shows its posts as sign glyphs coloured by status:
-// filled for posted, outlined for planned, red for failed, dashed for missed, struck for skipped.
+// A month of UTC days (Monday first). Each day shows its posts as marks (a sign's glyph for a
+// horoscope, a star for tarot, the number for numerology) coloured by status: filled for posted,
+// outlined for planned, red for failed, dashed for missed, struck for skipped.
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const SHOWN = 4;
 const LEGEND: BlueskyPost['status'][] = ['posted', 'planned', 'failed', 'missed', 'skipped'];
 
 function Mark({ p }: { p: BlueskyPost }) {
-  return <span className={`${cal.mark} ${cal[p.status]}`} aria-hidden="true">{glyph(p.sign)}</span>;
+  // Drawn by CSS from data-glyph, so a numerology number is not read as part of the day button's name.
+  return <span className={`${cal.mark} ${cal.drawn} ${cal[p.status]}`} aria-hidden="true" data-glyph={postGlyph(p)} />;
 }
 
 export function BlueskyCalendar({ month, posts, today, selected, onSelect, onMonth }: {
@@ -41,7 +43,7 @@ export function BlueskyCalendar({ month, posts, today, selected, onSelect, onMon
         {Array.from({ length: days }, (_, i) => {
           const day = `${month}-${String(i + 1).padStart(2, '0')}`;
           const list = byDay.get(day) ?? [];
-          const label = `${dayTitle(day)}: ${list.length ? list.map(p => `${signName(p.sign)} ${STATUS_NAMES[p.status].toLowerCase()}`).join(', ') : 'no posts'}`;
+          const label = `${dayTitle(day)}: ${list.length ? list.map(p => `${p.kind === 'horoscope' ? '' : `${p.kind} `}${postSubject(p)} ${STATUS_NAMES[p.status].toLowerCase()}`).join(', ') : 'no posts'}`;
           const cls = [cal.day, day < today ? cal.past : '', day === today ? cal.today : '', day === selected ? cal.selected : ''].join(' ');
           return (
             <button key={day} type="button" className={cls} aria-label={label} aria-pressed={day === selected} onClick={() => onSelect(day)}>
@@ -58,6 +60,11 @@ export function BlueskyCalendar({ month, posts, today, selected, onSelect, onMon
         {LEGEND.map(s => (
           <span key={s} className={cal.legendItem}><span className={`${cal.mark} ${cal[s]}`}>{glyph('leo')}</span>{STATUS_NAMES[s]}</span>
         ))}
+      </div>
+      <div className={cal.legend} aria-hidden="true">
+        <span className={cal.legendItem}><span className={`${cal.mark} ${cal.planned}`}>{glyph('leo')}</span>Horoscope (sign)</span>
+        <span className={cal.legendItem}><span className={`${cal.mark} ${cal.planned}`}>{postGlyph({ kind: 'tarot', sign: null, subject: null })}</span>Tarot</span>
+        <span className={cal.legendItem}><span className={`${cal.mark} ${cal.planned}`}>7</span>Numerology (number)</span>
       </div>
       <p className={cal.summary}>This month: {summary}. Days are UTC.</p>
     </div>

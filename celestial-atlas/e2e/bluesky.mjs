@@ -31,15 +31,16 @@ const expect = async (name, locator) => {
 const user = { id: '9a000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'member@example.com', user_metadata: { full_name: 'Amelia Laurent' }, app_metadata: { provider: 'email' }, identities: [], created_at: '2026-01-01T00:00:00Z' };
 
 let admin = true;
-let settings = { enabled: false, perDay: 3 };
+let settings = { enabled: false, kinds: { horoscope: { on: true, perDay: 3 }, tarot: { on: false, perDay: 1 }, numerology: { on: false, perDay: 1 } } };
 const calls = [];
+const posted = [];
 // Posts around today (UTC): today posted by hand and planned, yesterday failed, the next days planned.
 const DAY = 86_400_000;
 const dayOf = off => new Date(Date.now() + off * DAY).toISOString().slice(0, 10);
 const at = (off, hh) => `${dayOf(off)}T${hh}:00Z`;
 let n = 0;
 const post = (off, sign, status, hh, extra = {}) => ({
-  id: `a0000000-0000-4000-8000-${String(++n).padStart(12, '0')}`, sign, period: 'daily', day: dayOf(off), slot_at: at(off, hh), manual: false,
+  id: `a0000000-0000-4000-8000-${String(++n).padStart(12, '0')}`, kind: 'horoscope', sign, subject: null, period: 'daily', day: dayOf(off), slot_at: at(off, hh), manual: false,
   status, error: null, post_url: null, posted_at: null, ...extra,
 });
 const posts = [
@@ -48,9 +49,11 @@ const posts = [
   post(-1, 'pisces', 'failed', '21:05', { error: 'com.atproto.repo.createRecord 500' }),
   post(1, 'virgo', 'planned', '04:10'), post(1, 'libra', 'planned', '12:40'), post(1, 'scorpio', 'planned', '19:20'),
   post(2, 'cancer', 'planned', '06:00'), post(2, 'gemini', 'skipped', '14:00'),
+  post(0, null, 'posted', '10:15', { kind: 'tarot', subject: 'cat:major-0', post_url: 'https://bsky.app/profile/celestialatlas.app/post/3def', posted_at: at(0, '10:15') }),
+  post(0, null, 'planned', '23:20', { kind: 'numerology', subject: 'lifePath:7' }),
 ];
 const status = () => ({
-  connected: true, handle: 'celestialatlas.app', connectedAt: '2026-12-16T08:00:00Z', enabled: settings.enabled, perDay: settings.perDay,
+  connected: true, handle: 'celestialatlas.app', connectedAt: '2026-12-16T08:00:00Z', enabled: settings.enabled, perDay: settings.kinds.horoscope.perDay, kinds: settings.kinds,
   lastError: null, today: dayOf(0), posts,
 });
 await page.route('**/api/admin/bluesky', async route => {
@@ -60,11 +63,17 @@ await page.route('**/api/admin/bluesky', async route => {
   if (!admin) return json({ code: 'FORBIDDEN', error: 'Administrators only.' }, 403);
   if (body.action === 'status') return json(status());
   if (body.action === 'calendar') return json({ posts: posts.filter(p => p.day >= body.from && p.day <= body.to) });
-  if (body.action === 'settings') { settings = { ...settings, ...Object.fromEntries(Object.entries(body).filter(([k]) => k !== 'action')) }; return json({ ok: true }); }
-  if (body.action === 'preview') return json({ text: '♈︎ Aries · Daily horoscope\nWednesday, December 16\n\nA sample overview.\n\nFull reading: celestialatlas.app\n\n#Aries #astrology #horoscope #dailyhoroscope', alt: 'Celestial Atlas daily horoscope card for Aries.', link: 'https://www.celestialatlas.app/horoscope?sign=aries', image: '/api/og/horoscope?sign=aries&period=daily&d=2026-12-16&lang=en&format=portrait' });
+  if (body.action === 'settings') {
+    if (body.enabled !== undefined) settings.enabled = body.enabled;
+    for (const [k, v] of Object.entries(body.kinds ?? {})) settings.kinds[k] = { ...settings.kinds[k], ...v };
+    return json({ ok: true });
+  }
+  if (body.action === 'post') { posted.push(body); return json({ url: 'https://bsky.app/profile/celestialatlas.app/post/3new' }); }
+  if (body.action === 'preview' && body.kind === 'tarot') return json({ kind: 'tarot', subject: body.subject ?? 'traditional:major-1', text: '✦ Tarot card of the day · The Magician\nWednesday, December 16, 2026\n\nYou already have every tool you need.\n\nDraw your own: celestialatlas.app\n\n#tarot #tarotcard #cardoftheday #TheMagician', alt: 'Celestial Atlas tarot card of the day: The Magician, upright, from the Traditional deck.', link: 'https://www.celestialatlas.app/tarot?spread=daily&deck=traditional&cards=major-1&lang=en', image: '/api/og/tarot?spread=daily&deck=traditional&cards=major-1&lang=en&format=portrait' });
+  if (body.action === 'preview') return json({ kind: 'horoscope', subject: null, text: '♈︎ Aries · Daily horoscope\nWednesday, December 16\n\nA sample overview.\n\nFull reading: celestialatlas.app\n\n#Aries #astrology #horoscope #dailyhoroscope', alt: 'Celestial Atlas daily horoscope card for Aries.', link: 'https://www.celestialatlas.app/horoscope?sign=aries', image: '/api/og/horoscope?sign=aries&period=daily&d=2026-12-16&lang=en&format=portrait' });
   return json({ ok: true });
 });
-await page.route('**/api/og/horoscope**', route => route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(PNG) }));
+await page.route('**/api/og/{horoscope,tarot}**', route => route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(PNG) }));
 
 await page.route('https://auth.test/**', async route => {
   const url = new URL(route.request().url());
@@ -98,6 +107,9 @@ await expect('connected account', page.getByText('@celestialatlas.app'));
 await expect('calendar shows the month', page.getByRole('button', { name: /Next month/ }));
 await expect('today lists the post made by hand', page.locator('ion-item').filter({ hasText: 'Aries · Daily · by hand' }).getByText('Open'));
 await expect('today lists the planned post with Skip', page.locator('ion-item').filter({ hasText: 'Leo · Daily' }).getByText('Skip'));
+await expect('today lists the tarot post', page.locator('ion-item').filter({ hasText: 'Tarot · The Fool (The Whimsical Cats)' }).getByText('Open'));
+await expect('today lists the numerology post', page.locator('ion-item').filter({ hasText: 'Numerology · Life Path 7' }).getByText('Skip'));
+await expect('tarot and numerology switches', page.locator('ion-toggle').filter({ hasText: 'Tarot' }));
 await axe('bluesky'); await shot('B1-bluesky');
 const calendar = page.locator('section[aria-labelledby="bsky-calendar"]');
 await calendar.scrollIntoViewIfNeeded();
@@ -121,6 +133,22 @@ await page.getByRole('button', { name: 'Preview' }).click();
 await expect('preview text', page.getByText('A sample overview.'));
 await expect('preview card', page.locator('img[alt^="Celestial Atlas daily horoscope card"]'));
 await axe('bluesky-preview'); await shot('B2-preview');
+// Tarot: switch the kind on and set two a day; preview a random card, then post that card.
+await page.locator('ion-toggle').filter({ hasText: 'Tarot' }).click();
+await page.waitForTimeout(500);
+checks.push(settings.kinds.tarot.on === true ? 'ok: tarot switch saves' : 'FAILED: tarot switch did not save');
+const auto = page.locator('section[aria-labelledby="bsky-auto"]');
+await auto.scrollIntoViewIfNeeded();
+await auto.screenshot({ path: `${out}/B4-automatic.png` });
+await page.locator('section[aria-labelledby="bsky-manual"] ion-segment-button').filter({ hasText: 'Tarot' }).click();
+await page.getByRole('button', { name: 'Preview' }).click();
+await expect('tarot preview text', page.getByText('You already have every tool you need.'));
+await expect('random card fills in the choice', page.locator('ion-select').filter({ hasText: 'The Magician' }));
+await axe('bluesky-tarot'); await shot('B5-tarot-preview');
+await page.getByRole('button', { name: 'Post now' }).click();
+await page.locator('ion-alert button').filter({ hasText: 'Post' }).last().click();
+await page.waitForTimeout(600);
+checks.push(posted.at(-1)?.kind === 'tarot' && posted.at(-1)?.subject === 'traditional:major-1' ? 'ok: posts the previewed card' : `FAILED: posted ${JSON.stringify(posted)}`);
 
 // Not an administrator: no menu item, and the screen says so.
 admin = false;

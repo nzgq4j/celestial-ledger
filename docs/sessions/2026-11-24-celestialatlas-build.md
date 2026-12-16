@@ -629,7 +629,24 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     connected the account and made the first post by hand (Aries, 2026-12-16).
     Calendar (branch `claude/bluesky-calendar`): the screen shows a month of planned and
     posted posts; the scheduler now plans seven days ahead so the calendar shows the week.
-    No database change.
+    No database change. Deployed as PR #102; the owner then switched automatic posting on
+    (4 horoscope posts a day).
+    Tarot and numerology (branch `claude/bluesky-tarot-numbers`): the owner asked for a tarot
+    and a numerology posting scheme and that nothing posts within 15 minutes of a previous
+    post. Tarot: a card of the day (Daily Draw, upright, random deck) on a rotation of all 78
+    cards. Numerology: one core number meaning on a rotation of all 59 (five types, no
+    Birthday 33). Each kind has its own switch and posts a day (new kinds start off, one a
+    day); the old switch stays the master switch. The 15-minute rule covers every kind and
+    posts by hand, enforced in the database by `atlas_bluesky_claim` under an advisory lock,
+    and planned times are kept 15 minutes apart. Migration `atlas_bluesky_kinds` applied to
+    production on 2026-12-16 with the owner's approval (recorded as 20261216102338), before
+    the code deploys because the new server code reads its columns. Before: settings enabled
+    with 4 a day, 28 planned and 1 posted horoscope, no kind columns or claim function. A dry
+    run in a rolled-back block added the 8 columns, kept all 29 rows as horoscopes and left
+    nothing behind. Afterwards: tarot and numerology off at 1 a day, horoscopes on at 4, all 29
+    rows `horoscope`, `sign` nullable, 6 indexes, `atlas_bluesky_claim` callable by the service
+    role only (not `anon` or `authenticated`), RLS still on. The security advisor shows nothing
+    new. Opened as PR #103.
 
 ## Tests and checks
 
