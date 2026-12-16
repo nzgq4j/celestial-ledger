@@ -156,7 +156,8 @@ export function buildReadingRoom(packages: ArticlePackage[]): ReadingRoom {
     if (!body.trim()) fail('article.md is empty');
     if (/^# /m.test(body)) fail('article.md must not have a "# " title; the page title comes from metadata.yaml');
     if (body.includes('\u2014')) fail('article.md contains an em dash, which the writing guide does not allow');
-    if (/\{Unverified\}/i.test(body)) fail('article.md still has {Unverified} marks');
+    // Marks may carry a note on what would confirm the claim: {Unverified: ...}.
+    if (/\{Unverified\b/i.test(body)) fail('article.md still has {Unverified} marks');
 
     const rendered = renderMarkdown(body, {
       resolve: target => (live.has(target) ? articlePath(live.get(target)!) : null),

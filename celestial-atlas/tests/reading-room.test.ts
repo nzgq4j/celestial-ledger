@@ -90,6 +90,11 @@ describe('Reading Room build', () => {
     expect(text).toContain('ca-004-broken/metadata.yaml: line 2');
   });
 
+  it('stops the build for an {Unverified} mark that carries a note', () => {
+    const room = buildReadingRoom([pkg('CA-001', 'first', 'A claim {Unverified: cite a source}.')]);
+    expect(room.errors.join('\n')).toContain('{Unverified}');
+  });
+
   it('leaves unpublished articles unchecked beyond their ID', () => {
     const room = buildReadingRoom([{ dir: 'ca-005-plan', metadata: 'id: CA-005\nstatus: planned\ntitle: null', article: '', images: [] }]);
     expect(room).toEqual({ articles: [], errors: [] });

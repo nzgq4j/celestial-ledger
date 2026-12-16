@@ -59,12 +59,14 @@ These rules apply alongside the guide:
    orbs, how unknown birth times are handled, numerology reductions, tarot
    draws, and what the language model does and does not do. Give each fact a
    file reference. Articles cite this note, so a claim can be traced to the
-   code it describes.
+   code it describes. (Done 2026-12-16.)
 3. **First article draft.** "The Anatomy of a Reading" (working title from
    the guide), drafted from the research note. Unconfirmed claims are marked
    `{Unverified}`. Use a clearly labelled hypothetical worked example, unless
    the chart was calculated with the production engine. Add a reference list
-   of the sources actually read.
+   of the sources actually read. (Drafted 2026-12-16 in
+   `editorial/articles/ca-001-how-astrology-readings-work/`, status
+   `drafted`; open items in its `review.md`.)
 4. **Owner review.** Run the guide's publication checklist, resolve every
    `{Unverified}` mark, and get the owner's approval of the text.
 5. **Reading Room on the website and in the app (built; see

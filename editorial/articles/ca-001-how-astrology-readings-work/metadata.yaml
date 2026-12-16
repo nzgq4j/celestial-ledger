@@ -1,0 +1,60 @@
+id: CA-001
+pillar: "Methodology and interpretive literacy"
+status: drafted
+title: "The Anatomy of a Reading: The Methodology Behind Celestial Atlas"
+subtitle: "What is calculated, what is inherited from tradition, and what is decided when a personalized reading is made."
+slug: "how-astrology-readings-work"
+author:
+  name: null
+  url: null
+seo:
+  title: "How Astrology Readings Work | Celestial Atlas"
+  description: "How a reading moves from birth details to calculated positions, symbolic conventions and written text, and which parts are measured and which are tradition."
+  primary_search_phrase: "how astrology readings work"
+  supporting_search_phrases:
+    - "how natal charts are calculated"
+    - "personalized astrology reading"
+    - "astrology and numerology interpretation"
+  search_intent: "Informational, methodological explanation"
+  keyword_validation_status: pending
+  canonical_url: null
+excerpt: "A reading starts with measured positions and becomes meaningful through conventions and written text. This article follows one reading from birth details to finished prose, and shows which parts are calculated, which are inherited from tradition, and where the method stops."
+topics:
+  - Astrology
+  - Numerology
+  - Birth Charts
+  - Self Reflection
+  - Celestial Atlas
+publication:
+  date_published: null
+  date_modified: null
+  website_url: null
+  medium_url: null
+  primary_platform: "celestialatlas.app"
+image:
+  status: planned
+  concept: "Layered transparent natal chart, handwritten numerical worksheet and a reference book on an ivory desk."
+  intended_master_filename: "ca-001-reading-methodology-master.png"
+  intended_social_filename: "ca-001-reading-methodology-social.jpg"
+  feature_url: null
+  social_url: null
+  structured_data_images: []
+  alt_text: null
+  caption: null
+  credit: null
+  provenance: null
+social:
+  og_title: "What goes into a personalized reading?"
+  og_description: "Which parts of a reading are measured, which come from tradition, and where the method stops."
+  og_image: null
+  og_image_alt: null
+  card_type: "summary_large_image"
+engagement:
+  primary_cta: "Open the app and compare your chart with the method this article describes."
+  related_article_ids:
+    - CA-006
+    - CA-002
+    - CA-005
+  newsletter_subject: "What actually goes into a reading?"
+  newsletter_preheader: "Measurement, tradition and the line between them."
+  discussion_prompt: "Which part of a reading would you most like to see explained?"

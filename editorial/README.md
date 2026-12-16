@@ -53,7 +53,8 @@ A published article stops the website build, with a list of what to fix, when:
 - `seo.canonical_url` is set to anything other than the website address;
 - an image is not a file in the package's `images/` folder (the site serves
   images from itself only), or the feature image has no `image.alt_text`;
-- `article.md` has a `# ` title, an em dash or an `{Unverified}` mark.
+- `article.md` has a `# ` title, an em dash or an `{Unverified}` mark (with or
+  without a note, such as `{Unverified: cite a source}`).
 
 ## Writing `article.md`
 
