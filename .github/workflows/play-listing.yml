@@ -1,0 +1,59 @@
+name: Play store listing
+
+# Keeps the Google Play main store listing in step with docs/store/google-play.
+# Pull requests: check the files, then a dry run against Play (nothing is published).
+# Merge to main: publish the text and images that differ from Play.
+# Manual run: choose dry-run or publish.
+
+on:
+  pull_request:
+    paths:
+      - "docs/store/google-play/listing.json"
+      - "docs/store/google-play/graphics/*.png"
+      - "docs/store/google-play/screenshots/**"
+      - "scripts/play-listing.mjs"
+      - ".github/workflows/play-listing.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/store/google-play/listing.json"
+      - "docs/store/google-play/graphics/*.png"
+      - "docs/store/google-play/screenshots/**"
+      - "scripts/play-listing.mjs"
+      - ".github/workflows/play-listing.yml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run compares and validates; publish commits to Play"
+        type: choice
+        options: [dry-run, publish]
+        default: dry-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-listing
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Check the listing files
+        run: node scripts/play-listing.mjs --local
+      - name: Dry run against Google Play
+        if: env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' && (github.event_name == 'pull_request' || inputs.mode == 'dry-run')
+        run: node scripts/play-listing.mjs
+      - name: Publish to Google Play
+        if: env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' && (github.event_name == 'push' || inputs.mode == 'publish')
+        run: node scripts/play-listing.mjs --publish
+      - name: No Play key
+        if: env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON == ''
+        run: echo "::warning::GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is not set as a repository secret, so only the files were checked."

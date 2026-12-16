@@ -34,7 +34,7 @@ export const SCREENSHOTS = [
   "phone-05-tarot.png",
   "phone-06-report.png",
   "phone-07-journal.png",
-  "phone-08-today-light.png",
+  "phone-08-badges.png",
 ];
 
 // ---------- local files ----------

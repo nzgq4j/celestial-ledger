@@ -108,6 +108,11 @@ await section("Birth chart");
 await page.locator("svg[role=img]").waitFor();
 await toTop();
 await shot("03-chart");
+// The chart wheel alone, for the feature graphic.
+await page
+  .locator("svg[role=img]")
+  .first()
+  .screenshot({ path: `${out}/wheel.png` });
 
 await tab("Numbers").click();
 await toTop();
@@ -165,7 +170,19 @@ await shot("07-journal");
 
 // Badges earned along the way.
 await seg("Badges").click();
-await toTop();
+await page.locator("[data-badge]").first().waitFor();
+// Start the view at the badge summary card so more shields show.
+await page.evaluate(async () => {
+  const el = await document.querySelector("ion-content")?.getScrollElement();
+  const card = [...document.querySelectorAll("ion-card")].find((x) =>
+    /\d+ of \d+ earned/.test(x.textContent ?? ""),
+  );
+  if (el && card)
+    el.scrollTop = Math.max(
+      0,
+      card.getBoundingClientRect().top + el.scrollTop - 24,
+    );
+});
 await shot("09-badges");
 
 // Light theme.

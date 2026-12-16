@@ -1,11 +1,43 @@
-# Google Play store listing: starter set
+# Google Play store listing
 
-Prepared 2026-12-07 for `com.celestialatlas.app`. **Published 2026-12-07**
-through the Play Developer API: the main listing in English (`en-US`, the
-default language) and translations `es-ES`, `fr-FR` and `de-DE`, with the
-icon, feature graphic and 8 phone screenshots. To change it, edit the files
-here and update Play Console (Grow users › Store presence › Main store
-listing).
+The main store listing for `com.celestialatlas.app`: English (`en-US`, sent
+to the app's English default language) and translations `es-ES`, `fr-FR` and
+`de-DE`, with the icon, feature graphic and 8 phone screenshots. First
+published 2026-12-07; updated 2026-12-16 for sign-in, the free plan, badges
+and sharing, with new screenshots on the owner's background art.
+
+**These files are the source of truth.** Edit them here and merge; the
+[Play store listing workflow](#publishing-to-play) publishes what differs.
+Changes made by hand in Play Console are overwritten by the next publish.
+
+## Publishing to Play
+
+`scripts/play-listing.mjs` (no dependencies) compares these files with Play
+and changes only the text fields and image sets that differ.
+
+| Command                                   | What it does                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `node scripts/play-listing.mjs --local`   | Checks the files only: Play's text limits, image sizes, 2 to 8 screenshots. No network.             |
+| `node scripts/play-listing.mjs`           | Dry run: lists the differences, stages them in a Play edit, has Play validate it, then discards it. |
+| `node scripts/play-listing.mjs --publish` | The same, then commits the edit. If Play asks for it, commits without sending for review.           |
+
+It reads the service account key from `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (the
+JSON itself) or `GOOGLE_PLAY_SERVICE_ACCOUNT_FILE` (a path). The key is never
+printed. The service account is `play-verifier@…`, which already has Play
+Console access for this app.
+
+`.github/workflows/play-listing.yml` runs it when the listing files or the
+tool change:
+
+- **Pull request:** the file check, then a dry run.
+- **Merge to `main`:** publish.
+- **Manual** (Actions › Play store listing › Run workflow): dry run or publish.
+
+**One-time setup:** add the service account key JSON as the repository secret
+`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (GitHub › Settings › Secrets and variables ›
+Actions). Without it the workflow only checks the files and warns. The same
+key is in Vercel as `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, but Vercel does not
+show sensitive values, so it has to be added from the original key file.
 
 ## Before publishing to production
 
@@ -31,7 +63,7 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
 | ----------------- | ---------- | ----- | ----- | ----- | ----- |
 | App name          | 30         | 26    | 27    | 28    | 27    |
 | Short description | 80         | 76    | 80    | 79    | 79    |
-| Full description  | 4000       | 1805  | 1957  | 2142  | 2079  |
+| Full description  | 4000       | 2350  | 2659  | 2795  | 2747  |
 
 **English (en-US)**
 
@@ -40,10 +72,14 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
 - Short description: Astrology, numerology and tarot for daily reflection,
   from your birth chart.
 - Full description: see `listing.json`. It covers:
-  - the five areas: Today, Stars, Numbers, Tarot and Journal;
-  - what Atlas+ adds;
-  - privacy (calculated on the device; Google sign-in required; nothing
-    personal left on the device after sign-out; account deletion in the app);
+  - the five areas: Today, Stars, Numbers, Tarot and Journal, then Badges
+    and Share;
+  - what is free (the Daily Draw with the Traditional deck) and what Atlas+
+    adds (monthly forecasts, the full chart, the Atlas Report, every deck and
+    spread, up to 7 more charts);
+  - privacy (calculated on the device; sign-in with Google or email required;
+    nothing personal left on the device after sign-out; account deletion in
+    the app);
   - languages and themes;
   - the required statement: "for reflection and entertainment … a symbolic
     tradition, not scientific prediction".
@@ -57,11 +93,11 @@ first production release, and `release-notes-<version>.md` for later ones.
 
 ## Images
 
-| File                                                          | Play slot               | Size                                              |
-| ------------------------------------------------------------- | ----------------------- | ------------------------------------------------- |
-| `graphics/app-icon-512.png`                                   | App icon                | 512 × 512 PNG, the same mark as the launcher icon |
-| `graphics/feature-graphic-1024x500.png`                       | Feature graphic         | 1024 × 500 PNG                                    |
-| `screenshots/phone-01-today.png` … `phone-08-today-light.png` | Phone screenshots (2–8) | 1080 × 1920 PNG, 9:16                             |
+| File                                                     | Play slot               | Size                                              |
+| -------------------------------------------------------- | ----------------------- | ------------------------------------------------- |
+| `graphics/app-icon-512.png`                              | App icon                | 512 × 512 PNG, the same mark as the launcher icon |
+| `graphics/feature-graphic-1024x500.png`                  | Feature graphic         | 1024 × 500 PNG                                    |
+| `screenshots/phone-01-today.png` … `phone-08-badges.png` | Phone screenshots (2–8) | 1080 × 1920 PNG, 9:16                             |
 
 Screenshot order and captions:
 
@@ -73,7 +109,13 @@ Screenshot order and captions:
    The Sun, upright)
 6. The Atlas Report: "Your chart, numbers and three cards in one reading"
 7. Journal: "Keep the readings that matter to you"
-8. Your way: "Light or dark, in four languages" (light theme)
+8. Badges: "Badges that stay once earned"
+
+The background is the owner's art,
+[`graphics/source/screenshot-background.webp`](./graphics/source/screenshot-background.webp)
+(1024 × 1024), scaled to the full height. Each screenshot shows a different
+part of it, left to right, so the set reads as one panorama. A version at
+least 1920 px tall would be sharper.
 
 All screens use a **fictional sample profile** (Amelia Rose Laurent,
 28 July 1991, 06:45, Avignon). No real person's data appears. Atlas+ screens
@@ -110,7 +152,8 @@ crash-reporting SDKs. Calculation runs on the device.
 
 - **Encryption in transit:** yes (HTTPS only).
 - **Deletion:** members can delete their account in the app (Account ›
-  Settings › Delete account). Signed-in charts and journal entries expire one
+  Settings › Delete account). Delete account URL for the Data safety form:
+  https://www.celestialatlas.app/support#delete-account. Signed-in charts and journal entries expire one
   year after they were last saved.
 - **Sharing:** none. Supabase (database), Vercel (hosting), Google (Firebase
   messaging, sign-in, Play) and Resend (account email) process data as
@@ -125,11 +168,12 @@ node ../docs/store/google-play/tools/capture.mjs /tmp/store-raw
 node ../docs/store/google-play/tools/compose.mjs /tmp/store-raw /tmp/store-out
 ```
 
-- `capture.mjs` drives the demo build (no account, demo billing) through
-  onboarding with the sample profile.
+- `capture.mjs` drives the local build (no account, demo billing) through
+  onboarding with the sample profile, and also saves `wheel.png`, the chart
+  wheel for the feature graphic.
 - `compose.mjs` adds captions, the frame and the background, and builds the
   feature graphic. Its captions and order are defined in `SHOTS`.
-- Copy the results into `screenshots/` and `graphics/`.
-- Before running `compose.mjs`, crop `wheel.png`, the chart wheel used by the
-  feature graphic, from the birth-chart capture. Use the box
-  `(74, 742, 1094, 1762)` on the 1170 × 2088 raw image.
+- Copy `phone-*.png` into `screenshots/` and `feature-graphic.png` to
+  `graphics/feature-graphic-1024x500.png`, then run
+  `node scripts/play-listing.mjs --local`. If you rename a screenshot, update
+  `SCREENSHOTS` in `scripts/play-listing.mjs`.
