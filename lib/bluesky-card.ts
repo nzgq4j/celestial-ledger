@@ -1,31 +1,33 @@
 import "server-only";
 import { GET as horoscopeImage } from "@/app/api/og/horoscope/route";
+import { GET as numbersImage } from "@/app/api/og/numbers/route";
+import { GET as tarotImage } from "@/app/api/og/tarot/route";
 import { MAX_IMAGE_BYTES, type PostImage } from "@/lib/bluesky";
 import { SITE } from "@/lib/share-page";
 
-// The card attached to a Bluesky post: the portrait horoscope card (1000 × 1500), drawn here by
-// the same route that serves shared links, so a post shows exactly the reading a shared link does.
+// The card attached to a Bluesky post: the portrait card (1000 × 1500) of a horoscope, tarot
+// reading or number, drawn here by the same route that serves shared links, so a post shows
+// exactly what a shared link does.
 
 export const CARD_W = 1000;
 export const CARD_H = 1500;
 
-/** The card as PNG, or null if it could not be drawn or is over Bluesky's image size limit. */
-export async function horoscopeCard(
-  sign: string,
-  period: "daily" | "weekly",
-  day: string,
-): Promise<PostImage | null> {
+const ROUTES: Record<string, (r: Request) => Promise<Response> | Response> = {
+  "/api/og/horoscope": horoscopeImage,
+  "/api/og/tarot": tarotImage,
+  "/api/og/numbers": numbersImage,
+};
+
+/**
+ * The card at `path` (one of the card routes above, with its query) as PNG, or null if it could
+ * not be drawn or is over Bluesky's image size limit.
+ */
+export async function cardImage(path: string): Promise<PostImage | null> {
   try {
-    const q = new URLSearchParams({
-      sign,
-      period,
-      d: day,
-      lang: "en",
-      format: "portrait",
-    });
-    const r = await horoscopeImage(
-      new Request(`${SITE}/api/og/horoscope?${q.toString()}`),
-    );
+    const url = new URL(path, SITE);
+    const route = ROUTES[url.pathname];
+    if (!route || url.origin !== new URL(SITE).origin) return null;
+    const r = await route(new Request(url.toString()));
     if (!r.ok || !r.headers.get("content-type")?.startsWith("image/png"))
       return null;
     const data = new Uint8Array(await r.arrayBuffer());

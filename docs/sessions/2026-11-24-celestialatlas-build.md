@@ -629,7 +629,18 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     connected the account and made the first post by hand (Aries, 2026-12-16).
     Calendar (branch `claude/bluesky-calendar`): the screen shows a month of planned and
     posted posts; the scheduler now plans seven days ahead so the calendar shows the week.
-    No database change.
+    No database change. Deployed as PR #102; the owner then switched automatic posting on
+    (4 horoscope posts a day).
+    Tarot and numerology (branch `claude/bluesky-tarot-numbers`): the owner asked for a tarot
+    and a numerology posting scheme and that nothing posts within 15 minutes of a previous
+    post. Tarot: a card of the day (Daily Draw, upright, random deck) on a rotation of all 78
+    cards. Numerology: one core number meaning on a rotation of all 59 (five types, no
+    Birthday 33). Each kind has its own switch and posts a day (new kinds start off, one a
+    day); the old switch stays the master switch. The 15-minute rule covers every kind and
+    posts by hand, enforced in the database by `atlas_bluesky_claim` under an advisory lock,
+    and planned times are kept 15 minutes apart. Needs the additive migration
+    `20261216150000_atlas_bluesky_kinds.sql` (owner approval, then rename to the recorded
+    version) before deploying: the new server code reads its columns.
 
 ## Tests and checks
 

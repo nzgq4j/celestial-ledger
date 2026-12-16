@@ -13,13 +13,25 @@ import {
   type Db,
 } from "@/lib/bluesky";
 import {
+  GAP_MS,
+  NUMBER_SUBJECTS,
+  POOLS,
   SIGNS,
   PLAN_DAYS,
+  TAROT_CARDS,
+  TAROT_DECKS,
   currentRound,
+  draftFor,
   draftHoroscope,
+  draftNumerology,
+  draftTarot,
   planDays,
+  pickFrom,
   pickSigns,
   planSlots,
+  rotationKey,
+  settingsOf,
+  subjectFor,
 } from "@/lib/bluesky-plan";
 
 const seq = (...xs: number[]) => {
@@ -235,7 +247,7 @@ describe("Bluesky planning ahead", () => {
     expect(rows.some((r) => r.day <= "2026-12-17")).toBe(false);
     // Five days of three posts: the first three days use the nine signs left in this round
     // before any sign repeats.
-    const firstNine = rows.slice(0, 9).map((r) => r.sign);
+    const firstNine = rows.slice(0, 9).map((r) => r.key);
     expect(new Set(firstNine).size).toBe(9);
     expect(firstNine).not.toContain("aries");
     expect(rows).toHaveLength(15);
@@ -270,5 +282,179 @@ describe("Bluesky horoscope posts", () => {
     );
     expect(draftHoroscope("ophiuchus", "daily", "2026-12-16")).toBeNull();
     expect(draftHoroscope("leo", "daily", "16/12/2026")).toBeNull();
+  });
+});
+
+describe("Bluesky tarot and numerology rotations", () => {
+  it("rotates through all 78 cards and every core number meaning", () => {
+    expect(TAROT_CARDS).toHaveLength(78);
+    expect(TAROT_DECKS).toEqual(
+      expect.arrayContaining([
+        "traditional",
+        "cat",
+        "comic",
+        "techno",
+        "provencal",
+      ]),
+    );
+    // Five types of twelve numbers, less Birthday 33.
+    expect(NUMBER_SUBJECTS).toHaveLength(59);
+    expect(NUMBER_SUBJECTS).not.toContain("birthday:33");
+    const used = new Set(TAROT_CARDS.slice(0, 76));
+    const two = pickFrom(TAROT_CARDS, used, 2);
+    expect(new Set(two)).toEqual(new Set(TAROT_CARDS.slice(76)));
+    expect(currentRound([...TAROT_CARDS, "major-0"], TAROT_CARDS)).toEqual(
+      new Set(["major-0"]),
+    );
+  });
+
+  it("keys tarot posts by card whatever the deck, and gives each card a deck", () => {
+    const s = subjectFor("tarot", "cups-3", () => 0);
+    expect(s).toEqual({ sign: null, subject: `${TAROT_DECKS[0]}:cups-3` });
+    expect(rotationKey({ kind: "tarot", sign: null, subject: s.subject })).toBe(
+      "cups-3",
+    );
+    expect(
+      rotationKey({ kind: "numerology", sign: null, subject: "lifePath:7" }),
+    ).toBe("lifePath:7");
+    expect(rotationKey({ kind: "horoscope", sign: "leo", subject: null })).toBe(
+      "leo",
+    );
+  });
+
+  it("reads settings with horoscopes on and the new kinds off by default", () => {
+    expect(settingsOf(null)).toEqual({
+      enabled: false,
+      horoscope: { on: true, perDay: 3 },
+      tarot: { on: false, perDay: 1 },
+      numerology: { on: false, perDay: 1 },
+    });
+  });
+});
+
+describe("Bluesky 15-minute spacing", () => {
+  const midnight = Date.UTC(2026, 11, 17);
+  it("keeps planned times 15 minutes from posts already on the calendar", () => {
+    for (let run = 0; run < 200; run++) {
+      const taken = Array.from(
+        { length: 6 },
+        () => midnight + Math.floor(Math.random() * 1440) * 60_000,
+      );
+      const slots = planSlots(midnight, 4, Math.random, taken);
+      const all = [...taken, ...slots];
+      for (const t of slots)
+        for (const x of all)
+          if (x !== t) expect(Math.abs(x - t)).toBeGreaterThanOrEqual(GAP_MS);
+    }
+  });
+
+  it("moves a time that would land on another post to the nearest free minute", () => {
+    // With rand 0.5 one post a day lands at the middle of the day; a post is already there.
+    const at = planSlots(midnight, 1, () => 0.5)[0];
+    const moved = planSlots(midnight, 1, () => 0.5, [at]);
+    expect(moved).toHaveLength(1);
+    expect(Math.abs(moved[0] - at)).toBe(GAP_MS);
+  });
+
+  it("plans each kind's week clear of the others", () => {
+    const noon = Date.UTC(2026, 11, 16, 12);
+    const h = planDays(noon, 4, new Set(), new Set(), Math.random, SIGNS);
+    const taken = h.map((r) => Date.parse(r.slot_at));
+    const t = planDays(
+      noon,
+      3,
+      new Set(),
+      new Set(),
+      Math.random,
+      POOLS.tarot,
+      taken,
+    );
+    taken.push(...t.map((r) => Date.parse(r.slot_at)));
+    const n = planDays(
+      noon,
+      2,
+      new Set(),
+      new Set(),
+      Math.random,
+      POOLS.numerology,
+      taken,
+    );
+    taken.push(...n.map((r) => Date.parse(r.slot_at)));
+    expect(t.every((r) => TAROT_CARDS.includes(r.key))).toBe(true);
+    expect(n.every((r) => NUMBER_SUBJECTS.includes(r.key))).toBe(true);
+    expect(t.filter((r) => r.day === "2026-12-17")).toHaveLength(3);
+    const sorted = [...taken].sort((a, b) => a - b);
+    for (let i = 1; i < sorted.length; i++)
+      expect(sorted[i] - sorted[i - 1]).toBeGreaterThanOrEqual(GAP_MS);
+  });
+});
+
+describe("Bluesky tarot and numerology posts", () => {
+  const ok = (d: ReturnType<typeof draftTarot>) => {
+    expect(d).not.toBeNull();
+    expect(textProblem(d!.text)).toBeNull();
+    expect(graphemes(d!.alt)).toBeLessThanOrEqual(MAX_ALT);
+    const link = d!.facets.find(
+      (f) => f.features[0].$type === "app.bsky.richtext.facet#link",
+    );
+    expect(link?.features[0]).toMatchObject({ uri: d!.link });
+  };
+
+  it("drafts a card of the day for every card and deck", () => {
+    for (const deck of TAROT_DECKS)
+      for (const card of TAROT_CARDS)
+        ok(draftTarot(`${deck}:${card}`, "2026-12-16"));
+    const d = draftTarot("traditional:major-0", "2026-12-16")!;
+    expect(d.text).toContain("Tarot card of the day · The Fool");
+    expect(d.text).toContain("Wednesday, December 16, 2026");
+    expect(d.text).toContain("#tarot #tarotcard #cardoftheday #TheFool");
+    expect(d.link).toBe(
+      "https://www.celestialatlas.app/tarot?spread=daily&deck=traditional&cards=major-0&lang=en",
+    );
+    expect(d.image).toBe(
+      "/api/og/tarot?spread=daily&deck=traditional&cards=major-0&lang=en&format=portrait",
+    );
+    expect(d.alt).toContain("from the Traditional deck");
+    expect(d.text).toContain("New beginnings, spontaneity");
+    expect(draftTarot("cat:major-0", "2026-12-16")!.alt).toContain(
+      "from The Whimsical Cats deck",
+    );
+  });
+
+  it("drafts every core number meaning", () => {
+    for (const subject of NUMBER_SUBJECTS) ok(draftNumerology(subject));
+    const d = draftNumerology("lifePath:7")!;
+    expect(d.text).toMatch(/^Life Path 7 · /);
+    expect(d.text).toContain("#numerology #lifepath #lifepath7");
+    expect(d.link).toBe(
+      "https://www.celestialatlas.app/numbers?type=lifePath&n=7&lang=en",
+    );
+    expect(d.image).toBe(
+      "/api/og/numbers?type=lifePath&n=7&lang=en&format=portrait",
+    );
+  });
+
+  it("refuses unknown subjects and drafts any row by kind", () => {
+    expect(draftTarot("traditional:major-99", "2026-12-16")).toBeNull();
+    expect(draftTarot("nodeck:major-0", "2026-12-16")).toBeNull();
+    expect(draftNumerology("birthday:33")).toBeNull();
+    expect(draftNumerology("lifePath:10")).toBeNull();
+    const base = { period: "daily", day: "2026-12-16" };
+    expect(
+      draftFor({ ...base, kind: "tarot", sign: null, subject: "cat:cups-3" })
+        ?.link,
+    ).toContain("/tarot?");
+    expect(
+      draftFor({
+        ...base,
+        kind: "numerology",
+        sign: null,
+        subject: "soulUrge:11",
+      })?.link,
+    ).toContain("/numbers?");
+    expect(
+      draftFor({ ...base, kind: "horoscope", sign: "leo", subject: null })
+        ?.link,
+    ).toContain("/horoscope?");
   });
 });
