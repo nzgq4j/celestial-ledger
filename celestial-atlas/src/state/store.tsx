@@ -10,6 +10,7 @@ import { contentFor, detectLocale, fill, isLocale, localeFromSearch, stringsFor,
 import type { Content } from '../engine/content';
 import { DEFAULT_NOTIF, anyNotif, cancelInsights, normalizeNotif, syncInsights, type NotifSettings } from '../platform/notifications';
 import { disablePush, onPushTap } from '../platform/push';
+import { onAppLink } from '../platform/appLinks';
 import { KEYS, deviceDataAllowed, load, removeAll, removePersonal, save } from '../platform/storage';
 import { applyTheme, isThemePref, readThemePref, rememberThemePref, type ThemePref } from '../platform/theme';
 import { supabase } from '../platform/supabase';
@@ -274,6 +275,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // A tapped push notification opens its page.
   useEffect(() => onPushTap(path => { const r = parsePath(path); go(r.tab, r.sub); }), [go]);
+  // A shared link (badge, horoscope, tarot, numbers) that opened the Android app opens its screen.
+  useEffect(() => onAppLink(({ route: r, ui: patch }) => {
+    if (patch) setUiState(u => ({ ...u, ...patch }));
+    go(r.tab, r.sub);
+  }), [go]);
 
   const tab = route.tab;
   const starsTab: StarsTab = route.tab === 'stars' && STARS_TABS.includes(route.sub as StarsTab) ? route.sub as StarsTab : 'horoscope';
