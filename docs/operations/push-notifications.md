@@ -33,7 +33,7 @@ Celestial Atlas sends two kinds of push notification:
 
 Production changes need the owner's approval (see `AGENTS.md`).
 
-1. **Database.** Apply `supabase/migrations/20261125120000_atlas_push.sql`. It
+1. **Database.** Apply `supabase/migrations/20261125042145_atlas_push.sql`. It
    is additive and creates three server-only tables and a cleanup function.
 2. **Web Push keys.** Run `node scripts/generate-vapid-keys.mjs`, then set these
    in Vercel (Production):

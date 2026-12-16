@@ -13,7 +13,7 @@ Every step that changes production needs the owner's approval first.
 1. Take a backup of the production project, or confirm point-in-time recovery.
 2. Dry run: `npx vitest run __tests__/atlas-app-backend-migration.test.ts`
    applies every migration to PGlite and tests RLS, expiry and limits.
-3. Apply `supabase/migrations/20261125090000_atlas_app_backend.sql`. The
+3. Apply `supabase/migrations/20261125025447_atlas_app_backend.sql`. The
    migration is additive: new columns, a new table and new functions. The
    new USD 6.99 price row is inserted inactive.
 4. **Forward recovery:** the app tolerates a missing journal table (entries

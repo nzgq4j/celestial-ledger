@@ -13,7 +13,7 @@ retranslated or relabelled as another language.
 
 ## Production migration gate
 
-Migration `20260804084858_add_report_locale.sql` is additive. Before applying it:
+Migration `20260804085907_add_report_locale.sql` is additive. Before applying it:
 
 1. Confirm the latest managed Supabase backup is available.
 2. Review the new column constraints and replacement queue-function signatures.
@@ -31,7 +31,7 @@ Migration `20260804084858_add_report_locale.sql` is additive. Before applying it
 
 ### Theme-contract correction
 
-Migration `20260807072000_allow_career_report_themes.sql` replaces only the
+Migration `20260807094128_allow_career_report_themes.sql` replaces only the
 service-role queue function. Before production application, capture a managed
 backup, dry-run it on a disposable branch, and obtain manual approval. Verify
 that a career report with one and several selected themes queues successfully,

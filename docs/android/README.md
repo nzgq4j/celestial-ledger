@@ -29,7 +29,7 @@ Native value (needed to pass Play's "webview wrapper" review):
 | Play RTDN (Pub/Sub push)   | `app/api/google-play/rtdn`                                                                                                       |
 | Morning push sender (cron) | `app/api/internal/morning-push`, `lib/push/*`                                                                                    |
 | App Links statement        | `app/.well-known/assetlinks.json/route.ts`                                                                                       |
-| Device token table         | `supabase/migrations/20261101120000_device_push_tokens.sql`                                                                      |
+| Device token table         | `supabase/migrations/20261101214224_device_push_tokens.sql`                                                                      |
 
 The shell allows navigation inside the WebView only to the site host(s) and
 `*.supabase.co`. Every other origin opens outside the WebView: links the user
@@ -322,7 +322,7 @@ Play's localised yearly price on the paywall.
 
 ### 6.3 Point the catalogue at Play
 
-Migration `supabase/migrations/20261207090000_atlas_plus_google_play.sql`
+Migration `supabase/migrations/20261207102704_atlas_plus_google_play.sql`
 (applied to production 2026-12-07) links the USD 6.99 yearly price (catalog version 2) to `atlas` / `yearly` and
 makes it the active price. An active price now needs a Stripe price **or** a
 Google Play product, so Play can sell Atlas+ before the Stripe price exists;
@@ -410,7 +410,7 @@ Upload later builds with `versionCode` 2 or higher.
 
 **Play review account:** `play-review@crucibleinsight.com` has a
 complimentary Atlas+ membership with no end date (`provider =
-'complimentary'`, migration `20261207140000_complimentary_atlas_plus.sql`).
+'complimentary'`, migration `20261207134859_complimentary_atlas_plus.sql`).
 Enter it, with its password, under App content › App access so reviewers can
 sign in. To grant another complimentary membership, insert an
 `account_subscriptions` row with `plan_key 'premium'`, `status 'active'`,
@@ -516,7 +516,7 @@ Account (matching the design reference). Short description (≤ 80 chars):
 ## 12. Release checklist
 
 1. `npm run typecheck && npm run lint && npm test` (web) pass.
-2. Database migration `20261101120000_device_push_tokens.sql` applied after
+2. Database migration `20261101214224_device_push_tokens.sql` applied after
    the billing migration; Play ids set on `commerce_plan_prices` (§6.3).
 3. Env vars set (§8); `/.well-known/assetlinks.json` returns the
    fingerprints; RTDN test notification succeeds.

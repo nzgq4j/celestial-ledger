@@ -6,11 +6,11 @@ import { beforeAll, beforeEach, afterAll, describe, expect, it } from "vitest";
 // Run the real quota migration against PostgreSQL, without Docker or production data.
 // Supporting relations retain their real migration definitions where possible.
 const migration = readFileSync(
-  "supabase/migrations/20260908074857_enforce_membership_allowances.sql",
+  "supabase/migrations/20261101213938_enforce_membership_allowances.sql",
   "utf8",
 );
 const commerce = readFileSync(
-  "supabase/migrations/20260806212538_account_capability_entitlements.sql",
+  "supabase/migrations/20260807094100_account_capability_entitlements.sql",
   "utf8",
 );
 const daily = readFileSync(

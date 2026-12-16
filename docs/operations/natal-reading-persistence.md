@@ -18,7 +18,7 @@ persisted.
 
 ## Production migration gate
 
-Before applying `20260807062951_save_natal_interpretations.sql`:
+Before applying `20260807094122_save_natal_interpretations.sql`:
 
 1. Confirm a current managed Supabase backup is recoverable.
 2. Dry-run the migration on an isolated branch or disposable clone.

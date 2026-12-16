@@ -1,4 +1,4 @@
--- Forward recovery for 20260808074522_weekly_readings_entitlement.sql.
+-- Forward recovery for 20260808092229_weekly_readings_entitlement.sql.
 -- Use only after diagnosing the failed migration and preserving any generated rows.
 
 create table if not exists public.weekly_readings_recovery

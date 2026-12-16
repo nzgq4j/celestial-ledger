@@ -30,7 +30,7 @@ Site and content administrators can save drafts or publish entries from the Jour
 
 ## Migration and recovery
 
-`20260804095847_administration_console.sql` is additive: it creates new tables, indexes, policies, grants, seed settings, and the initial role. Before production application, capture a managed database backup and dry-run the migration against the linked project. Verify the seeded role, RLS state, and Supabase security advisors after application.
+`20260804101915_administration_console.sql` is additive: it creates new tables, indexes, policies, grants, seed settings, and the initial role. Before production application, capture a managed database backup and dry-run the migration against the linked project. Verify the seeded role, RLS state, and Supabase security advisors after application.
 
 Forward recovery is preferred: correct an invalid configuration in the console, revoke an incorrect role in `admin_roles`, or add a corrective migration. If application code must be rolled back, the new tables can remain unused safely. Do not drop them during an incident; preserve audit and editorial data until a separately approved retention review.
 

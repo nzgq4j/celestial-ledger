@@ -13,7 +13,7 @@ Status: implemented locally; production migration and deployment pending manual 
 
 ## Database release
 
-Migration: `supabase/migrations/20260908074857_enforce_membership_allowances.sql`.
+Migration: `supabase/migrations/20261101213938_enforce_membership_allowances.sql`.
 
 This adds a private usage ledger, service-role-only RPCs, and quota triggers. It replaces the invoice recorder and updates only obsolete Premium catalog settings. It does not modify birth data or existing readings. RLS and explicit privilege revocations prevent browser roles from accessing the reservation ledger or calling the quota RPCs. Usage metadata is deleted when its account is deleted.
 
