@@ -683,6 +683,34 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     handle with Bluesky first; profile column settings can change the handle; an unknown handle
     now reads "No Bluesky account has that handle". The stored deck was left as it is; the owner
     fixes that column from its settings (or removes it) once the change is deployed.
+    Deployed as PR 107 (the owner confirmed the original error was the handle field). PR 108,
+    deployed: a post deleted from BlueDeck disappears from every column and the side panel at
+    once and stays gone after a refresh ("This post was deleted." in the panel).
+
+14. **Reading Room (branch `claude/reading-room`, 2026-12-16):** the owner supplied the
+    methodology article writing guide (`docs/editorial/`, loaded from `CLAUDE.md`) and the
+    editorial roadmap and publication standards (`editorial/roadmap.md`, 50 articles in 10
+    pillars). Owner decisions: its own section high in the app's menu (second in More, after
+    Journal), a category-based article page with search, tags and inline links between
+    articles, every article on the website and also on Medium, all free. The owner will
+    provide the list of articles to produce; **no article has been written yet**, so the
+    Reading Room shows its empty state until the first package is published. Built: article
+    packages in `editorial/articles/` (roadmap format, `metadata.yaml` read by our own strict
+    YAML reader), our own Markdown renderer, static pages `/reading-room` and
+    `/reading-room/<slug>` with canonical, Open Graph, social card and BlogPosting JSON-LD,
+    sitemap entries, JSON for the app, and the app's Reading Room section and article screen
+    (`/m/reading/<slug>`, readable without an account). The build refuses a published article
+    that breaks the roadmap or writing-guide rules it can check (see `editorial/README.md`).
+    Also on this branch, at the owner's request: the app's Account tab is labelled More (Más,
+    Plus, Mehr), and admin pages are excluded from the sitemap by a fixed list
+    (`lib/private-paths.ts`: `/deck`, `/m/bluesky`, `/api`, `/auth` and member pages) with a
+    test; `/m/bluesky` is also disallowed in robots and sent with `X-Robots-Tag: noindex`.
+    Before this change the sitemap already listed neither page. With five sections, the More
+    menu wraps onto a second row on phones instead of scrolling (scrolling faded the last
+    label below contrast minimums in the light theme). No database change. For the
+    owner to confirm: the `/reading-room` address, the Reading Room link in the website header
+    and footer, and English-only articles. Medium's canonical-link support must be checked
+    against Medium's help pages when the first article is republished.
 
 ## Tests and checks
 

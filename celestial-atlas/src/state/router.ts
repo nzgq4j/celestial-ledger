@@ -6,11 +6,11 @@
 // pages (home, support, privacy, terms). Addresses without the prefix, such as
 // links in older notifications, are still understood.
 
-export type TabId = 'home' | 'stars' | 'numbers' | 'tarot' | 'journal' | 'report' | 'profile' | 'privacy' | 'terms' | 'credits' | 'bluesky';
+export type TabId = 'home' | 'stars' | 'numbers' | 'tarot' | 'journal' | 'report' | 'profile' | 'privacy' | 'terms' | 'credits' | 'bluesky' | 'reading';
 
 export interface Route {
   tab: TabId;
-  /** Section inside Stars or Numbers, for example "chart" or "cycles". */
+  /** Section inside Stars, Numbers or Account ("chart", "cycles"), or a Reading Room article's slug. */
   sub?: string;
 }
 
@@ -29,6 +29,8 @@ const BASE: Record<TabId, string> = {
   terms: '/terms',
   credits: '/credits',
   bluesky: '/bluesky',
+  /** One Reading Room article: /m/reading/<slug>. */
+  reading: '/reading',
 };
 
 const BY_PATH = new Map(Object.entries(BASE).map(([tab, path]) => [path, tab as TabId]));
@@ -45,7 +47,7 @@ export function parsePath(pathname: string): Route {
   const [, first, second] = clean.split('/');
   const tab = BY_PATH.get(`/${first}`);
   if (!tab) return { tab: 'home' };
-  return second && /^[a-z]+$/.test(second) ? { tab, sub: second } : { tab };
+  return second && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(second) ? { tab, sub: second } : { tab };
 }
 
 export function sameRoute(a: Route, b: Route): boolean {

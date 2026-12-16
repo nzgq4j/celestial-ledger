@@ -15,7 +15,16 @@ personal details.
 
 The Reading Room is the home for Celestial Atlas's long-form articles about
 how readings are made. Articles go on celestialatlas.app first, and on Medium
-second.
+second. They are free content: on the website at `/reading-room` and in the
+app under More › Reading Room, with no account needed to read an article.
+
+The editorial roadmap and publication standards (`editorial/roadmap.md`) are
+the production backlog and specification: the article list CA-001 to CA-050,
+the ten pillars (the Reading Room's categories), the article package format,
+SEO metadata, images, internal linking, the Medium workflow and the
+checklists. `editorial/README.md` explains how a package becomes a page and
+which rules the build enforces. The owner provides the list of articles to
+produce; write only those.
 
 ### Editorial instructions
 
@@ -58,16 +67,25 @@ These rules apply alongside the guide:
    of the sources actually read.
 4. **Owner review.** Run the guide's publication checklist, resolve every
    `{Unverified}` mark, and get the owner's approval of the text.
-5. **Reading Room on the website.** Article pages on celestialatlas.app:
-   - an index page and one page per article, rendered from Markdown in the
-     repository;
-   - a title, description, canonical address and share image for each page;
-   - entries in the sitemap;
-   - the site's security headers and accessibility checks;
-   - no birth data and no reading content from members.
+5. **Reading Room on the website and in the app (built; see
+   `editorial/README.md`).** Packages in `editorial/articles/` with
+   `status: published` and a publication date are built into:
+   - `/reading-room`: the index, grouped by pillar, with search, category and
+     tag filters;
+   - `/reading-room/<slug>`: one page per article, with canonical address,
+     Open Graph and social card, BlogPosting JSON-LD, tags, contents list,
+     inline links to other published articles, related reading and the CTA;
+   - sitemap entries, the site's security headers and accessibility checks;
+   - `/reading-room/index.json` and `/reading-room/<slug>.json`, which the app
+     reads, so a new article reaches the app with a website deploy.
 
-   The route name, navigation placement and languages are the owner's
-   decisions. Settle them before this step.
+   Owner decisions: the section sits second in the app's More menu (the tab
+   formerly labelled Account); every article is on the site and also on
+   Medium; all articles are free. Chosen in the build, for the owner to
+   confirm: the route `/reading-room`, a Reading Room link in the website's
+   header and footer, and English-only articles (the app's Reading Room
+   interface is translated into its four languages, with a note that the
+   articles are in English).
 
 6. **Medium.** Republish each article on Medium after it is live on the
    site, with its canonical link pointing to the celestialatlas.app page.

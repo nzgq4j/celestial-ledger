@@ -39,6 +39,8 @@ const SPLASH_MS = 1500;
 // The Credits page carries every licence text, so it loads only when opened.
 const Credits = lazy(() => import('./screens/Credits').then(m => ({ default: m.Credits })));
 // Bluesky posting: administrators only, so it loads only when opened.
+// The Reading Room's article screen loads only when an article is opened.
+const ReadingArticle = lazy(() => import('./screens/ReadingArticle').then(m => ({ default: m.ReadingArticle })));
 const BlueskyAdmin = lazy(() => import('./screens/BlueskyAdmin').then(m => ({ default: m.BlueskyAdmin })));
 
 export function App() {
@@ -55,8 +57,8 @@ export function App() {
     return () => clearTimeout(t);
   }, []);
 
-  // Legal pages and credits are reachable without an account.
-  const legal = app.tab === 'privacy' || app.tab === 'terms' || app.tab === 'credits';
+  // Legal pages, credits and Reading Room articles (free, public content) are reachable without an account.
+  const legal = app.tab === 'privacy' || app.tab === 'terms' || app.tab === 'credits' || app.tab === 'reading';
   // With accounts, nothing personal opens without one: sign in first, then the account's data loads.
   const needsAccount = app.account.available && !app.account.signedIn;
   const accountLoading = app.account.signedIn && !app.account.ready && !app.profile;
@@ -113,6 +115,7 @@ function Shell() {
   const screen = (() => {
     if (app.tab === 'privacy' || app.tab === 'terms') return <Legal kind={app.tab} />;
     if (app.tab === 'credits') return <Suspense fallback={null}><Credits /></Suspense>;
+    if (app.tab === 'reading') return <Suspense fallback={null}><ReadingArticle /></Suspense>;
     if (app.tab === 'bluesky') return <Suspense fallback={null}><BlueskyAdmin /></Suspense>;
     if (app.tab === 'profile' || app.tab === 'journal') return <Account />;
     if (app.derivedError || !app.derived) {

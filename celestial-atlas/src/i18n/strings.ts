@@ -7,7 +7,7 @@ export type Locale = (typeof LOCALES)[number];
 
 export const en = {
   appName: 'Celestial Atlas',
-  tabs: { home: 'Today', stars: 'Stars', numbers: 'Numbers', tarot: 'Tarot', journal: 'Journal', account: 'Account', label: 'App sections' },
+  tabs: { home: 'Today', stars: 'Stars', numbers: 'Numbers', tarot: 'Tarot', journal: 'Journal', account: 'More', label: 'App sections' },
   common: {
     done: "Done",
     back: 'Back',
@@ -507,6 +507,30 @@ export const en = {
     failed: 'The numbers card couldn\'t be shared. Please try again.',
   },
 
+  reading: {
+    section: "Reading Room",
+    intro: "Free articles on how readings are made: the astronomy behind a chart, the traditions used to read it, and the limits of interpretation.",
+    search: "Search articles",
+    searchPlaceholder: "Search by title, topic or tag",
+    all: "All",
+    categories: "Categories",
+    empty: "The first articles are being written. They will appear here as they are published.",
+    noMatch: "No articles match.",
+    count: "Articles: {n}",
+    tagged: "Tagged “{tag}”",
+    clear: "Show all articles",
+    minutes: "{n} min read",
+    loadError: "The Reading Room couldn’t load. Check your connection and try again.",
+    retry: "Try again",
+    contents: "In this article",
+    related: "Related reading",
+    byline: "By {name}",
+    updated: "Updated {date}",
+    notFound: "This article isn’t available.",
+    englishOnly: "Articles are in English.",
+    medium: "This article also appears on Medium.",
+    open: "Open in browser",
+  },
   credits: {
     title: 'Credits',
     intro: 'Celestial Atlas is built on data, fonts and open-source software from many people and projects. Thank you to all of them. Each one is listed here with its licence.',

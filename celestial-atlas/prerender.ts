@@ -15,6 +15,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { en } from './src/i18n/strings.ts';
+import { PILLARS, READING_ROOM_PATH, articlePath, pillarById, tagSlug, type ArticleCard } from './src/reading/catalog.ts';
+import { SITE, buildReadingRoom, cardOf, readPackages, type Published } from './reading-room.ts';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -95,6 +97,48 @@ section.block{padding:88px 0 0}
 .table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{color:var(--ink);background:var(--card)}
 @media (max-width:980px){.cards,.grid4{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr;padding-top:48px}.phone{width:min(300px,100%)}}
 @media (max-width:640px){.wrap{padding:0 16px}.site-nav{display:none}.cards,.grid4,.plans{grid-template-columns:1fr}.brand{font-size:20px}section.block{padding-top:64px}.doc{padding:40px 16px 0}}
+.rr{max-width:1160px;margin:0 auto;padding:56px 24px 0}
+.rr h1{font-size:clamp(44px,7vw,68px);line-height:1;margin:0 0 12px}
+.rr-intro{max-width:680px;color:var(--muted);font-size:18px;margin:0 0 28px}
+.rr-tools{display:flex;flex-direction:column;gap:14px;margin:0 0 8px}
+.rr-search{display:flex;flex-direction:column;gap:6px;max-width:520px}
+.rr-search label{font-size:14px;color:var(--muted)}
+.rr-search input{font:16px var(--ui);color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:999px;padding:12px 18px}
+.rr-search input:focus{outline:2px solid var(--gold);outline-offset:2px}
+.chips .chip[aria-pressed="true"],.chip.on{background:var(--gold);border-color:var(--gold);color:#0a1128}
+button.chip{font:15px var(--ui);cursor:pointer}
+.rr-status{min-height:1.6em;color:var(--muted);font-size:14px;margin:6px 0 0}
+.rr-status button{font:inherit;color:var(--gold-bright);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.rr-section{padding:44px 0 0}
+.rr-section h2{font-size:clamp(28px,4vw,36px);line-height:1.1;margin:0 0 18px}
+.rr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rr-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.rr-card img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.rr-card .in{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.rr-card h3{font-size:24px;line-height:1.15;margin:0}
+.rr-card h3 a{color:var(--ink);text-decoration:none}.rr-card h3 a:hover{color:var(--gold-bright)}
+.rr-card p{margin:0;color:var(--muted);font-size:15px}
+.rr-meta{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.tags,.doc .tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.tags a{display:inline-block;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--gold-bright);text-decoration:none}
+.tags a:hover{border-color:var(--gold)}
+.rr-empty{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;color:var(--muted);max-width:680px}
+.crumbs{font-size:14px;color:var(--muted);margin:0 0 18px}.crumbs a{text-decoration:none}
+.deck{font:500 italic clamp(22px,3vw,28px)/1.3 var(--display);color:var(--gold-bright);margin:0 0 14px}
+.article figure{margin:28px 0}.article figure img{border-radius:12px;width:100%;height:auto}
+.article figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.article blockquote{margin:22px 0;padding:4px 0 4px 20px;border-left:2px solid var(--gold);color:var(--ink);font:500 italic 22px/1.4 var(--display)}
+.article code{font-size:.92em;background:var(--chip);padding:1px 5px;border-radius:4px}
+.article p,.article li{color:var(--body)}
+.toc{background:rgb(17 28 61/.7);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:24px 0}
+.toc h2{font:600 13px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.toc ol{margin:0}
+.cta{margin:44px 0 0;padding:26px;border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(160deg,#1d2c5e 0,#111c3d 70%)}
+.cta p{margin:0 0 16px;color:var(--ink)}
+.related{max-width:1160px;margin:0 auto;padding:56px 24px 0}
+.related>h2{font-size:clamp(28px,4vw,36px);line-height:1.1;margin:0 0 18px}
+@media (max-width:980px){.rr-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.rr,.related{padding-left:16px;padding-right:16px}.rr{padding-top:40px}.rr-grid{grid-template-columns:1fr}}
 </style>`;
 
 const OPERATOR = 'Crucible Insight LLC';
@@ -111,14 +155,20 @@ const LANGUAGES = [
 const APP = '/m/today';
 
 const FOOTER_LINKS = `<nav aria-label="Site">
-<a href="/">Home</a><a href="${APP}">Open the app</a><a href="/support">Support</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/support#contact">Contact</a>
+<a href="/">Home</a><a href="${APP}">Open the app</a><a href="${READING_ROOM_PATH}">Reading Room</a><a href="/support">Support</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/support#contact">Contact</a>
 </nav>`;
 
 /**
  * The shared page shell. `wide` pages (the home page) lay out their own
  * sections; other pages are a single readable column.
  */
-function page(title: string, description: string, body: string, head = '', wide = false): string {
+interface Social {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+}
+
+function page(title: string, description: string, body: string, head = '', wide = false, social: Social = {}): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -132,15 +182,15 @@ function page(title: string, description: string, body: string, head = '', wide 
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="preload" href="/site/fonts/cormorant-garamond-600.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/site/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin />
-<meta property="og:title" content="${esc(title)}" />
-<meta property="og:description" content="${esc(description)}" />
-<meta property="og:type" content="website" />
+<meta property="og:title" content="${esc(social.title ?? title)}" />
+<meta property="og:description" content="${esc(social.description ?? description)}" />
+<meta property="og:type" content="${social.type ?? 'website'}" />
 ${head}${STYLE}
 </head>
 <body>
 <header class="site-header"><div class="wrap">
 <a class="brand" href="/"><img src="/icon-192.png" alt="" width="32" height="32" />Celestial Atlas</a>
-<nav class="site-nav" aria-label="Sections"><a href="/#features">Features</a><a href="/#pricing">Pricing</a><a href="/support">Support</a></nav>
+<nav class="site-nav" aria-label="Sections"><a href="/#features">Features</a><a href="/#pricing">Pricing</a><a href="${READING_ROOM_PATH}">Reading Room</a><a href="/support">Support</a></nav>
 <a class="btn btn-gold btn-sm" href="${APP}">Open the app</a>
 </div></header>
 <main${wide ? '' : ' class="doc"'}>
@@ -418,6 +468,216 @@ ${sections}`,
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// The Reading Room: free long-form articles from editorial/articles (see reading-room.ts).
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "2027-01-05" → "January 5, 2027", read as written (no time zone shift). */
+export const longDate = (iso: string) => {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}, ${y}`;
+};
+const READING_ROOM_DESCRIPTION =
+  'Free long-form articles on how Celestial Atlas readings are made: the astronomy behind a chart, the symbolic traditions used to read it, and the limits of interpretation.';
+
+const tagList = (tags: string[]) =>
+  `<ul class="tags" aria-label="Tags">${tags.map(t => `<li><a href="${READING_ROOM_PATH}?tag=${tagSlug(t)}">${esc(t)}</a></li>`).join('')}</ul>`;
+
+const articleCard = (a: ArticleCard, heading: 'h2' | 'h3' = 'h3') => {
+  const pillar = pillarById(a.pillar);
+  const hay = [a.title, a.subtitle, a.excerpt, a.tags.join(' '), pillar?.name ?? '', a.id].join(' ').toLowerCase();
+  return `<article class="rr-card" data-rr="${esc(hay)}" data-cat="${pillar?.slug ?? ''}" data-tags="${a.tags.map(tagSlug).join(' ')}">
+${a.image ? `<img src="${esc(a.image.src)}" alt="${esc(a.image.alt)}" loading="lazy" width="640" height="360" />` : ''}<div class="in">
+<p class="rr-meta">${esc(pillar?.name ?? '')}</p>
+<${heading}><a href="${articlePath(a.slug)}">${esc(a.title)}</a></${heading}>
+<p>${esc(a.excerpt)}</p>
+<p class="rr-meta"><time datetime="${esc(a.datePublished)}">${longDate(a.datePublished)}</time> · ${a.minutes} min read</p>
+${tagList(a.tags)}
+</div></article>`;
+};
+
+// Search, category and tag filters for the index page. Without scripts every article is listed.
+const READING_ROOM_SCRIPT = `<script>
+(function(){
+var q=document.getElementById('rr-q'),status=document.getElementById('rr-status');
+var items=[].slice.call(document.querySelectorAll('[data-rr]')),sections=[].slice.call(document.querySelectorAll('.rr-section'));
+var cats=[].slice.call(document.querySelectorAll('button[data-cat]'));
+var names=JSON.parse(document.getElementById('rr-tags').textContent);
+var p=new URLSearchParams(location.search),tag=p.get('tag')||'',cat=p.get('category')||'';
+q.value=p.get('q')||'';
+function run(){
+var words=q.value.toLowerCase().split(/\\s+/).filter(Boolean),n=0;
+items.forEach(function(el){var ok=(!cat||el.dataset.cat===cat)&&(!tag||el.dataset.tags.split(' ').indexOf(tag)>=0)&&words.every(function(w){return el.dataset.rr.indexOf(w)>=0});el.hidden=!ok;if(ok)n++});
+sections.forEach(function(s){s.hidden=!s.querySelector('[data-rr]:not([hidden])')});
+cats.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.cat===cat))});
+var filtered=words.length||tag||cat;
+status.textContent='';
+if(filtered){
+var t=tag?'\\u201c'+(names[tag]||tag)+'\\u201d':'';
+status.append(n===0?'No articles match'+(t?' the tag '+t:'')+'. ':(n===1?'1 article':n+' articles')+(t?' tagged '+t:'')+'. ');
+var clear=document.createElement('button');clear.type='button';clear.textContent='Show all articles';
+clear.onclick=function(){q.value='';tag='';cat='';run();q.focus()};status.append(clear);
+}
+var u=new URLSearchParams();if(q.value.trim())u.set('q',q.value.trim());if(cat)u.set('category',cat);if(tag)u.set('tag',tag);
+history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:''));
+}
+q.addEventListener('input',run);
+cats.forEach(function(b){b.addEventListener('click',function(){cat=b.dataset.cat;run()})});
+run();
+})();
+</script>`;
+
+/** The Reading Room index: articles grouped by category, with search and tag filters. */
+export function readingRoomHtml(articles: ArticleCard[]): string {
+  const groups = PILLARS.map(p => ({ p, list: articles.filter(a => a.pillar === p.id) })).filter(g => g.list.length);
+  const tagNames: Record<string, string> = {};
+  for (const a of articles) for (const t of a.tags) tagNames[tagSlug(t)] = t;
+  const body = articles.length
+    ? `<div class="rr-tools">
+<div class="rr-search" role="search"><label for="rr-q">Search articles</label><input id="rr-q" type="search" autocomplete="off" placeholder="Try “ephemeris” or “Life Path”" /></div>
+<div class="chips" role="group" aria-label="Categories"><button type="button" class="chip" data-cat="" aria-pressed="true">All</button>${groups
+        .map(g => `<button type="button" class="chip" data-cat="${g.p.slug}" aria-pressed="false">${esc(g.p.name)}</button>`)
+        .join('')}</div>
+<p id="rr-status" class="rr-status" role="status" aria-live="polite"></p>
+</div>
+${groups
+  .map(g => `<section class="rr-section" aria-labelledby="cat-${g.p.slug}"><h2 id="cat-${g.p.slug}">${esc(g.p.name)}</h2><div class="rr-grid">${g.list.map(a => articleCard(a)).join('\n')}</div></section>`)
+  .join('\n')}
+<script type="application/json" id="rr-tags">${JSON.stringify(tagNames).replace(/</g, '\\u003c')}</script>
+${READING_ROOM_SCRIPT}`
+    : `<p class="rr-empty">The first articles are being written. They will appear here as they are published.</p>`;
+  return page(
+    'Reading Room | Celestial Atlas',
+    READING_ROOM_DESCRIPTION,
+    `<div class="rr">
+<p class="kicker">Free articles</p>
+<h1>Reading Room</h1>
+<p class="rr-intro">${READING_ROOM_DESCRIPTION}</p>
+${body}
+</div>`,
+    `<link rel="canonical" href="${SITE}${READING_ROOM_PATH}" />
+<meta property="og:url" content="${SITE}${READING_ROOM_PATH}" />`,
+    true,
+  );
+}
+
+/** JSON-LD inside a script element: "<" is escaped so the text cannot close the element. */
+const jsonLd = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+
+/** One article page. */
+export function articleHtml(a: Published): string {
+  const v = a.view;
+  const pillar = pillarById(v.pillar)!;
+  const abs = (src: string) => (src.startsWith('/') ? `${SITE}${src}` : src);
+  const image = a.social.image ? abs(a.social.image) : null;
+  const head = [
+    `<link rel="canonical" href="${a.canonical}" />`,
+    `<meta property="og:url" content="${a.canonical}" />`,
+    `<meta property="og:site_name" content="Celestial Atlas" />`,
+    image ? `<meta property="og:image" content="${esc(image)}" />` : '',
+    image && a.social.imageAlt ? `<meta property="og:image:alt" content="${esc(a.social.imageAlt)}" />` : '',
+    `<meta property="article:published_time" content="${esc(v.datePublished)}" />`,
+    v.dateModified ? `<meta property="article:modified_time" content="${esc(v.dateModified)}" />` : '',
+    `<meta property="article:section" content="${esc(pillar.name)}" />`,
+    ...v.tags.map(t => `<meta property="article:tag" content="${esc(t)}" />`),
+    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
+    `<meta name="twitter:title" content="${esc(a.social.title)}" />`,
+    `<meta name="twitter:description" content="${esc(a.social.description)}" />`,
+    image ? `<meta name="twitter:image" content="${esc(image)}" />` : '',
+    image && a.social.imageAlt ? `<meta name="twitter:image:alt" content="${esc(a.social.imageAlt)}" />` : '',
+    jsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: v.title,
+      alternativeHeadline: v.subtitle,
+      description: a.seo.description,
+      ...(v.image ? { image: [abs(v.image.src)] } : {}),
+      author: { '@type': 'Person', name: v.author!.name, ...(v.author!.url ? { url: v.author!.url } : {}) },
+      publisher: { '@type': 'Organization', name: 'Celestial Atlas', logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png` } },
+      datePublished: v.datePublished,
+      dateModified: v.dateModified ?? v.datePublished,
+      mainEntityOfPage: a.canonical,
+      url: a.canonical,
+      articleSection: pillar.name,
+      keywords: v.tags.join(', '),
+      isAccessibleForFree: true,
+    }),
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const figure = v.image
+    ? `<figure><img src="${esc(v.image.src)}" alt="${esc(v.image.alt)}" width="1600" height="900" />${
+        v.image.caption || v.image.credit
+          ? `<figcaption>${esc([v.image.caption, v.image.credit].filter(Boolean).join(' '))}</figcaption>`
+          : ''
+      }</figure>`
+    : '';
+  const toc =
+    v.toc.length >= 3
+      ? `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">In this article</h2><ol>${v.toc
+          .map(t => `<li><a href="#${t.id}">${esc(t.text)}</a></li>`)
+          .join('')}</ol></nav>`
+      : '';
+  const byline = [
+    v.author!.url ? `By <a href="${esc(v.author!.url)}">${esc(v.author!.name)}</a>` : `By ${esc(v.author!.name)}`,
+    `<time datetime="${esc(v.datePublished)}">${longDate(v.datePublished)}</time>`,
+    v.dateModified && v.dateModified.slice(0, 10) !== v.datePublished.slice(0, 10)
+      ? `Updated <time datetime="${esc(v.dateModified)}">${longDate(v.dateModified)}</time>`
+      : '',
+    `${v.minutes} min read`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const related = v.related.length
+    ? `<section class="related" aria-labelledby="related-h"><h2 id="related-h">Related reading</h2><div class="rr-grid">${v.related
+        .map(r => articleCard(r))
+        .join('\n')}</div></section>`
+    : '';
+  return page(
+    a.seo.title,
+    a.seo.description,
+    `<article class="doc article">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${READING_ROOM_PATH}">Reading Room</a> › <a href="${READING_ROOM_PATH}?category=${pillar.slug}">${esc(pillar.name)}</a></nav>
+<h1>${esc(v.title)}</h1>
+<p class="deck">${esc(v.subtitle)}</p>
+<p class="small">${byline}</p>
+${tagList(v.tags)}
+${figure}
+${toc}
+${v.html}
+<aside class="cta" aria-label="Celestial Atlas">
+${v.cta ? `<p>${esc(v.cta)}</p>` : ''}<a class="btn btn-gold" href="${APP}">Open Celestial Atlas</a>
+</aside>
+${v.mediumUrl ? `<p class="small">This article also appears on <a href="${esc(v.mediumUrl)}" rel="noopener noreferrer">Medium</a>.</p>` : ''}
+</article>
+${related}`,
+    head,
+    true,
+    { title: a.social.title, description: a.social.description, type: 'article' },
+  );
+}
+
+/** Writes the Reading Room pages, the app's JSON and the article images into the build. */
+export function writeReadingRoom(articlesDir: string, outDir: string): void {
+  const { articles, errors } = buildReadingRoom(readPackages(articlesDir));
+  if (errors.length) throw new Error(`Reading Room: fix these before building:\n- ${errors.join('\n- ')}`);
+  const room = path.join(outDir, 'reading-room');
+  fs.mkdirSync(room, { recursive: true });
+  const cards = articles.map(a => cardOf(a.view));
+  fs.writeFileSync(path.join(outDir, 'reading-room.html'), readingRoomHtml(cards));
+  fs.writeFileSync(path.join(room, 'index.json'), JSON.stringify({ articles: cards }));
+  for (const a of articles) {
+    fs.writeFileSync(path.join(room, `${a.view.slug}.html`), articleHtml(a));
+    fs.writeFileSync(path.join(room, `${a.view.slug}.json`), JSON.stringify(a.view));
+    if (a.images.length) {
+      fs.mkdirSync(path.join(room, a.view.slug, 'images'), { recursive: true });
+      for (const img of a.images) fs.copyFileSync(path.join(articlesDir, a.dir, img), path.join(room, a.view.slug, img));
+    }
+    if (a.pending.length) console.log(`Reading Room: ${a.view.id} links to ${a.pending.join(', ')}, not published yet (plain text for now).`);
+  }
+}
+
 const FONTS: Record<string, string> = {
   'cormorant-garamond-600.woff2': '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2',
   'cormorant-garamond-500-italic.woff2': '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2',
@@ -455,6 +715,7 @@ export function prerender(): Plugin {
       fs.writeFileSync(path.join(outDir, 'support.html'), supportHtml());
       fs.writeFileSync(path.join(outDir, 'privacy.html'), privacyHtml());
       fs.writeFileSync(path.join(outDir, 'terms.html'), legalHtml('terms'));
+      writeReadingRoom(path.resolve(root, '..', 'editorial', 'articles'), outDir);
     },
   };
 }

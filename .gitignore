@@ -28,6 +28,8 @@ npm-debug.log*
 /public/terms.html
 /public/support.html
 /public/deck.html
+/public/reading-room.html
+/public/reading-room/
 /public/site/
 /public/assets/
 /public/favicon.svg

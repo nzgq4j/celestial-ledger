@@ -25,8 +25,8 @@ export type NumTab = 'core' | 'cycles' | 'compat';
 const STARS_TABS: StarsTab[] = ['horoscope', 'chart', 'transits', 'compat'];
 const NUM_TABS: NumTab[] = ['core', 'cycles', 'compat'];
 /** Sections of the Account page: the journal (default), charts, badges and settings. */
-export type AccountTab = 'journal' | 'charts' | 'badges' | 'settings';
-const ACCOUNT_SUBS: AccountTab[] = ['charts', 'badges', 'settings'];
+export type AccountTab = 'journal' | 'reading' | 'charts' | 'badges' | 'settings';
+const ACCOUNT_SUBS: AccountTab[] = ['reading', 'charts', 'badges', 'settings'];
 
 /** Per-screen choices that survive switching tabs, as in the prototype. */
 export interface UiState {
