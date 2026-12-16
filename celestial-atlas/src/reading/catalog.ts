@@ -23,7 +23,7 @@ export const pillarById = (id: number): Pillar | undefined => PILLARS.find(p => 
 /** Where the Reading Room is on the website. */
 export const READING_ROOM_PATH = '/reading-room';
 /** The published list the app reads. */
-export const READING_ROOM_INDEX = `${READING_ROOM_PATH}/index.json`;
+export const READING_ROOM_INDEX = `${READING_ROOM_PATH}/articles.json`;
 export const articlePath = (slug: string) => `${READING_ROOM_PATH}/${slug}`;
 export const articleJsonPath = (slug: string) => `${READING_ROOM_PATH}/${slug}.json`;
 

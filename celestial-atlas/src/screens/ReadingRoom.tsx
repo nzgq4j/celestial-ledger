@@ -7,7 +7,7 @@ import { useApp } from '../state/store';
 import css from './screens.module.css';
 
 // The Reading Room inside the app: More › Reading Room. It reads the same published list as the
-// website (/reading-room/index.json, written by the website build), so a new article appears in
+// website (/reading-room/articles.json, written by the website build), so a new article appears in
 // the app as soon as the site is deployed. The articles are free and in English.
 
 export function ArticleCardView({ a, onTag }: { a: ArticleCard; onTag?: (tag: string) => void }) {

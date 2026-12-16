@@ -11,6 +11,9 @@ import { parseYaml, YamlError, type YamlValue } from './src/reading/yaml.ts';
 
 export const SITE = 'https://www.celestialatlas.app';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Not article slugs: index.* would be served at /reading-room in place of the page, and
+ * articles.json is the published list. */
+const RESERVED_SLUGS = new Set(['index', 'articles']);
 const DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$/;
 const IMAGE_FILE = /^images\/[\w-]+(?:\.[\w-]+)*\.(png|jpe?g|webp|avif|gif|svg)$/i;
 
@@ -99,6 +102,7 @@ export function buildReadingRoom(packages: ArticlePackage[]): ReadingRoom {
     if (!subtitle) fail('subtitle is required');
     if (!excerpt) fail('excerpt is required');
     if (!slug || !SLUG.test(slug)) fail('slug must be lowercase words joined by hyphens');
+    else if (RESERVED_SLUGS.has(slug)) fail(`slug "${slug}" is reserved for the Reading Room's own files`);
     else if (slugs.has(slug)) fail(`slug "${slug}" is used by another article`);
     else slugs.add(slug);
 

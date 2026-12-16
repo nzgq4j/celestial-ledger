@@ -34,7 +34,7 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 412, height: 892 }, deviceScaleFactor: 1, timezoneId: 'Europe/Paris', locale: 'en-US' });
 await ctx.route('**/reading-room/*.json', route => {
   const name = new URL(route.request().url()).pathname.split('/').pop().replace(/\.json$/, '');
-  if (name === 'index') return failIndex ? route.fulfill({ status: 503, body: '' }) : route.fulfill({ json: index });
+  if (name === 'articles') return failIndex ? route.fulfill({ status: 503, body: '' }) : route.fulfill({ json: index });
   return views[name] ? route.fulfill({ json: views[name] }) : route.fulfill({ status: 404, body: '' });
 });
 const page = await ctx.newPage();

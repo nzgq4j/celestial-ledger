@@ -707,7 +707,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     test; `/m/bluesky` is also disallowed in robots and sent with `X-Robots-Tag: noindex`.
     Before this change the sitemap already listed neither page. With five sections, the More
     menu wraps onto a second row on phones instead of scrolling (scrolling faded the last
-    label below contrast minimums in the light theme). No database change. For the
+    label below contrast minimums in the light theme). No database change.
+    Deployed as PR 109. The live check found `/reading-room` serving the JSON list: Vercel
+    serves a folder's `index.json` at the folder's address ahead of the rewrite. Follow-up
+    branch `claude/reading-room-index`: the list is `/reading-room/articles.json`, the slugs
+    `index` and `articles` are refused, a test checks that no index file is written, and the
+    copy step clears the old Reading Room output before copying. For the
     owner to confirm: the `/reading-room` address, the Reading Room link in the website header
     and footer, and English-only articles. Medium's canonical-link support must be checked
     against Medium's help pages when the first article is republished.

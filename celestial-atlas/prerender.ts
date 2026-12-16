@@ -666,7 +666,8 @@ export function writeReadingRoom(articlesDir: string, outDir: string): void {
   fs.mkdirSync(room, { recursive: true });
   const cards = articles.map(a => cardOf(a.view));
   fs.writeFileSync(path.join(outDir, 'reading-room.html'), readingRoomHtml(cards));
-  fs.writeFileSync(path.join(room, 'index.json'), JSON.stringify({ articles: cards }));
+  // Not index.json: the host would serve a folder's index file at /reading-room in place of the page.
+  fs.writeFileSync(path.join(room, 'articles.json'), JSON.stringify({ articles: cards }));
   for (const a of articles) {
     fs.writeFileSync(path.join(room, `${a.view.slug}.html`), articleHtml(a));
     fs.writeFileSync(path.join(room, `${a.view.slug}.json`), JSON.stringify(a.view));
