@@ -169,7 +169,7 @@ await page.getByRole('button', { name: 'Save to journal' }).click();
 await page.getByText('Saved to your journal').first().waitFor({ timeout: 3000 });
 await page.getByText(/Badge earned: .*First Entry/).waitFor({ timeout: 6000 });
 
-await tab('Account').click();
+await tab('More').click();
 await page.getByRole('button', { name: /Current plan.*Upgrade/ }).click();
 await page.locator('ion-modal').getByText('See the whole map.').waitFor();
 await axe('paywall'); await shot('11-paywall');
@@ -211,7 +211,7 @@ await page.getByText('How this was calculated').click();
 await axe('report'); await shot('12-report');
 await page.getByRole('button', { name: 'Save report to journal' }).click();
 
-await tab('Account').click();
+await tab('More').click();
 await seg('Journal').click();
 await expectTab('profile');
 await page.locator('ion-accordion').filter({ hasText: 'Atlas Report' }).first().locator('ion-item').click();
@@ -339,7 +339,7 @@ await shot('15-chart-premium');
 const evidenceMarks = await page.locator('[data-evidence]').count();
 
 // Switch the language to Spanish and check the reading content follows.
-await tab('Account').click();
+await tab('More').click();
 await seg('Settings').click();
 await page.locator('ion-select').filter({ hasText: 'English' }).click();
 await page.getByRole('radio', { name: 'Español' }).or(page.getByRole('button', { name: 'Español' })).first().click();

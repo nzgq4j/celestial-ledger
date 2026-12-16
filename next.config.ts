@@ -43,8 +43,8 @@ const nextConfig: NextConfig = {
       process.env.SUPABASE_PUBLISHABLE_KEY ??
       "",
   },
-  // The website has two parts. The public pages (home, support, privacy and
-  // terms) are static HTML written by celestial-atlas/prerender.ts and load no
+  // The website has two parts. The public pages (home, support, privacy,
+  // terms and the Reading Room) are static HTML written by celestial-atlas/prerender.ts and load no
   // app code. The Celestial Atlas app (built from celestial-atlas/ into
   // public/ by `npm run build`) lives under /m and routes on the client.
   rewrites: async () => ({
@@ -55,6 +55,13 @@ const nextConfig: NextConfig = {
       { source: "/privacy", destination: "/privacy.html" },
       { source: "/terms", destination: "/terms.html" },
       { source: "/deck", destination: "/deck.html" },
+      // The Reading Room: an index page and one static page per article. Its
+      // JSON (read by the app) and images are served as files.
+      { source: "/reading-room", destination: "/reading-room.html" },
+      {
+        source: "/reading-room/:slug([a-z0-9-]+)",
+        destination: "/reading-room/:slug.html",
+      },
       { source: "/m", destination: "/app.html" },
       { source: "/m/:path*", destination: "/app.html" },
     ],
@@ -156,6 +163,11 @@ const nextConfig: NextConfig = {
         },
       ],
     },
+    // The Bluesky admin screen is private: never indexed.
+    ...["/m/bluesky", "/m/bluesky/:path*"].map((source) => ({
+      source,
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+    })),
     ...["/deck", "/deck.html"].map((source) => ({
       source,
       headers: [

@@ -3,7 +3,7 @@ import type { Strings } from './strings';
 
 export const es: Strings = {
   appName: 'Celestial Atlas',
-  tabs: { home: 'Hoy', stars: 'Astros', numbers: 'Números', tarot: 'Tarot', journal: 'Diario', account: 'Cuenta', label: 'Secciones de la app' },
+  tabs: { home: 'Hoy', stars: 'Astros', numbers: 'Números', tarot: 'Tarot', journal: 'Diario', account: 'Más', label: 'Secciones de la app' },
   common: {
     done: "Listo",
     back: 'Atrás',
@@ -500,6 +500,30 @@ export const es: Strings = {
     failed: 'No se ha podido compartir la tarjeta de números. Inténtalo de nuevo.',
   },
 
+  reading: {
+    section: "Sala de lectura",
+    intro: "Artículos gratuitos sobre cómo se elaboran las lecturas: la astronomía detrás de una carta, las tradiciones con que se interpreta y los límites de la interpretación.",
+    search: "Buscar artículos",
+    searchPlaceholder: "Busca por título, tema o etiqueta",
+    all: "Todos",
+    categories: "Categorías",
+    empty: "Estamos escribiendo los primeros artículos. Aparecerán aquí a medida que se publiquen.",
+    noMatch: "Ningún artículo coincide.",
+    count: "Artículos: {n}",
+    tagged: "Etiqueta «{tag}»",
+    clear: "Ver todos los artículos",
+    minutes: "{n} min de lectura",
+    loadError: "No se pudo cargar la Sala de lectura. Comprueba tu conexión e inténtalo de nuevo.",
+    retry: "Reintentar",
+    contents: "En este artículo",
+    related: "Lecturas relacionadas",
+    byline: "Por {name}",
+    updated: "Actualizado el {date}",
+    notFound: "Este artículo no está disponible.",
+    englishOnly: "Los artículos están en inglés.",
+    medium: "Este artículo también se publica en Medium.",
+    open: "Abrir en el navegador",
+  },
   credits: {
     title: 'Créditos',
     intro: 'Celestial Atlas se basa en datos, fuentes y software de código abierto de muchas personas y proyectos. Gracias a todos ellos. Aquí aparece cada uno con su licencia.',

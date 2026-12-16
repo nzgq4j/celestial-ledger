@@ -38,3 +38,14 @@ export function onResume(handler: () => void): () => void {
   const sub = App.addListener('resume', handler);
   return () => { void sub.then(s => s.remove()); };
 }
+
+/** Opens an address outside the app: the in-app browser on Android, a new tab on the web. */
+export async function openExternal(url: string): Promise<void> {
+  if (!/^(https?:|mailto:)/.test(url)) return;
+  if (isNative() && url.startsWith('http')) {
+    const { Browser } = await import('@capacitor/browser');
+    await Browser.open({ url });
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}

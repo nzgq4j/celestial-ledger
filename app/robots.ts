@@ -17,6 +17,7 @@ export default function robots(): MetadataRoute.Robots {
           "/api/",
           "/auth/",
           "/deck",
+          "/m/bluesky",
           "/m/profile",
           "/m/journal",
           "/m/report",
