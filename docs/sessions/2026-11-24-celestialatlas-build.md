@@ -47,6 +47,13 @@
 - **Bluesky (2026-12-16):** a Bluesky composer showing an earlier post after a
   new share was a stale draft in Bluesky, not an app fault; the owner confirmed
   badge shares post the badge link and card.
+- **App links (owner, 2026-12-16):** shared links open the installed app.
+  Production change: Vercel `ANDROID_APP_SHA256_CERT_FINGERPRINTS` (before:
+  not set, `assetlinks.json` returned `[]`) set to the Play App Signing
+  SHA-256 `3A:18:5D:…:E0:D9` (public). The manifest's `autoVerify` filter for
+  `/badge`, `/horoscope`, `/tarot`, `/numbers` needs the next app build; the
+  routing (`src/platform/appLinks.ts`) ships with the website. See
+  `docs/android/README.md` §5c.
 - **Writing style:** professional and plain. Do not use the word "paradox".
   Report failures honestly and do not change instructions unilaterally.
 

@@ -33,6 +33,19 @@
                 <data android:scheme="com.celestialatlas.app" android:host="auth-callback" />
             </intent-filter>
 
+            <!-- Android App Links: shared links open the app (verified by
+                 https://www.celestialatlas.app/.well-known/assetlinks.json; see src/platform/appLinks.ts). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.celestialatlas.app" />
+                <data android:path="/badge" />
+                <data android:path="/horoscope" />
+                <data android:path="/tarot" />
+                <data android:path="/numbers" />
+            </intent-filter>
+
         </activity>
 
         <provider

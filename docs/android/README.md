@@ -254,6 +254,34 @@ deploys. No app build is needed.
 The app reports which route it used, once per start, to the server log as
 `[app-diagnostics] {"event":"badge_share",…}` (no card, no account).
 
+## 5c. App links: shared links open the app
+
+A shared link (`/badge`, `/horoscope`, `/tarot`, `/numbers` on
+`www.celestialatlas.app`) opens the installed app instead of the browser.
+People without the app get the web page, as before.
+
+- **Manifest (native, needs an app build):** an `autoVerify` intent filter in
+  `android/app/src/main/AndroidManifest.xml` claims exactly those four paths.
+  Other addresses (sign-in, `/m/…`, legal pages) still open in the browser.
+- **Verification:** Android checks
+  `https://www.celestialatlas.app/.well-known/assetlinks.json`
+  (`app/.well-known/assetlinks.json/route.ts`) when the app is installed or
+  updated. It lists the certificates in the Vercel production variable
+  `ANDROID_APP_SHA256_CERT_FINGERPRINTS` (public hashes, comma-separated). It
+  holds the Play App Signing certificate, so Play-installed builds verify.
+  Builds signed with another key (an Android Studio debug build) do not verify
+  unless that key's SHA-256 is added, and their links open the browser.
+- **Routing (web, no build):** `src/platform/appLinks.ts` reads the link that
+  started the app (`App.getLaunchUrl()`) and links that arrive while it runs
+  (`appUrlOpen`), and opens the matching screen: Badges; the horoscope with the
+  shared sign and period; Tarot; or the Numbers tab (core number, cycles or
+  compatibility). The shared reading itself is the sender's; the app shows its
+  own user's.
+- **Check on a phone** after installing the build:
+  `adb shell pm get-app-links com.celestialatlas.app` should show
+  `www.celestialatlas.app: verified`. If it shows another state, run
+  `adb shell pm verify-app-links --re-verify com.celestialatlas.app`.
+
 ## 6. Google Play Console
 
 ### 6.1 Create the app
