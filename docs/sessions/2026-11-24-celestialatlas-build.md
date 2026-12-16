@@ -576,10 +576,14 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
    differs (text per field, images by SHA-256). The workflow
    `.github/workflows/play-listing.yml` runs a dry run on pull requests and
    publishes on merge to `main`.
-   - **Owner step:** add the service account key JSON as the GitHub
-     repository secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. Until then the
-     workflow only checks the files. Claude cannot read the Vercel copy
-     (sensitive).
+   - Merged as PR #97 (2026-12-16). The owner added the repository secret
+     `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (a `play-verifier` key). Dry run, then
+     publish, both run by hand from Actions on 2026-12-16: full description in
+     four languages, feature graphic and 8 screenshots were committed and sent
+     for review. Titles, short descriptions and icon were unchanged. GitHub
+     Actions cannot be started from a Claude session (the proxy blocks it),
+     but job logs can be read with
+     `gh api repos/nzgq4j/celestial-ledger/actions/jobs/<id>/logs`.
    - The old temporary route `/api/internal/play-listing` is gone; once the
      workflow has published once, `PLAY_CATALOG_ADMIN_SECRET` in Vercel has
      no use at all (delete only with approval).
@@ -593,6 +597,16 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
      the privacy policy says the app can be used without an account
      (`prerender.ts` privacy section and the in-app privacy summary
      "Signing in is optional").
+10. **Migration file versions (2026-12-16):** the "Supabase Preview" check
+    failed on `main` with "Remote migration versions not found in local
+    migrations directory": 32 files carried different version numbers from
+    the ones production recorded (same names). They were renamed to the
+    production versions; their contents did not change. Production was not
+    changed. `recover_stale_report_jobs` had never been applied (production's
+    `claim_report_job()` lacks it), so it moved to `supabase/unapplied/` to
+    keep Supabase's GitHub integration from applying it automatically.
+    Rule: when applying a migration through the Supabase tools, rename the
+    file to the version production records.
 
 ## Tests and checks
 

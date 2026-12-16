@@ -12,12 +12,12 @@ import {
 // catalogue migrations in an in-process PostgreSQL. No network, no Stripe.
 const read = (name: string) =>
   readFileSync(`supabase/migrations/${name}.sql`, "utf8");
-const commerce = read("20260806212538_account_capability_entitlements");
-const activation = read("20260807093718_activate_live_commerce_catalog");
-const weekly = read("20260808074522_weekly_readings_entitlement");
+const commerce = read("20260807094100_account_capability_entitlements");
+const activation = read("20260807094303_activate_live_commerce_catalog");
+const weekly = read("20260808092229_weekly_readings_entitlement");
 const daily = read("20260805085105_registered_daily_readings");
-const allowances = read("20260908074857_enforce_membership_allowances");
-const twoTier = read("20261101090000_two_tier_atlas_membership");
+const allowances = read("20261101213938_enforce_membership_allowances");
+const twoTier = read("20261101214215_two_tier_atlas_membership");
 
 let db: PGlite;
 const user = "20000000-0000-4000-8000-000000000001";

@@ -1,4 +1,4 @@
--- Forward recovery for 20261101090000_two_tier_atlas_membership.sql.
+-- Forward recovery for 20261101214215_two_tier_atlas_membership.sql.
 -- Not a migration. Review, run inside a transaction and record what was run.
 -- Never drop the new table/columns, delete subscriptions, credits, orders,
 -- reports or provider mappings: they are needed for reconciliation and support.

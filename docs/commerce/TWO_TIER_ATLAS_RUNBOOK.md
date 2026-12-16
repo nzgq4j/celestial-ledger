@@ -1,6 +1,6 @@
 # Two-tier membership (Free and Atlas): operator runbook
 
-Migration: `supabase/migrations/20261101090000_two_tier_atlas_membership.sql`
+Migration: `supabase/migrations/20261101214215_two_tier_atlas_membership.sql`
 Forward recovery: `docs/commerce/TWO_TIER_ATLAS_FORWARD_RECOVERY.sql`
 Google Pay: `docs/commerce/google-pay.md`
 

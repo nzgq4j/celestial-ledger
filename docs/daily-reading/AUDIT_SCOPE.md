@@ -24,7 +24,7 @@ The following changes existed before this audit and are outside the audit-docume
 
 - `app/api/internal/report-worker/route.ts`: local OpenAI timeout and retry controls.
 - `app/api/reports/[id]/route.ts`: local maximum-duration change.
-- `supabase/migrations/20260804204500_recover_stale_report_jobs.sql`: untracked stale-job recovery migration.
+- `supabase/unapplied/20260804204500_recover_stale_report_jobs.sql`: untracked stale-job recovery migration.
 - `tsconfig.tsbuildinfo`: modified generated build cache.
 
 They were inspected only to understand the working tree and were not edited, staged, reverted, or treated as completed daily-reading work.

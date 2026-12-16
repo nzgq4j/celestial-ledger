@@ -79,8 +79,8 @@ behind. A first-upload database failure removes the newly written object.
 
 ## Database release runbook
 
-Migrations: `20260809110121_add_tarot_decks.sql` and
-`20260809122805_enable_tarot_css_artwork_fallbacks.sql`
+Migrations: `20260809121156_add_tarot_decks.sql` and
+`20260809123001_enable_tarot_css_artwork_fallbacks.sql`
 
 Before applying to production:
 
