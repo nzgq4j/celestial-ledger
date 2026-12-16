@@ -29,7 +29,7 @@ import type { Database } from "@/lib/supabase/database.types";
 //   numerology  one core number's meaning (Life Path, Expression, Soul Urge, Personality or
 //               Birthday); on a random rotation of every type and number
 // A rotation round closes once every subject in it has had a post; then a new round starts.
-// The scheduled job (/api/internal/bluesky, every 10 minutes) keeps the next seven UTC days
+// The scheduled job (/api/internal/bluesky, every minute) keeps the next seven UTC days
 // planned: for each kind switched on, its posts a day at random times, kept at least 15 minutes
 // from every other post planned that day. Switching posting or a kind off removes its posts still
 // planned; changing a kind's posts a day re-plans it from tomorrow. Each post carries its card

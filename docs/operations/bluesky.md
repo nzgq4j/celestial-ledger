@@ -15,8 +15,8 @@ Bluesky library.
   one request and never stored. The session tokens are kept encrypted in Supabase Vault
   (`atlas_bluesky_session`) and renewed automatically. If renewal fails (for example the app
   password was deleted), the screen shows the error; connect again to fix it.
-- **Automatic posts:** off until switched on. Vercel Cron calls `/api/internal/bluesky` every 10
-  minutes with `CRON_SECRET`. Three kinds, each with its own switch and posts a day (1–6):
+- **Automatic posts:** off until switched on. Vercel Cron calls `/api/internal/bluesky` every
+  minute, so a post goes out within about a minute of its time, with `CRON_SECRET`. Three kinds, each with its own switch and posts a day (1–6):
   - **Horoscope** (on by default, 3 a day): a sign's daily horoscope, for signs drawn at random
     from those not yet posted in the current round of twelve.
   - **Tarot** (off by default, 1 a day): a card of the day, Daily Draw, upright, from a random
@@ -48,8 +48,9 @@ Bluesky library.
   - numerology: type, number, title and keywords, the number's meaning, "Find your numbers",
     card from `/api/og/numbers`.
 - **By hand:** choose Horoscope, Tarot or Numerology; a sign and period, a deck and card, or a
-  type and number (or Random, which Preview fills in), then Post now. Planned posts can be
-  skipped; failed or missed posts can be retried.
+  type and number (or Random, which Preview fills in), then Post now. A planned post can be
+  posted now (one planned for a later day moves to today, with today's reading) or skipped;
+  failed or missed posts can be retried. Post now and Retry keep the 15-minute rule.
 
 ## Code
 

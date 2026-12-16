@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Automatic Bluesky posts (Vercel Cron every 10 minutes, CRON_SECRET bearer): plans the day's
+ * Automatic Bluesky posts (Vercel Cron every minute, CRON_SECRET bearer): plans the day's
  * posts on the first run of each UTC day and publishes at most one due post (lib/bluesky-plan.ts).
  * Does nothing until an administrator connects the account and switches posting on.
  */

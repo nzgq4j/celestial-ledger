@@ -646,7 +646,13 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     nothing behind. Afterwards: tarot and numerology off at 1 a day, horoscopes on at 4, all 29
     rows `horoscope`, `sign` nullable, 6 indexes, `atlas_bluesky_claim` callable by the service
     role only (not `anon` or `authenticated`), RLS still on. The security advisor shows nothing
-    new. Opened as PR #103.
+    new. Deployed as PR #103.
+    Follow-up (branch `claude/tarot-single-card`): a one-card tarot reading (Daily Draw, in the
+    app, journal and share card) no longer closes with "Taken together, the cards…", only the
+    reflection line, in all four languages. Planned Bluesky posts get Post now beside Skip
+    (action `publish`, same 15-minute rule; a post planned for a later day moves to today).
+    No database change. The Bluesky job now runs every minute instead of every 10: the 12:33
+    post on 2026-12-16 went out at 12:40 because the runs fell at :30 and :40.
 
 ## Tests and checks
 

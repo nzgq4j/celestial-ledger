@@ -5,7 +5,7 @@ import {
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { API_BASE } from '../platform/api';
 import {
-  blueskyCheck, blueskyConnect, blueskyDisconnect, blueskyPost, blueskyPreview, blueskyRetry, blueskySettings, blueskySkip,
+  blueskyCheck, blueskyConnect, blueskyDisconnect, blueskyPost, blueskyPreview, blueskyPublish, blueskyRetry, blueskySettings, blueskySkip,
   blueskyCalendar, blueskyStatus, type BlueskyPost, type BlueskyPreview, type BlueskyStatus, type PostKind, type PostSpec,
 } from '../platform/bluesky';
 import {
@@ -42,6 +42,7 @@ const ERRORS: Record<string, string> = {
   EXPIRED: 'The session has expired. Connect again.',
   NOT_CONNECTED: 'Bluesky is not connected.',
   FORBIDDEN: 'Administrators only.',
+  NOT_PLANNED: 'That post is no longer planned.',
 };
 const message = (e: unknown) => {
   const code = (e as { code?: string })?.code ?? '';
@@ -152,6 +153,14 @@ export function BlueskyAdmin() {
     });
   };
   const clearPreview = () => setPreview(null);
+  const confirmPublish = (p: BlueskyPost) => void alert({
+    header: 'Post now?',
+    message: `${p.kind === 'horoscope' ? `${postSubject(p)} daily horoscope` : `${KIND_NAMES[p.kind]} post (${postSubject(p)})`}, planned for ${p.day === s.today ? utcTime(p.slot_at) : `${dayTitle(p.day)} ${utcTime(p.slot_at)}`}, goes to @${s.handle ?? 'Bluesky'} now.${p.day > s.today ? ' It moves to today, with today\'s reading.' : ''}`,
+    buttons: [
+      { text: 'Cancel', role: 'cancel' },
+      { text: 'Post', handler: () => { void run(p.id, async () => { const r = await blueskyPublish(p.id); window.open(r.url, '_blank', 'noopener'); }, 'Posted.'); } },
+    ],
+  });
   const confirmDisconnect = () => void alert({
     header: 'Disconnect Bluesky?',
     message: 'Automatic posting switches off until the account is connected again.',
@@ -309,6 +318,7 @@ export function BlueskyAdmin() {
                       {p.error && p.status !== 'posted' && <IonText color="danger"><p>{p.error}</p></IonText>}
                     </IonLabel>
                     {p.post_url && <IonButton slot="end" fill="clear" href={p.post_url} target="_blank" rel="noopener noreferrer">Open</IonButton>}
+                    {p.status === 'planned' && <IonButton slot="end" fill="clear" disabled={!!busy || !s.connected} onClick={() => confirmPublish(p)}>Post now</IonButton>}
                     {p.status === 'planned' && <IonButton slot="end" fill="clear" disabled={!!busy} onClick={() => void run(p.id, () => blueskySkip(p.id), 'Skipped.')}>Skip</IonButton>}
                     {(p.status === 'failed' || p.status === 'missed') && <IonButton slot="end" fill="clear" disabled={!!busy || !s.connected} onClick={() => void run(p.id, () => blueskyRetry(p.id), 'Posted.')}>Retry</IonButton>}
                   </IonItem>

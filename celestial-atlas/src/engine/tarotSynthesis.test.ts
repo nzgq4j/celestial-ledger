@@ -56,5 +56,14 @@ describe('synthesizeReading', () => {
     const paras = synthesizeReading(pick(['major-17']), 'daily');
     expect(paras[0]).toBe('The Star (hope and renewal) sets the tone for today.');
     expect(paras).toHaveLength(2);
+    // One card: no sentence comparing the cards, only the reflection.
+    expect(paras[1]).toBe(EN.tarot.synthesis.closing.reflect);
+    expect(synthesizeReading(pick(['major-17'], [true]), 'daily')[1]).toBe(EN.tarot.synthesis.closing.reflect);
+    for (const c of [ES, FR, DE]) {
+      const t = c.tarot.synthesis;
+      const one = synthesizeReading(pick(['major-17']), 'daily', t);
+      expect(one[1]).toBe(t.closing.reflect);
+      for (const tone of [t.closing.open, t.closing.mixed, t.closing.inward]) expect(one.join(' ')).not.toContain(tone);
+    }
   });
 });

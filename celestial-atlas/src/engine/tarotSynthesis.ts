@@ -273,7 +273,13 @@ export function synthesizeSections(drawn: DrawnCard<Card>[], spreadId: string, t
   const reversedShare = drawn.filter(d => d.reversed).length / drawn.length;
   const tone: Tone = reversedShare <= 0.3 ? 'open' : reversedShare >= 0.6 ? 'inward' : 'mixed';
   const advice = ADVICE[spreadId];
-  const closing = [t.closing[tone], ...(advice !== undefined && advice < drawn.length ? [fill(t.closing.advice, { card: name(advice) })] : []), t.closing.reflect];
+  // The tone sentence compares the cards with each other ("Taken together…"), so a single card
+  // closes with the reflection alone.
+  const closing = [
+    ...(drawn.length > 1 ? [t.closing[tone]] : []),
+    ...(advice !== undefined && advice < drawn.length ? [fill(t.closing.advice, { card: name(advice) })] : []),
+    t.closing.reflect,
+  ];
   sections.push({ head: t.heads.closing, text: [...links, ...closing].join(' ') });
   return sections;
 }
