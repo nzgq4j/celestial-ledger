@@ -568,6 +568,21 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
    order: Web Share API, then the `ShareCard` plugin, then the share page in
    Chrome, then download. Build 5's web view has no Web Share API, so in-app
    sharing waits for the owner's next Play upload, which includes the plugin.
+9. **Backlog for the next app build (owner, 2026-12-16):**
+   - **Native debug symbols:** Play warned again on version code 7 that the
+     bundle has native code without debug symbols. The native code is
+     `libdatastore_shared_counter.so` (AndroidX DataStore, via Firebase
+     Cloud Messaging), which Google ships stripped. Before the next build,
+     try `ndk { debugSymbolLevel 'SYMBOL_TABLE' }` in the release build type
+     of `android/app/build.gradle`. It needs the Android NDK installed in
+     Android Studio. Check whether the bundle then includes
+     `BUNDLE-METADATA/com.android.tools.build.debugsymbols/` and whether
+     Play clears the warning. If the library has no symbols to extract,
+     record that and leave the warning.
+   - **Play recommendations still open:** edge-to-edge on Android 14 and
+     older (`EdgeToEdge.enable()`, test on such a device first) and the
+     Android Gradle plugin 9 upgrade (once Capacitor supports it). See the
+     2026-12-16 notes above.
 
 ## Tests and checks
 
