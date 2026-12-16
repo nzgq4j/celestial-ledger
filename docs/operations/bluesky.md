@@ -48,8 +48,9 @@ Bluesky library.
   - numerology: type, number, title and keywords, the number's meaning, "Find your numbers",
     card from `/api/og/numbers`.
 - **By hand:** choose Horoscope, Tarot or Numerology; a sign and period, a deck and card, or a
-  type and number (or Random, which Preview fills in), then Post now. Planned posts can be
-  skipped; failed or missed posts can be retried.
+  type and number (or Random, which Preview fills in), then Post now. A planned post can be
+  posted now (one planned for a later day moves to today, with today's reading) or skipped;
+  failed or missed posts can be retried. Post now and Retry keep the 15-minute rule.
 
 ## Code
 

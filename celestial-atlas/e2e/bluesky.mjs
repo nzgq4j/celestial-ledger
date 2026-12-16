@@ -68,7 +68,7 @@ await page.route('**/api/admin/bluesky', async route => {
     for (const [k, v] of Object.entries(body.kinds ?? {})) settings.kinds[k] = { ...settings.kinds[k], ...v };
     return json({ ok: true });
   }
-  if (body.action === 'post') { posted.push(body); return json({ url: 'https://bsky.app/profile/celestialatlas.app/post/3new' }); }
+  if (body.action === 'post' || body.action === 'publish') { posted.push(body); return json({ url: 'https://bsky.app/profile/celestialatlas.app/post/3new' }); }
   if (body.action === 'preview' && body.kind === 'tarot') return json({ kind: 'tarot', subject: body.subject ?? 'traditional:major-1', text: '✦ Tarot card of the day · The Magician\nWednesday, December 16, 2026\n\nYou already have every tool you need.\n\nDraw your own: celestialatlas.app\n\n#tarot #tarotcard #cardoftheday #TheMagician', alt: 'Celestial Atlas tarot card of the day: The Magician, upright, from the Traditional deck.', link: 'https://www.celestialatlas.app/tarot?spread=daily&deck=traditional&cards=major-1&lang=en', image: '/api/og/tarot?spread=daily&deck=traditional&cards=major-1&lang=en&format=portrait' });
   if (body.action === 'preview') return json({ kind: 'horoscope', subject: null, text: '♈︎ Aries · Daily horoscope\nWednesday, December 16\n\nA sample overview.\n\nFull reading: celestialatlas.app\n\n#Aries #astrology #horoscope #dailyhoroscope', alt: 'Celestial Atlas daily horoscope card for Aries.', link: 'https://www.celestialatlas.app/horoscope?sign=aries', image: '/api/og/horoscope?sign=aries&period=daily&d=2026-12-16&lang=en&format=portrait' });
   return json({ ok: true });
@@ -107,6 +107,12 @@ await expect('connected account', page.getByText('@celestialatlas.app'));
 await expect('calendar shows the month', page.getByRole('button', { name: /Next month/ }));
 await expect('today lists the post made by hand', page.locator('ion-item').filter({ hasText: 'Aries · Daily · by hand' }).getByText('Open'));
 await expect('today lists the planned post with Skip', page.locator('ion-item').filter({ hasText: 'Leo · Daily' }).getByText('Skip'));
+await expect('planned post has Post now', page.locator('ion-item').filter({ hasText: 'Leo · Daily' }).getByText('Post now'));
+await page.locator('ion-item').filter({ hasText: 'Leo · Daily' }).getByText('Post now').click();
+await expect('Post now asks first', page.locator('ion-alert').getByText(/Leo daily horoscope, planned for 23:58 UTC/));
+await page.locator('ion-alert button').filter({ hasText: 'Post' }).last().click();
+await page.waitForTimeout(600);
+checks.push(posted.at(-1)?.action === 'publish' && posted.at(-1)?.id === posts[1].id ? 'ok: Post now publishes the planned post' : `FAILED: publish ${JSON.stringify(posted)}`);
 await expect('today lists the tarot post', page.locator('ion-item').filter({ hasText: 'Tarot · The Fool (The Whimsical Cats)' }).getByText('Open'));
 await expect('today lists the numerology post', page.locator('ion-item').filter({ hasText: 'Numerology · Life Path 7' }).getByText('Skip'));
 await expect('tarot and numerology switches', page.locator('ion-toggle').filter({ hasText: 'Tarot' }));

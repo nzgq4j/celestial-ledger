@@ -29,6 +29,8 @@ export const blueskySettings = (patch: { enabled?: boolean; kinds?: Partial<Reco
 export const blueskyPreview = (spec: PostSpec) => call<BlueskyPreview>({ action: 'preview', ...spec });
 export const blueskyPost = (spec: PostSpec) => call<{ url: string }>({ action: 'post', ...spec });
 export const blueskyRetry = (id: string) => call<{ url: string }>({ action: 'retry', id });
+/** Publishes a planned post now instead of at its time; a post planned for a later day moves to today. */
+export const blueskyPublish = (id: string) => call<{ url: string }>({ action: 'publish', id });
 export const blueskySkip = (id: string) => call<{ ok: true }>({ action: 'skip', id });
 
 /** True for administrators; false for everyone else (the server answers 403) or when offline. */

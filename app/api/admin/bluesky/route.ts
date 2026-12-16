@@ -50,6 +50,8 @@ export const OPTIONS = appPreflight;
 //               published; a tarot or numerology preview without a subject picks one at random
 //   post        the same: publishes it now, unless a post went out in the last 15 minutes
 //   retry       { id }: publishes a failed or missed post (the same 15-minute rule)
+//   publish     { id }: publishes a planned post now instead of at its time (the same rule); a
+//               post planned for a later day moves to today, so its reading is today's
 //   skip        { id }: a planned post will not go out
 
 const day = z
@@ -109,6 +111,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("preview"), ...subjectFields }).strict(),
   z.object({ action: z.literal("post"), ...subjectFields }).strict(),
   z.object({ action: z.literal("retry"), id: z.uuid() }).strict(),
+  z.object({ action: z.literal("publish"), id: z.uuid() }).strict(),
   z.object({ action: z.literal("skip"), id: z.uuid() }).strict(),
 ]);
 
@@ -360,6 +363,37 @@ export async function POST(request: Request) {
         .update({ posted_by: by })
         .eq("id", row.id);
       const r = await publishRow(db, row);
+      return r.ok ? ok({ url: r.url }) : fail("FAILED", r.error, 502);
+    }
+    case "publish": {
+      const { data: row } = await db
+        .from("atlas_bluesky_posts")
+        .select("id, kind, sign, subject, period, day")
+        .eq("id", body.id)
+        .maybeSingle();
+      const c = row ? await claim(db, row.id, ["planned"]) : "taken";
+      if (c === "gap") return await gap();
+      if (!row || c !== "claimed")
+        return fail("NOT_PLANNED", "That post is not planned.", 409);
+      const now = new Date();
+      const today = utcDay(now.getTime());
+      const { error: moved } = await db
+        .from("atlas_bluesky_posts")
+        .update({ day: today, slot_at: now.toISOString(), posted_by: by })
+        .eq("id", row.id);
+      if (moved) {
+        // Today already has this sign, card or number planned or posted.
+        await db
+          .from("atlas_bluesky_posts")
+          .update({ status: "planned", claimed_at: null })
+          .eq("id", row.id);
+        return fail(
+          "DUPLICATE_TODAY",
+          "Today already has a post of this sign, card or number.",
+          409,
+        );
+      }
+      const r = await publishRow(db, { ...row, day: today });
       return r.ok ? ok({ url: r.url }) : fail("FAILED", r.error, 502);
     }
     case "skip": {
