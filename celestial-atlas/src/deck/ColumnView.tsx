@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readColumn, readProfile } from './api';
 import { useDeck } from './context';
 import { clearedAt, readAt, setClearedAt, setReadAt } from './local';
-import { COLUMN_NAMES, actorFrom, appendPage, columnTitle, filtersActive, mergeTop, passes, unreadCount } from './logic';
+import { COLUMN_NAMES, actorFrom, appendPage, columnTitle, filtersActive, isGone, mergeTop, passes, unreadCount, vanished } from './logic';
 import { AccountTag, Avatar, PostCard } from './PostCard';
 import type { ColumnDef, Filters, Item, NotificationItem } from './types';
 import { isNotification } from './types';
@@ -103,6 +103,12 @@ export function ColumnView({ def, controls, feedName }: { def: ColumnDef; contro
         setItems(page.items);
         setCursor(page.cursor);
       } else {
+        // Drop shown posts the fresh page no longer has (deleted on Bluesky or from another device).
+        const gone = vanished(def.type, shown, page.items);
+        if (gone.size) {
+          setItems(xs => xs.filter(i => !gone.has(i.key)));
+          setPending(xs => xs.filter(i => !gone.has(i.key)));
+        }
         const { fresh, gap: maybeGap } = mergeTop(shown, page.items);
         if (fresh.length) {
           const el = listRef.current;
@@ -173,7 +179,7 @@ export function ColumnView({ def, controls, feedName }: { def: ColumnDef; contro
     deck.notify('Column cleared on this device.', () => { setClearedAt(def.id, ''); setCleared(''); });
   };
 
-  const visible = useMemo(() => items.filter(i => !cleared || i.at > cleared), [items, cleared]);
+  const visible = useMemo(() => items.filter(i => (!cleared || i.at > cleared) && !isGone(i, deck.deleted)), [items, cleared, deck.deleted]);
   const shown = useMemo(() => visible.filter(i => passes(i, def.filters)), [visible, def.filters]);
   const saveWho = async () => {
     setWhoError('');
@@ -192,7 +198,8 @@ export function ColumnView({ def, controls, feedName }: { def: ColumnDef; contro
     setWhoBusy(false);
   };
 
-  const unread = unreadCount([...pending, ...items], read);
+  const waiting = pending.filter(i => !isGone(i, deck.deleted));
+  const unread = unreadCount([...waiting, ...visible], read);
   const name = columnTitle(def, feedName);
   const status = def.paused ? 'Paused' : failed ? `Couldn't refresh · ${time(failed.at)}` : loading ? 'Refreshing…' : updated ? `Updated ${time(updated)}` : '';
 
@@ -243,7 +250,7 @@ export function ColumnView({ def, controls, feedName }: { def: ColumnDef; contro
           <FilterEditor value={def.filters} search={def.type === 'search'} onChange={filters => controls.onChange({ ...def, filters })} />
         </div>
       )}
-      {pending.length > 0 && <button type="button" className="bd-show-new" onClick={showNew}>Show {pending.length} new</button>}
+      {waiting.length > 0 && <button type="button" className="bd-show-new" onClick={showNew}>Show {waiting.length} new</button>}
       <div className="bd-col-list" ref={listRef} tabIndex={0} aria-label={`${name} posts`}>
         {!loaded && <p className="bd-muted bd-pad">Loading…</p>}
         {loaded && failed && !items.length && <p className="bd-error bd-pad" role="alert">{failed.message}</p>}
