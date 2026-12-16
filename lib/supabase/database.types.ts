@@ -320,6 +320,96 @@ export type Database = {
         };
         Relationships: [];
       };
+      atlas_bluesky_settings: {
+        Row: {
+          id: number;
+          enabled: boolean;
+          per_day: number;
+          account_handle: string | null;
+          account_did: string | null;
+          connected_at: string | null;
+          last_error: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          id?: number;
+          enabled?: boolean;
+          per_day?: number;
+          account_handle?: string | null;
+          account_did?: string | null;
+          connected_at?: string | null;
+          last_error?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          id?: number;
+          enabled?: boolean;
+          per_day?: number;
+          account_handle?: string | null;
+          account_did?: string | null;
+          connected_at?: string | null;
+          last_error?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      atlas_bluesky_posts: {
+        Row: {
+          id: string;
+          sign: string;
+          period: string;
+          day: string;
+          slot_at: string;
+          manual: boolean;
+          status: string;
+          text: string | null;
+          alt: string | null;
+          error: string | null;
+          post_uri: string | null;
+          post_url: string | null;
+          posted_at: string | null;
+          posted_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          sign: string;
+          period?: string;
+          day: string;
+          slot_at: string;
+          manual?: boolean;
+          status?: string;
+          text?: string | null;
+          alt?: string | null;
+          error?: string | null;
+          post_uri?: string | null;
+          post_url?: string | null;
+          posted_at?: string | null;
+          posted_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          sign?: string;
+          period?: string;
+          day?: string;
+          slot_at?: string;
+          manual?: boolean;
+          status?: string;
+          text?: string | null;
+          alt?: string | null;
+          error?: string | null;
+          post_uri?: string | null;
+          post_url?: string | null;
+          posted_at?: string | null;
+          posted_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       site_settings: {
         Row: {
           key: string;
@@ -1702,6 +1792,14 @@ export type Database = {
       purge_atlas_push: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
+      };
+      atlas_bluesky_session_get: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      atlas_bluesky_session_set: {
+        Args: { p_session: Json | null };
+        Returns: undefined;
       };
       atlas_membership: {
         Args: Record<PropertyKey, never>;

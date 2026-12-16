@@ -614,6 +614,15 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     Play Console; record each experiment and its result in that README. A
     winner goes live by copying it into the main listing files and merging.
 
+12. **Bluesky posts (branch `claude/bluesky-posting`, 2026-12-16):** modelled on
+    Sisma's posting, rebuilt as our own code (`docs/operations/bluesky.md`). The owner chose
+    a few signs a day on a random rotation over posting all twelve daily. Daily horoscope
+    posts with the portrait card; administrators (`admin_roles` `site_admin`, which is the
+    owner's account only) manage it at Account › Settings › Administration › Bluesky. The
+    migration `atlas_bluesky_posts` needs the owner's approval before it is applied to
+    production; after applying, rename the file to the version production records. Automatic
+    posting stays off until the owner connects the account and switches it on.
+
 ## Tests and checks
 
 - **Full check:** `npm run verify` at the root runs the server typecheck,
@@ -628,3 +637,5 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     no tabs while signed out, legal pages readable).
   - `celestial-atlas/e2e/charts.mjs`: same stub build, with a signed-in
     Atlas+ member; ends with sign out (device data removed).
+  - `celestial-atlas/e2e/bluesky.mjs`: same stub build; the Bluesky screen for an
+    administrator and its absence for a member (`CARD_PNG` may point to a card image).
