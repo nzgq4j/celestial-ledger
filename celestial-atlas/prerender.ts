@@ -380,6 +380,7 @@ export function privacyHtml(): string {
     ['Google profile: name, email address and profile picture link', 'You choose "Continue with Google"', 'To sign you in; your Google name is shown as your account name', 'Until you delete your account. Google never shares your password with us'],
     ['Birth details: name used for numerology, date, time (or "time unknown"), birthplace (city, region, country, coordinates, time zone) and the calculated chart', 'You save your chart, or another saved chart, while signed in', 'To show your chart, numbers and readings on every device where you sign in', 'One year after you last save it, unless you save it again, or until you delete it or your account'],
     ['Journal entries (readings you save)', 'You save a reading to your journal while signed in', 'To keep your saved readings on every device where you sign in', 'One year after you last save each entry, or until you delete it or your account'],
+    ['Badges: the badges you earn and when, the number of days you have opened the app and the date of the last one, which Major Arcana cards you have drawn, and which kinds of reading you have saved', 'You use the app while signed in', 'To award badges', 'Until you delete your account'],
     ['Plan and subscription status, renewal date, and the customer, subscription or purchase identifiers from Stripe or Google Play', 'You start a trial or subscription to Atlas+', 'To provide Atlas+ and keep it in sync with your purchase', 'Until you delete your account (Stripe and Google Play keep their own payment records as tax law requires)'],
     ['Notification address for your device, its language, and the text of your next two weeks of daily readings (written on your device)', 'You turn on notifications', 'To deliver your daily reading at the time you chose', 'Each message is deleted once sent; the device address is deleted when you turn notifications off, or after 60 days without use'],
     ['Technical logs: IP address, browser or device type, the address requested, time', 'Whenever you use Celestial Atlas', 'To run the service securely and fix problems', 'Kept by our hosting and database providers for a limited period (typically days to a few weeks)'],
@@ -388,12 +389,12 @@ export function privacyHtml(): string {
     'Privacy policy — Celestial Atlas',
     'How Celestial Atlas collects, uses, stores and protects personal data, including data received from Google.',
     `<h1>Privacy policy</h1>
-<p class="small">Last updated: 7 December 2026</p>
+<p class="small">Last updated: 17 December 2026</p>
 <h2>The short version</h2>
 <ul>
-<li>You can use Celestial Atlas without an account. Your chart, readings and journal are then stored only on your device.</li>
+<li>You need an account to use Celestial Atlas. You can sign in with Google or with an email address and password. The Reading Room and these legal pages are open to everyone without one.</li>
 <li>Charts, numbers and tarot draws are calculated on your device.</li>
-<li>If you create an account, we store your email address, your saved charts, your journal and your membership status, so they are available on your other devices.</li>
+<li>We store your email address, your saved charts, your journal, your badges and your membership status with your account, so they are available on every device where you sign in.</li>
 <li>If you sign in with Google, we receive only your name, email address and profile picture link.</li>
 <li>No ads, no advertising or analytics trackers, and we do not sell or share personal data.</li>
 </ul>
@@ -414,7 +415,7 @@ ${rows}
 <h3>Legal bases (EEA and UK)</h3>
 <p>We process account, saved-chart, journal and subscription data to provide the service you asked for (contract); notifications on the basis of your consent, which you can withdraw at any time by turning them off; and technical logs for our legitimate interest in running a secure, reliable service.</p>
 <h2>3. Stored on your device</h2>
-<p>Celestial Atlas keeps your chart details, saved charts, journal, language, appearance and notification settings, and, when signed in, your sign-in session in your browser's or phone's local storage, so it works without an account. These stay on your device; we use no advertising or analytics cookies. More › Settings › Reset erases them, as does clearing the site's data in your browser or uninstalling the app.</p>
+<p>While you are signed in, Celestial Atlas keeps a copy of your chart details, saved charts, journal and badges on your device, along with your language, appearance and notification settings and your sign-in session, in your browser's or phone's local storage. We use no advertising or analytics cookies. Signing out removes your personal data from the device. More › Settings › Reset erases everything, as does clearing the site's data in your browser or uninstalling the app.</p>
 <h2>4. Service providers</h2>
 <p>We use these companies to run Celestial Atlas. They process data only on our instructions or, where stated, as independent controllers under their own policies.</p>
 <ul>
@@ -438,7 +439,7 @@ ${rows}
 <li>If you have an Atlas+ subscription that will renew, cancel it first: on Android in Google Play › Payments &amp; subscriptions; for a website subscription, choose the Current plan card at the top of the More page, then Manage.</li>
 <li>Choose Delete account and confirm.</li>
 </ol>
-<p>This immediately deletes your account, email address, saved charts, journal entries, membership record and notification devices. Stripe and Google Play keep their own payment records as tax law requires, and minimal transaction records may be kept where the law requires it. Cannot sign in? Email <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a> from your account's address and we will delete it within 30 days. Uninstalling the app does not delete your account.</p>
+<p>This immediately deletes your account, email address, saved charts, journal entries, badges, membership record and notification devices. Stripe and Google Play keep their own payment records as tax law requires, and minimal transaction records may be kept where the law requires it. Cannot sign in? Email <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a> from your account's address and we will delete it within 30 days. Uninstalling the app does not delete your account.</p>
 <h2>9. Children</h2>
 <p>Celestial Atlas is intended for people aged 18 and over, and we do not knowingly collect personal data from children. If you believe a child has created an account, contact us and we will delete it.</p>
 <h2>10. Security</h2>
