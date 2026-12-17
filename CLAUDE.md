@@ -68,7 +68,8 @@ These rules apply alongside the guide:
    `editorial/articles/ca-001-how-astrology-readings-work/`, status
    `drafted`; open items in its `review.md`.)
 4. **Owner review.** Run the guide's publication checklist, resolve every
-   `{Unverified}` mark, and get the owner's approval of the text.
+   `{Unverified}` mark, and get the owner's approval of the text. (Done: CA-001
+   published 2026-12-17.)
 5. **Reading Room on the website and in the app (built; see
    `editorial/README.md`).** Packages in `editorial/articles/` with
    `status: published` and a publication date are built into:

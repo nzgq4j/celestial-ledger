@@ -1,6 +1,6 @@
 # CA-001 review
 
-Status: drafted, awaiting owner review. Not published. Drafted 2026-12-16 from
+Status: published 2026-12-17 on the owner's instruction ("PUBLISH THE ARTICLE no AI note"). Previously drafted, awaiting owner review. Drafted 2026-12-16 from
 `docs/editorial/methodology-facts.md` (the code as of main after PR 111).
 
 ## Decisions for the owner
@@ -8,12 +8,12 @@ Status: drafted, awaiting owner review. Not published. Drafted 2026-12-16 from
 1. **Author.** Resolved 2026-12-17: the byline is "David Daniel - Lead
    Researcher at Celestial Atlas" (`author.name`, `author.title` and
    `author.affiliation`). No profile link.
-2. **AI-assisted drafting.** Claude drafted this text from the repository and
+2. **AI-assisted drafting.** Resolved 2026-12-17: no note (owner decision). Claude drafted this text from the repository and
    the sources listed. The first-person voice is yours once you approve it.
    Decide whether the article carries a note on how it was drafted. The
    article states that no language model writes the app's readings, which is
    true of the app; it says nothing about how the article was written.
-3. **Sun-sign horoscopes.** The article states plainly that the daily, weekly
+3. **Sun-sign horoscopes.** Resolved 2026-12-17: published as written. The article states plainly that the daily, weekly
    and monthly horoscopes are written per Sun sign, selected from prepared
    sentences by a seeded method, identical for everyone with that sign each
    day, and that their ratings and lucky numbers are not calculated from the
@@ -28,7 +28,7 @@ Status: drafted, awaiting owner review. Not published. Drafted 2026-12-16 from
    planet, aspect and number descriptions. The article now says "I wrote that
    text for the app." The owner then asked for the title in the
    byline: "David Daniel - Lead Researcher at Celestial Atlas".
-6. **Engine decision wording.** The article says you approved Astronomy
+6. **Engine decision wording.** Resolved 2026-12-17: published as written. The article says you approved Astronomy
    Engine and equal houses in August 2026, as the ADR records
    (`docs/adr/0001-server-authoritative-calculation.md`, approval dated
    2026-08-02). Confirm the first-person framing.

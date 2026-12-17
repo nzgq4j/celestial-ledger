@@ -1,6 +1,6 @@
 id: CA-001
 pillar: "Methodology and interpretive literacy"
-status: drafted
+status: published
 title: "The Anatomy of a Reading: The Methodology Behind Celestial Atlas"
 subtitle: "What is calculated, what is inherited from tradition, and what is decided when a personalized reading is made."
 slug: "how-astrology-readings-work"
@@ -19,7 +19,7 @@ seo:
     - "astrology and numerology interpretation"
   search_intent: "Informational, methodological explanation"
   keyword_validation_status: pending
-  canonical_url: null
+  canonical_url: "https://www.celestialatlas.app/reading-room/how-astrology-readings-work"
 excerpt: "A reading starts with measured positions and becomes meaningful through conventions and written text. This article follows one reading from birth details to finished prose, and shows which parts are calculated, which are inherited from tradition, and where the method stops."
 topics:
   - Astrology
@@ -28,9 +28,9 @@ topics:
   - Self Reflection
   - Celestial Atlas
 publication:
-  date_published: null
+  date_published: "2026-12-17"
   date_modified: null
-  website_url: null
+  website_url: "https://www.celestialatlas.app/reading-room/how-astrology-readings-work"
   medium_url: null
   primary_platform: "celestialatlas.app"
 image:
