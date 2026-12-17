@@ -8,7 +8,8 @@ import { DateTimeFields, TimeZoneCheck, blankDraft, draftToProfile, timeStatus, 
 import { PlaceSearch } from './PlaceSearch';
 import css from './screens.module.css';
 
-export function Onboarding() {
+/** First-run setup. `onSkip`, when given, lets a person with an account go straight to sign-in. */
+export function Onboarding({ onSkip }: { onSkip?: () => void } = {}) {
   const app = useApp();
   const s = useStrings();
   const o = s.onboarding;
@@ -28,7 +29,9 @@ export function Onboarding() {
     const profile = draftToProfile(draft);
     if (!profile) return;
     await app.setProfile(profile);
-    app.go('home');
+    // Finish on the horoscope for the new chart's sun sign (null selects the person's own sign).
+    app.setUi({ period: 'daily', horoSign: null });
+    app.go('stars', 'horoscope');
   };
 
   const problem = nameProblem(draft.name);
@@ -60,6 +63,9 @@ export function Onboarding() {
                 <p className={css.welcomeLead}>{o.welcomeLead}</p>
                 <IonButton expand="block" size="large" onClick={next}>{o.start}</IonButton>
                 <p className="note" style={{ marginTop: 16 }}>{app.account.available ? o.startNoteAccount : o.startNote}</p>
+                {onSkip && (
+                  <IonButton fill="clear" color="medium" className={css.onbSkip} onClick={onSkip}>{o.haveAccount}</IonButton>
+                )}
               </div>
             )}
 

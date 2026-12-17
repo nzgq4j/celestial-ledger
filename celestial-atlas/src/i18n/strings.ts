@@ -33,6 +33,7 @@ export const en = {
     start: 'Build my atlas',
     startNote: 'Takes about a minute. Saved on this device only.',
     startNoteAccount: 'Takes about a minute. Saved to your account.',
+    haveAccount: 'Already have an account? Sign in',
     step: 'Step {n} of 3',
     nameTitle: "What's your full birth name?",
     nameLead: 'Numerology uses every letter of the name on your birth certificate — first, middle, and last.',

@@ -509,6 +509,29 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   - email and password sign-in inside the app;
   - status-bar colours in the light theme.
 
+## First run and splash (2026-12-17)
+
+- **Order on first run:** onboarding (name, birth date and time, place)
+  comes first. The welcome screen has "Already have an account? Sign in",
+  which skips straight to sign-in. When accounts are on, sign-in follows
+  onboarding; the new chart is uploaded on sign-in by the existing sync
+  (`chooseProfile`: an account's saved chart still wins). Both paths end on
+  `/m/stars/horoscope` (daily) for the person's own sun sign
+  (`horoSign: null`).
+- **Privacy unchanged:** a chart entered before sign-in is saved with no
+  owner, so a reload while signed out deletes it, as before. A sign-in that
+  reloads the page (web Google redirect, email confirmation link) therefore
+  needs the details entered again; native Google sign-in and email and
+  password sign-in keep them.
+- **Animated splash:** `screens/Splash.tsx` draws a decorative birth chart
+  (not a calculated chart) that swirls and winds down into the logo mark,
+  then the wordmark resolves (about 2.4 s; `SPLASH_MS` 2600). It is the web
+  splash, so it reaches the Android app with a website deploy; the static
+  native splash is unchanged. Splash keyframes are defined in
+  `screens.module.css`: a CSS module renames global keyframes it refers to,
+  so those animations never ran. Five other module rules still refer to
+  global keyframes and do not animate.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

@@ -34,7 +34,7 @@ const MAIN_TABS = new Set<TabId>(['home', 'stars', 'numbers', 'tarot', 'journal'
 const selectedTab = (tab: TabId): TabId | undefined => (tab === 'journal' ? 'profile' : MAIN_TABS.has(tab) ? tab : undefined);
 
 /** How long the animated web splash shows after the native splash hides. */
-const SPLASH_MS = 1500;
+const SPLASH_MS = 2600;
 
 // The Credits page carries every licence text, so it loads only when opened.
 const Credits = lazy(() => import('./screens/Credits').then(m => ({ default: m.Credits })));
@@ -49,6 +49,8 @@ export function App() {
   const s = stringsFor(locale);
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   const [splashDone, setSplashDone] = useState(false);
+  const [skipOnboarding, setSkipOnboarding] = useState(false);
+  const openSunHoroscope = () => { app.setUi({ period: 'daily', horoSign: null }); app.go('stars', 'horoscope'); };
 
   useEffect(() => {
     void setupSystemBars();
@@ -63,11 +65,13 @@ export function App() {
   const needsAccount = app.account.available && !app.account.signedIn;
   const accountLoading = app.account.signedIn && !app.account.ready && !app.profile;
   let content;
+  // First run: onboarding comes first; the account step follows it, or comes straight away
+  // when the person chooses to sign in instead. Both paths end on the horoscope for their sun sign.
   if (!app.loaded || !splashDone) content = <Splash />;
   else if (legal) content = <Shell />;
-  else if (needsAccount) content = <SignInPage />;
+  else if (needsAccount && (app.profile || skipOnboarding)) content = <SignInPage />;
   else if (accountLoading) content = <Splash />;
-  else if (!app.profile) content = <Onboarding />;
+  else if (!app.profile) content = <Onboarding onSkip={needsAccount ? () => { openSunHoroscope(); setSkipOnboarding(true); } : undefined} />;
   else content = <Shell />;
 
   return (

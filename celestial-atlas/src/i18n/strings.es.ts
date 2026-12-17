@@ -29,6 +29,7 @@ export const es: Strings = {
     start: 'Crear mi atlas',
     startNote: 'Lleva más o menos un minuto. Solo se guarda en este dispositivo.',
     startNoteAccount: 'Lleva más o menos un minuto. Se guarda en tu cuenta.',
+    haveAccount: '¿Ya tienes una cuenta? Inicia sesión',
     step: 'Paso {n} de 3',
     nameTitle: '¿Cuál es tu nombre completo de nacimiento?',
     nameLead: 'La numerología usa cada letra del nombre que figura en tu partida de nacimiento: nombre, segundo nombre y apellidos.',
