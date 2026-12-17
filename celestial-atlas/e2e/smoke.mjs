@@ -50,10 +50,14 @@ await page.locator('ion-item[button]').filter({ hasText: 'Avignon' }).first().cl
 await page.getByText(/Time zone Europe\/Paris/).waitFor();
 await axe('onboarding-place'); await shot('03-place');
 await page.getByRole('button', { name: 'Create my atlas' }).click();
-await page.getByText('Good morning, Amelia.').or(page.getByText(/Good (afternoon|evening), Amelia\./)).waitFor();
-await axe('today'); await shot('04-today');
+// Onboarding ends on the Stars horoscope for the new chart's sun sign; then open Today.
+await page.waitForURL(/\/stars\/horoscope$/);
 // Badges: opening the app with a chart earns First Light, announced in a toast.
 await page.getByText(/Badge earned: .*First Light/).waitFor({ timeout: 5000 });
+await axe('first-horoscope'); await shot('03b-first-horoscope');
+await page.locator('ion-tab-button[tab="home"]').click();
+await page.getByText('Good morning, Amelia.').or(page.getByText(/Good (afternoon|evening), Amelia\./)).waitFor();
+await axe('today'); await shot('04-today');
 
 // The tab bar marks the current screen: after onboarding, after an in-app link, and after Back.
 const expectTab = async id => {

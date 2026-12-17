@@ -15,6 +15,8 @@ export const KEYS = {
   charts: 'atlas_charts',
   /** Badges earned and the counters behind them. */
   badges: 'atlas_badges',
+  /** Looking around without a chart: a setting, not personal data. */
+  guest: 'atlas_guest',
 } as const;
 
 export async function load<T>(key: string, fallback: T): Promise<T> {
