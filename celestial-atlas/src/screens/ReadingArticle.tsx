@@ -2,7 +2,7 @@ import { IonButton, IonSpinner } from '@ionic/react';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { fill, useStrings } from '../i18n';
 import { openExternal } from '../platform/native';
-import { READING_ROOM_PATH, articleJsonPath, pillarById, type ArticleView } from '../reading/catalog';
+import { READING_ROOM_PATH, articleJsonPath, authorRole, pillarById, type ArticleView } from '../reading/catalog';
 import { useApp } from '../state/store';
 import { openTag } from '../reading/room';
 import { ArticleCardView } from './ReadingRoom';
@@ -71,7 +71,7 @@ export function ReadingArticle() {
   const a = load.article;
   const date = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString(app.locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const meta = [
-    a.author ? fill(s.byline, { name: a.author.affiliation ? `${a.author.name} - ${a.author.affiliation}` : a.author.name }) : '',
+    a.author ? fill(s.byline, { name: authorRole(a.author) ? `${a.author.name} - ${authorRole(a.author)}` : a.author.name }) : '',
     date(a.datePublished),
     a.dateModified && a.dateModified.slice(0, 10) !== a.datePublished.slice(0, 10) ? fill(s.updated, { date: date(a.dateModified) }) : '',
     fill(s.minutes, { n: a.minutes }),

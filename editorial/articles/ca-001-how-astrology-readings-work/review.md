@@ -5,8 +5,9 @@ Status: drafted, awaiting owner review. Not published. Drafted 2026-12-16 from
 
 ## Decisions for the owner
 
-1. **Author.** Resolved 2026-12-17: the byline is "David Daniel - Celestial
-   Atlas" (`author.name` and `author.affiliation`). No profile link.
+1. **Author.** Resolved 2026-12-17: the byline is "David Daniel - Lead
+   Researcher at Celestial Atlas" (`author.name`, `author.title` and
+   `author.affiliation`). No profile link.
 2. **AI-assisted drafting.** Claude drafted this text from the repository and
    the sources listed. The first-person voice is yours once you approve it.
    Decide whether the article carries a note on how it was drafted. The
@@ -22,28 +23,31 @@ Status: drafted, awaiting owner review. Not published. Drafted 2026-12-16 from
    weigh or reconcile placements. That is true of the code. The writing guide
    assumes an interpretive synthesis; the thesis was adapted to the verified
    method, as the guide allows.
-5. **Origin of the reading text.** The sources used when the sign, planet,
-   aspect and number descriptions were written are not recorded. One
-   `{Unverified}` mark asks for this. Either tell me the sources, or the
-   sentence will say the descriptions are Celestial Atlas's own wording of
-   common modern conventions.
+5. **Origin of the reading text.** Resolved 2026-12-17: the owner confirmed
+   that David Daniel, Lead Researcher at Celestial Atlas, wrote the sign,
+   planet, aspect and number descriptions. The article now says "I wrote that
+   text for the app." The owner then asked for the title in the
+   byline: "David Daniel - Lead Researcher at Celestial Atlas".
 6. **Engine decision wording.** The article says you approved Astronomy
    Engine and equal houses in August 2026, as the ADR records
    (`docs/adr/0001-server-authoritative-calculation.md`, approval dated
    2026-08-02). Confirm the first-person framing.
 
-## Unresolved marks in `article.md`
+## Marks in `article.md`
 
-Each needs a source that has been read, or the claim is removed or qualified:
+All eight `{Unverified}` marks were resolved on 2026-12-17. Each source was
+read; see `sources.md`.
 
-- Ptolemy's dates.
-- Printed ephemerides and their use by astrologers.
-- The March equinox as 0° of the tropical zodiac.
-- Sidereal astrology.
-- Unequal house systems.
-- Traditional associations of Mercury, Virgo and Neptune.
-- Pythagorean and Chaldean numerology.
-- Origin of the app's reading text (decision 5).
+| Mark                                    | Resolution                                                                                                                                                                          |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ptolemy's dates                         | Cited MacTutor (O'Connor & Robertson, 1999): recorded observations at Alexandria, AD 127 to 141.                                                                                    |
+| Printed ephemerides used by astrologers | No readable source found. The historical sentence was removed; the paragraph now says the app computes its table with software.                                                     |
+| March equinox as 0°                     | Cited Astronomy Engine's documentation (longitude measured from the equinox) and the Swiss Ephemeris documentation (0° Aries at the vernal point).                                  |
+| Sidereal astrology                      | Cited the Swiss Ephemeris documentation (zodiac defined relative to the fixed stars; ayanamsha).                                                                                    |
+| House systems                           | Cited the Swiss Ephemeris documentation (Placidus, Regiomontanus and more than a dozen other methods). "Many astrologers prefer" was dropped.                                       |
+| Mercury, Virgo and Neptune associations | Cited Cafe Astrology. Wording changed to match the source: Mercury, communication and thought; Virgo, analysis and attention to detail; Neptune, inspiration, dreams and intuition. |
+| Pythagorean and Chaldean numerology     | Cited Numerology.com: Chaldean uses 1 to 8 and the name a person uses now.                                                                                                          |
+| Origin of the app's reading text        | Owner answer (decision 5).                                                                                                                                                          |
 
 ## Writing guide checklist (section 15)
 
@@ -54,7 +58,7 @@ Each needs a source that has been read, or the claim is removed or qualified:
 | Technical terms defined (ephemeris, ecliptic longitude, Ascendant, Midheaven, aspect, orb, equal houses) | Pass                                                                                  |
 | Calculations distinguished from interpretation                                                           | Pass                                                                                  |
 | App claims match the implementation                                                                      | Pass, against `methodology-facts.md`                                                  |
-| Historical and scientific claims cited                                                                   | Open: see the marks above                                                             |
+| Historical and scientific claims cited                                                                   | Pass: every mark resolved with a read source or removed                               |
 | Worked example                                                                                           | Pass: hypothetical Mercury–Neptune square and a hypothetical Life Path, both labelled |
 | Contradictory influences considered                                                                      | Pass                                                                                  |
 | Uncertainty and limits explained                                                                         | Pass                                                                                  |
@@ -63,11 +67,11 @@ Each needs a source that has been read, or the claim is removed or qualified:
 | Brand proportionate                                                                                      | Pass: one app link, in the conclusion                                                 |
 | Natural prose, no em dashes or listed filler words                                                       | Pass: no em dashes; none of the guide's listed words                                  |
 | Conclusion advances understanding                                                                        | Pass                                                                                  |
-| No unresolved assertions presented as fact                                                               | Open: the marks above                                                                 |
+| No unresolved assertions presented as fact                                                               | Pass                                                                                  |
 | Citations are consulted sources                                                                          | Pass: see `sources.md`                                                                |
-| Format ready for publication                                                                             | Open: author, image and marks                                                         |
+| Format ready for publication                                                                             | Open: feature image and owner decisions 2, 3, 4 and 6                                 |
 
-Length: 2,923 words without the reference list and marks (target
+Length: 2,995 words without the reference list (target
 2,500–3,000).
 
 ## Roadmap prepublication items still open

@@ -748,6 +748,15 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     2026-12-17: the owner set the byline (name plus affiliation "Celestial Atlas"); article
     metadata gained an optional `author.affiliation`, shown after the name and given to search
     engines as the author's organisation.
+    2026-12-17 (sources): every `{Unverified}` mark resolved. Sources read and cited: MacTutor
+    (Ptolemy's observation years), Astronomy Engine's JavaScript documentation and the Swiss
+    Ephemeris documentation (equinox, sidereal zodiac, house systems), Cafe Astrology
+    (Mercury, Virgo, Neptune) and Numerology.com (Chaldean system). The claim about printed
+    ephemerides was removed because no readable source was found. The owner confirmed that
+    David Daniel, Lead Researcher, wrote the app's reading text. A trial build with the draft
+    set to published reports no errors; the package stays `drafted` until the owner approves.
+    The byline now carries the title: `author.title` ("Lead Researcher") is shown as
+    "David Daniel - Lead Researcher at Celestial Atlas" and given to search engines as `jobTitle`.
 
 ## Tests and checks
 

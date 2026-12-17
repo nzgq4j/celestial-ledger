@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { en } from './src/i18n/strings.ts';
-import { PILLARS, READING_ROOM_PATH, articlePath, pillarById, tagSlug, type ArticleCard } from './src/reading/catalog.ts';
+import { PILLARS, READING_ROOM_PATH, articlePath, authorRole, pillarById, tagSlug, type ArticleCard } from './src/reading/catalog.ts';
 import { SITE, buildReadingRoom, cardOf, readPackages, type Published } from './reading-room.ts';
 
 const esc = (s: string) =>
@@ -595,6 +595,7 @@ export function articleHtml(a: Published): string {
       ...(v.image ? { image: [abs(v.image.src)] } : {}),
       author: {
         '@type': 'Person', name: v.author!.name, ...(v.author!.url ? { url: v.author!.url } : {}),
+        ...(v.author!.title ? { jobTitle: v.author!.title } : {}),
         ...(v.author!.affiliation ? { affiliation: { '@type': 'Organization', name: v.author!.affiliation } } : {}),
       },
       publisher: { '@type': 'Organization', name: 'Celestial Atlas', logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png` } },
@@ -624,7 +625,7 @@ export function articleHtml(a: Published): string {
       : '';
   const byline = [
     (v.author!.url ? `By <a href="${esc(v.author!.url)}">${esc(v.author!.name)}</a>` : `By ${esc(v.author!.name)}`)
-      + (v.author!.affiliation ? ` - ${esc(v.author!.affiliation)}` : ''),
+      + (authorRole(v.author!) ? ` - ${esc(authorRole(v.author!))}` : ''),
     `<time datetime="${esc(v.datePublished)}">${longDate(v.datePublished)}</time>`,
     v.dateModified && v.dateModified.slice(0, 10) !== v.datePublished.slice(0, 10)
       ? `Updated <time datetime="${esc(v.dateModified)}">${longDate(v.dateModified)}</time>`
