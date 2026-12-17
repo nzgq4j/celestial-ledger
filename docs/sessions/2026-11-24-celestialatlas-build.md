@@ -526,10 +526,11 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 - **Guest mode ("Look around first"):** the welcome screen's third link opens
   the app with no chart and no account. The choice is saved as a setting
   (`atlas_guest`, not personal data) and cleared on sign-out and reset.
-  - Today (`GuestToday`): greeting without a name, a Big Three card asking
-    for birth details, the daily horoscope for a chosen sign (default: the
-    sign the Sun is in today, `app.ownSign`), the Moon tonight and a card of
-    the day drawn from the date alone.
+  - Today (`GuestToday`): greeting without a name, the tradition tiles and
+    energy calendar (universal numbers), a Big Three card asking for birth
+    details, the daily horoscope for a chosen sign (default: the sign the Sun
+    is in today, `app.ownSign`) and a card of the day drawn from the date
+    alone.
   - Stars: horoscope and compatibility work for any sign; birth chart and
     transits show `NeedsChart` (Build my atlas, or Sign in). Numbers shows
     `NeedsChart`. Tarot works. More shows the account page.
@@ -544,6 +545,26 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   `screens.module.css`: a CSS module renames global keyframes it refers to,
   so those animations never ran. Five other module rules still refer to
   global keyframes and do not animate.
+
+## Colour theme and energy calendar (2026-12-17)
+
+- **Theme:** deep indigo surfaces, amber-to-orange accent gradient
+  (`--accent-grad`, text on it `--on-accent`), violet and teal accents, a
+  violet glow at the top and an orange glow at the bottom of the page, larger
+  radii (10 to 18 px), pill primary buttons. Tokens are in `ui/global.css`
+  (dark and `:root.theme-light`); the light theme uses a darker text gradient
+  (`--accent-text-grad`) so large gradient text stays legible on parchment.
+- **Today:** three tradition tiles (Numerology, Eastern, Western) each open a
+  bottom sheet (`ui/BottomSheet.tsx`, an Ionic sheet modal at 60 % that drags
+  to full height). Below them the energy calendar has Day, Week, Month and
+  Year views; tapping a day or "Open full reading" opens the day's reading in
+  the sheet. The Moon and Numbers cards and the Big Three card were replaced
+  by these; the Today section selector now offers All, Energy calendar,
+  Horoscope and Card of the day (`TodaySection`).
+- **Framing:** the calendar is labelled as symbolic themes for reflection,
+  not predictions (AGENTS.md). Conventions and verification:
+  `docs/energy/eastern-calendar.md`.
+- Web only: no app build is needed.
 
 ## Open items
 

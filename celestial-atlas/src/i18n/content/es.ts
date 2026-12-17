@@ -1,6 +1,7 @@
 // Spanish reader text for the engine. Keys mirror the English pack (EN in engine/atlas.ts).
 import type { Content } from '../../engine/content';
 import { SYNTHESIS_ES } from '../synthesis/es';
+import { EASTERN_ES, PERSONAL_MONTH_ES } from '../easternContent';
 
 export const ES: Content = {
   locale: 'es-ES',
@@ -565,6 +566,8 @@ export const ES: Content = {
     reversedSuffix: ' (invertida)',
     synthesis: SYNTHESIS_ES,
   },
+  personalMonth: PERSONAL_MONTH_ES,
+  eastern: EASTERN_ES,
   notification: {
     title: 'Día personal {day} · Luna en {moon}',
   },

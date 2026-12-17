@@ -81,11 +81,31 @@ const section = async name => {
   await page.locator('ion-action-sheet button').filter({ hasText: name }).first().click();
   await page.waitForTimeout(300);
 };
+// Today: the three tradition tiles open bottom sheets.
+const sheet = () => page.locator('ion-modal.energy-sheet.show-modal').last();
+const closeSheet = async () => { await sheet().getByRole('button', { name: 'Close' }).click(); await sheet().waitFor({ state: 'detached' }).catch(() => {}); await page.waitForTimeout(500); };
+await page.locator('section[aria-label="Energy calendar"]').first().waitFor();
+await page.getByRole('button', { name: /Eastern/ }).first().click();
+await sheet().getByText(/Born in the year of the/).waitFor();
+await page.waitForTimeout(500); await axe('today-sheet-eastern'); await shot('04a-sheet-eastern');
+await closeSheet();
 // Today: the Section selector shows one card, and All restores the full page.
-await section('Moon');
-await page.getByText('Moon tonight').waitFor();
+await section('Energy calendar');
 if (await page.locator('ion-card:visible').filter({ hasText: 'Your day' }).count()) throw new Error('Today section filter left the horoscope card');
-await axe('today-moon'); await shot('04b-today-moon');
+const cal = page.locator('section[aria-label="Energy calendar"]');
+await cal.getByText('Personal day').first().waitFor();
+await axe('today-energy-day'); await shot('04b-energy-day');
+await cal.getByRole('button', { name: 'Open full reading' }).click();
+await sheet().getByText(/Day of the/).waitFor();
+await page.waitForTimeout(500); await axe('energy-day-sheet'); await shot('04c-energy-day-sheet');
+await closeSheet();
+for (const [scope, text] of [['Week', 'The Moon moves through'], ['Month', 'Personal month'], ['Year', 'Personal year']]) {
+  await cal.locator('ion-segment-button').filter({ hasText: scope }).click();
+  await cal.getByText(text).first().waitFor();
+  await axe(`today-energy-${scope.toLowerCase()}`); await shot(`04d-energy-${scope.toLowerCase()}`);
+}
+await cal.getByRole('button', { name: 'Next' }).click();
+await cal.locator('ion-segment-button').filter({ hasText: 'Day' }).click();
 await section('All');
 await page.locator('ion-card:visible').filter({ hasText: 'The Atlas Report' }).waitFor();
 await tab('Stars').click();

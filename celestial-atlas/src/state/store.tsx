@@ -41,7 +41,7 @@ export interface UiState {
   todaySection: TodaySection;
 }
 
-export type TodaySection = 'all' | 'horoscope' | 'moon' | 'numbers' | 'card';
+export type TodaySection = 'all' | 'energy' | 'horoscope' | 'card';
 
 const INITIAL_UI: UiState = {
   period: 'daily', horoSign: null, numSel: 'lifePath',

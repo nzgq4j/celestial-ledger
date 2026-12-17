@@ -3,9 +3,10 @@ import { drawCards, horoscope, recordDraw, report } from '../engine/atlas';
 import { cardsIn } from '../engine/localize';
 import { fill, useContent, useStrings } from '../i18n';
 import { useApp, type TodaySection } from '../state/store';
-import { CardFace, MoonDisc, deckArt } from '../ui/components';
+import { CardFace, deckArt } from '../ui/components';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import { NeedsChart } from '../ui/NeedsChart';
+import { EnergyCalendar, TraditionCards } from './Energy';
 import css from './screens.module.css';
 import tcss from './today.module.css';
 import { composeJournal } from '../state/journalFormat';
@@ -30,7 +31,7 @@ export function Today() {
   const c = useContent();
   const t = s.today;
   const openReport = useOpenReport();
-  const p = app.chartProfile!, { chart, nums, sky } = app.derived!, now = app.now;
+  const p = app.chartProfile!, { chart, sky } = app.derived!, now = app.now;
   const first = p.name.split(' ')[0] || '';
   const home = horoscope(chart.sun.signIdx, 'daily', now, sky.moon.signIdx, c);
   const hour = now.getHours();
@@ -46,16 +47,6 @@ export function Today() {
     meaning: cd.reversed ? cd.card.reversed : cd.card.upright,
   };
 
-  const big3 = [
-    { label: t.sun, glyph: chart.sun.sign.glyph, name: chart.sun.sign.name, ev: chart.sun.evidenceId },
-    chart.moon.uncertain
-      ? { label: t.moon, glyph: '?', name: fill(t.or, { a: chart.moon.possibleSigns[0].name, b: chart.moon.possibleSigns[chart.moon.possibleSigns.length - 1].name }), ev: chart.moon.evidenceId }
-      : { label: t.moon, glyph: chart.moon.sign.glyph, name: chart.moon.sign.name, ev: chart.moon.evidenceId },
-    chart.rising
-      ? { label: t.rising, glyph: chart.rising.sign.glyph, name: chart.rising.sign.name, ev: chart.rising.evidenceId }
-      : { label: t.rising, glyph: '?', name: t.addBirthTime, ev: undefined },
-  ];
-  const pct = Math.round(sky.illum * 100);
   const sec = app.ui.todaySection;
   const show = (k: TodaySection) => sec === 'all' || sec === k;
 
@@ -70,24 +61,14 @@ export function Today() {
         <IonSelect className={css.selector} label={s.stars.sectionLabel} labelPlacement="stacked" interface="action-sheet"
           value={sec} onIonChange={e => app.setUi({ todaySection: e.detail.value as TodaySection })}>
           <IonSelectOption value="all">{t.all}</IonSelectOption>
+          <IonSelectOption value="energy">{s.energy.title}</IonSelectOption>
           <IonSelectOption value="horoscope">{s.stars.horoscope}</IonSelectOption>
-          <IonSelectOption value="moon">{t.moon}</IonSelectOption>
-          <IonSelectOption value="numbers">{s.tabs.numbers}</IonSelectOption>
           <IonSelectOption value="card">{t.cardKicker}</IonSelectOption>
         </IonSelect>
       </nav>
 
-      {sec === 'all' && (
-      <IonCard className={tcss.big3} aria-label={t.bigThree}>
-        {big3.map(b => (
-          <div key={b.label} className={tcss.big3Cell} data-evidence={b.ev}>
-            <div className={tcss.big3Label}>{b.label}</div>
-            <div className={`glyph ${tcss.big3Glyph}`} aria-hidden="true">{b.glyph}</div>
-            <div className="serif" style={{ fontSize: 19, fontWeight: 600 }}>{b.name}</div>
-          </div>
-        ))}
-      </IonCard>
-      )}
+      {sec === 'all' && <TraditionCards />}
+      {show('energy') && <EnergyCalendar />}
 
       <div className={sec === 'all' ? 'grid-auto' : 'stack'} style={sec === 'all' ? undefined : { gap: 18, maxWidth: 760 }}>
         {show('horoscope') && (
@@ -101,39 +82,6 @@ export function Today() {
             <IonButton fill="clear" className="link-button" onClick={() => { app.setUi({ period: 'daily', horoSign: null }); app.go('stars', 'horoscope'); }}>
               {t.fullHoroscope} →
             </IonButton>
-          </IonCardContent>
-        </IonCard>
-        )}
-
-        {show('moon') && (
-        <IonCard button onClick={() => app.go('stars', 'transits')} data-evidence={sky.phaseEvidenceId}>
-          <IonCardContent className={tcss.row}>
-            <MoonDisc size={96} illum={sky.illum} waxing={sky.waxing} label={fill(t.moonLabel, { phase: sky.phase, percent: pct })} />
-            <div className="stack" style={{ gap: 6 }}>
-              <div className="eyebrow">{t.moonKicker}</div>
-              <div className="serif" style={{ fontSize: 26, fontWeight: 600, lineHeight: 1.1, color: 'var(--ink)' }}>{sky.phase}</div>
-              <div className="small">{fill(t.moonLit, { percent: pct, sign: sky.moon.sign.name })}</div>
-              <div className="body" style={{ fontSize: 14 }}>{sky.phaseText}</div>
-            </div>
-          </IonCardContent>
-        </IonCard>
-        )}
-
-        {show('numbers') && (
-        <IonCard button onClick={() => app.go('numbers', 'cycles')}>
-          <IonCardHeader>
-            <IonCardSubtitle className="eyebrow">{t.numbersKicker}</IonCardSubtitle>
-          </IonCardHeader>
-          <IonCardContent className="stack" style={{ gap: 14 }}>
-            <div className={tcss.cycles}>
-              {([[t.year, nums.personalYear, nums.evidenceIds.personalYear], [t.month, nums.personalMonth, nums.evidenceIds.personalMonth], [t.day, nums.personalDay, nums.evidenceIds.personalDay]] as const).map(([label, value, ev]) => (
-                <div key={label} className={tcss.cycleMini} data-evidence={ev}>
-                  <div className={tcss.cycleValue}>{value}</div>
-                  <div className={tcss.cycleLabel}>{label}</div>
-                </div>
-              ))}
-            </div>
-            <p className="body">{c.personalDay[nums.personalDay]}</p>
           </IonCardContent>
         </IonCard>
         )}
@@ -185,7 +133,6 @@ export function GuestToday() {
   // Everyone without a chart draws the same card on a given day.
   const cards = cardsIn(c);
   const cd = drawCards(cards, `guest|${now.toDateString()}|cod`, 1)[0];
-  const pct = Math.round(sky.illum * 100);
 
   return (
     <div className="screen fade-up" style={{ gap: 18 }}>
@@ -194,6 +141,8 @@ export function GuestToday() {
         <h1 className="display" style={{ fontSize: 40, lineHeight: 1.08 }}>{greeting}</h1>
       </div>
 
+      <TraditionCards />
+      <EnergyCalendar />
       <NeedsChart title={t.bigThree} copy={g.big3Copy} />
 
       <div className="grid-auto">
@@ -211,18 +160,6 @@ export function GuestToday() {
             <IonButton fill="clear" className="link-button" onClick={() => { app.setUi({ period: 'daily', horoSign: sign }); app.go('stars', 'horoscope'); }}>
               {t.fullHoroscope} →
             </IonButton>
-          </IonCardContent>
-        </IonCard>
-
-        <IonCard data-evidence={sky.phaseEvidenceId}>
-          <IonCardContent className={tcss.row}>
-            <MoonDisc size={96} illum={sky.illum} waxing={sky.waxing} label={fill(t.moonLabel, { phase: sky.phase, percent: pct })} />
-            <div className="stack" style={{ gap: 6 }}>
-              <div className="eyebrow">{t.moonKicker}</div>
-              <div className="serif" style={{ fontSize: 26, fontWeight: 600, lineHeight: 1.1, color: 'var(--ink)' }}>{sky.phase}</div>
-              <div className="small">{fill(t.moonLit, { percent: pct, sign: sky.moon.sign.name })}</div>
-              <div className="body" style={{ fontSize: 14 }}>{sky.phaseText}</div>
-            </div>
           </IonCardContent>
         </IonCard>
 
