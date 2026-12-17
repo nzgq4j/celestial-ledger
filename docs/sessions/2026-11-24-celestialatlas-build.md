@@ -761,6 +761,9 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     2026-12-17: published on the owner's instruction, with no AI-drafting note and the
     horoscope and engine wording as written. No feature image yet (the build allows it); the
     link to CA-006 shows as plain text until CA-006 is published. Medium and translations next.
+    2026-12-17: feature image added, an original vector illustration drawn in code
+    (`editorial/tools/ca-001-feature-image.mjs`, rendered with sharp; no outside image service).
+    `images/` holds the served webp and social card; `media/` holds the master and other crops.
 
 ## Tests and checks
 
