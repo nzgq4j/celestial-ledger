@@ -133,6 +133,44 @@ For anyone who wants to look up their Big Three, a few practical points follow f
 
 Most Americans who consult astrology say they do it for fun, and few base major decisions on it ([Rotolo 2025](link:rotolo-2025)). The Big Three gives a fuller account of the system than the sun sign alone, and the same evidence applies to all three.
 
+## Frequently Asked Questions
+
+### What are the Big Three in astrology?
+
+The Big Three are the sun sign, the moon sign, and the rising sign. Astrologers treat them as the three most important parts of a [birth chart](link:chart), and many people now use the phrase as shorthand for all three ([theSkimm n.d.](link:theskimm)).
+
+### What information do I need to find my Big Three?
+
+You need your birth date, your birth time, and your birthplace. The birth date is usually enough for the sun sign and often enough for the moon sign. The rising sign always needs an exact birth time and a birthplace.
+
+### Why does my birth time matter so much?
+
+On average, a new sign rises over the eastern horizon about every two hours, so a birth time that is off by an hour can produce the wrong rising sign ([Farmers’ Almanac n.d.](link:farmers-almanac)). The moon changes signs every two to three days, so anyone born on a day when it changed signs also needs a birth time to know their moon sign.
+
+### Where can I find my birth time?
+
+In the United States, the best source is a long-form birth certificate from the vital records office in the state or city where you were born. In New York City, for example, the long form includes the time of birth and the short form does not ([NYC Department of Health and Mental Hygiene n.d.](link:nyc-doh)). Hospital records, a baby book, or a parent’s memory can also help, although remembered times are often rounded to the nearest hour or half hour.
+
+### What does it mean to be born “on the cusp”?
+
+People born within a day or so of the sun changing signs are said to be on the cusp. The exact day of that change moves a little from year to year, so they need their birth time and birth year to know which sign is theirs ([Wikipedia contributors 2026c](link:wikipedia-2026c)).
+
+### Why do different websites give me different signs or houses?
+
+Two settings usually explain the difference. Western sites use the tropical zodiac and Vedic sites use the sidereal zodiac, and the two now sit about 24 degrees apart, which can move each placement back by a sign ([Wikipedia contributors 2026f](link:wikipedia-2026f)). Sites also use different house systems, such as Whole Sign and Placidus, which can place planets in different houses while the rising sign stays the same ([Kerykeion n.d.](link:kerykeion)).
+
+### Has research found that the Big Three describe personality?
+
+Controlled studies have not shown that birth charts predict personality. In a 1985 test, astrologers matched birth charts to personality test results no better than chance ([Carlson 1985](link:carlson-1985)), and a 2003 review of more than forty controlled studies found that astrologers could not do significantly better than chance ([Dean and Kelly 2003](link:dean-kelly-2003)). Some researchers dispute parts of these findings, and the debate continues ([Ertel 2009](link:ertel-2009); [McRitchie 2016](link:mcritchie-2016)).
+
+### Why can a general reading feel personal?
+
+Psychologists call this the Forer effect or Barnum effect: people tend to accept broad statements as a close fit for themselves. In Bertram Forer’s classroom experiment, students gave a single shared personality sketch an average accuracy rating of 4.26 out of 5 ([Forer 1949](link:forer-1949)).
+
+### How can I see my Big Three in Celestial Atlas?
+
+The [Today screen](link:big-three) shows your sun, moon, and rising signs side by side. Without a birth time, the rising sign is left out, and if the moon changed signs on your birth date, both possible moon signs are shown.
+
 ## Bibliography
 
 Astrodienst. n.d. “House Systems.” Frequently Asked Questions. Accessed December 17, 2026. https://www.astro.com/cgi/xa.cgi/faq/fq_fh_owhouse_e.htm.
