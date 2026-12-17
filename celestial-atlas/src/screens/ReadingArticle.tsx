@@ -1,5 +1,5 @@
 import { IonButton, IonSpinner } from '@ionic/react';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { fill, useStrings } from '../i18n';
 import { openExternal } from '../platform/native';
 import { READING_ROOM_PATH, articleJsonPath, authorRole, pillarById, type ArticleView } from '../reading/catalog';
@@ -54,31 +54,38 @@ export function ReadingArticle() {
     if (href.startsWith('/')) void openExternal(`${window.location.origin}${href}`);
   };
 
-  // Links in the article. A cross link (class "xref") first opens its popup card; the card's own
-  // link follows it. Other links are followed straight away.
+  // Links in the article are followed on click or tap. Hovering over a cross link (class "xref")
+  // with a mouse shows its popup card, which stays open while the pointer is on the link or card.
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     const link = (e.target as HTMLElement).closest('a');
     if (!link) return;
-    const href = link.getAttribute('href') ?? '';
     e.preventDefault();
-    if (link.classList.contains('xref') && shell.current) {
-      const d = link.dataset;
-      const box = shell.current.getBoundingClientRect();
-      const r = link.getBoundingClientRect();
-      setPop({ href, chip: d.xrefChip ?? '', meta: d.xrefMeta ?? '', title: d.xrefTitle ?? '', summary: d.xrefSummary ?? '', action: d.xrefAction ?? '', top: r.bottom - box.top + 8, link });
-      return;
-    }
-    follow(href);
+    setPop(null);
+    follow(link.getAttribute('href') ?? '');
   };
-  const closePop = () => { const l = pop?.link; setPop(null); l?.focus(); };
+  const hideTimer = useRef(0);
+  const keepPop = () => window.clearTimeout(hideTimer.current);
+  const dropPop = () => { keepPop(); hideTimer.current = window.setTimeout(() => setPop(null), 250); };
+  const onPointerOver = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const link = (e.target as HTMLElement).closest('a.xref');
+    if (!(link instanceof HTMLElement) || !shell.current) return;
+    keepPop();
+    if (pop?.link === link) return;
+    const d = link.dataset;
+    const top = link.getBoundingClientRect().bottom - shell.current.getBoundingClientRect().top + 8;
+    setPop({ href: link.getAttribute('href') ?? '', chip: d.xrefChip ?? '', meta: d.xrefMeta ?? '', title: d.xrefTitle ?? '', summary: d.xrefSummary ?? '', action: d.xrefAction ?? '', top, link });
+  };
+  const onPointerOut = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && (e.target as HTMLElement).closest('a.xref')) dropPop();
+  };
+  useEffect(() => () => window.clearTimeout(hideTimer.current), []);
   useEffect(() => {
     if (!pop) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') closePop(); };
-    const away = (e: PointerEvent) => { const t = e.target as HTMLElement; if (!t.closest(`.${css.xrefPop}`) && t.closest('a') !== pop.link) setPop(null); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPop(null); };
     document.addEventListener('keydown', key);
-    document.addEventListener('pointerdown', away);
-    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', away); };
-  });
+    return () => document.removeEventListener('keydown', key);
+  }, [pop]);
   const toTag = (tag: string) => { openTag(tag); app.go('profile', 'reading'); };
 
   if (load.state === 'loading') return <IonSpinner name="dots" aria-label={s.section} />;
@@ -127,13 +134,13 @@ export function ReadingArticle() {
       )}
       {/* The body is HTML the website build rendered from the article's Markdown, with all text escaped
           and only safe links kept (src/reading/markdown.ts). */}
-      <div className={css.readingBody} onClick={onClick} dangerouslySetInnerHTML={{ __html: a.html }} />
+      <div className={css.readingBody} onClick={onClick} onPointerOver={onPointerOver} onPointerOut={onPointerOut} dangerouslySetInnerHTML={{ __html: a.html }} />
       {pop && (
-        <div className={css.xrefPop} style={{ top: pop.top }} role="dialog" aria-label={pop.title}>
+        <div className={css.xrefPop} style={{ top: pop.top }} role="tooltip" onPointerEnter={keepPop} onPointerLeave={dropPop}>
           <p className={css.xrefKicker}><span className={css.xrefChip}>{pop.chip}</span><span>{pop.meta}</span></p>
           <p className={css.xrefTitle}>{pop.title}</p>
           <p className={css.xrefSummary}>{pop.summary}</p>
-          <button type="button" className={css.linkButton} autoFocus onClick={() => { const h = pop.href; setPop(null); follow(h); }}>{pop.action} →</button>
+          <button type="button" className={css.linkButton} onClick={() => { const h = pop.href; setPop(null); follow(h); }}>{pop.action} →</button>
         </div>
       )}
       {a.cta && <p className={`panel ${css.readingCta}`}>{a.cta}</p>}

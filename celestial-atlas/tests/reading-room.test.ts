@@ -51,7 +51,7 @@ describe('Reading Room build', () => {
     expect(room.errors).toEqual([]);
     expect(room.articles.map(a => a.view.id)).toEqual(['CA-002', 'CA-001']);
     const first = room.articles.find(a => a.view.id === 'CA-001')!;
-    expect(first.view.html).toContain('<a href="/reading-room/second" data-article="CA-002" class="xref" data-xref-chip="Article" data-xref-meta="Reading Room · Astronomical and computational foundations" data-xref-title="Test article CA-002" data-xref-summary="Test excerpt." data-xref-action="Read">the second</a>');
+    expect(first.view.html).toContain('<a href="/reading-room/second" data-article="CA-002" class="xref" data-xref-chip="Article" data-xref-meta="Reading Room · Astronomical and computational foundations" data-xref-title="Test article CA-002" data-xref-summary="Test excerpt." data-xref-action="Read" rel="noopener noreferrer" target="_blank">the second</a>');
     expect(first.view.html).toContain('and the third.');
     expect(first.pending).toEqual(['CA-003']);
     expect(first.view.related.map(r => r.slug)).toEqual(['second']);
@@ -213,9 +213,9 @@ describe('Reading Room build output', () => {
     const room = buildReadingRoom([pkg('CA-001', 'first', 'Your [birth chart](link:chart) and ([Carlson 1985](link:carlson)), ([memo](link:memo)).', links)]);
     expect(room.errors).toEqual([]);
     const html = room.articles[0].view.html;
-    expect(html).toContain('<a href="/m/stars/chart" class="xref" data-xref-chip="App" data-xref-meta="Celestial Atlas · Stars" data-xref-title="Your birth chart" data-xref-summary="A chart wheel." data-xref-action="Open in the app">birth chart</a>');
+    expect(html).toContain('<a href="/m/stars/chart" class="xref" data-xref-chip="App" data-xref-meta="Celestial Atlas · Stars" data-xref-title="Your birth chart" data-xref-summary="A chart wheel." data-xref-action="Open in the app" rel="noopener noreferrer" target="_blank">birth chart</a>');
     expect(html).toContain('data-xref-summary="A study &lt;of&gt; astrologers." data-xref-action="Open source" rel="noopener noreferrer" target="_blank">Carlson 1985</a>');
-    expect(html).toContain('<a href="#bibliography" class="xref" data-xref-chip="Source" data-xref-meta="Memo" data-xref-title="A memo" data-xref-summary="No address." data-xref-action="See the full reference">memo</a>');
+    expect(html).toContain('<a href="#bibliography" class="xref" data-xref-chip="Source" data-xref-meta="Memo" data-xref-title="A memo" data-xref-summary="No address." data-xref-action="See the full reference" rel="noopener noreferrer" target="_blank">memo</a>');
   });
 
   it('stops the build for undefined or unsafe cross links', () => {

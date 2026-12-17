@@ -12,7 +12,8 @@
 //
 // A link may also name a preview by key ("link:carlson-1985"), defined in the article's
 // metadata.yaml under `links:`. It becomes a cross link carrying a short summary in data-xref-*
-// attributes; the website and the app show it as a popup card with a link onward. Published
+// attributes; the website and the app show it as a popup card on hover, and a click opens the
+// link in a new tab. Published
 // article links carry the same kind of preview. Unknown keys are reported in `unknownPreviews`.
 
 const esc = (s: string) =>
@@ -40,6 +41,9 @@ export interface LinkPreview {
   summary: string;
   action: string;
 }
+
+/** Cross links open in a new tab, so the reader keeps their place in the article. */
+const NEW_TAB = ' rel="noopener noreferrer" target="_blank"';
 
 const xrefAttrs = (p: Omit<LinkPreview, 'href'>) =>
   ` class="xref" data-xref-chip="${esc(p.chip)}" data-xref-meta="${esc(p.meta)}" data-xref-title="${esc(p.title)}" data-xref-summary="${esc(p.summary)}" data-xref-action="${esc(p.action)}"`;
@@ -80,8 +84,7 @@ function inline(src: string, o: RenderOptions, links: Set<string>, unresolved: S
       const p = o.preview?.(key);
       const href = p && safeHref(p.href);
       if (!p || !href) { unknown.add(key); return hold(label); }
-      const external = /^https?:/i.test(href);
-      return hold(`<a href="${esc(href)}"${xrefAttrs(p)}${external ? ' rel="noopener noreferrer" target="_blank"' : ''}>${label}</a>`);
+      return hold(`<a href="${esc(href)}"${xrefAttrs(p)}${NEW_TAB}>${label}</a>`);
     }
     const [id, frag] = target.split('#', 2);
     if (ARTICLE_ID.test(id)) {
@@ -89,7 +92,7 @@ function inline(src: string, o: RenderOptions, links: Set<string>, unresolved: S
       const page = o.resolve(id);
       if (!page) { unresolved.add(id); return hold(label); }
       const p = o.articlePreview?.(id);
-      return hold(`<a href="${esc(page + (frag ? `#${headingId(frag)}` : ''))}" data-article="${id}"${p ? xrefAttrs(p) : ''}>${label}</a>`);
+      return hold(`<a href="${esc(page + (frag ? `#${headingId(frag)}` : ''))}" data-article="${id}"${p ? xrefAttrs(p) + NEW_TAB : ''}>${label}</a>`);
     }
     const href = safeHref(target);
     if (!href) return hold(label);

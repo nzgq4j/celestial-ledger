@@ -79,9 +79,9 @@ Links:
   to. An undefined key stops the build. Links to published articles get the same
   kind of card automatically, from the other article's title and excerpt.
 
-On the website the card opens on hover or keyboard focus, and on a touch screen
-the first tap opens it and a second tap follows the link. In the app a tap opens
-the card and its button follows the link (app addresses open that screen).
+The card opens when a mouse hovers over the link (or the link has keyboard focus).
+A click or tap always follows the link: on the website in a new tab, and in the
+app to that screen (app addresses) or the browser (outside sources).
 
 Each `##` heading gets an address (`#section-id`, from its text), and articles
 with three or more `##` sections show a contents list.
