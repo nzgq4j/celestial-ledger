@@ -83,11 +83,16 @@ These rules apply alongside the guide:
 
    Owner decisions: the section sits second in the app's More menu (the tab
    formerly labelled Account); every article is on the site and also on
-   Medium; all articles are free. Chosen in the build, for the owner to
-   confirm: the route `/reading-room`, a Reading Room link in the website's
-   header and footer, and English-only articles (the app's Reading Room
-   interface is translated into its four languages, with a note that the
-   articles are in English).
+   Medium; all articles are free; the route stays `/reading-room`; the
+   website's header and footer link to it; every article is published in
+   all four app languages (English, Spanish, French, German). English is the
+   source text, written to the guide and approved by the owner first; each
+   translation is reviewed before it is published. Not built yet: the
+   translated article pages and the app's choice of language. Proposed
+   addresses: `/es/reading-room/<slug>` (and `/fr/`, `/de/`) with the same
+   slug in every language and `hreflang` links between versions; English
+   keeps the unprefixed address. Until translations exist, the app's Reading
+   Room says the articles are in English.
 
 6. **Medium.** Republish each article on Medium after it is live on the
    site, with its canonical link pointing to the celestialatlas.app page.

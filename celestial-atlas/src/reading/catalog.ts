@@ -1,5 +1,5 @@
 // The Reading Room: Celestial Atlas's free long-form articles, on the website at /reading-room and
-// in the app under Account › Reading Room. Articles are written in the repository
+// in the app under More › Reading Room. Articles are written in the repository
 // (editorial/articles/<package>/), built into static pages and JSON by prerender.ts, and follow
 // docs/editorial/ (the writing guide and the editorial roadmap). This file holds what the website
 // build and the app share: the categories and the shapes of the published data.
