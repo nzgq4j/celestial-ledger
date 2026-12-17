@@ -2,7 +2,7 @@
 
 Special-event badges are secret badges unlocked with a code, for example at a
 launch party or on an eclipse night. Members type the code in
-**Account › Badges › Enter a code**. The server checks it; the app never holds
+**More › Badges › Enter a code**. The server checks it; the app never holds
 the list of codes, and members see an event only after they unlock it.
 
 Tables (migration `20261215145051_atlas_badge_events.sql`):
