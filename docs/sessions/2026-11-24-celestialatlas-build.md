@@ -593,10 +593,11 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
      badges, event codes, sharing, app links, cancelling from the Current
      plan card, and a `#delete-account` section for Play's Data safety
      "Delete account URL".
-   - Still stale and not changed (legal text, needs the owner's decision):
-     the privacy policy says the app can be used without an account
-     (`prerender.ts` privacy section and the in-app privacy summary
-     "Signing in is optional").
+   - Resolved 2026-12-17 at the owner's request: the website privacy policy
+     and the in-app summary (en, es, fr, de) now say an account is needed
+     (the Reading Room and legal pages stay open), describe the device copy
+     that signing out removes, add badges to the data stored and deleted, and
+     point deletion to More › Settings. Policy date 17 December 2026.
 10. **Migration file versions (2026-12-16):** the "Supabase Preview" check
     failed on `main` with "Remote migration versions not found in local
     migrations directory": 32 files carried different version numbers from
