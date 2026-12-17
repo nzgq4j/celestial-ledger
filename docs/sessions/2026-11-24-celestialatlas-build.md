@@ -778,6 +778,8 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     automatically. Website: inline script and CSS in `prerender.ts` (hover/focus, tap then tap).
     App: `ReadingArticle.tsx` shows the card on tap; app addresses open that screen. CA-051 now
     links every citation and three app terms.
+    Owner's correction the same day: the card shows on hover only; a click or tap always follows
+    the link (website: new tab; app: that screen or the browser).
 
 ## Tests and checks
 

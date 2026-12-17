@@ -506,14 +506,14 @@ ${tagList(a.tags)}
 </div></article>`;
 };
 
-// Cross links in an article: a popup card with the link's summary and a link onward. Hover or
-// keyboard focus opens it; on a touch screen the first tap opens it and a second tap follows the
-// link. Without scripts the links work as ordinary links.
+// Cross links in an article: a popup card with the link's summary and a link onward. Hovering
+// with a mouse or keyboard focus opens it. A click or tap always follows the link, in a new tab.
+// Without scripts the links work as ordinary links.
 const XREF_SCRIPT = `<script>
 (function(){
 var links=[].slice.call(document.querySelectorAll('a.xref'));if(!links.length)return;
 var pop=document.createElement('div');pop.className='xref-pop';pop.id='xref-pop';pop.setAttribute('role','dialog');pop.hidden=true;document.body.appendChild(pop);
-var cur=null,timer=0,touch=false,wasOpen=false;
+var cur=null,timer=0,touch=false;
 function el(tag,cls,text){var e=document.createElement(tag);e.className=cls;e.textContent=text;return e;}
 function place(a){var r=a.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,vw=document.documentElement.clientWidth;
 var left=Math.max(16,Math.min(r.left,vw-w-16)),top=r.bottom+8;if(top+h>window.innerHeight&&r.top-h-8>0)top=r.top-h-8;
@@ -526,15 +526,15 @@ pop.setAttribute('aria-label',d.xrefTitle);pop.hidden=false;a.setAttribute('aria
 function hide(){clearTimeout(timer);if(cur)cur.removeAttribute('aria-describedby');pop.hidden=true;cur=null;}
 function later(){clearTimeout(timer);timer=setTimeout(hide,250);}
 links.forEach(function(a){
-a.addEventListener('pointerdown',function(e){touch=e.pointerType!=='mouse';wasOpen=cur===a&&!pop.hidden;});
+a.addEventListener('pointerdown',function(e){touch=e.pointerType!=='mouse';if(touch)hide();});
 a.addEventListener('mouseenter',function(){if(!touch){clearTimeout(timer);timer=setTimeout(function(){show(a);},120);}});
 a.addEventListener('mouseleave',function(){if(!touch)later();});
-a.addEventListener('focus',function(){show(a);});
+a.addEventListener('focus',function(){if(!touch)show(a);});
 a.addEventListener('blur',function(e){if(!pop.contains(e.relatedTarget))later();});
-a.addEventListener('click',function(e){if(touch&&!wasOpen){e.preventDefault();show(a);}wasOpen=true;});});
+a.addEventListener('click',function(){hide();});});
 pop.addEventListener('mouseenter',function(){clearTimeout(timer);});pop.addEventListener('mouseleave',function(){if(!touch)later();});
 pop.addEventListener('focusout',function(e){if(e.relatedTarget!==cur&&!pop.contains(e.relatedTarget))later();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pop.hidden){var a=cur;hide();if(a)a.focus();}});
+document.addEventListener('keydown',function(e){touch=false;if(e.key==='Escape'&&!pop.hidden){var a=cur;hide();if(a)a.focus();}});
 document.addEventListener('click',function(e){if(!pop.hidden&&!pop.contains(e.target)&&e.target.closest('a.xref')!==cur)hide();});
 window.addEventListener('resize',function(){if(cur&&!pop.hidden)place(cur);});
 })();
