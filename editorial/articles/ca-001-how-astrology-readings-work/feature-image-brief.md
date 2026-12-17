@@ -1,7 +1,16 @@
 # CA-001 feature image brief
 
-Status: pending. No image has been generated or acquired. Do not mark the
-image complete or name a file until one exists.
+Status: produced 2026-12-17. An original vector illustration drawn in code
+(`editorial/tools/ca-001-feature-image.mjs`) and rendered with sharp; no
+image-generation service or stock asset was used, so Celestial Atlas holds all
+rights. It follows the concept below as a flat illustration rather than a
+photograph. The chart wheel has rings, spokes and tick marks only: no glyphs,
+numbers or positions.
+
+Files: `images/ca-001-reading-methodology.webp` (1600×900, website and
+Medium), `images/ca-001-reading-methodology-social.jpg` (1200×630, social
+card), and in `media/` (not served) the 2400×1350 master and the 4:3 and
+square crops. Re-run the script to regenerate them.
 
 ## Concept
 

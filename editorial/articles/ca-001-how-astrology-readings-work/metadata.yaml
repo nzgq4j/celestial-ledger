@@ -34,22 +34,22 @@ publication:
   medium_url: null
   primary_platform: "celestialatlas.app"
 image:
-  status: planned
+  status: final
   concept: "Layered transparent natal chart, handwritten numerical worksheet and a reference book on an ivory desk."
-  intended_master_filename: "ca-001-reading-methodology-master.png"
-  intended_social_filename: "ca-001-reading-methodology-social.jpg"
-  feature_url: null
-  social_url: null
+  intended_master_filename: "media/ca-001-reading-methodology-master.png"
+  intended_social_filename: "images/ca-001-reading-methodology-social.jpg"
+  feature_url: "images/ca-001-reading-methodology.webp"
+  social_url: "images/ca-001-reading-methodology-social.jpg"
   structured_data_images: []
-  alt_text: null
+  alt_text: "An ivory desk seen from above: a sheet with a plain circular chart wheel of rings and tick marks, a translucent sheet of handwritten notes laid over part of it, a dark blue pencil with a gold band and a closed dark blue book."
   caption: null
-  credit: null
-  provenance: null
+  credit: "Illustration: Celestial Atlas"
+  provenance: "Original vector illustration drawn in code (editorial/tools/ca-001-feature-image.mjs) and rendered with sharp on 2026-12-17. No image-generation service or stock asset used. The chart wheel is decorative and shows no calculated positions."
 social:
   og_title: "What goes into a personalized reading?"
   og_description: "Which parts of a reading are measured, which come from tradition, and where the method stops."
-  og_image: null
-  og_image_alt: null
+  og_image: "images/ca-001-reading-methodology-social.jpg"
+  og_image_alt: "An ivory desk seen from above: a sheet with a plain circular chart wheel of rings and tick marks, a translucent sheet of handwritten notes laid over part of it, a dark blue pencil with a gold band and a closed dark blue book."
   card_type: "summary_large_image"
 engagement:
   primary_cta: "Open the app and compare your chart with the method this article describes."
