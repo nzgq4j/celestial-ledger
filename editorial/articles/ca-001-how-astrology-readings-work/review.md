@@ -3,6 +3,10 @@
 Status: published 2026-12-17 on the owner's instruction ("PUBLISH THE ARTICLE no AI note"). Previously drafted, awaiting owner review. Drafted 2026-12-16 from
 `docs/editorial/methodology-facts.md` (the code as of main after PR 111).
 
+## Rewrite, 2026-12-17
+
+The owner found the published text pedantic and asked for a full rewrite. The new text keeps every claim about the app and the worked example, drops library, file and data-source detail that did not help the reader, and cuts the reference list to the five sources still cited. It is 2,439 words, slightly under the guide's 2,500 to 3,000 word target. `publication.date_modified` is set to 2026-12-17. No `{Unverified}` marks and no em dashes.
+
 ## Decisions for the owner
 
 1. **Author.** Resolved 2026-12-17: the byline is "David Daniel - Lead
