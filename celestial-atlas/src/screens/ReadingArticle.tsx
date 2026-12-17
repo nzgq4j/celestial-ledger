@@ -4,9 +4,12 @@ import { fill, useStrings } from '../i18n';
 import { openExternal } from '../platform/native';
 import { READING_ROOM_PATH, articleJsonPath, authorRole, pillarById, type ArticleView } from '../reading/catalog';
 import { useApp } from '../state/store';
+import { parsePath } from '../state/router';
 import { openTag } from '../reading/room';
 import { ArticleCardView } from './ReadingRoom';
 import css from './screens.module.css';
+
+type XrefPop = { href: string; chip: string; meta: string; title: string; summary: string; action: string; top: number; link: HTMLElement };
 
 type Load = { state: 'loading' } | { state: 'missing' } | { state: 'error' } | { state: 'ready'; article: ArticleView };
 
@@ -21,6 +24,8 @@ export function ReadingArticle() {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; load: Load } | null>(null);
   const top = useRef<HTMLHeadingElement>(null);
+  const shell = useRef<HTMLElement>(null);
+  const [pop, setPop] = useState<XrefPop | null>(null);
   const valid = SLUG.test(slug);
   const key = `${slug}#${attempt}`;
 
@@ -38,23 +43,42 @@ export function ReadingArticle() {
   const ready = load.state === 'ready';
   useEffect(() => { if (ready) top.current?.focus(); }, [ready, slug]);
 
-  // Links in the article: other articles open here, section links scroll, and everything else
-  // opens outside the app.
+  // Where a link goes: other articles open here, app addresses open that screen, section links
+  // scroll, and everything else opens outside the app.
+  const follow = (href: string) => {
+    const article = new RegExp(`^${READING_ROOM_PATH}/([a-z0-9-]+)(#[\\w-]+)?$`).exec(href);
+    if (article) { app.go('reading', article[1]); return; }
+    if (/^\/m(\/|$)/.test(href)) { const r = parsePath(href); app.go(r.tab, r.sub); return; }
+    if (href.startsWith('#')) { document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (/^(https?:|mailto:)/.test(href)) { void openExternal(href); return; }
+    if (href.startsWith('/')) void openExternal(`${window.location.origin}${href}`);
+  };
+
+  // Links in the article. A cross link (class "xref") first opens its popup card; the card's own
+  // link follows it. Other links are followed straight away.
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     const link = (e.target as HTMLElement).closest('a');
     if (!link) return;
     const href = link.getAttribute('href') ?? '';
-    const article = new RegExp(`^${READING_ROOM_PATH}/([a-z0-9-]+)(#[\\w-]+)?$`).exec(href);
-    if (article) { e.preventDefault(); app.go('reading', article[1]); return; }
-    if (href.startsWith('#')) {
-      e.preventDefault();
-      document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    e.preventDefault();
+    if (link.classList.contains('xref') && shell.current) {
+      const d = link.dataset;
+      const box = shell.current.getBoundingClientRect();
+      const r = link.getBoundingClientRect();
+      setPop({ href, chip: d.xrefChip ?? '', meta: d.xrefMeta ?? '', title: d.xrefTitle ?? '', summary: d.xrefSummary ?? '', action: d.xrefAction ?? '', top: r.bottom - box.top + 8, link });
       return;
     }
-    if (/^(https?:|mailto:)/.test(href)) { e.preventDefault(); void openExternal(href); return; }
-    if (href.startsWith('/')) { e.preventDefault(); void openExternal(`${window.location.origin}${href}`); }
+    follow(href);
   };
-
+  const closePop = () => { const l = pop?.link; setPop(null); l?.focus(); };
+  useEffect(() => {
+    if (!pop) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') closePop(); };
+    const away = (e: PointerEvent) => { const t = e.target as HTMLElement; if (!t.closest(`.${css.xrefPop}`) && t.closest('a') !== pop.link) setPop(null); };
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', away);
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', away); };
+  });
   const toTag = (tag: string) => { openTag(tag); app.go('profile', 'reading'); };
 
   if (load.state === 'loading') return <IonSpinner name="dots" aria-label={s.section} />;
@@ -78,7 +102,7 @@ export function ReadingArticle() {
   ].filter(Boolean).join(' · ');
 
   return (
-    <article className={`stack ${css.reading}`} style={{ gap: 14, maxWidth: 720 }} lang="en">
+    <article ref={shell} className={`stack ${css.reading}`} style={{ gap: 14, maxWidth: 720, position: 'relative' }} lang="en">
       <p className={css.readingMeta}>
         <button type="button" className={css.linkButton} onClick={() => app.go('profile', 'reading')} lang={app.locale}>{s.section}</button>
         {' › '}{pillarById(a.pillar)?.name}
@@ -104,6 +128,14 @@ export function ReadingArticle() {
       {/* The body is HTML the website build rendered from the article's Markdown, with all text escaped
           and only safe links kept (src/reading/markdown.ts). */}
       <div className={css.readingBody} onClick={onClick} dangerouslySetInnerHTML={{ __html: a.html }} />
+      {pop && (
+        <div className={css.xrefPop} style={{ top: pop.top }} role="dialog" aria-label={pop.title}>
+          <p className={css.xrefKicker}><span className={css.xrefChip}>{pop.chip}</span><span>{pop.meta}</span></p>
+          <p className={css.xrefTitle}>{pop.title}</p>
+          <p className={css.xrefSummary}>{pop.summary}</p>
+          <button type="button" className={css.linkButton} autoFocus onClick={() => { const h = pop.href; setPop(null); follow(h); }}>{pop.action} →</button>
+        </div>
+      )}
       {a.cta && <p className={`panel ${css.readingCta}`}>{a.cta}</p>}
       {a.mediumUrl && (
         <p className="small" lang={app.locale}>

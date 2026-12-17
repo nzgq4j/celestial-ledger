@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PILLARS, articlePath, type ArticleCard, type ArticleView } from './src/reading/catalog.ts';
-import { ARTICLE_ID, readingMinutes, renderMarkdown } from './src/reading/markdown.ts';
+import { ARTICLE_ID, readingMinutes, renderMarkdown, type LinkPreview } from './src/reading/markdown.ts';
 import { parseYaml, YamlError, type YamlValue } from './src/reading/yaml.ts';
 
 export const SITE = 'https://www.celestialatlas.app';
@@ -49,6 +49,36 @@ const isMap = (v: YamlValue | undefined): v is Fields => !!v && typeof v === 'ob
 const str = (v: YamlValue | undefined): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const sub = (m: Fields, key: string): Fields => (isMap(m[key]) ? (m[key] as Fields) : {});
 
+const PREVIEW_KINDS: Record<string, { chip: string; action: string }> = {
+  app: { chip: 'App', action: 'Open in the app' },
+  source: { chip: 'Source', action: 'Open source' },
+};
+
+/** The popup cards an article defines under `links:` in metadata.yaml, by key. Each entry has
+ * kind (app or source), meta (a short line of context), title, summary and url. App links go to
+ * the app at /m/...; sources go to an https address, or to a section of the article itself
+ * (such as #bibliography) when the source has no address to link to. */
+function linkPreviews(value: YamlValue | undefined, fail: (msg: string) => void): Map<string, LinkPreview> {
+  const out = new Map<string, LinkPreview>();
+  if (value === undefined || value === null) return out;
+  if (!isMap(value)) { fail('links must be a map of preview keys'); return out; }
+  for (const [key, entry] of Object.entries(value)) {
+    const e = isMap(entry) ? entry : {};
+    const kind = PREVIEW_KINDS[str(e.kind) ?? ''];
+    const [meta, title, summary, url] = [str(e.meta), str(e.title), str(e.summary), str(e.url)];
+    if (!kind) { fail(`links.${key}.kind must be app or source`); continue; }
+    if (!meta || !title || !summary || !url) { fail(`links.${key} needs meta, title, summary and url`); continue; }
+    const appLink = /^\/m\/[a-z0-9/-]*$/.test(url);
+    const sourceLink = /^https:\/\/[^\s"<>]+$/.test(url) || /^#[\w-]+$/.test(url);
+    if (str(e.kind) === 'app' ? !appLink : !sourceLink) {
+      fail(`links.${key}.url must be ${str(e.kind) === 'app' ? 'an app address such as /m/stars/chart' : 'an https address or a section such as #bibliography'}`);
+      continue;
+    }
+    out.set(key, { href: url, chip: kind.chip, meta, title, summary, action: url.startsWith('#') ? 'See the full reference' : kind.action });
+  }
+  return out;
+}
+
 /** Builds the Reading Room from article packages. Pure, so it can be tested without files. */
 export function buildReadingRoom(packages: ArticlePackage[]): ReadingRoom {
   const errors: string[] = [];
@@ -73,11 +103,16 @@ export function buildReadingRoom(packages: ArticlePackage[]): ReadingRoom {
 
   // Which IDs are going live, so inline links can resolve before any article is rendered.
   const live = new Map<string, string>();
+  const livePreview = new Map<string, Omit<LinkPreview, 'href'>>();
   for (const { m } of drafts) {
     const id = str(m.id)!;
     const slug = str(m.slug);
     if (live.has(id)) errors.push(`${id}: published twice`);
     if (slug) live.set(id, slug);
+    const title = str(m.title);
+    const excerpt = str(m.excerpt);
+    const pillar = PILLARS.find(p => p.name === str(m.pillar));
+    if (title && excerpt) livePreview.set(id, { chip: 'Article', meta: `Reading Room${pillar ? ` · ${pillar.name}` : ''}`, title, summary: excerpt, action: 'Read' });
   }
   const slugs = new Set<string>();
   const relatedIds = new Map<string, string[]>();
@@ -161,10 +196,14 @@ export function buildReadingRoom(packages: ArticlePackage[]): ReadingRoom {
     // Marks may carry a note on what would confirm the claim: {Unverified: ...}.
     if (/\{Unverified\b/i.test(body)) fail('article.md still has {Unverified} marks');
 
+    const previews = linkPreviews(m.links, fail);
     const rendered = renderMarkdown(body, {
       resolve: target => (live.has(target) ? articlePath(live.get(target)!) : null),
       imageBase: `${articlePath(slug ?? '')}/`,
+      preview: key => previews.get(key) ?? null,
+      articlePreview: target => livePreview.get(target) ?? null,
     });
+    for (const key of rendered.unknownPreviews) fail(`article.md links to "link:${key}", which metadata.yaml does not define under links`);
     for (const src of body.matchAll(/^!\[[^\]]*\]\((\S+?)(?:\s+"[^"]*")?\)\s*$/gm)) {
       const file = src[1];
       if (!(IMAGE_FILE.test(file) && pkg.images.includes(file)))

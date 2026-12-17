@@ -51,7 +51,7 @@ describe('Reading Room build', () => {
     expect(room.errors).toEqual([]);
     expect(room.articles.map(a => a.view.id)).toEqual(['CA-002', 'CA-001']);
     const first = room.articles.find(a => a.view.id === 'CA-001')!;
-    expect(first.view.html).toContain('<a href="/reading-room/second" data-article="CA-002">the second</a>');
+    expect(first.view.html).toContain('<a href="/reading-room/second" data-article="CA-002" class="xref" data-xref-chip="Article" data-xref-meta="Reading Room · Astronomical and computational foundations" data-xref-title="Test article CA-002" data-xref-summary="Test excerpt." data-xref-action="Read">the second</a>');
     expect(first.view.html).toContain('and the third.');
     expect(first.pending).toEqual(['CA-003']);
     expect(first.view.related.map(r => r.slug)).toEqual(['second']);
@@ -174,7 +174,7 @@ describe('Reading Room pages', () => {
     expect(html).toContain('By Test Author · <time datetime="2027-01-01">January 1, 2027</time> · 1 min read');
     expect(html).toContain('<nav class="toc"');
     expect(html).toContain('Text with &lt;b&gt;tags&lt;/b&gt;.');
-    expect(html).toContain('<a href="/reading-room/second" data-article="CA-002">the second</a>');
+    expect(html).toContain('<a href="/reading-room/second" data-article="CA-002" class="xref"');
     expect(html).toContain('<h2 id="related-h">Related reading</h2>');
     expect(html).toContain('href="/m/today">Open Celestial Atlas</a>');
     expect(html.match(/og:type/g)).toHaveLength(1);
@@ -189,4 +189,67 @@ describe('Reading Room build output', () => {
     expect(fs.readdirSync(path.join(out, 'reading-room'))).toEqual(['articles.json']);
     fs.rmSync(out, { recursive: true, force: true });
   });
+
+  it('turns link:<key> links into cross links with popup previews from metadata', () => {
+    const links = `links:
+  chart:
+    kind: app
+    meta: "Celestial Atlas · Stars"
+    title: "Your birth chart"
+    summary: "A chart wheel."
+    url: "/m/stars/chart"
+  carlson:
+    kind: source
+    meta: "Nature · 1985"
+    title: "A Double-Blind Test"
+    summary: "A study <of> astrologers."
+    url: "https://doi.org/10.1038/318419a0"
+  memo:
+    kind: source
+    meta: "Memo"
+    title: "A memo"
+    summary: "No address."
+    url: "#bibliography"`;
+    const room = buildReadingRoom([pkg('CA-001', 'first', 'Your [birth chart](link:chart) and ([Carlson 1985](link:carlson)), ([memo](link:memo)).', links)]);
+    expect(room.errors).toEqual([]);
+    const html = room.articles[0].view.html;
+    expect(html).toContain('<a href="/m/stars/chart" class="xref" data-xref-chip="App" data-xref-meta="Celestial Atlas · Stars" data-xref-title="Your birth chart" data-xref-summary="A chart wheel." data-xref-action="Open in the app">birth chart</a>');
+    expect(html).toContain('data-xref-summary="A study &lt;of&gt; astrologers." data-xref-action="Open source" rel="noopener noreferrer" target="_blank">Carlson 1985</a>');
+    expect(html).toContain('<a href="#bibliography" class="xref" data-xref-chip="Source" data-xref-meta="Memo" data-xref-title="A memo" data-xref-summary="No address." data-xref-action="See the full reference">memo</a>');
+  });
+
+  it('stops the build for undefined or unsafe cross links', () => {
+    const bad = `links:
+  web:
+    kind: app
+    meta: "M"
+    title: "T"
+    summary: "S"
+    url: "https://example.com"
+  odd:
+    kind: video
+    meta: "M"
+    title: "T"
+    summary: "S"
+    url: "https://example.com"
+  thin:
+    kind: source
+    title: "T"
+    url: "https://example.com"`;
+    const room = buildReadingRoom([pkg('CA-001', 'first', 'See [this](link:missing).', bad)]);
+    expect(room.errors).toEqual([
+      'ca-001-first (CA-001): links.web.url must be an app address such as /m/stars/chart',
+      'ca-001-first (CA-001): links.odd.kind must be app or source',
+      'ca-001-first (CA-001): links.thin needs meta, title, summary and url',
+      'ca-001-first (CA-001): article.md links to "link:missing", which metadata.yaml does not define under links',
+    ]);
+  });
+
+  it('adds the popup script only to pages that have cross links', () => {
+    const withLinks = buildReadingRoom([pkg('CA-001', 'first', 'See [the second](CA-002).'), pkg('CA-002', 'second', 'Plain text.')]);
+    const page = (id: string) => articleHtml(withLinks.articles.find(a => a.view.id === id)!);
+    expect(page('CA-001')).toContain("querySelectorAll('a.xref')");
+    expect(page('CA-002')).not.toContain("querySelectorAll('a.xref')");
+  });
 });
+

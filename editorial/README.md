@@ -71,6 +71,17 @@ Links:
   the roadmap's linking rules require.
 - outside sources: `https://...` links open in a new tab.
 - the site: `/support`, `/m/today` and so on.
+- a cross link with a popup card: `[link text](link:key)`, where `key` is defined
+  in metadata.yaml under `links:`. Each entry has `kind` (`app` or `source`),
+  `meta` (a short line of context, such as "Nature · 1985"), `title`, `summary`
+  and `url`. App links use an app address (`/m/stars/chart`); sources use an
+  `https://` address, or `#bibliography` when the source has no address to link
+  to. An undefined key stops the build. Links to published articles get the same
+  kind of card automatically, from the other article's title and excerpt.
+
+On the website the card opens on hover or keyboard focus, and on a touch screen
+the first tap opens it and a second tap follows the link. In the app a tap opens
+the card and its button follows the link (app addresses open that screen).
 
 Each `##` heading gets an address (`#section-id`, from its text), and articles
 with three or more `##` sections show a contents list.

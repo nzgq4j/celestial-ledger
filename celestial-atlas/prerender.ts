@@ -133,6 +133,14 @@ button.chip{font:15px var(--ui);cursor:pointer}
 .toc{background:rgb(17 28 61/.7);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:24px 0}
 .toc h2{font:600 13px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
 .toc ol{margin:0}
+.article a.xref{text-decoration-style:dotted;text-underline-offset:3px}
+.xref-pop{position:absolute;z-index:30;width:min(380px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line-strong);border-top:3px solid var(--gold);border-radius:12px;padding:16px 20px 14px;box-shadow:0 18px 50px rgb(0 0 0/.5);color:var(--body)}
+.xref-pop[hidden]{display:none}
+.xref-pop .xp-k{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px;font:600 12px/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.xref-pop .xp-chip{padding:4px 8px;border:1px solid var(--line-strong);border-radius:4px;color:var(--gold-bright)}
+.xref-pop .xp-t{margin:0 0 6px;font:600 20px/1.25 var(--display);color:var(--ink)}
+.xref-pop .xp-s{margin:0 0 10px;font-size:15px;line-height:1.55}
+.xref-pop .xp-a{font-weight:600;text-decoration:none}.xref-pop .xp-a:hover{text-decoration:underline}
 .cta{margin:44px 0 0;padding:26px;border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(160deg,#1d2c5e 0,#111c3d 70%)}
 .cta p{margin:0 0 16px;color:var(--ink)}
 .related{max-width:1160px;margin:0 auto;padding:56px 24px 0}
@@ -498,6 +506,40 @@ ${tagList(a.tags)}
 </div></article>`;
 };
 
+// Cross links in an article: a popup card with the link's summary and a link onward. Hover or
+// keyboard focus opens it; on a touch screen the first tap opens it and a second tap follows the
+// link. Without scripts the links work as ordinary links.
+const XREF_SCRIPT = `<script>
+(function(){
+var links=[].slice.call(document.querySelectorAll('a.xref'));if(!links.length)return;
+var pop=document.createElement('div');pop.className='xref-pop';pop.id='xref-pop';pop.setAttribute('role','dialog');pop.hidden=true;document.body.appendChild(pop);
+var cur=null,timer=0,touch=false,wasOpen=false;
+function el(tag,cls,text){var e=document.createElement(tag);e.className=cls;e.textContent=text;return e;}
+function place(a){var r=a.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,vw=document.documentElement.clientWidth;
+var left=Math.max(16,Math.min(r.left,vw-w-16)),top=r.bottom+8;if(top+h>window.innerHeight&&r.top-h-8>0)top=r.top-h-8;
+pop.style.left=(left+window.scrollX)+'px';pop.style.top=(top+window.scrollY)+'px';}
+function show(a){clearTimeout(timer);if(cur===a&&!pop.hidden)return;cur=a;var d=a.dataset;pop.textContent='';
+var k=el('p','xp-k','');k.appendChild(el('span','xp-chip',d.xrefChip));k.appendChild(el('span','',d.xrefMeta));pop.appendChild(k);
+pop.appendChild(el('p','xp-t',d.xrefTitle));pop.appendChild(el('p','xp-s',d.xrefSummary));
+var go=el('a','xp-a',d.xrefAction+' \u2192');go.href=a.getAttribute('href');if(a.target){go.target=a.target;go.rel=a.rel;}pop.appendChild(go);
+pop.setAttribute('aria-label',d.xrefTitle);pop.hidden=false;a.setAttribute('aria-describedby','xref-pop');place(a);}
+function hide(){clearTimeout(timer);if(cur)cur.removeAttribute('aria-describedby');pop.hidden=true;cur=null;}
+function later(){clearTimeout(timer);timer=setTimeout(hide,250);}
+links.forEach(function(a){
+a.addEventListener('pointerdown',function(e){touch=e.pointerType!=='mouse';wasOpen=cur===a&&!pop.hidden;});
+a.addEventListener('mouseenter',function(){if(!touch){clearTimeout(timer);timer=setTimeout(function(){show(a);},120);}});
+a.addEventListener('mouseleave',function(){if(!touch)later();});
+a.addEventListener('focus',function(){show(a);});
+a.addEventListener('blur',function(e){if(!pop.contains(e.relatedTarget))later();});
+a.addEventListener('click',function(e){if(touch&&!wasOpen){e.preventDefault();show(a);}wasOpen=true;});});
+pop.addEventListener('mouseenter',function(){clearTimeout(timer);});pop.addEventListener('mouseleave',function(){if(!touch)later();});
+pop.addEventListener('focusout',function(e){if(e.relatedTarget!==cur&&!pop.contains(e.relatedTarget))later();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pop.hidden){var a=cur;hide();if(a)a.focus();}});
+document.addEventListener('click',function(e){if(!pop.hidden&&!pop.contains(e.target)&&e.target.closest('a.xref')!==cur)hide();});
+window.addEventListener('resize',function(){if(cur&&!pop.hidden)place(cur);});
+})();
+</script>`;
+
 // Search, category and tag filters for the index page. Without scripts every article is listed.
 const READING_ROOM_SCRIPT = `<script>
 (function(){
@@ -657,7 +699,8 @@ ${v.cta ? `<p>${esc(v.cta)}</p>` : ''}<a class="btn btn-gold" href="${APP}">Open
 </aside>
 ${v.mediumUrl ? `<p class="small">This article also appears on <a href="${esc(v.mediumUrl)}" rel="noopener noreferrer">Medium</a>.</p>` : ''}
 </article>
-${related}`,
+${related}
+${v.html.includes('class="xref"') ? XREF_SCRIPT : ''}`,
     head,
     true,
     { title: a.social.title, description: a.social.description, type: 'article' },

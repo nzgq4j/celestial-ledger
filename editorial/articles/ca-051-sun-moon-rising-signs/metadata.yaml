@@ -57,3 +57,184 @@ engagement:
   newsletter_subject: "Beyond your sun sign"
   newsletter_preheader: "Sun, moon and rising signs, and what the research says."
   discussion_prompt: "Do your moon and rising signs describe you better than your sun sign?"
+links:
+  chart:
+    kind: app
+    meta: "Celestial Atlas · Stars"
+    title: "Your birth chart"
+    summary: "A chart wheel with the Sun, the Moon and eight planets and the aspects between them. When your birth time is known, it also shows your Ascendant and houses."
+    url: "/m/stars/chart"
+  big-three:
+    kind: app
+    meta: "Celestial Atlas · Today"
+    title: "Your Big Three"
+    summary: "The Today screen shows your sun, moon and rising signs side by side. Without a birth time the rising sign is left out, and if the moon changed signs that day, both possible signs are shown."
+    url: "/m/today"
+  houses:
+    kind: app
+    meta: "Celestial Atlas · Stars"
+    title: "Houses in your chart"
+    summary: "Celestial Atlas draws twelve equal houses of 30 degrees each, starting from your Ascendant. They appear when your birth time is known."
+    url: "/m/stars/chart"
+  rotolo-2025:
+    kind: source
+    meta: "Pew Research Center · 2025"
+    title: "30% of Americans Consult Astrology, Tarot Cards or Fortune Tellers"
+    summary: "Pew Research Center report on how many U.S. adults consult astrology, tarot cards or fortune tellers, based on a 2024 survey of 9,593 adults. Cited for how widely and how casually astrology is used."
+    url: "#bibliography"
+  wikipedia-2026a:
+    kind: source
+    meta: "Wikipedia · 2026"
+    title: "Horoscopic Astrology"
+    summary: "Encyclopedia entry on the astrology built around a full birth chart. Cited for its origins in the Mediterranean world and for the rising sign marking the first house."
+    url: "https://en.wikipedia.org/wiki/Horoscopic_astrology"
+  encyclopedia-com:
+    kind: source
+    meta: "Encyclopedia.com"
+    title: "Horoscopes"
+    summary: "Reference entry on horoscopes. Cited for the Greek word horoskopos, the “hour marker” that gave English the word horoscope."
+    url: "https://www.encyclopedia.com/history/news-wires-white-papers-and-books/horoscopes"
+  wikipedia-2026b:
+    kind: source
+    meta: "Wikipedia · 2026"
+    title: "R. H. Naylor"
+    summary: "Encyclopedia entry on the astrologer whose 1930 Sunday Express piece on Princess Margaret’s birth began the newspaper horoscope column."
+    url: "https://en.wikipedia.org/wiki/R._H._Naylor"
+  mcrobbie-2016:
+    kind: source
+    meta: "Smithsonian Magazine · 2016"
+    title: "How Are Horoscopes Still a Thing?"
+    summary: "Smithsonian Magazine history of the newspaper horoscope. Cited for the move to sun-sign columns and for the twelve 30-degree signs of the zodiac."
+    url: "#bibliography"
+  theskimm:
+    kind: source
+    meta: "theSkimm"
+    title: "Big 3 Astrology"
+    summary: "Explainer on the sun, moon and rising signs. Cited for “Big Three” becoming common shorthand for the three placements."
+    url: "https://www.theskimm.com/news/big-3-astrology"
+  farmers-almanac:
+    kind: source
+    meta: "Farmers’ Almanac"
+    title: "What Is My Rising Sign? Ascendant Dates and Meaning"
+    summary: "Guide to rising signs. Cited for how often the moon and the rising sign change signs."
+    url: "https://www.farmersalmanac.com/rising-signs-guide"
+  wikipedia-2026c:
+    kind: source
+    meta: "Wikipedia · 2026"
+    title: "Western Astrology"
+    summary: "Encyclopedia entry on Western astrology. Cited for the date the sun changes signs moving slightly from year to year."
+    url: "https://en.wikipedia.org/wiki/Western_astrology"
+  munson:
+    kind: source
+    meta: "USA Today"
+    title: "Astrology’s ‘Big Three’: What Your Sun, Moon and Rising Sign Say About You"
+    summary: "USA Today explainer by Olivia Munson. Cited for how modern astrologers describe the sun, moon and rising signs."
+    url: "https://www.aol.com/astrologys-big-three-sun-moon-110031086.html"
+  valens:
+    kind: source
+    meta: "Vettius Valens · 2nd century"
+    title: "Anthologies, Book I"
+    summary: "Second-century astrological text, translated by Mark T. Riley. Cited for how ancient astrologers described the sun and the moon."
+    url: "https://www.csus.edu/indiv/r/rileymt/Vettius%20Valens%20entire.pdf"
+  eastern-herald:
+    kind: source
+    meta: "Eastern Herald · 2026"
+    title: "Sun, Moon and Rising Sign: The Difference"
+    summary: "Explainer on the three placements. Cited for how often the moon changes signs during a single day."
+    url: "https://easternherald.com/hub/sun-moon-rising-sign-difference/"
+  rising-sign-calculators:
+    kind: source
+    meta: "Rising Sign Calculators"
+    title: "Birth Time and Rising Sign Accuracy Guide"
+    summary: "Guide to birth time and the rising sign. Cited for some signs rising faster than others and the effect of birth latitude."
+    url: "https://risingsigncalculators.netlify.app/blog/birth-time-and-rising-sign"
+  astrodienst:
+    kind: source
+    meta: "Astrodienst"
+    title: "House Systems"
+    summary: "Astrodienst’s answer on house systems. Cited for Whole Sign houses as the oldest method on record."
+    url: "https://www.astro.com/cgi/xa.cgi/faq/fq_fh_owhouse_e.htm"
+  kerykeion:
+    kind: source
+    meta: "Kerykeion"
+    title: "Placidus vs. Whole Sign Houses"
+    summary: "Comparison of two house systems. Cited for how Placidus divides the sky by time and becomes uneven at high latitudes."
+    url: "https://kerykeion.net/content/learn-astrology/guide-placidus-vs-whole-sign"
+  nyc-doh:
+    kind: source
+    meta: "NYC Health"
+    title: "Birth Certificate Application (VR 67)"
+    summary: "New York City’s birth certificate application. Cited for what the long-form certificate includes, such as the time of birth."
+    url: "https://www.nyc.gov/assets/doh/downloads/pdf/vr/birth1.pdf"
+  minnesota-doh:
+    kind: source
+    meta: "Minnesota Department of Health · 2023"
+    title: "Long Form Birth Certificates"
+    summary: "Office of Vital Records memo. Cited for Minnesota no longer issuing long-form birth certificates."
+    url: "#bibliography"
+  washington-times:
+    kind: source
+    meta: "The Washington Times · 2003"
+    title: "Report on the “time twins” study"
+    summary: "Newspaper report on the Dean and Kelly study. Cited for astrologers often accepting whatever birth time a client can supply."
+    url: "https://www.washingtontimes.com/news/2003/aug/17/20030817-105449-9384r/"
+  bustle:
+    kind: source
+    meta: "Bustle"
+    title: "Beginner Astrology Books, Apps, and More"
+    summary: "Bustle article that includes an informal reader survey. Cited for how many readers said their sun sign did not describe them."
+    url: "https://www.bustle.com/life/beginner-astrology-books-apps-more"
+  wikipedia-2026d:
+    kind: source
+    meta: "Wikipedia · 2026"
+    title: "Shawn Carlson"
+    summary: "Encyclopedia entry on the physicist who ran the 1985 double-blind test of astrology. Cited for how the test was agreed with astrologers in advance."
+    url: "https://en.wikipedia.org/wiki/Shawn_Carlson"
+  carlson-1985:
+    kind: source
+    meta: "Nature · 1985"
+    title: "A Double-Blind Test of Astrology"
+    summary: "Shawn Carlson’s study in Nature, in which astrologers tried to match birth charts to personality test results. Cited for its finding that they did no better than chance."
+    url: "https://doi.org/10.1038/318419a0"
+  dean-kelly-2003:
+    kind: source
+    meta: "Journal of Consciousness Studies · 2003"
+    title: "Is Astrology Relevant to Consciousness and Psi?"
+    summary: "Review by Geoffrey Dean and Ivan W. Kelly of more than forty controlled studies, including the “time twins.” Cited for its findings on astrologers’ accuracy."
+    url: "#bibliography"
+  ertel-2009:
+    kind: source
+    meta: "Journal of Scientific Exploration · 2009"
+    title: "Appraisal of Shawn Carlson’s Renowned Astrology Tests"
+    summary: "Suitbert Ertel’s reanalysis of Carlson’s data. Cited as a challenge to Carlson’s negative verdict."
+    url: "#bibliography"
+  mcritchie-2016:
+    kind: source
+    meta: "Journal of Consciousness Studies · 2016"
+    title: "Clearing the Logjam in Astrological Research"
+    summary: "Kenneth McRitchie’s critique of astrology research methods. Cited for his objection to the time-twins test."
+    url: "#bibliography"
+  forer-1949:
+    kind: source
+    meta: "Journal of Abnormal and Social Psychology · 1949"
+    title: "The Fallacy of Personal Validation"
+    summary: "Bertram Forer’s classroom demonstration in which every student received the same personality sketch. Cited for the Forer or Barnum effect."
+    url: "https://doi.org/10.1037/h0059240"
+  wikipedia-2026e:
+    kind: source
+    meta: "Wikipedia · 2026"
+    title: "Bertram Forer"
+    summary: "Encyclopedia entry on the psychologist behind the Forer effect. Cited alongside his 1949 paper."
+    url: "https://en.wikipedia.org/wiki/Bertram_Forer"
+  lewis-2016:
+    kind: source
+    meta: "Smithsonian Magazine · 2016"
+    title: "NASA Didn’t Change Your Astrological Sign"
+    summary: "Smithsonian Magazine article on precession and Ophiuchus. Cited for the zodiac constellations no longer matching the calendar dates."
+    url: "#bibliography"
+  wikipedia-2026f:
+    kind: source
+    meta: "Wikipedia · 2026"
+    title: "Sidereal and Tropical Astrology"
+    summary: "Encyclopedia entry on the two zodiacs. Cited for the tropical zodiac starting at the March equinox and the roughly 24-degree gap between the systems."
+    url: "https://en.wikipedia.org/wiki/Sidereal_and_tropical_astrology"

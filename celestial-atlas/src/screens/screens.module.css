@@ -324,3 +324,11 @@
 .readingBody th, .readingBody td { border: 1px solid var(--hairline); padding: 8px; text-align: left; vertical-align: top; }
 .readingBody th { color: var(--ink); background: var(--panel); }
 .readingCta { margin: 8px 0 0; color: var(--ink); }
+
+/* Reading Room cross links: a popup card with a summary and a link onward. */
+.readingBody :global(a.xref) { text-decoration-style: dotted; text-underline-offset: 3px; }
+.xrefPop { position: absolute; left: 0; right: 0; z-index: 5; max-width: 420px; margin: 0 auto; background: var(--panel-solid); border: 1px solid var(--hairline-strong); border-top: 3px solid var(--gold); border-radius: var(--radius-lg); padding: 14px 18px 12px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.35); }
+.xrefKicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.xrefChip { padding: 3px 7px; border: 1px solid var(--hairline); border-radius: 4px; color: var(--gold-bright); }
+.xrefTitle { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.xrefSummary { margin: 0 0 10px; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
