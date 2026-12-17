@@ -53,7 +53,8 @@ A published article stops the website build, with a list of what to fix, when:
 - `seo.canonical_url` is set to anything other than the website address;
 - an image is not a file in the package's `images/` folder (the site serves
   images from itself only), or the feature image has no `image.alt_text`;
-- `article.md` has a `# ` title, an em dash or an `{Unverified}` mark.
+- `article.md` has a `# ` title, an em dash or an `{Unverified}` mark (with or
+  without a note, such as `{Unverified: cite a source}`).
 
 ## Writing `article.md`
 
@@ -87,3 +88,9 @@ translation is reviewed before it is published. The translated article pages
 are not built yet: the proposed addresses are `/es/reading-room/<slug>`,
 `/fr/reading-room/<slug>` and `/de/reading-room/<slug>`, with the same slug in
 every language and `hreflang` links between the versions.
+
+## Byline
+
+`author.name` is the person. An optional `author.affiliation` follows the name
+in the byline ("By David Daniel - Celestial Atlas") and is given to search
+engines as the author's organisation. `author.url`, when set, links the name.

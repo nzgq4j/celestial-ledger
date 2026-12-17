@@ -593,7 +593,10 @@ export function articleHtml(a: Published): string {
       alternativeHeadline: v.subtitle,
       description: a.seo.description,
       ...(v.image ? { image: [abs(v.image.src)] } : {}),
-      author: { '@type': 'Person', name: v.author!.name, ...(v.author!.url ? { url: v.author!.url } : {}) },
+      author: {
+        '@type': 'Person', name: v.author!.name, ...(v.author!.url ? { url: v.author!.url } : {}),
+        ...(v.author!.affiliation ? { affiliation: { '@type': 'Organization', name: v.author!.affiliation } } : {}),
+      },
       publisher: { '@type': 'Organization', name: 'Celestial Atlas', logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png` } },
       datePublished: v.datePublished,
       dateModified: v.dateModified ?? v.datePublished,
@@ -620,7 +623,8 @@ export function articleHtml(a: Published): string {
           .join('')}</ol></nav>`
       : '';
   const byline = [
-    v.author!.url ? `By <a href="${esc(v.author!.url)}">${esc(v.author!.name)}</a>` : `By ${esc(v.author!.name)}`,
+    (v.author!.url ? `By <a href="${esc(v.author!.url)}">${esc(v.author!.name)}</a>` : `By ${esc(v.author!.name)}`)
+      + (v.author!.affiliation ? ` - ${esc(v.author!.affiliation)}` : ''),
     `<time datetime="${esc(v.datePublished)}">${longDate(v.datePublished)}</time>`,
     v.dateModified && v.dateModified.slice(0, 10) !== v.datePublished.slice(0, 10)
       ? `Updated <time datetime="${esc(v.dateModified)}">${longDate(v.dateModified)}</time>`

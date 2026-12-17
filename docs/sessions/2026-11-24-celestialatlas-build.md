@@ -731,6 +731,23 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     answers 409 `ADMIN` ("Your Atlas+ comes with your administrator role. There is no billing
     to manage.") for a site administrator without a billing customer, and the app shows any
     Manage error as a toast. No database change.
+16. **CA-001 draft (branch `claude/ca-001-methodology`, 2026-12-16):** the owner supplied the
+    roadmap again and asked for the first article, to be approved before the next. Wrote the
+    methodology research note (`docs/editorial/methodology-facts.md`) from the code and the CA-001
+    package (`editorial/articles/ca-001-how-astrology-readings-work/`, status `drafted`, not
+    published). Findings that shape the article: readings are calculated on the device from
+    pre-written templates; no language model writes any reading (the model setting in
+    `lib/admin/settings.ts` is unused); no weighting or reconciliation of placements; Sun-sign
+    horoscopes are chosen per sign and date by a seeded generator, the same for everyone with
+    that sign; `docs/daily-reading/`, `docs/weekly-reading/` and the system overview describe the
+    earlier website, not the app. Sources were cited only when read (Carlson 1985 and Forer
+    1949 could not be read and are not cited). The publish guard now also catches
+    `{Unverified: note}` marks. Waiting on the owner: an AI-drafting note, the
+    horoscope disclosure, the origin of the reading text, sources for the marked general
+    claims, and the feature image (no image tool used). Translations follow approval.
+    2026-12-17: the owner set the byline (name plus affiliation "Celestial Atlas"); article
+    metadata gained an optional `author.affiliation`, shown after the name and given to search
+    engines as the author's organisation.
 
 ## Tests and checks
 

@@ -71,7 +71,7 @@ export function ReadingArticle() {
   const a = load.article;
   const date = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString(app.locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const meta = [
-    a.author ? fill(s.byline, { name: a.author.name }) : '',
+    a.author ? fill(s.byline, { name: a.author.affiliation ? `${a.author.name} - ${a.author.affiliation}` : a.author.name }) : '',
     date(a.datePublished),
     a.dateModified && a.dateModified.slice(0, 10) !== a.datePublished.slice(0, 10) ? fill(s.updated, { date: date(a.dateModified) }) : '',
     fill(s.minutes, { n: a.minutes }),

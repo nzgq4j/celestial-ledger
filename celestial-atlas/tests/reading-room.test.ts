@@ -90,6 +90,21 @@ describe('Reading Room build', () => {
     expect(text).toContain('ca-004-broken/metadata.yaml: line 2');
   });
 
+  it('shows the author affiliation in the byline and as an organisation in the JSON-LD', () => {
+    const metadata = meta('CA-001', 'first').replace('  name: "Test Author"\n', '  name: "Test Author"\n  affiliation: "Test Org"\n');
+    const room = buildReadingRoom([{ ...pkg('CA-001', 'first', 'Text.'), metadata }]);
+    expect(room.errors).toEqual([]);
+    expect(room.articles[0].view.author).toEqual({ name: 'Test Author', url: null, affiliation: 'Test Org' });
+    const html = articleHtml(room.articles[0]);
+    expect(html).toContain('By Test Author - Test Org');
+    expect(html).toContain('"affiliation":{"@type":"Organization","name":"Test Org"}');
+  });
+
+  it('stops the build for an {Unverified} mark that carries a note', () => {
+    const room = buildReadingRoom([pkg('CA-001', 'first', 'A claim {Unverified: cite a source}.')]);
+    expect(room.errors.join('\n')).toContain('{Unverified}');
+  });
+
   it('leaves unpublished articles unchecked beyond their ID', () => {
     const room = buildReadingRoom([{ dir: 'ca-005-plan', metadata: 'id: CA-005\nstatus: planned\ntitle: null', article: '', images: [] }]);
     expect(room).toEqual({ articles: [], errors: [] });
