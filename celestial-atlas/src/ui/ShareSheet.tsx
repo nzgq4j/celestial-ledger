@@ -120,17 +120,26 @@ export function ShareSheet({ open, onClose, heading, content, testId }: {
   );
 }
 
-/** A share icon that opens the share window; `label` is its accessible name. */
-export function ShareButton({ content, heading, testId, label, className }: {
-  content: ShareContent; heading: string; testId: string; label: string; className?: string;
+/** A share icon that opens the share window; `label` is its accessible name, shown beside the icon
+ *  with `showLabel` (a quiet text button, for places where a lone icon could be mistaken for another control). */
+export function ShareButton({ content, heading, testId, label, className, showLabel }: {
+  content: ShareContent; heading: string; testId: string; label: string; className?: string; showLabel?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <IonButton fill="clear" className={`${css.iconButton} ${className ?? ''}`} onClick={() => setOpen(true)}
-        aria-label={label} title={label} data-testid={`${testId}-button`}>
-        <IonIcon slot="icon-only" icon={shareSocialOutline} aria-hidden="true" />
-      </IonButton>
+      {showLabel ? (
+        <IonButton fill="clear" className={`${css.quietShare} ${className ?? ''}`} onClick={() => setOpen(true)}
+          data-testid={`${testId}-button`}>
+          <IonIcon slot="start" icon={shareSocialOutline} aria-hidden="true" />
+          {label}
+        </IonButton>
+      ) : (
+        <IonButton fill="clear" className={`${css.iconButton} ${className ?? ''}`} onClick={() => setOpen(true)}
+          aria-label={label} title={label} data-testid={`${testId}-button`}>
+          <IonIcon slot="icon-only" icon={shareSocialOutline} aria-hidden="true" />
+        </IonButton>
+      )}
       <ShareSheet open={open} onClose={() => setOpen(false)} heading={heading} content={content} testId={testId} />
     </>
   );

@@ -191,7 +191,10 @@ deploys. No app build is needed.
   Bluesky, Pinterest, WhatsApp, email, copy link; `src/ui/shareLinks.ts`),
   **Share image** where the device has a share sheet for files (or the app's
   plugin), **Save image** on the website, and an X in the top-right corner that
-  closes it. The badge window also closes with an X.
+  closes it. The badge window has no close button (owner, 2026-12-16): it
+  closes with a tap outside it, the back button or Escape, and its share
+  control is a quiet labelled **Share** under the text, not an icon in the
+  corner, so it is not mistaken for a close control.
 
 - **Share button (drawn on the device):** `src/ui/shareCard.ts` draws a
   1080 × 1080 PNG with Canvas 2D after the app's fonts load (badge, name,

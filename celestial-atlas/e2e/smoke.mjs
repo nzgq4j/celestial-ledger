@@ -253,7 +253,9 @@ if (!(await sevenDetail.locator('svg').count())) throw new Error('badge window h
 await sevenDetail.getByText('1 of 7').waitFor();
 if (await sevenDetail.getByTestId('badge-share-button').count()) throw new Error('a badge not yet earned offers sharing');
 await axe('badge-detail'); await shot('13e-badge-detail');
-await sevenDetail.getByRole('button', { name: /close/i }).click();
+// No close button: the window closes with Escape (keyboard), back, or a tap outside it.
+if (await sevenDetail.getByRole('button', { name: /close/i }).count()) throw new Error('badge window has a close button');
+await page.keyboard.press('Escape');
 await sevenDetail.waitFor({ state: 'detached' });
 await page.locator('[data-badge="first_light"]').click();
 const firstDetail = page.locator('[data-badge-detail="first_light"]');
@@ -278,7 +280,7 @@ await page.getByText('Badge card saved and link copied.').waitFor();
 await axe('badge-share');
 await bShare.getByRole('button', { name: 'Close' }).click();
 await bShare.waitFor({ state: 'detached' });
-await firstDetail.getByRole('button', { name: /close/i }).click();
+await page.mouse.click(12, 12); // tap outside the window
 await firstDetail.waitFor({ state: 'detached' });
 // Special events: a hidden placeholder, and codes need an account (this build has none).
 await page.locator('[data-badge="secret"]').getByText('Hidden').waitFor();

@@ -6,6 +6,13 @@
 /* Placement: after .iconButton so its margin: 0 does not override margin-left: auto. */
 .iconButton.shareInline { margin-left: auto; flex-shrink: 0; align-self: flex-start; }
 .iconButton.shareCorner { position: absolute; top: 0; right: 0; z-index: 2; }
+/* A quiet share control with its label: muted until pressed, 44px tall for touch. */
+.quietShare {
+  margin: 16px 0 0; min-height: 44px; --padding-start: 14px; --padding-end: 16px; --border-radius: 22px;
+  --color: var(--muted); --color-hover: var(--gold); --background-hover: rgb(var(--gold-rgb) / 0.08);
+  font-size: 14px; font-weight: 500; letter-spacing: 0.02em; text-transform: none;
+}
+.quietShare ion-icon { font-size: 17px; margin-right: 6px; }
 .sheetClose { position: absolute; top: 8px; right: 8px; }
 
 .sheet { --height: auto; --border-radius: 14px; --background: var(--card); }
