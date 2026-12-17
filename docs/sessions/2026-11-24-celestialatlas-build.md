@@ -758,6 +758,9 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     set to published reports no errors; the package stays `drafted` until the owner approves.
     The byline now carries the title: `author.title` ("Lead Researcher") is shown as
     "David Daniel - Lead Researcher at Celestial Atlas" and given to search engines as `jobTitle`.
+    2026-12-17: published on the owner's instruction, with no AI-drafting note and the
+    horoscope and engine wording as written. No feature image yet (the build allows it); the
+    link to CA-006 shows as plain text until CA-006 is published. Medium and translations next.
 
 ## Tests and checks
 
