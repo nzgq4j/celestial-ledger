@@ -65,7 +65,9 @@ function inline(src: string, o: RenderOptions, links: Set<string>, unresolved: S
   });
   s = esc(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>');
+    .replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>')
+    // _italic_ as well, but not inside words, so snake_case names keep their underscores.
+    .replace(/(^|[^\w_])_([^_\s][^_]*?)_(?![\w_])/g, '$1<em>$2</em>');
   return s.replace(/\uE000(\d+)\uE000/g, (_, i: string) => held[Number(i)]);
 }
 

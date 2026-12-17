@@ -15,6 +15,11 @@ describe('Reading Room Markdown', () => {
     expect(r.words).toBe(12);
   });
 
+  it('renders _underscore_ italics but leaves underscores inside words alone', () => {
+    const r = renderMarkdown('Ptolemy, _Tetrabiblos_ I.2; see _Experientia_, 44(4). Keep snake_case_name as is.', opts);
+    expect(r.html).toContain('<p>Ptolemy, <em>Tetrabiblos</em> I.2; see <em>Experientia</em>, 44(4). Keep snake_case_name as is.</p>');
+  });
+
   it('escapes raw HTML and refuses unsafe link targets', () => {
     const r = renderMarkdown('<script>alert(1)</script> [click](javascript:alert(1)) [ok](https://example.com/a) [mail](mailto:a@b.c)', opts);
     expect(r.html).not.toContain('<script>');
