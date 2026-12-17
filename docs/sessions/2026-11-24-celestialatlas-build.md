@@ -737,9 +737,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     that sign; `docs/daily-reading/`, `docs/weekly-reading/` and the system overview describe the
     earlier website, not the app. Sources were cited only when read (Carlson 1985 and Forer
     1949 could not be read and are not cited). The publish guard now also catches
-    `{Unverified: note}` marks. Waiting on the owner: author byline, an AI-drafting note, the
+    `{Unverified: note}` marks. Waiting on the owner: an AI-drafting note, the
     horoscope disclosure, the origin of the reading text, sources for the marked general
     claims, and the feature image (no image tool used). Translations follow approval.
+    2026-12-17: the owner set the byline (name plus affiliation "Celestial Atlas"); article
+    metadata gained an optional `author.affiliation`, shown after the name and given to search
+    engines as the author's organisation.
 
 ## Tests and checks
 

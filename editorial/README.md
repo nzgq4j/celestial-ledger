@@ -79,3 +79,9 @@ with three or more `##` sections show a contents list.
 
 From `celestial-atlas/`, `npm run build` builds the website pages into
 `dist/reading-room/` and reports any rule above that an article breaks.
+
+## Byline
+
+`author.name` is the person. An optional `author.affiliation` follows the name
+in the byline ("By David Daniel - Celestial Atlas") and is given to search
+engines as the author's organisation. `author.url`, when set, links the name.

@@ -5,9 +5,8 @@ Status: drafted, awaiting owner review. Not published. Drafted 2026-12-16 from
 
 ## Decisions for the owner
 
-1. **Author.** `author.name` and `author.url` are empty. The article is
-   written in the first person as the person who builds Celestial Atlas. Give
-   the byline and, if wanted, a profile link.
+1. **Author.** Resolved 2026-12-17: the byline is "David Daniel - Celestial
+   Atlas" (`author.name` and `author.affiliation`). No profile link.
 2. **AI-assisted drafting.** Claude drafted this text from the repository and
    the sources listed. The first-person voice is yours once you approve it.
    Decide whether the article carries a note on how it was drafted. The

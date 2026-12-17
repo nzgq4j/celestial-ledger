@@ -52,7 +52,8 @@ export interface ArticleView extends ArticleCard {
   toc: { id: string; text: string }[];
   related: ArticleCard[];
   image: { src: string; alt: string; caption: string | null; credit: string | null } | null;
-  author: { name: string; url: string | null } | null;
+  /** `affiliation` follows the name in the byline: "David Daniel - Celestial Atlas". */
+  author: { name: string; url: string | null; affiliation?: string | null } | null;
   cta: string | null;
   mediumUrl: string | null;
 }
