@@ -7,6 +7,10 @@ Status: published 2026-12-17 on the owner's instruction ("PUBLISH THE ARTICLE no
 
 The owner found the published text pedantic and asked for a full rewrite. The new text keeps every claim about the app and the worked example, drops library, file and data-source detail that did not help the reader, and cuts the reference list to the five sources still cited. It is 2,439 words, slightly under the guide's 2,500 to 3,000 word target. `publication.date_modified` is set to 2026-12-17. No `{Unverified}` marks and no em dashes.
 
+## Line edit, 2026-12-17
+
+The owner found the plain-language rewrite poorly written. A full line edit corrected grammar, logic and register: the author line is now past tense ("I developed Celestial Atlas"), colloquial phrasing and sentence fragments are removed, and section headings are more formal. Facts, worked examples and citations are unchanged. 2,579 words; no em dashes; no contractions.
+
 ## Decisions for the owner
 
 1. **Author.** Resolved 2026-12-17: the byline is "David Daniel - Lead
