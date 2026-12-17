@@ -52,8 +52,8 @@ export interface ArticleView extends ArticleCard {
   toc: { id: string; text: string }[];
   related: ArticleCard[];
   image: { src: string; alt: string; caption: string | null; credit: string | null } | null;
-  /** `affiliation` follows the name in the byline: "David Daniel - Celestial Atlas". */
-  author: { name: string; url: string | null; affiliation?: string | null } | null;
+  /** `title` and `affiliation` follow the name in the byline: "David Daniel - Lead Researcher at Celestial Atlas". */
+  author: { name: string; url: string | null; title?: string | null; affiliation?: string | null } | null;
   cta: string | null;
   mediumUrl: string | null;
 }
@@ -68,4 +68,10 @@ export function matches(a: ArticleCard, query: string): boolean {
   if (!words.length) return true;
   const hay = [a.title, a.subtitle, a.excerpt, a.tags.join(' '), pillarById(a.pillar)?.name ?? '', a.id].join(' ').toLowerCase();
   return words.every(w => hay.includes(w));
+}
+
+/** The part of a byline after the name: "Lead Researcher at Celestial Atlas", or either part alone. */
+export function authorRole(author: { title?: string | null; affiliation?: string | null }): string {
+  const { title, affiliation } = author;
+  return title && affiliation ? `${title} at ${affiliation}` : title || affiliation || '';
 }

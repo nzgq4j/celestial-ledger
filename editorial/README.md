@@ -91,6 +91,8 @@ every language and `hreflang` links between the versions.
 
 ## Byline
 
-`author.name` is the person. An optional `author.affiliation` follows the name
-in the byline ("By David Daniel - Celestial Atlas") and is given to search
-engines as the author's organisation. `author.url`, when set, links the name.
+`author.name` is the person. An optional `author.title` and
+`author.affiliation` follow the name in the byline ("By David Daniel - Lead
+Researcher at Celestial Atlas"); either can stand alone. Search engines receive
+the title as the author's `jobTitle` and the affiliation as the author's
+organisation. `author.url`, when set, links the name.

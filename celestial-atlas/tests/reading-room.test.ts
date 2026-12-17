@@ -94,10 +94,19 @@ describe('Reading Room build', () => {
     const metadata = meta('CA-001', 'first').replace('  name: "Test Author"\n', '  name: "Test Author"\n  affiliation: "Test Org"\n');
     const room = buildReadingRoom([{ ...pkg('CA-001', 'first', 'Text.'), metadata }]);
     expect(room.errors).toEqual([]);
-    expect(room.articles[0].view.author).toEqual({ name: 'Test Author', url: null, affiliation: 'Test Org' });
+    expect(room.articles[0].view.author).toEqual({ name: 'Test Author', url: null, title: null, affiliation: 'Test Org' });
     const html = articleHtml(room.articles[0]);
     expect(html).toContain('By Test Author - Test Org');
     expect(html).toContain('"affiliation":{"@type":"Organization","name":"Test Org"}');
+  });
+
+  it('shows the author title before the affiliation and gives it to search engines as jobTitle', () => {
+    const metadata = meta('CA-001', 'first').replace('  name: "Test Author"\n', '  name: "Test Author"\n  title: "Lead Researcher"\n  affiliation: "Test Org"\n');
+    const room = buildReadingRoom([{ ...pkg('CA-001', 'first', 'Text.'), metadata }]);
+    expect(room.errors).toEqual([]);
+    const html = articleHtml(room.articles[0]);
+    expect(html).toContain('By Test Author - Lead Researcher at Test Org');
+    expect(html).toContain('"jobTitle":"Lead Researcher"');
   });
 
   it('stops the build for an {Unverified} mark that carries a note', () => {

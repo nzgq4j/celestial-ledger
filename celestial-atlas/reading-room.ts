@@ -120,6 +120,7 @@ export function buildReadingRoom(packages: ArticlePackage[]): ReadingRoom {
 
     const authorName = str(author.name);
     const authorUrl = str(author.url);
+    const authorTitle = str(author.title);
     const authorAffiliation = str(author.affiliation);
     if (!authorName) fail('author.name is required');
     if (authorUrl && !/^https:\/\//.test(authorUrl)) fail('author.url must start with https://');
@@ -199,7 +200,7 @@ export function buildReadingRoom(packages: ArticlePackage[]): ReadingRoom {
         html: rendered.html,
         toc: rendered.toc,
         related: [],
-        author: { name: authorName, url: authorUrl, affiliation: authorAffiliation },
+        author: { name: authorName, url: authorUrl, title: authorTitle, affiliation: authorAffiliation },
         cta: str(engagement.primary_cta),
         mediumUrl: medium,
       },

@@ -755,6 +755,8 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     ephemerides was removed because no readable source was found. The owner confirmed that
     David Daniel, Lead Researcher, wrote the app's reading text. A trial build with the draft
     set to published reports no errors; the package stays `drafted` until the owner approves.
+    The byline now carries the title: `author.title` ("Lead Researcher") is shown as
+    "David Daniel - Lead Researcher at Celestial Atlas" and given to search engines as `jobTitle`.
 
 ## Tests and checks
 

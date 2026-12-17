@@ -5,8 +5,9 @@ Status: drafted, awaiting owner review. Not published. Drafted 2026-12-16 from
 
 ## Decisions for the owner
 
-1. **Author.** Resolved 2026-12-17: the byline is "David Daniel - Celestial
-   Atlas" (`author.name` and `author.affiliation`). No profile link.
+1. **Author.** Resolved 2026-12-17: the byline is "David Daniel - Lead
+   Researcher at Celestial Atlas" (`author.name`, `author.title` and
+   `author.affiliation`). No profile link.
 2. **AI-assisted drafting.** Claude drafted this text from the repository and
    the sources listed. The first-person voice is yours once you approve it.
    Decide whether the article carries a note on how it was drafted. The
@@ -25,8 +26,8 @@ Status: drafted, awaiting owner review. Not published. Drafted 2026-12-16 from
 5. **Origin of the reading text.** Resolved 2026-12-17: the owner confirmed
    that David Daniel, Lead Researcher at Celestial Atlas, wrote the sign,
    planet, aspect and number descriptions. The article now says "I wrote that
-   text for the app." The byline stays "David Daniel - Celestial Atlas"
-   unless the owner asks to add the title.
+   text for the app." The owner then asked for the title in the
+   byline: "David Daniel - Lead Researcher at Celestial Atlas".
 6. **Engine decision wording.** The article says you approved Astronomy
    Engine and equal houses in August 2026, as the ADR records
    (`docs/adr/0001-server-authoritative-calculation.md`, approval dated
