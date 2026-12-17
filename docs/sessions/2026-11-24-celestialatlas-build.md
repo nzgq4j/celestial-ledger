@@ -772,6 +772,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     new one (`next.config.ts`). CA-051 is published as supplied; its citations came with the text
     and were not opened here (they include Carlson 1985 and Forer 1949, which could not be read
     earlier). It reuses the CA-001 feature image. CA-051 sits outside the CA-001 to CA-050 list.
+    2026-12-17: cross links with popup cards. `[text](link:key)` in article.md, with the card's
+    kind, meta, title, summary and url under `links:` in metadata.yaml (`reading-room.ts`
+    validates them; an unknown key stops the build). Published-article links get cards
+    automatically. Website: inline script and CSS in `prerender.ts` (hover/focus, tap then tap).
+    App: `ReadingArticle.tsx` shows the card on tap; app addresses open that screen. CA-051 now
+    links every citation and three app terms.
 
 ## Tests and checks
 

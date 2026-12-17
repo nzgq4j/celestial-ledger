@@ -9,6 +9,11 @@
 // by its roadmap ID ("CA-006", optionally "CA-006#section"). An article link resolves to the
 // article's page while it is published; until then its text appears without a link and the ID is
 // reported in `unresolved`, so the article can be updated when the other one is published.
+//
+// A link may also name a preview by key ("link:carlson-1985"), defined in the article's
+// metadata.yaml under `links:`. It becomes a cross link carrying a short summary in data-xref-*
+// attributes; the website and the app show it as a popup card with a link onward. Published
+// article links carry the same kind of preview. Unknown keys are reported in `unknownPreviews`.
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -20,7 +25,24 @@ export interface RenderOptions {
   resolve: (id: string) => string | null;
   /** Where relative image sources point (the article's image folder). */
   imageBase?: string;
+  /** The preview card for a "link:<key>" link, or null when the key is not defined. */
+  preview?: (key: string) => LinkPreview | null;
+  /** The preview card for a published article, by its ID. */
+  articlePreview?: (id: string) => Omit<LinkPreview, 'href'> | null;
 }
+
+/** What a cross link's popup shows: a label chip, a line of context, a title, a summary and an action. */
+export interface LinkPreview {
+  href: string;
+  chip: string;
+  meta: string;
+  title: string;
+  summary: string;
+  action: string;
+}
+
+const xrefAttrs = (p: Omit<LinkPreview, 'href'>) =>
+  ` class="xref" data-xref-chip="${esc(p.chip)}" data-xref-meta="${esc(p.meta)}" data-xref-title="${esc(p.title)}" data-xref-summary="${esc(p.summary)}" data-xref-action="${esc(p.action)}"`;
 
 export interface Rendered {
   html: string;
@@ -31,6 +53,8 @@ export interface Rendered {
   links: string[];
   /** Linked article IDs that are not published yet (shown as plain text). */
   unresolved: string[];
+  /** "link:<key>" links whose key has no preview defined. */
+  unknownPreviews: string[];
 }
 
 export const headingId = (text: string) =>
@@ -43,20 +67,29 @@ function safeHref(href: string): string | null {
   return null;
 }
 
-function inline(src: string, o: RenderOptions, links: Set<string>, unresolved: Set<string>): string {
+function inline(src: string, o: RenderOptions, links: Set<string>, unresolved: Set<string>, unknown: Set<string>): string {
   // Code spans and links are set aside first, so their contents are not read as emphasis. They are
   // marked with a private-use character, which is removed from the text beforehand.
   const held: string[] = [];
   const hold = (html: string) => `\uE000${held.push(html) - 1}\uE000`;
   let s = src.replace(/\uE000/g, '').replace(/`([^`]+)`/g, (_, code: string) => hold(`<code>${esc(code)}</code>`));
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text: string, target: string) => {
-    const label = inline(text, o, links, unresolved);
+    const label = inline(text, o, links, unresolved, unknown);
+    const key = /^link:([A-Za-z_][\w-]*)$/.exec(target)?.[1];
+    if (key) {
+      const p = o.preview?.(key);
+      const href = p && safeHref(p.href);
+      if (!p || !href) { unknown.add(key); return hold(label); }
+      const external = /^https?:/i.test(href);
+      return hold(`<a href="${esc(href)}"${xrefAttrs(p)}${external ? ' rel="noopener noreferrer" target="_blank"' : ''}>${label}</a>`);
+    }
     const [id, frag] = target.split('#', 2);
     if (ARTICLE_ID.test(id)) {
       links.add(id);
       const page = o.resolve(id);
       if (!page) { unresolved.add(id); return hold(label); }
-      return hold(`<a href="${esc(page + (frag ? `#${headingId(frag)}` : ''))}" data-article="${id}">${label}</a>`);
+      const p = o.articlePreview?.(id);
+      return hold(`<a href="${esc(page + (frag ? `#${headingId(frag)}` : ''))}" data-article="${id}"${p ? xrefAttrs(p) : ''}>${label}</a>`);
     }
     const href = safeHref(target);
     if (!href) return hold(label);
@@ -80,8 +113,9 @@ export function renderMarkdown(source: string, o: RenderOptions): Rendered {
   const toc: Rendered['toc'] = [];
   const links = new Set<string>();
   const unresolved = new Set<string>();
+  const unknown = new Set<string>();
   const used = new Map<string, number>();
-  const il = (s: string) => inline(s, o, links, unresolved);
+  const il = (s: string) => inline(s, o, links, unresolved, unknown);
   const uniqueId = (text: string) => {
     const base = headingId(text);
     const n = used.get(base) ?? 0;
@@ -175,7 +209,7 @@ export function renderMarkdown(source: string, o: RenderOptions): Rendered {
     out.push(`<p>${il(text)}</p>`);
   }
 
-  return { html: out.join('\n'), toc, words, links: [...links], unresolved: [...unresolved] };
+  return { html: out.join('\n'), toc, words, links: [...links], unresolved: [...unresolved], unknownPreviews: [...unknown] };
 }
 
 /** Reading time at about 230 words a minute, at least one minute. */
