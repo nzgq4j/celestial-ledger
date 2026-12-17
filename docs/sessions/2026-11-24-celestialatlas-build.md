@@ -523,6 +523,19 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   reloads the page (web Google redirect, email confirmation link) therefore
   needs the details entered again; native Google sign-in and email and
   password sign-in keep them.
+- **Guest mode ("Look around first"):** the welcome screen's third link opens
+  the app with no chart and no account. The choice is saved as a setting
+  (`atlas_guest`, not personal data) and cleared on sign-out and reset.
+  - Today (`GuestToday`): greeting without a name, a Big Three card asking
+    for birth details, the daily horoscope for a chosen sign (default: the
+    sign the Sun is in today, `app.ownSign`), the Moon tonight and a card of
+    the day drawn from the date alone.
+  - Stars: horoscope and compatibility work for any sign; birth chart and
+    transits show `NeedsChart` (Build my atlas, or Sign in). Numbers shows
+    `NeedsChart`. Tarot works. More shows the account page.
+  - With accounts on, saving to the journal and starting or restoring Atlas+
+    open sign-in instead, since both belong to an account.
+  - `app.sky` is now always computed, chart or not.
 - **Animated splash:** `screens/Splash.tsx` draws a decorative birth chart
   (not a calculated chart) that swirls and winds down into the logo mark,
   then the wordmark resolves (about 2.4 s; `SPLASH_MS` 2600). It is the web

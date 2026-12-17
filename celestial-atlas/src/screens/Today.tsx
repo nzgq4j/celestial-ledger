@@ -5,6 +5,7 @@ import { fill, useContent, useStrings } from '../i18n';
 import { useApp, type TodaySection } from '../state/store';
 import { CardFace, MoonDisc, deckArt } from '../ui/components';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
+import { NeedsChart } from '../ui/NeedsChart';
 import css from './screens.module.css';
 import tcss from './today.module.css';
 import { composeJournal } from '../state/journalFormat';
@@ -166,6 +167,78 @@ export function Today() {
         </IonCardContent>
       </IonCard>
       )}
+    </div>
+  );
+}
+
+/** Today without a birth chart: the day's horoscope for a chosen sign, the Moon and a card of the day. */
+export function GuestToday() {
+  const app = useApp();
+  const s = useStrings();
+  const c = useContent();
+  const t = s.today, g = s.guest;
+  const now = app.now, sky = app.sky;
+  const sign = app.ui.horoSign ?? app.ownSign;
+  const home = horoscope(sign, 'daily', now, sky.moon.signIdx, c);
+  const hour = now.getHours();
+  const greeting = hour < 12 ? g.morning : hour < 18 ? g.afternoon : g.evening;
+  // Everyone without a chart draws the same card on a given day.
+  const cards = cardsIn(c);
+  const cd = drawCards(cards, `guest|${now.toDateString()}|cod`, 1)[0];
+  const pct = Math.round(sky.illum * 100);
+
+  return (
+    <div className="screen fade-up" style={{ gap: 18 }}>
+      <div className={css.pageHead}>
+        <div className="eyebrow">{now.toLocaleDateString(c.locale, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+        <h1 className="display" style={{ fontSize: 40, lineHeight: 1.08 }}>{greeting}</h1>
+      </div>
+
+      <NeedsChart title={t.bigThree} copy={g.big3Copy} />
+
+      <div className="grid-auto">
+        <IonCard>
+          <IonCardHeader>
+            <IonCardSubtitle className="eyebrow">{g.horoscopeKicker}</IonCardSubtitle>
+          </IonCardHeader>
+          <IonCardContent className="stack" style={{ gap: 12 }}>
+            <IonSelect className={css.selector} label={s.stars.sign} labelPlacement="stacked" interface="action-sheet"
+              value={sign} selectedText={c.signs[sign].name} onIonChange={e => app.setUi({ horoSign: Number(e.detail.value) })}>
+              {c.signs.map((z, i) => <IonSelectOption key={i} value={i}>{z.name}</IonSelectOption>)}
+            </IonSelect>
+            <p className="lead">{home.overview}</p>
+            <p className="body"><strong style={{ color: 'var(--ink)' }}>{t.love} · </strong>{home.love}</p>
+            <IonButton fill="clear" className="link-button" onClick={() => { app.setUi({ period: 'daily', horoSign: sign }); app.go('stars', 'horoscope'); }}>
+              {t.fullHoroscope} →
+            </IonButton>
+          </IonCardContent>
+        </IonCard>
+
+        <IonCard data-evidence={sky.phaseEvidenceId}>
+          <IonCardContent className={tcss.row}>
+            <MoonDisc size={96} illum={sky.illum} waxing={sky.waxing} label={fill(t.moonLabel, { phase: sky.phase, percent: pct })} />
+            <div className="stack" style={{ gap: 6 }}>
+              <div className="eyebrow">{t.moonKicker}</div>
+              <div className="serif" style={{ fontSize: 26, fontWeight: 600, lineHeight: 1.1, color: 'var(--ink)' }}>{sky.phase}</div>
+              <div className="small">{fill(t.moonLit, { percent: pct, sign: sky.moon.sign.name })}</div>
+              <div className="body" style={{ fontSize: 14 }}>{sky.phaseText}</div>
+            </div>
+          </IonCardContent>
+        </IonCard>
+
+        <IonCard>
+          <IonCardContent className={tcss.row} style={{ alignItems: 'flex-start' }}>
+            <CardFace card={cd.card} accent="#c9a35a" panel="var(--bg-chip)" art={deckArt('traditional', cd.card)} reversed={cd.reversed} width={96} compact />
+            <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+              <div className="eyebrow">{t.cardKicker}</div>
+              <IonCardTitle className="serif" style={{ fontSize: 24 }}>{cd.card.name}</IonCardTitle>
+              <div className="label-caps">{cd.reversed ? s.common.reversed : s.common.upright}</div>
+              <p className="body" style={{ fontSize: 14 }}>{cd.reversed ? cd.card.reversed : cd.card.upright}</p>
+              <IonButton fill="clear" color="medium" className="link-button" onClick={() => app.go('tarot')}>{t.fullTarot} →</IonButton>
+            </div>
+          </IonCardContent>
+        </IonCard>
+      </div>
     </div>
   );
 }

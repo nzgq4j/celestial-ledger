@@ -16,7 +16,8 @@ import { SignIn, SignInPage } from './screens/SignIn';
 import { Splash } from './screens/Splash';
 import { Stars } from './screens/Stars';
 import { Tarot } from './screens/Tarot';
-import { Today } from './screens/Today';
+import { GuestToday, Today } from './screens/Today';
+import { NeedsChart } from './ui/NeedsChart';
 import css from './screens/screens.module.css';
 import { useApp, type TabId } from './state/store';
 import { Starfield } from './ui/components';
@@ -71,7 +72,9 @@ export function App() {
   else if (legal) content = <Shell />;
   else if (needsAccount && (app.profile || skipOnboarding)) content = <SignInPage />;
   else if (accountLoading) content = <Splash />;
-  else if (!app.profile) content = <Onboarding onSkip={needsAccount ? () => { openSunHoroscope(); setSkipOnboarding(true); } : undefined} />;
+  else if (!app.profile && app.guest) content = <Shell />;
+  else if (!app.profile) content = <Onboarding onSkip={needsAccount ? () => { openSunHoroscope(); setSkipOnboarding(true); } : undefined}
+    onLookAround={() => { app.setUi({ period: 'daily', horoSign: null }); app.go('home'); app.setGuest(true); }} />;
   else content = <Shell />;
 
   return (
@@ -82,7 +85,7 @@ export function App() {
         <IonModal isOpen={app.paywall} onDidDismiss={app.closePaywall} aria-labelledby="paywall-title">
           <Paywall />
         </IonModal>
-        <IonModal isOpen={app.signInOpen && !needsAccount} onDidDismiss={app.closeSignIn} aria-labelledby="signin-title">
+        <IonModal isOpen={app.signInOpen && (!needsAccount || (app.guest && !app.profile))} onDidDismiss={app.closeSignIn} aria-labelledby="signin-title">
           <SignIn />
         </IonModal>
         <IonAlert
@@ -122,6 +125,15 @@ function Shell() {
     if (app.tab === 'reading') return <Suspense fallback={null}><ReadingArticle /></Suspense>;
     if (app.tab === 'bluesky') return <Suspense fallback={null}><BlueskyAdmin /></Suspense>;
     if (app.tab === 'profile' || app.tab === 'journal') return <Account />;
+    // Looking around without a chart: the screens that need one say so.
+    if (!app.profile && app.guest) {
+      switch (app.tab) {
+        case 'stars': return <Stars />;
+        case 'tarot': return <Tarot />;
+        case 'numbers': return <NeedsChart />;
+        default: return <GuestToday />;
+      }
+    }
     if (app.derivedError || !app.derived) {
       return (
         <div className="panel stack" style={{ gap: 12 }}>
@@ -165,7 +177,7 @@ function Shell() {
           {screen}
         </main>
       </IonContent>
-      {app.profile && (
+      {(app.profile || app.guest) && (
         <IonFooter>
           {/* Ionic's React tab bar only tracks router links, which this app does not use, so each button gets its
               own selected state from the current screen. */}

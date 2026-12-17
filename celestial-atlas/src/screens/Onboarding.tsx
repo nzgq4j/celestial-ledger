@@ -8,8 +8,8 @@ import { DateTimeFields, TimeZoneCheck, blankDraft, draftToProfile, timeStatus, 
 import { PlaceSearch } from './PlaceSearch';
 import css from './screens.module.css';
 
-/** First-run setup. `onSkip`, when given, lets a person with an account go straight to sign-in. */
-export function Onboarding({ onSkip }: { onSkip?: () => void } = {}) {
+/** First-run setup. `onSkip` lets a person with an account go straight to sign-in; `onLookAround` opens the app without a chart. */
+export function Onboarding({ onSkip, onLookAround }: { onSkip?: () => void; onLookAround?: () => void } = {}) {
   const app = useApp();
   const s = useStrings();
   const o = s.onboarding;
@@ -65,6 +65,9 @@ export function Onboarding({ onSkip }: { onSkip?: () => void } = {}) {
                 <p className="note" style={{ marginTop: 16 }}>{app.account.available ? o.startNoteAccount : o.startNote}</p>
                 {onSkip && (
                   <IonButton fill="clear" color="medium" className={css.onbSkip} onClick={onSkip}>{o.haveAccount}</IonButton>
+                )}
+                {onLookAround && (
+                  <div><IonButton fill="clear" color="medium" className={css.onbSkip} onClick={onLookAround}>{s.guest.lookAround}</IonButton></div>
                 )}
               </div>
             )}

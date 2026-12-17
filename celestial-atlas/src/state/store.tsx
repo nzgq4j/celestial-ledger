@@ -105,6 +105,13 @@ interface AppValue {
   chartProfile: Profile | null;
   derived: Derived | null;
   derivedError: string | null;
+  /** The sky now: needs no chart. */
+  sky: Sky;
+  /** The sun sign of the chart in use; without a chart, the sign the Sun is in today. */
+  ownSign: number;
+  /** Looking around without a chart (and, with accounts, without signing in). */
+  guest: boolean;
+  setGuest: (on: boolean) => void;
   account: AccountState;
   /** Badges earned and the progress behind them. */
   badges: BadgeState;
@@ -153,7 +160,7 @@ export function useApp(): AppValue {
 
 /** Chart, numbers and sky for the profile. The chart is recomputed when the profile changes,
  *  numbers once a day, and the sky once an hour. */
-function useDerived(profile: Profile | null, now: Date, c: Content): { derived: Derived | null; error: string | null } {
+function useDerived(profile: Profile | null, now: Date, c: Content): { derived: Derived | null; error: string | null; sky: Sky } {
   const profileKey = profile ? JSON.stringify(profile) : '';
   const dayKey = now.toDateString();
   const hourKey = `${dayKey} ${now.getHours()}`;
@@ -163,9 +170,10 @@ function useDerived(profile: Profile | null, now: Date, c: Content): { derived: 
   const nums = useMemo(() => (profile ? numbers(profile, now) : null), [profileKey, dayKey]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const sk = useMemo(() => sky(now), [hourKey]);
-  if (!profile || !ch || !nums) return { derived: null, error: null };
-  if (ch instanceof Error) return { derived: null, error: ch.message };
-  return { derived: { chart: localizeChart(ch, c), nums, sky: localizeSky(sk, c) }, error: null };
+  const skyHere = localizeSky(sk, c);
+  if (!profile || !ch || !nums) return { derived: null, error: null, sky: skyHere };
+  if (ch instanceof Error) return { derived: null, error: ch.message, sky: skyHere };
+  return { derived: { chart: localizeChart(ch, c), nums, sky: skyHere }, error: null, sky: skyHere };
 }
 
 const currentRoute = (): Route => parsePath(window.location.pathname);
@@ -191,6 +199,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState<Route>(() => { initHistory(); return currentRoute(); });
   const [paywall, setPaywall] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [guest, setGuestState] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [ui, setUiState] = useState<UiState>(INITIAL_UI);
   const [report, setReport] = useState<Report | null>(null);
@@ -229,14 +238,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         load<string | null>(KEYS.theme, null),
         load<account.SavedChart[]>(KEYS.charts, []),
         load<unknown>(KEYS.badges, null),
+        load<boolean>(KEYS.guest, false),
       ]);
-    })().then(([p, j, pr, n, l, t, ch, b]) => {
+    })().then(([p, j, pr, n, l, t, ch, b, g]) => {
       if (alive && Array.isArray(ch)) setCharts(ch);
       if (alive && requestedLocale) void save(KEYS.locale, requestedLocale);
       else if (alive && isLocale(l)) setLocaleState(l);
       if (alive && isThemePref(t)) { setThemeState(t); rememberThemePref(t); }
       if (!alive) return;
       setProfileState(p && 'place' in p ? p : null);
+      setGuestState(g === true);
       setJournal(Array.isArray(j) ? j : []);
       setLocalPremium(supabase ? false : pr);
       setNotifState(normalizeNotif(n));
@@ -536,6 +547,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [userId, showToast]);
 
   const addJournal = useCallback<AppValue['addJournal']>((type, title, body, refs) => {
+    // The journal is kept in an account: signed out, saving asks the person to sign in.
+    if (supabase && !userId) { showToast(stringsRef.current.guest.signInToSave); setSignInOpen(true); return; }
     const entry: JournalEntry = { id: Date.now(), type, title, body, date: new Date().toISOString(), ...refs };
     setJournal(prev => { const next = [entry, ...prev]; void save(KEYS.journal, next); return next; });
     void tap();
@@ -560,20 +573,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [userId]);
 
   const startTrial = useCallback(async (plan: PlanId) => {
+    // Atlas+ belongs to an account: signed out, sign in first.
+    if (supabase && !userId) { setPaywall(false); showToast(stringsRef.current.guest.signInToUpgrade); setSignInOpen(true); return; }
     const outcome = await billing.purchase(plan);
     if (outcome === 'redirect') return; // continues in the store's checkout
     setPaywall(false);
     if (billing.needsAccount) await refreshMembership();
     else setLocalPremium(outcome === 'active');
     if (outcome === 'active') { void tap(); showToast(stringsRef.current.toasts.welcome); }
-  }, [showToast, refreshMembership]);
+  }, [showToast, refreshMembership, userId]);
 
   const restorePurchases = useCallback(async () => {
+    if (supabase && !userId) { setPaywall(false); showToast(stringsRef.current.guest.signInToUpgrade); setSignInOpen(true); return; }
     const outcome = await billing.restore();
     if (billing.needsAccount) await refreshMembership();
     else setLocalPremium(outcome === 'active');
     showToast(outcome === 'active' ? stringsRef.current.toasts.welcome : stringsRef.current.paywall.nothingToRestore);
-  }, [showToast, refreshMembership]);
+  }, [showToast, refreshMembership, userId]);
 
   // Google Play purchases that complete later (for example a pending payment).
   useEffect(() => {
@@ -640,6 +656,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await disablePush().catch(() => undefined);
     await account.signOut().catch(() => undefined);
     await clearPersonal();
+    setGuestState(false); void save(KEYS.guest, false);
     showToast(stringsRef.current.toasts.signedOut);
   }, [showToast, clearPersonal]);
 
@@ -648,18 +665,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await disablePush().catch(() => undefined);
     if (userId) await account.signOut().catch(() => undefined);
     await removeAll();
-    setProfileState(null); setJournal([]); setLocalPremium(false); setNotifState(DEFAULT_NOTIF);
+    setProfileState(null); setJournal([]); setLocalPremium(false); setNotifState(DEFAULT_NOTIF); setGuestState(false);
     setUiState(INITIAL_UI); setReport(null); setMembership(null); setCharts([]); setViewingId(null);
     badgesRef.current = EMPTY_BADGES; setBadges(EMPTY_BADGES);
     const home: Route = { tab: 'home' };
     replaceRoute(home); setRoute(home);
   }, [userId]);
 
+  const setGuest = useCallback((on: boolean) => { setGuestState(on); void save(KEYS.guest, on); }, []);
+
   const setLocale = useCallback((l: Locale) => { setLocaleState(l); void save(KEYS.locale, l); }, []);
   const setTheme = useCallback((t: ThemePref) => { setThemeState(t); rememberThemePref(t); void save(KEYS.theme, t); }, []);
 
+  const { derived, error: derivedError, sky: skyNow } = useDerived(chartProfile, now, content);
   const value: AppValue = {
-    loaded, locale, content, setLocale, theme, setTheme, passwordPrompt, closePasswordPrompt: () => setPasswordPrompt(false), profile, journal, premium, notif, notifIssue, route, tab, starsTab, numTab, accountTab, paywall, signInOpen, toast, ui, report, now, charts, viewing, chartProfile, derived: null, derivedError: null,
+    loaded, locale, content, setLocale, theme, setTheme, passwordPrompt, closePasswordPrompt: () => setPasswordPrompt(false), profile, journal, premium, notif, notifIssue, route, tab, starsTab, numTab, accountTab, paywall, signInOpen, toast, ui, report, now, charts, viewing, chartProfile, derived, derivedError, sky: skyNow, ownSign: derived?.chart.sun.signIdx ?? skyNow.sun.signIdx, guest, setGuest,
     account: { available: supabase !== null, email: session?.user.email ?? null, name: account.displayName(session?.user ?? null), membership, syncing, signedIn: session !== null, ready: session !== null && readyFor === session.user.id },
     badges,
     go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, showToast,
@@ -667,8 +687,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),
     startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw, redeemCode,
   };
-  const { derived, error: derivedError } = useDerived(chartProfile, now, content);
-  value.derived = derived;
-  value.derivedError = derivedError;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

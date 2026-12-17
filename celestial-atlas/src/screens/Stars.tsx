@@ -12,6 +12,7 @@ import { CalcDetails, Meter, MoonDisc, RatingBar } from '../ui/components';
 import { ASPECT_COLOR, buildWheel, type WheelBody } from '../ui/wheel';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import { HoroscopeShare } from '../ui/HoroscopeShare';
+import { NeedsChart } from '../ui/NeedsChart';
 import css from './screens.module.css';
 import { composeJournal } from '../state/journalFormat';
 
@@ -19,7 +20,7 @@ export function Stars() {
   const app = useApp();
   const s = useStrings().stars;
   const c = useContent();
-  const own = app.derived!.chart.sun.signIdx;
+  const own = app.ownSign;
   const tab = app.starsTab;
   const sign = app.ui.horoSign ?? own;
   const signA = app.ui.signA ?? own, signB = app.ui.signB;
@@ -64,8 +65,8 @@ export function Stars() {
         </>)}
       </nav>
       {app.starsTab === 'horoscope' && <HoroscopeTab />}
-      {app.starsTab === 'chart' && <BirthChartTab />}
-      {app.starsTab === 'transits' && <TransitsTab />}
+      {app.starsTab === 'chart' && (app.derived ? <BirthChartTab /> : <NeedsChart />)}
+      {app.starsTab === 'transits' && (app.derived ? <TransitsTab /> : <NeedsChart />)}
       {app.starsTab === 'compat' && <CompatTab />}
     </div>
   );
@@ -78,8 +79,8 @@ function HoroscopeTab() {
   const strings = useStrings();
   const c = useContent();
   const s = strings.stars;
-  const { chart, sky } = app.derived!;
-  const sign = app.ui.horoSign ?? chart.sun.signIdx;
+  const sky = app.sky;
+  const sign = app.ui.horoSign ?? app.ownSign;
   const period = app.ui.period;
   const locked = period === 'monthly' && !app.premium;
   const h = horoscope(sign, period, app.now, sky.moon.signIdx, c);
@@ -366,8 +367,7 @@ function CompatTab() {
   const strings = useStrings();
   const c = useContent();
   const s = strings.stars;
-  const { chart } = app.derived!;
-  const signA = app.ui.signA ?? chart.sun.signIdx, signB = app.ui.signB;
+  const signA = app.ui.signA ?? app.ownSign, signB = app.ui.signB;
   const sc = signCompat(signA, signB, c);
   return (
     <IonCard style={{ maxWidth: 760 }}>
