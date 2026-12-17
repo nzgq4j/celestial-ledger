@@ -338,13 +338,13 @@ ${qa('A shared link opened in my browser instead of the app.', `Make sure the Ce
 ${qa('What does Atlas+ include?', `Monthly forecasts with key dates for every sign; your full birth chart from Mercury to Pluto; the Atlas Report, your chart, numbers and tarot in one reading on life and love; every tarot deck and spread; and up to 8 saved charts.`)}
 ${qa('How much does it cost?', `Atlas+ costs US$6.99 a year, with a 3-day free trial. It renews automatically each year until you cancel. Google Play may show the price in your local currency.`)}
 ${qa('Will I be charged for the free trial?', `No. If you cancel before the 3-day trial ends, you are not charged.`)}
-${qa('How do I cancel?', `Cancel through the same place you subscribed. In the app, choose the Current plan card at the top of Account, then Manage; it opens the right place for your subscription:</p>
+${qa('How do I cancel?', `Cancel through the same place you subscribed. In the app, choose the Current plan card at the top of the More page, then Manage; it opens the right place for your subscription:</p>
 <ul>
 <li><strong>Google Play (Android):</strong> or open Google Play, tap your profile picture, then Payments &amp; subscriptions › Subscriptions, choose Celestial Atlas and tap Cancel subscription.</li>
 <li><strong>Website (Stripe):</strong> Manage opens Stripe's secure billing page, where you can cancel.</li>
 </ul>
 <p>When you cancel, Atlas+ stays active until the end of the period you have paid for.`)}
-${qa('How do I update my payment method or see my invoices?', `For a website subscription, choose the Current plan card in Account, then Manage. Stripe's secure billing page lets you change your card and download invoices. For Google Play, manage your payment method in Google Play › Payments &amp; subscriptions.`)}
+${qa('How do I update my payment method or see my invoices?', `For a website subscription, choose the Current plan card at the top of the More page, then Manage. Stripe's secure billing page lets you change your card and download invoices. For Google Play, manage your payment method in Google Play › Payments &amp; subscriptions.`)}
 ${qa("I subscribed but don't see Atlas+.", `Make sure you are signed in to the same Celestial Atlas account you used to subscribe. On Android, open the Atlas+ screen and choose Restore purchases. If a Google Play payment is pending, Atlas+ starts as soon as Google Play confirms it. If it still doesn't appear, contact us.`)}
 ${qa('Can I get a refund?', `For a Google Play purchase, request a refund through Google Play; Google's refund policy applies. For a website purchase, <a href="#contact">contact us</a> with the email address on your account.`)}
 ${qa('Do you see my card details?', `No. Payments are handled by Google Play on Android and by Stripe on the website. We receive only your subscription status, renewal date and the identifiers needed to keep it in sync.`)}
@@ -435,7 +435,7 @@ ${rows}
 <h2>8. Deleting your account</h2>
 <ol>
 <li>Open Celestial Atlas and sign in, then go to More › Settings.</li>
-<li>If you have an Atlas+ subscription that will renew, cancel it first: on Android in Google Play › Payments &amp; subscriptions; for a website subscription, choose the Current plan card at the top of Account, then Manage.</li>
+<li>If you have an Atlas+ subscription that will renew, cancel it first: on Android in Google Play › Payments &amp; subscriptions; for a website subscription, choose the Current plan card at the top of the More page, then Manage.</li>
 <li>Choose Delete account and confirm.</li>
 </ol>
 <p>This immediately deletes your account, email address, saved charts, journal entries, membership record and notification devices. Stripe and Google Play keep their own payment records as tax law requires, and minimal transaction records may be kept where the law requires it. Cannot sign in? Email <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a> from your account's address and we will delete it within 30 days. Uninstalling the app does not delete your account.</p>
