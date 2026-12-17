@@ -764,6 +764,14 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     2026-12-17: feature image added, an original vector illustration drawn in code
     (`editorial/tools/ca-001-feature-image.mjs`, rendered with sharp; no outside image service).
     `images/` holds the served webp and social card; `media/` holds the master and other crops.
+    2026-12-17: rewritten in plainer language (PR 120), then line-edited (PR 121). Later that
+    day the owner withdrew CA-001 and replaced it with an article they supplied as a Word file,
+    CA-051 "Beyond Your Sun Sign: Three Pillars of Your Birth Chart"
+    (`editorial/articles/ca-051-sun-moon-rising-signs/`, `/reading-room/sun-moon-rising-signs`).
+    CA-001 has `status: withdrawn` (not built) and its old address redirects permanently to the
+    new one (`next.config.ts`). CA-051 is published as supplied; its citations came with the text
+    and were not opened here (they include Carlson 1985 and Forer 1949, which could not be read
+    earlier). It reuses the CA-001 feature image. CA-051 sits outside the CA-001 to CA-050 list.
 
 ## Tests and checks
 
