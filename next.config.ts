@@ -83,6 +83,12 @@ const nextConfig: NextConfig = {
       "/journal/:slug",
     ].map((source) => ({ source, destination: "/m/today", permanent: true })),
     { source: "/contact", destination: "/support#contact", permanent: true },
+    // CA-001 was withdrawn on 2026-12-17 and replaced by this article.
+    {
+      source: "/reading-room/how-astrology-readings-work",
+      destination: "/reading-room/sun-moon-rising-signs",
+      permanent: true,
+    },
     ...[
       "/account/:path*",
       "/membership",

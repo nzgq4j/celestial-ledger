@@ -1,0 +1,59 @@
+id: CA-051
+pillar: "Reading the natal chart"
+status: published
+title: "Beyond Your Sun Sign: Three Pillars of Your Birth Chart"
+subtitle: "What your sun, moon, and rising signs mean, how to find them, and what the research says"
+slug: "sun-moon-rising-signs"
+author:
+  name: "David Daniel"
+  title: "Lead Researcher"
+  affiliation: "Celestial Atlas"
+  url: null
+seo:
+  title: "Sun, Moon and Rising Signs Explained | Celestial Atlas"
+  description: "What your sun, moon and rising signs mean, how each one is found, where the Big Three idea came from, and what scientific testing has found."
+  primary_search_phrase: "sun moon rising signs"
+  supporting_search_phrases:
+    - "big three astrology"
+    - "what is my rising sign"
+    - "moon sign meaning"
+  search_intent: "Informational"
+  keyword_validation_status: pending
+  canonical_url: "https://www.celestialatlas.app/reading-room/sun-moon-rising-signs"
+excerpt: "Most people know their sun sign. Astrologers say the moon sign and rising sign matter just as much. This article explains what each of the Big Three is, how each one is found, where the idea came from, and what the research says."
+topics:
+  - Astrology
+  - Birth Charts
+  - Sun Sign
+  - Rising Sign
+  - Research
+publication:
+  date_published: "2026-12-17"
+  date_modified: null
+  website_url: "https://www.celestialatlas.app/reading-room/sun-moon-rising-signs"
+  medium_url: null
+  primary_platform: "celestialatlas.app"
+image:
+  status: final
+  concept: "Reused from the withdrawn CA-001: an ivory desk with a decorative chart wheel, notes, a pencil and a book."
+  intended_master_filename: null
+  intended_social_filename: "images/ca-051-birth-chart-social.jpg"
+  feature_url: "images/ca-051-birth-chart.webp"
+  social_url: "images/ca-051-birth-chart-social.jpg"
+  structured_data_images: []
+  alt_text: "An ivory desk seen from above: a sheet with a plain circular chart wheel of rings and tick marks, a translucent sheet of handwritten notes laid over part of it, a dark blue pencil with a gold band and a closed dark blue book."
+  caption: null
+  credit: "Illustration: Celestial Atlas"
+  provenance: "Copied from the CA-001 package (original vector illustration drawn in code by editorial/tools/ca-001-feature-image.mjs). The chart wheel is decorative and shows no calculated positions."
+social:
+  og_title: "Beyond your sun sign: the Big Three"
+  og_description: "What your sun, moon and rising signs mean, how to find them, and what the research says."
+  og_image: "images/ca-051-birth-chart-social.jpg"
+  og_image_alt: "An ivory desk seen from above: a sheet with a plain circular chart wheel of rings and tick marks, a translucent sheet of handwritten notes laid over part of it, a dark blue pencil with a gold band and a closed dark blue book."
+  card_type: "summary_large_image"
+engagement:
+  primary_cta: "Open the app to see your own sun, moon and rising signs."
+  related_article_ids: []
+  newsletter_subject: "Beyond your sun sign"
+  newsletter_preheader: "Sun, moon and rising signs, and what the research says."
+  discussion_prompt: "Do your moon and rising signs describe you better than your sun sign?"
