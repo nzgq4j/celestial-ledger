@@ -8,7 +8,7 @@ import { onBackButton, onResume, tap } from '../platform/native';
 import { localizeChart, localizeSky } from '../engine/localize';
 import { contentFor, detectLocale, fill, isLocale, localeFromSearch, stringsFor, type Locale } from '../i18n';
 import type { Content } from '../engine/content';
-import { DEFAULT_NOTIF, anyNotif, cancelInsights, normalizeNotif, syncInsights, type NotifSettings } from '../platform/notifications';
+import { DEFAULT_NOTIF, anyNotif, cancelInsights, normalizeNotif, syncInsights, type InsightExtras, type NotifSettings } from '../platform/notifications';
 import { disablePush, onPushTap } from '../platform/push';
 import { onAppLink } from '../platform/appLinks';
 import { KEYS, deviceDataAllowed, load, removeAll, removePersonal, save } from '../platform/storage';
@@ -16,6 +16,11 @@ import { applyTheme, isThemePref, readThemePref, rememberThemePref, type ThemePr
 import { supabase } from '../platform/supabase';
 import type { JournalEntry } from './journal';
 import { chooseProfile, mergeJournal } from './sync';
+import * as intentionsApi from '../platform/intentions';
+import {
+  normalizeIntention, refKey, statusAfter, todayIso, type Action, type Intention, type IntentionDraft, type IntentionLink,
+  type ReadingRef, type Theme,
+} from './intentions';
 import {
   EMPTY_BADGES, addEvent, checkIn, localDay, mergeBadges, normalizeBadges, recordArticle, recordCoreNumber, recordCycles, recordDraw, recordEntry,
   recordRevisit, recordStarsSection, type BadgeId, type BadgeState, type BadgeUpdate, type CoreNumber, type EventBadge, type StarsSection,
@@ -35,9 +40,9 @@ export type StarsTab = 'horoscope' | 'chart' | 'transits' | 'compat';
 export type NumTab = 'core' | 'cycles' | 'compat';
 const STARS_TABS: StarsTab[] = ['horoscope', 'chart', 'transits', 'compat'];
 const NUM_TABS: NumTab[] = ['core', 'cycles', 'compat'];
-/** Sections of the Account page: the journal (default), charts, badges and settings. */
-export type AccountTab = 'journal' | 'reading' | 'charts' | 'badges' | 'settings';
-const ACCOUNT_SUBS: AccountTab[] = ['reading', 'charts', 'badges', 'settings'];
+/** Sections of the Account page: the journal (default), intentions, Reading Room, charts, badges and settings. */
+export type AccountTab = 'journal' | 'intentions' | 'reading' | 'charts' | 'badges' | 'settings';
+const ACCOUNT_SUBS: AccountTab[] = ['intentions', 'reading', 'charts', 'badges', 'settings'];
 
 /** Per-screen choices that survive switching tabs, as in the prototype. */
 export interface UiState {
@@ -126,6 +131,10 @@ interface AppValue {
   account: AccountState;
   /** Badges earned and the progress behind them. */
   badges: BadgeState;
+  /** Personal intentions, newest first. */
+  intentions: Intention[];
+  /** The intention sheet: open to set one (optionally from a reading) or to look after one. */
+  intentionSheet: IntentionSheet | null;
 
   go: (tab: TabId, sub?: string) => void;
   setStarsTab: (t: StarsTab) => void;
@@ -157,7 +166,26 @@ interface AppValue {
   noteActivity: (a: BadgeActivity) => void;
   /** Redeem a special-event code; the badge is added when the server accepts it. */
   redeemCode: (code: string) => Promise<RedeemResult>;
+  /** Open the intention sheet (signed out with accounts: asks the person to sign in). */
+  openIntention: (sheet: IntentionSheet) => void;
+  closeIntention: () => void;
+  createIntention: (draft: IntentionDraft) => Promise<Intention | null>;
+  /** A change the member chose; `action` names it in the intention's history. */
+  changeIntention: (id: string, patch: intentionsApi.IntentionPatch, action: Action) => Promise<boolean>;
+  deleteIntention: (id: string) => Promise<boolean>;
+  /** Connect a reading to an intention, or turn down the suggestion. */
+  linkReading: (intentionId: string, ref: ReadingRef, themes: Theme[], state: 'saved' | 'dismissed') => Promise<boolean>;
+  /** Remove a connection (or a dismissal). */
+  unlinkReading: (intentionId: string, linkId: string) => Promise<boolean>;
+  /** Save a reflection to the journal, connected to an intention. */
+  addReflection: (intentionId: string, title: string, body: string) => Promise<boolean>;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type IntentionSheet =
+  | { mode: 'new'; origin: ReadingRef | null }
+  | { mode: 'view'; id: string };
 
 export type RedeemResult =
   | { status: 'earned' | 'already'; event: EventBadge }
@@ -224,6 +252,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [syncing, setSyncing] = useState(false);
   const [badges, setBadges] = useState<BadgeState>(EMPTY_BADGES);
   const badgesRef = useRef<BadgeState>(EMPTY_BADGES);
+  const [intentions, setIntentionsState] = useState<Intention[]>([]);
+  const intentionsRef = useRef<Intention[]>([]);
+  const [intentionSheet, setIntentionSheet] = useState<IntentionSheet | null>(null);
+  /** Changes the intentions on screen and on this device. */
+  const setIntentions = useCallback((f: (prev: Intention[]) => Intention[]) => {
+    const next = f(intentionsRef.current);
+    intentionsRef.current = next;
+    setIntentionsState(next);
+    void save(KEYS.intentions, next);
+  }, []);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const showToast = useCallback((msg: string) => {
@@ -252,8 +290,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         load<account.SavedChart[]>(KEYS.charts, []),
         load<unknown>(KEYS.badges, null),
         load<boolean>(KEYS.guest, false),
+        load<unknown>(KEYS.intentions, []),
       ]);
-    })().then(([p, j, pr, n, l, t, ch, b, g]) => {
+    })().then(([p, j, pr, n, l, t, ch, b, g, it]) => {
       if (alive && Array.isArray(ch)) setCharts(ch);
       if (alive && requestedLocale) void save(KEYS.locale, requestedLocale);
       else if (alive && isLocale(l)) setLocaleState(l);
@@ -266,6 +305,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setNotifState(normalizeNotif(n));
       badgesRef.current = normalizeBadges(b);
       setBadges(badgesRef.current);
+      intentionsRef.current = Array.isArray(it) ? it.map(normalizeIntention).filter((x): x is Intention => x !== null) : [];
+      setIntentionsState(intentionsRef.current);
       setLoaded(true);
     });
     return () => { alive = false; };
@@ -340,15 +381,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const notifRef = useRef(notif);
   notifRef.current = notif;
+  // Review dates of active intentions with reminders on, carried by the daily insight on those days.
+  const reviewKey = intentions.filter(i => i.status === 'active' && i.notify).map(i => i.reviewOn ?? i.endsOn).filter((d): d is string => !!d).sort().join(',');
+  const reviewLine = stringsFor(locale).intentions.notifReview;
+  const extras = useMemo<InsightExtras>(() => ({ reviewDays: reviewKey ? reviewKey.split(',') : [], reviewLine }), [reviewKey, reviewLine]);
   useEffect(() => {
     if (!loaded || !profile) return;
     const n = notifRef.current;
-    void syncInsights(profile, n, false, contentRef.current).then(r => {
+    void syncInsights(profile, n, false, contentRef.current, extras).then(r => {
       setNotifIssue(anyNotif(n) && (r === 'blocked' || r === 'failed') ? r : null);
       // The browser has not granted permission (for example after reinstalling): show the switches off.
       if (r === 'needs-permission') { const off = { ...n, enabled: false, news: false }; setNotifState(off); void save(KEYS.notif, off); }
     });
-  }, [loaded, profile, locale]);
+  }, [loaded, profile, locale, extras]);
 
   /* ---------- Account and sync ---------- */
 
@@ -437,6 +482,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
           await save(KEYS.badges, merged);
           await account.saveBadges(merged);
         } catch { /* badges stay on this device until the next sign-in */ }
+        // Intentions live in the account; the device keeps a copy for quick display.
+        try {
+          const remoteIntentions = await intentionsApi.loadIntentions();
+          if (!alive) return;
+          setIntentions(() => remoteIntentions);
+        } catch { /* the device copy stays until the next sign-in */ }
       } catch (e) {
         if (alive) showToast(stringsRef.current.toasts.syncFailed);
       } finally {
@@ -444,7 +495,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     })();
     return () => { alive = false; };
-  }, [loaded, userId, showToast]);
+  }, [loaded, userId, showToast, setIntentions]);
 
   // Refresh the membership when the app returns to the foreground (for example after checkout).
   useEffect(() => onResume(() => {
@@ -594,6 +645,145 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (target?.remoteId && userId) void account.deleteJournalEntry(target.remoteId).catch(() => showToast(stringsRef.current.toasts.deleteFailed));
   }, [userId, showToast]);
 
+  /* ---------- Intentions ---------- */
+
+  // With accounts, intentions are kept in the member's account (signed out, the person is asked to
+  // sign in). Builds without accounts keep them on the device, following the same rules.
+  const needsSignIn = useCallback((): boolean => {
+    if (supabase && !userId) { showToast(stringsRef.current.intentions.signIn); setSignInOpen(true); return true; }
+    return false;
+  }, [userId, showToast]);
+
+  const openIntention = useCallback((sheet: IntentionSheet) => {
+    if (sheet.mode === 'new' && needsSignIn()) return;
+    setIntentionSheet(sheet);
+  }, [needsSignIn]);
+
+  const failed = useCallback((e: unknown) => {
+    const code = e instanceof account.AccountError ? e.code : '';
+    showToast(code === 'INTENTION_LIMIT' ? stringsRef.current.intentions.limit : stringsRef.current.intentions.saveFailed);
+    return false;
+  }, [showToast]);
+
+  const createIntention = useCallback(async (d: IntentionDraft): Promise<Intention | null> => {
+    if (needsSignIn()) return null;
+    const startsOn = todayIso(new Date());
+    try {
+      let created: Intention;
+      if (userId) created = await intentionsApi.createIntention(d, startsOn);
+      else {
+        const at = new Date().toISOString();
+        created = {
+          id: crypto.randomUUID(), statement: d.statement.trim(), description: d.description.trim() || null, themes: d.themes.slice(0, 5),
+          origin: d.origin, duration: d.duration, startsOn, endsOn: d.duration === 'open' ? null : d.endsOn, reviewOn: d.reviewOn,
+          status: 'active', notify: d.notify, createdAt: at, updatedAt: at, closedAt: null,
+          history: [{ action: 'created', at, detail: { duration: d.duration, ends_on: d.endsOn } }], links: [],
+        };
+      }
+      // The reading it was set from is its first connection.
+      if (d.origin) {
+        const link: IntentionLink = userId
+          ? await intentionsApi.addLink(created.id, d.origin, d.themes, 'saved').catch(() => null as unknown as IntentionLink)
+          : { id: crypto.randomUUID(), kind: d.origin.kind, key: refKey(d.origin), ref: d.origin, journalEntryId: null, themes: d.themes.slice(0, 5), state: 'saved', createdAt: created.createdAt };
+        if (link) created = { ...created, links: [link] };
+      }
+      setIntentions(prev => [created, ...prev]);
+      void tap();
+      showToast(stringsRef.current.intentions.saved);
+      return created;
+    } catch (e) { failed(e); return null; }
+  }, [needsSignIn, userId, setIntentions, showToast, failed]);
+
+  const changeIntention = useCallback(async (id: string, patch: intentionsApi.IntentionPatch, action: Action): Promise<boolean> => {
+    const current = intentionsRef.current.find(i => i.id === id);
+    if (!current) return false;
+    const status = patch.status ?? statusAfter(current.status, action);
+    try {
+      let at = new Date().toISOString();
+      let saved: Partial<Intention> = {};
+      if (userId) {
+        const r = await intentionsApi.updateIntention(id, { ...patch, status: status !== current.status ? status : undefined }, action);
+        at = r.at;
+        const { history: _h, links: _l, ...fields } = r.intention;
+        saved = fields;
+      } else {
+        saved = {
+          ...(patch.statement !== undefined ? { statement: patch.statement.trim() } : {}),
+          ...(patch.description !== undefined ? { description: patch.description?.trim() || null } : {}),
+          ...(patch.themes ? { themes: patch.themes } : {}), ...(patch.endsOn !== undefined ? { endsOn: patch.endsOn } : {}),
+          ...(patch.reviewOn !== undefined ? { reviewOn: patch.reviewOn } : {}), ...(patch.notify !== undefined ? { notify: patch.notify } : {}),
+          status, updatedAt: at, closedAt: status === 'completed' || status === 'released' ? at : null,
+        };
+      }
+      const quiet = action === 'edited' && Object.keys(patch).every(k => k === 'notify');
+      setIntentions(prev => prev.map(i => (i.id === id ? {
+        ...i, ...saved,
+        history: quiet ? i.history : [...i.history, { action, at, detail: {} }],
+      } : i)));
+      return true;
+    } catch (e) { return failed(e); }
+  }, [userId, setIntentions, failed]);
+
+  const deleteIntention = useCallback(async (id: string): Promise<boolean> => {
+    try {
+      if (userId) await intentionsApi.deleteIntention(id);
+      setIntentions(prev => prev.filter(i => i.id !== id));
+      setIntentionSheet(null);
+      return true;
+    } catch (e) { return failed(e); }
+  }, [userId, setIntentions, failed]);
+
+  const linkReading = useCallback(async (intentionId: string, ref: ReadingRef, themes: Theme[], state: 'saved' | 'dismissed'): Promise<boolean> => {
+    if (needsSignIn()) return false;
+    const target = intentionsRef.current.find(i => i.id === intentionId);
+    if (!target) return false;
+    const key = refKey(ref);
+    const existing = target.links.find(l => l.key === key);
+    try {
+      let link: IntentionLink;
+      if (existing) {
+        if (existing.state === state) return true;
+        if (userId) await intentionsApi.setLinkState(existing.id, state);
+        link = { ...existing, state };
+      } else {
+        // A journal entry is linked by its account id, so the link follows the entry (and clears if it is deleted).
+        const entryId = ref.kind === 'journal' && UUID.test(ref.entryId) ? ref.entryId : null;
+        link = userId
+          ? await intentionsApi.addLink(intentionId, ref, themes, state, entryId)
+          : { id: crypto.randomUUID(), kind: ref.kind, key, ref, journalEntryId: ref.kind === 'journal' ? ref.entryId : null, themes: themes.slice(0, 5), state, createdAt: new Date().toISOString() };
+      }
+      setIntentions(prev => prev.map(i => (i.id === intentionId ? { ...i, links: [...i.links.filter(l => l.key !== key), link] } : i)));
+      if (state === 'saved') { void tap(); showToast(stringsRef.current.intentions.linked); }
+      return true;
+    } catch (e) { return failed(e); }
+  }, [needsSignIn, userId, setIntentions, showToast, failed]);
+
+  const unlinkReading = useCallback(async (intentionId: string, linkId: string): Promise<boolean> => {
+    try {
+      if (userId) await intentionsApi.deleteLink(linkId);
+      setIntentions(prev => prev.map(i => (i.id === intentionId ? { ...i, links: i.links.filter(l => l.id !== linkId) } : i)));
+      return true;
+    } catch (e) { return failed(e); }
+  }, [userId, setIntentions, failed]);
+
+  const addReflection = useCallback(async (intentionId: string, title: string, body: string): Promise<boolean> => {
+    if (needsSignIn()) return false;
+    const entry: JournalEntry = { id: Date.now(), type: 'Reflection', title: title.slice(0, 200), body: body.slice(0, 20000), date: new Date().toISOString() };
+    try {
+      // The entry is saved first, so the connection can point to it.
+      const saved = userId ? { ...(await account.addJournalEntry(entry)), id: entry.id } : entry;
+      setJournal(prev => { const next = [saved, ...prev]; void save(KEYS.journal, next); return next; });
+      const ref: ReadingRef = { kind: 'journal', entryId: saved.remoteId ?? String(saved.id), type: 'reflection', date: todayIso(new Date()) };
+      const link: IntentionLink = userId && saved.remoteId
+        ? await intentionsApi.addLink(intentionId, ref, [], 'saved', saved.remoteId)
+        : { id: crypto.randomUUID(), kind: 'journal', key: refKey(ref), ref, journalEntryId: saved.remoteId ?? String(saved.id), themes: [], state: 'saved', createdAt: saved.date };
+      setIntentions(prev => prev.map(i => (i.id === intentionId ? { ...i, links: [...i.links, link] } : i)));
+      void tap();
+      showToast(stringsRef.current.intentions.reflectionSaved);
+      return true;
+    } catch (e) { return failed(e); }
+  }, [needsSignIn, userId, setIntentions, showToast, failed]);
+
   const refreshMembership = useCallback(async () => {
     if (userId) setMembership(await account.loadMembership().catch(() => null));
   }, [userId]);
@@ -657,11 +847,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (profile) {
       // Ask for permission only when a switch was just turned on.
       const turnedOn = (next.enabled && !prev.enabled) || (next.news && !prev.news);
-      const r = await syncInsights(profile, next, turnedOn, contentRef.current);
+      const r = await syncInsights(profile, next, turnedOn, contentRef.current, extras);
       const on = anyNotif(next);
       setNotifIssue(on && (r === 'blocked' || r === 'failed') ? r : r === 'needs-permission' && on ? 'blocked' : null);
     }
-  }, [profile]);
+  }, [profile, extras]);
 
   const openReport = useCallback((r: Report) => { setReport(r); go('report'); }, [go]);
 
@@ -672,6 +862,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setProfileState(null); setJournal([]); setLocalPremium(false); setMembership(null);
     setCharts([]); setViewingId(null); setReport(null); setUiState(INITIAL_UI); setReadyFor(null);
     badgesRef.current = EMPTY_BADGES; setBadges(EMPTY_BADGES);
+    intentionsRef.current = []; setIntentionsState([]); setIntentionSheet(null);
     const home: Route = { tab: 'home' };
     replaceRoute(home); setRoute(home);
   }, []);
@@ -694,6 +885,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setProfileState(null); setJournal([]); setLocalPremium(false); setNotifState(DEFAULT_NOTIF); setGuestState(false);
     setUiState(INITIAL_UI); setReport(null); setMembership(null); setCharts([]); setViewingId(null);
     badgesRef.current = EMPTY_BADGES; setBadges(EMPTY_BADGES);
+    intentionsRef.current = []; setIntentionsState([]); setIntentionSheet(null);
     const home: Route = { tab: 'home' };
     replaceRoute(home); setRoute(home);
   }, [userId]);
@@ -712,6 +904,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),
     startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw, noteActivity, redeemCode,
+    intentions, intentionSheet, openIntention, closeIntention: () => setIntentionSheet(null),
+    createIntention, changeIntention, deleteIntention, linkReading, unlinkReading, addReflection,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

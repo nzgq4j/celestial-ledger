@@ -20,4 +20,13 @@ describe('daily insight notifications', () => {
     expect(n.title).toMatch(/^Personal Day [1-9] · Moon in [A-Z][a-z]+$/);
     expect(Object.values(PERSONAL_DAY)).toContain(n.body);
   });
+
+  it('adds one general review line on an intention review day, and nothing else', () => {
+    const extras = { reviewDays: ['2026-11-25'], reviewLine: 'An intention is ready for review.' };
+    const p = { name: 'Amelia Rose Laurent', date: '1991-07-28' };
+    const on = insightFor(p, new Date(2026, 10, 25, 8, 0), undefined, extras);
+    const off = insightFor(p, new Date(2026, 10, 24, 8, 0), undefined, extras);
+    expect(on.body.endsWith(' An intention is ready for review.')).toBe(true);
+    expect(off.body).toBe(insightFor(p, new Date(2026, 10, 24, 8, 0)).body);
+  });
 });

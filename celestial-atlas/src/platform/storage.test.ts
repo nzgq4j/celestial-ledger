@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@capacitor/preferences', () => ({ Preferences: { get: vi.fn(), set: vi.fn(), remove: vi.fn(), clear: vi.fn() } }));
 
-import { deviceDataAllowed } from './storage';
+import { KEYS, PERSONAL_KEYS, deviceDataAllowed } from './storage';
 
 describe('deviceDataAllowed', () => {
   it('keeps device data in builds without accounts', () => {
@@ -18,5 +18,11 @@ describe('deviceDataAllowed', () => {
   });
   it('keeps device data owned by the signed-in account', () => {
     expect(deviceDataAllowed(true, 'user-a', 'user-a')).toBe(true);
+  });
+});
+
+describe('PERSONAL_KEYS', () => {
+  it('includes intentions, so they leave the device on sign-out', () => {
+    expect(PERSONAL_KEYS).toContain(KEYS.intentions);
   });
 });

@@ -1,0 +1,528 @@
+// Personal intentions: the sheet to set and look after one, the compact Today section, the
+// buttons readings show, and the list on the More page. Connections are suggested from shared
+// themes only; the member decides whether to save or dismiss each one. Nothing here scores a
+// person or predicts whether an intention will be fulfilled.
+import { IonButton, IonCard, IonCardContent, IonIcon, IonToggle, useIonActionSheet, useIonAlert } from '@ionic/react';
+import { addCircleOutline, flagOutline, linkOutline, sparklesOutline } from 'ionicons/icons';
+import { useMemo, useState, type ReactNode } from 'react';
+import { fill, useContent, useStrings, type Strings } from '../i18n';
+import {
+  DURATIONS, MAX_THEMES, STATEMENT_MAX, THEMES, allowedActions, connectionsFor, cyclePosition, draftProblem, linkedTo,
+  periodEnd, refThemes, reviewDue, startOf, suggestThemes, timeline, todayIso,
+  type Action, type Candidate, type Duration, type Intention, type ReadingRef, type Theme,
+} from '../state/intentions';
+import { useApp } from '../state/store';
+import { BottomSheet, SheetSection } from './BottomSheet';
+import { Section } from './SectionHead';
+import { sectionCss as sc } from './sectionCss';
+import { refLabel } from './intentionLabels';
+import css from './Intentions.module.css';
+
+type S = Strings['intentions'];
+
+/* ---------- Labels ---------- */
+
+const themeList = (themes: Theme[], s: S) => themes.map(t => s.themeNames[t]).join(', ');
+const shortDate = (iso: string, locale: string) => startOf(iso.slice(0, 10)).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
+
+/** Elapsed time in the period, as a bar and words (never a score). */
+function Progress({ i, today, s }: { i: Intention; today: string; s: S }) {
+  const c = useContent();
+  const pos = cyclePosition(i, today);
+  if (!pos) return <p className={css.meta}>{fill(s.openEnded, { date: shortDate(i.startsOn, c.locale) })}</p>;
+  return (
+    <div className={css.field}>
+      <div className={css.spread}>
+        <span className={css.meta}>{fill(s.dayOf, pos)}</span>
+        <span className={css.meta}>{fill(s.period, { start: shortDate(i.startsOn, c.locale), end: shortDate(i.endsOn!, c.locale) })}</span>
+      </div>
+      <div className={css.bar} role="img" aria-label={fill(s.dayOf, pos)}>
+        <div className={css.barFill} style={{ width: `${Math.round((pos.day / pos.total) * 100)}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function ThemePicker({ value, onChange, s }: { value: Theme[]; onChange: (t: Theme[]) => void; s: S }) {
+  return (
+    <div className={css.chips} role="group" aria-label={s.themes}>
+      {THEMES.map(t => {
+        const on = value.includes(t);
+        return (
+          <button key={t} type="button" className={css.chip} aria-pressed={on} disabled={!on && value.length >= MAX_THEMES}
+            onClick={() => onChange(on ? value.filter(x => x !== t) : [...value, t])}>{s.themeNames[t]}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- Setting an intention ---------- */
+
+function NewIntention({ origin, onDone }: { origin: ReadingRef | null; onDone: () => void }) {
+  const app = useApp();
+  const strings = useStrings();
+  const c = useContent();
+  const s = strings.intentions;
+  const today = todayIso(app.now);
+  const [statement, setStatement] = useState('');
+  const [description, setDescription] = useState('');
+  const [themes, setThemes] = useState<Theme[]>(() => suggestThemes(origin));
+  const [duration, setDuration] = useState<Duration>('lunar_cycle');
+  const [customEnd, setCustomEnd] = useState('');
+  const [reviewOn, setReviewOn] = useState('');
+  const [notify, setNotify] = useState(true);
+  const [reflection, setReflection] = useState('');
+  const [problem, setProblem] = useState<keyof S['problems'] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const computedEnd = useMemo(() => periodEnd(duration, startOf(today)), [duration, today]);
+  const endsOn = duration === 'custom' ? (customEnd || null) : computedEnd;
+
+  const submit = async () => {
+    const draft = { statement, description, themes, origin, duration, endsOn, reviewOn: reviewOn || null, notify };
+    const p = draftProblem(draft, today);
+    setProblem(p);
+    if (p) return;
+    setBusy(true);
+    const created = await app.createIntention(draft);
+    if (created && reflection.trim()) await app.addReflection(created.id, fill(s.reflectionTitle, { statement: created.statement }), reflection.trim());
+    setBusy(false);
+    if (created) onDone();
+  };
+
+  return (
+    <div className={css.form}>
+      {origin && <p className={css.meta}>{fill(s.origin, { reading: refLabel(origin, c, strings) })}</p>}
+      <label className={css.field}>
+        <span className={css.label}>{s.statement}</span>
+        <textarea className={css.input} rows={2} maxLength={STATEMENT_MAX} value={statement} onChange={e => setStatement(e.target.value)} placeholder={s.statementHint} />
+      </label>
+      <div className={css.field}>
+        <span className={css.label} id="intention-themes">{s.themes}</span>
+        <p className={css.hint}>{s.themesHint}</p>
+        <ThemePicker value={themes} onChange={setThemes} s={s} />
+      </div>
+      <label className={css.field}>
+        <span className={css.label}>{s.duration}</span>
+        <select className={css.input} value={duration} onChange={e => setDuration(e.target.value as Duration)}>
+          {DURATIONS.map(d => <option key={d} value={d}>{s.durations[d]}</option>)}
+        </select>
+        {duration !== 'custom' && computedEnd && <span className={css.hint}>{fill(s.endsOn, { date: shortDate(computedEnd, c.locale) })}</span>}
+      </label>
+      {duration === 'custom' && (
+        <label className={css.field}>
+          <span className={css.label}>{s.endDate}</span>
+          <input className={css.input} type="date" min={today} value={customEnd} onChange={e => setCustomEnd(e.target.value)} />
+        </label>
+      )}
+      <label className={css.field}>
+        <span className={css.label}>{s.reviewDate}</span>
+        <input className={css.input} type="date" min={today} value={reviewOn} onChange={e => setReviewOn(e.target.value)} />
+        <span className={css.hint}>{s.reviewHint}</span>
+      </label>
+      <IonToggle checked={notify} onIonChange={e => setNotify(e.detail.checked)} labelPlacement="start" justify="space-between">{s.notify}</IonToggle>
+      <label className={css.field}>
+        <span className={css.label}>{s.description}</span>
+        <textarea className={css.input} rows={3} maxLength={2000} value={description} onChange={e => setDescription(e.target.value)} />
+      </label>
+      <label className={css.field}>
+        <span className={css.label}>{s.firstReflection}</span>
+        <textarea className={css.input} rows={3} maxLength={20000} value={reflection} onChange={e => setReflection(e.target.value)} placeholder={s.reflectionPlaceholder} />
+        <span className={css.hint}>{s.firstReflectionHint}</span>
+      </label>
+      {problem && <p className={css.error} role="alert">{s.problems[problem]}</p>}
+      <IonButton expand="block" className={sc.cta} disabled={busy} onClick={() => void submit()}>{s.save}</IonButton>
+      <p className={css.note}>{s.note}</p>
+    </div>
+  );
+}
+
+/* ---------- Looking after an intention ---------- */
+
+function Edit({ i, onDone }: { i: Intention; onDone: () => void }) {
+  const app = useApp();
+  const strings = useStrings();
+  const s = strings.intentions;
+  const today = todayIso(app.now);
+  const [statement, setStatement] = useState(i.statement);
+  const [description, setDescription] = useState(i.description ?? '');
+  const [themes, setThemes] = useState<Theme[]>(i.themes);
+  const [endsOn, setEndsOn] = useState(i.endsOn ?? '');
+  const [reviewOn, setReviewOn] = useState(i.reviewOn ?? '');
+  const [notify, setNotify] = useState(i.notify);
+  const [problem, setProblem] = useState<keyof S['problems'] | null>(null);
+  const submit = async () => {
+    const draft = { statement, description, themes, origin: null, duration: i.endsOn ? 'custom' as const : 'open' as const, endsOn: endsOn || null, reviewOn: reviewOn || null, notify };
+    const p = draftProblem(draft, i.startsOn);
+    setProblem(p);
+    if (p) return;
+    // A new wording is a revision; anything else is an edit.
+    const action: Action = statement.trim() !== i.statement ? 'revised' : 'edited';
+    const ok = await app.changeIntention(i.id, {
+      statement, description: description || null, themes, endsOn: i.endsOn ? endsOn : null, reviewOn: reviewOn || null, notify,
+    }, action);
+    if (ok) onDone();
+  };
+  return (
+    <div className={css.form}>
+      <label className={css.field}>
+        <span className={css.label}>{s.statement}</span>
+        <textarea className={css.input} rows={2} maxLength={STATEMENT_MAX} value={statement} onChange={e => setStatement(e.target.value)} />
+      </label>
+      <div className={css.field}>
+        <span className={css.label}>{s.themes}</span>
+        <ThemePicker value={themes} onChange={setThemes} s={s} />
+      </div>
+      {i.endsOn && (
+        <label className={css.field}>
+          <span className={css.label}>{s.endDate}</span>
+          <input className={css.input} type="date" min={i.startsOn} value={endsOn} onChange={e => setEndsOn(e.target.value)} />
+        </label>
+      )}
+      <label className={css.field}>
+        <span className={css.label}>{s.reviewDate}</span>
+        <input className={css.input} type="date" min={today} value={reviewOn} onChange={e => setReviewOn(e.target.value)} />
+      </label>
+      <IonToggle checked={notify} onIonChange={e => setNotify(e.detail.checked)} labelPlacement="start" justify="space-between">{s.notify}</IonToggle>
+      <label className={css.field}>
+        <span className={css.label}>{s.description}</span>
+        <textarea className={css.input} rows={3} maxLength={2000} value={description} onChange={e => setDescription(e.target.value)} />
+      </label>
+      {problem && <p className={css.error} role="alert">{s.problems[problem]}</p>}
+      <div className={css.actions}>
+        <IonButton className={sc.cta} onClick={() => void submit()}>{s.saveChanges}</IonButton>
+        <IonButton fill="outline" onClick={onDone}>{s.cancel}</IonButton>
+      </div>
+    </div>
+  );
+}
+
+function Continue({ i, onDone }: { i: Intention; onDone: () => void }) {
+  const app = useApp();
+  const s = useStrings().intentions;
+  const c = useContent();
+  const today = todayIso(app.now);
+  const [duration, setDuration] = useState<Duration>(i.duration === 'open' || i.duration === 'custom' ? 'lunar_cycle' : i.duration);
+  const [customEnd, setCustomEnd] = useState('');
+  // A new period from today, worked out the same way as when it was set.
+  const end = duration === 'custom' ? customEnd || null : periodEnd(duration, startOf(today));
+  const options = DURATIONS.filter(d => d !== 'open');
+  const submit = async () => {
+    if (!end || end < today) return;
+    if (await app.changeIntention(i.id, { endsOn: end, reviewOn: end }, 'continued')) onDone();
+  };
+  return (
+    <div className={css.form}>
+      <label className={css.field}>
+        <span className={css.label}>{s.continueTitle}</span>
+        <select className={css.input} value={duration} onChange={e => setDuration(e.target.value as Duration)}>
+          {options.map(d => <option key={d} value={d}>{s.durations[d]}</option>)}
+        </select>
+      </label>
+      {duration === 'custom' && <input className={css.input} type="date" min={today} value={customEnd} onChange={e => setCustomEnd(e.target.value)} aria-label={s.endDate} />}
+      {end && <span className={css.hint}>{fill(s.endsOn, { date: shortDate(end, c.locale) })}</span>}
+      <div className={css.actions}>
+        <IonButton className={sc.cta} disabled={!end} onClick={() => void submit()}>{s.continueSave}</IonButton>
+        <IonButton fill="outline" onClick={onDone}>{s.cancel}</IonButton>
+      </div>
+    </div>
+  );
+}
+
+function Reflect({ i, onDone }: { i: Intention; onDone: () => void }) {
+  const app = useApp();
+  const s = useStrings().intentions;
+  const [prompt, setPrompt] = useState(0);
+  const [body, setBody] = useState('');
+  const submit = async () => {
+    if (!body.trim()) return;
+    const text = `${s.reflectPrompts[prompt]}\n\n${body.trim()}`;
+    if (await app.addReflection(i.id, fill(s.reflectionTitle, { statement: i.statement }), text)) onDone();
+  };
+  return (
+    <div className={css.form}>
+      <div className={css.chips} role="radiogroup" aria-label={s.reflect}>
+        {s.reflectPrompts.map((p, n) => (
+          <button key={n} type="button" role="radio" aria-checked={prompt === n} aria-pressed={prompt === n} className={css.chip} onClick={() => setPrompt(n)}>{p}</button>
+        ))}
+      </div>
+      <textarea className={css.input} rows={5} maxLength={20000} value={body} onChange={e => setBody(e.target.value)} placeholder={s.reflectionPlaceholder} aria-label={s.reflectPrompts[prompt]} />
+      <div className={css.actions}>
+        <IonButton className={sc.cta} disabled={!body.trim()} onClick={() => void submit()}>{s.saveReflection}</IonButton>
+        <IonButton fill="outline" onClick={onDone}>{s.cancel}</IonButton>
+      </div>
+    </div>
+  );
+}
+
+function Timeline({ i }: { i: Intention }) {
+  const app = useApp();
+  const strings = useStrings();
+  const c = useContent();
+  const s = strings.intentions;
+  const items = timeline(i, todayIso(app.now));
+  const entry = (id: string | null) => (id ? app.journal.find(e => e.remoteId === id || String(e.id) === id) : undefined);
+  return (
+    <ol className={css.timeline}>
+      {items.map((t, n) => {
+        if (t.kind === 'history') {
+          const old = t.item.detail.statement;
+          return (
+            <li key={n} className={css.event}>
+              <span className={css.eventTitle}>{s.history[t.item.action]}</span>
+              <span className={css.meta}>{shortDate(t.at, c.locale)}</span>
+              {t.item.action === 'revised' && typeof old === 'string' && <p className={css.eventBody}>{fill(s.revisedFrom, { text: old })}</p>}
+            </li>
+          );
+        }
+        if (t.kind === 'link') {
+          const journalEntry = t.link.kind === 'journal' ? entry(t.link.journalEntryId) : undefined;
+          return (
+            <li key={n} className={`${css.event} ${css.eventLink}`}>
+              <span className={css.eventTitle}>{t.link.kind === 'journal' && journalEntry ? journalEntry.title : refLabel(t.link.ref, c, strings)}</span>
+              <span className={css.meta}>{shortDate(t.at, c.locale)}{t.link.themes.length ? ` · ${themeList(t.link.themes, s)}` : ''}</span>
+              {t.link.kind === 'journal' && (journalEntry
+                ? <p className={css.eventBody}>{journalEntry.body.length > 280 ? `${journalEntry.body.slice(0, 280)}…` : journalEntry.body}</p>
+                : <p className={css.eventBody}>{s.deletedEntry}</p>)}
+              <div className={css.actions}>
+                {journalEntry && <IonButton size="small" fill="clear" onClick={() => { app.closeIntention(); app.setUi({ openEntry: journalEntry.id }); app.setAccountTab('journal'); app.go('profile'); }}>{s.openJournal}</IonButton>}
+                <IonButton size="small" fill="clear" color="medium" onClick={() => void app.unlinkReading(i.id, t.link.id)}>{s.remove}</IonButton>
+              </div>
+            </li>
+          );
+        }
+        return (
+          <li key={n} className={`${css.event} ${css.eventUpcoming}`}>
+            <span className={css.eventTitle}>{s.upcoming[t.what]}</span>
+            <span className={css.meta}>{shortDate(t.at, c.locale)}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Detail({ i }: { i: Intention }) {
+  const app = useApp();
+  const strings = useStrings();
+  const c = useContent();
+  const s = strings.intentions;
+  const [alert] = useIonAlert();
+  const [mode, setMode] = useState<'view' | 'edit' | 'continue' | 'reflect'>('view');
+  const today = todayIso(app.now);
+  const allowed = allowedActions(i.status);
+  const ask = (message: string, label: string, run: () => void, destructive = false) => void alert({
+    message, buttons: [{ text: s.cancel, role: 'cancel' }, { text: label, role: destructive ? 'destructive' : undefined, handler: run }],
+  });
+  const tone = i.status === 'active' ? css.tagTeal : i.status === 'paused' ? css.tagAmber : '';
+
+  if (mode === 'edit') return <Edit i={i} onDone={() => setMode('view')} />;
+  if (mode === 'continue') return <Continue i={i} onDone={() => setMode('view')} />;
+  if (mode === 'reflect') return <Reflect i={i} onDone={() => setMode('view')} />;
+  return (
+    <div className={css.form}>
+      <div className={css.row}>
+        <span className={`${css.tag} ${tone}`}>{s.status[i.status]}</span>
+        {reviewDue(i, today) && <span className={`${css.tag} ${css.tagAmber}`}>{s.reviewDue}</span>}
+        {i.reviewOn && i.status !== 'completed' && i.status !== 'released' && <span className={css.meta}>{fill(s.reviewOn, { date: shortDate(i.reviewOn, c.locale) })}</span>}
+      </div>
+      {(i.status === 'active' || i.status === 'paused') && <Progress i={i} today={today} s={s} />}
+      {i.description && <p className={sc.text} style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{i.description}</p>}
+      {i.themes.length > 0 && <div className={css.chips}>{i.themes.map(t => <span key={t} className={css.tag}>{s.themeNames[t]}</span>)}</div>}
+      {i.origin && <p className={css.meta}>{fill(s.origin, { reading: refLabel(i.origin, c, strings) })}</p>}
+
+      {allowed.length > 0 && (
+        <div className={css.actions}>
+          <IonButton size="small" className={sc.cta} onClick={() => setMode('reflect')}>{s.reflect}</IonButton>
+          {allowed.includes('edited') && <IonButton size="small" fill="outline" onClick={() => setMode('edit')}>{s.actions.edit}</IonButton>}
+          {allowed.includes('reviewed') && reviewDue(i, today) && <IonButton size="small" fill="outline" onClick={() => void app.changeIntention(i.id, {}, 'reviewed')}>{s.actions.review}</IonButton>}
+          {allowed.includes('continued') && <IonButton size="small" fill="outline" onClick={() => setMode('continue')}>{s.actions.continue}</IonButton>}
+          {allowed.includes('paused') && <IonButton size="small" fill="outline" onClick={() => void app.changeIntention(i.id, {}, 'paused')}>{s.actions.pause}</IonButton>}
+          {allowed.includes('resumed') && <IonButton size="small" fill="outline" onClick={() => void app.changeIntention(i.id, {}, 'resumed')}>{s.actions.resume}</IonButton>}
+          {allowed.includes('completed') && <IonButton size="small" fill="outline" onClick={() => ask(s.confirmComplete, s.actions.complete, () => void app.changeIntention(i.id, {}, 'completed'))}>{s.actions.complete}</IonButton>}
+          {allowed.includes('released') && <IonButton size="small" fill="outline" onClick={() => ask(s.confirmRelease, s.actions.release, () => void app.changeIntention(i.id, {}, 'released'))}>{s.actions.release}</IonButton>}
+        </div>
+      )}
+
+      <SheetSection label={s.timeline}>
+        <Timeline i={i} />
+      </SheetSection>
+      <IonButton fill="clear" color="danger" size="small" onClick={() => ask(s.confirmDelete, s.actions.delete, () => void app.deleteIntention(i.id), true)}>{s.actions.delete}</IonButton>
+      <p className={css.note}>{s.note}</p>
+    </div>
+  );
+}
+
+/** The one intention sheet, opened from anywhere through the store. */
+export function IntentionSheetHost() {
+  const app = useApp();
+  const s = useStrings().intentions;
+  const sheet = app.intentionSheet;
+  const current = sheet?.mode === 'view' ? app.intentions.find(i => i.id === sheet.id) ?? null : null;
+  const open = sheet !== null && (sheet.mode === 'new' || current !== null);
+  // A fresh form each time the sheet opens.
+  const key = sheet ? (sheet.mode === 'new' ? `new:${JSON.stringify(sheet.origin)}` : `view:${sheet.id}`) : 'closed';
+  return (
+    <BottomSheet full open={open} onClose={app.closeIntention} kicker={s.kicker} title={sheet?.mode === 'new' ? s.newTitle : current?.statement ?? ''}>
+      {sheet?.mode === 'new' && <NewIntention key={key} origin={sheet.origin} onDone={app.closeIntention} />}
+      {current && <Detail key={key} i={current} />}
+    </BottomSheet>
+  );
+}
+
+/* ---------- On readings ---------- */
+
+/**
+ * "Set an intention" and, when the member has active intentions, "Connect to an intention" for
+ * the reading on screen. Shows which intentions it is already connected to.
+ */
+export function IntentionActions({ reading }: { reading: ReadingRef }) {
+  const app = useApp();
+  const strings = useStrings();
+  const s = strings.intentions;
+  const [sheet] = useIonActionSheet();
+  const active = app.intentions.filter(i => i.status === 'active');
+  const linked = linkedTo(app.intentions, reading);
+  const connect = () => void sheet({
+    header: s.connectHeader,
+    buttons: [
+      ...active.map(i => ({ text: i.statement, handler: () => void app.linkReading(i.id, reading, refThemes(reading).slice(0, 5), 'saved') })),
+      { text: s.cancel, role: 'cancel' },
+    ],
+  });
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <div className={css.readingActions}>
+        <IonButton fill="outline" onClick={() => app.openIntention({ mode: 'new', origin: reading })}>
+          <IonIcon aria-hidden="true" slot="start" icon={flagOutline} />{s.set}
+        </IonButton>
+        {active.length > 0 && (
+          <IonButton fill="outline" onClick={connect}>
+            <IonIcon aria-hidden="true" slot="start" icon={linkOutline} />{s.connect}
+          </IonButton>
+        )}
+      </div>
+      {linked.length > 0 && <p className={css.linkedNote}>{fill(s.connectedTo, { list: linked.map(i => i.statement).join(' · ') })}</p>}
+    </div>
+  );
+}
+
+/* ---------- Today ---------- */
+
+/** One suggested connection: why it was suggested, and save or dismiss. */
+function ConnectionCard({ intention, candidate, shared }: { intention: Intention; candidate: Candidate; shared: Theme[] }) {
+  const app = useApp();
+  const strings = useStrings();
+  const c = useContent();
+  const s = strings.intentions;
+  const why = fill(s.connection, { source: refLabel(candidate.ref, c, strings), themes: themeList(shared, s), statement: intention.statement });
+  return (
+    <div className={css.connection}>
+      <span className={css.label}>{s.connectionTitle}</span>
+      <p>{why}</p>
+      <div className={css.actions}>
+        <IonButton size="small" className={sc.cta} onClick={() => void app.linkReading(intention.id, candidate.ref, shared, 'saved')}>{s.saveConnection}</IonButton>
+        <IonButton size="small" fill="clear" color="medium" onClick={() => void app.linkReading(intention.id, candidate.ref, shared, 'dismissed')}>{s.dismiss}</IonButton>
+      </div>
+    </div>
+  );
+}
+
+/** The compact Today section: active intentions, today's suggested connection for each, and review dates. */
+export function IntentionsToday({ candidates }: { candidates: Candidate[] }) {
+  const app = useApp();
+  const s = useStrings().intentions;
+  const today = todayIso(app.now);
+  const active = app.intentions.filter(i => i.status === 'active').slice(0, 3);
+  if (active.length === 0) {
+    return (
+      <Section icon={sparklesOutline} tone="teal" title={s.todayTitle}>
+        <IonCard>
+          <IonCardContent className="stack" style={{ gap: 10 }}>
+            <p className={sc.text} style={{ margin: 0 }}>{s.todayEmpty}</p>
+            <IonButton fill="outline" onClick={() => app.openIntention({ mode: 'new', origin: null })}>
+              <IonIcon aria-hidden="true" slot="start" icon={addCircleOutline} />{s.set}
+            </IonButton>
+          </IonCardContent>
+        </IonCard>
+      </Section>
+    );
+  }
+  return (
+    <Section icon={sparklesOutline} tone="teal" title={s.todayTitle}
+      action={<IonButton fill="clear" size="small" onClick={() => app.openIntention({ mode: 'new', origin: null })}>{s.set}</IonButton>}>
+      <div className="stack" style={{ gap: 10 }}>
+        {active.map(i => {
+          // At most one suggestion per intention, the one sharing the most themes.
+          const best = candidates.map(cand => connectionsFor([i], cand)[0]).filter(Boolean).sort((a, b) => b.shared.length - a.shared.length)[0];
+          return (
+            <div key={i.id} className="stack" style={{ gap: 8 }}>
+              <button type="button" className={css.item} onClick={() => app.openIntention({ mode: 'view', id: i.id })}>
+                <h3 className={css.itemTitle}>{i.statement}</h3>
+                {reviewDue(i, today) && <span className={`${css.tag} ${css.tagAmber}`} style={{ alignSelf: 'flex-start' }}>{s.reviewDue}</span>}
+                <Progress i={i} today={today} s={s} />
+              </button>
+              {best && <ConnectionCard intention={i} candidate={best.candidate} shared={best.shared} />}
+            </div>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+/* ---------- More › Intentions ---------- */
+
+function Group({ title, items, children }: { title: string; items: Intention[]; children?: ReactNode }) {
+  const app = useApp();
+  const s = useStrings().intentions;
+  const today = todayIso(app.now);
+  if (!items.length) return null;
+  return (
+    <section className="stack" style={{ gap: 10 }} aria-label={title}>
+      <h3 className={css.label} style={{ margin: 0 }}>{title}</h3>
+      {items.map(i => (
+        <button key={i.id} type="button" className={css.item} onClick={() => app.openIntention({ mode: 'view', id: i.id })}>
+          <h4 className={css.itemTitle}>{i.statement}</h4>
+          <div className={css.row}>
+            <span className={css.tag}>{s.status[i.status]}</span>
+            {reviewDue(i, today) && <span className={`${css.tag} ${css.tagAmber}`}>{s.reviewDue}</span>}
+            {i.themes.slice(0, 3).map(t => <span key={t} className={css.meta}>{s.themeNames[t]}</span>)}
+          </div>
+          {(i.status === 'active' || i.status === 'paused') && <Progress i={i} today={today} s={s} />}
+        </button>
+      ))}
+      {children}
+    </section>
+  );
+}
+
+/** Intentions on the More page: active, paused and closed, each opening its sheet and timeline. */
+export function IntentionsPanel() {
+  const app = useApp();
+  const s = useStrings().intentions;
+  const { intentions } = app;
+  return (
+    <div className="stack" style={{ gap: 18 }}>
+      <div className={css.spread}>
+        <h2 className={sc.cardTitle} style={{ margin: 0 }}>{s.section}</h2>
+        <IonButton size="small" className={sc.cta} onClick={() => app.openIntention({ mode: 'new', origin: null })}>
+          <IonIcon aria-hidden="true" slot="start" icon={addCircleOutline} />{s.set}
+        </IonButton>
+      </div>
+      {intentions.length === 0 && (
+        <IonCard>
+          <IonCardContent>
+            <h3 className={sc.cardTitle} style={{ marginBottom: 8 }}>{s.emptyTitle}</h3>
+            <p className="small" style={{ margin: 0 }}>{s.emptyCopy}</p>
+          </IonCardContent>
+        </IonCard>
+      )}
+      <Group title={s.groups.active} items={intentions.filter(i => i.status === 'active')} />
+      <Group title={s.groups.paused} items={intentions.filter(i => i.status === 'paused')} />
+      <Group title={s.groups.closed} items={intentions.filter(i => i.status === 'completed' || i.status === 'released')} />
+      {intentions.length > 0 && <p className={css.note}>{s.note}</p>}
+    </div>
+  );
+}
+

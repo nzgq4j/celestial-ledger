@@ -6,11 +6,12 @@ import { useApp, type AccountTab } from '../state/store';
 import { Badges } from './Badges';
 import { Charts } from './Charts';
 import { Journal } from './Journal';
+import { IntentionsPanel } from '../ui/Intentions';
 import { ReadingRoom } from './ReadingRoom';
 import { AccountSettings } from './Profile';
 import css from './screens.module.css';
 
-/** The More tab: who is signed in and the plan, then Journal, Reading Room, Charts and Badges. Settings opens from the gear. */
+/** The More tab: who is signed in and the plan, then Journal, Intentions, Reading Room, Charts and Badges. Settings opens from the gear. */
 export function Account() {
   const app = useApp();
   const strings = useStrings();
@@ -54,12 +55,13 @@ export function Account() {
 
       <IonSegment mode="ios" className={`pill-segment ${css.accountSegment}`} value={settings ? undefined : app.accountTab} aria-label={s.sections} onIonChange={e => app.setAccountTab(e.detail.value as AccountTab)}>
         <IonSegmentButton value="journal"><IonLabel>{strings.journal.title}</IonLabel></IonSegmentButton>
+        <IonSegmentButton value="intentions"><IonLabel>{strings.intentions.section}</IonLabel></IonSegmentButton>
         <IonSegmentButton value="reading"><IonLabel>{strings.reading.section}</IonLabel></IonSegmentButton>
         <IonSegmentButton value="charts"><IonLabel>{strings.charts.section}</IonLabel></IonSegmentButton>
         <IonSegmentButton value="badges"><IonLabel>{strings.badges.section}</IonLabel></IonSegmentButton>
       </IonSegment>
 
-      {app.accountTab === 'journal' ? <Journal /> : app.accountTab === 'reading' ? <ReadingRoom /> : app.accountTab === 'charts' ? <Charts /> : app.accountTab === 'badges' ? <Badges /> : (
+      {app.accountTab === 'journal' ? <Journal /> : app.accountTab === 'intentions' ? <IntentionsPanel /> : app.accountTab === 'reading' ? <ReadingRoom /> : app.accountTab === 'charts' ? <Charts /> : app.accountTab === 'badges' ? <Badges /> : (
         <section className="stack" style={{ gap: 12 }} aria-label={s.settings}>
           <AccountSettings />
         </section>

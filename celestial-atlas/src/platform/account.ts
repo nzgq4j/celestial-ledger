@@ -363,7 +363,11 @@ export async function deleteChart(id: string): Promise<void> {
 const ENTRY_TYPES: Record<string, string> = {
   'Card of the day': 'card_of_day', Horoscope: 'horoscope', Numerology: 'numerology',
   Compatibility: 'compatibility', Tarot: 'tarot', 'Atlas Report': 'atlas_report',
+  // A reflection on a personal intention, written by the member.
+  Reflection: 'reflection',
 };
+/** Entry types that count toward the journal badges (the account's badge progress accepts these six). */
+const BADGE_KINDS = new Set(['card_of_day', 'horoscope', 'numerology', 'compatibility', 'tarot', 'atlas_report']);
 const TYPE_LABELS = Object.fromEntries(Object.entries(ENTRY_TYPES).map(([k, v]) => [v, k]));
 
 interface JournalRow {
@@ -410,9 +414,10 @@ export async function deleteJournalEntry(remoteId: string): Promise<void> {
 
 /* ---------- Badges ---------- */
 
-/** The account code of a journal entry type ("Tarot" → "tarot"), or null when unknown. */
+/** The badge code of a journal entry type ("Tarot" → "tarot"), or null when it does not count toward the journal badges. */
 export function entryKind(type: string): string | null {
-  return ENTRY_TYPES[type] ?? null;
+  const kind = ENTRY_TYPES[type];
+  return kind && BADGE_KINDS.has(kind) ? kind : null;
 }
 
 interface BadgeProgressRow {
@@ -468,7 +473,7 @@ export async function redeemBadgeCode(code: string): Promise<{ status: RedeemSta
   return { status, event };
 }
 
-const VALID_KINDS = new Set(Object.values(ENTRY_TYPES));
+const VALID_KINDS = BADGE_KINDS;
 
 /** Save the counters and every earned badge; badges already saved are left as they are. */
 export async function saveBadges(state: BadgeState): Promise<void> {

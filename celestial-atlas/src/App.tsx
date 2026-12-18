@@ -13,6 +13,7 @@ import { Onboarding } from './screens/Onboarding';
 import { Paywall } from './screens/Paywall';
 import { ReportScreen } from './screens/Report';
 import { SignIn, SignInPage } from './screens/SignIn';
+import { IntentionSheetHost } from './ui/Intentions';
 import { Splash } from './screens/Splash';
 import { Stars } from './screens/Stars';
 import { Tarot } from './screens/Tarot';
@@ -88,6 +89,7 @@ export function App() {
         <IonModal isOpen={app.signInOpen && (!needsAccount || (app.guest && !app.profile))} onDidDismiss={app.closeSignIn} aria-labelledby="signin-title">
           <SignIn />
         </IonModal>
+        <IntentionSheetHost />
         <IonAlert
           isOpen={app.passwordPrompt}
           header={s.signin.newPasswordTitle}

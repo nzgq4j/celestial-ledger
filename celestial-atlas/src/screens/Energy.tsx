@@ -13,6 +13,8 @@ import { useApp } from '../state/store';
 import { BottomSheet, SheetSection } from '../ui/BottomSheet';
 import { MoonDisc } from '../ui/components';
 import css from './energy.module.css';
+import { dayMarks } from '../state/intentions';
+import { IntentionActions } from '../ui/Intentions';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
@@ -42,6 +44,26 @@ function Han({ animal, small }: { animal: Animal; small?: boolean }) {
   return <span className={small ? css.hanSmall : css.han} lang="zh-Hant" aria-hidden="true">{ANIMAL_HAN[animal]}</span>;
 }
 
+/* ---------- Intentions on the calendar ---------- */
+
+/** The member's intentions that start, end or come up for review on a day. */
+function IntentionMarks({ date }: { date: string }) {
+  const app = useApp();
+  const s = useStrings().intentions;
+  const marks = app.viewing ? [] : dayMarks(app.intentions, date);
+  if (!marks.length) return null;
+  return (
+    <SheetSection accent="teal" label={s.section}>
+      {marks.map(m => (
+        <p key={`${m.intention.id}${m.what}`}>
+          <strong>{s.calendar[m.what]}:</strong>{' '}
+          <IonButton fill="clear" size="small" className="link-button" onClick={() => app.openIntention({ mode: 'view', id: m.intention.id })}>{m.intention.statement}</IonButton>
+        </p>
+      ))}
+    </SheetSection>
+  );
+}
+
 /* ---------- Readings shown in the sheet ---------- */
 
 function DayReading({ d }: { d: DayEnergy }) {
@@ -63,7 +85,11 @@ function DayReading({ d }: { d: DayEnergy }) {
         <p>{c.phases[d.moon.phaseIdx][1]}</p>
         {d.lunation && (d.lunation.phaseIdx !== d.moon.phaseIdx || d.lunation.signIdx !== d.moon.signIdx) && <p><strong>{fill(e.phaseIn, { phase: c.phases[d.lunation.phaseIdx][0], sign: c.signs[d.lunation.signIdx].name })}</strong></p>}
         <p>{fill(e.season, { sign: c.signs[d.sunSignIdx].name })}</p>
+        {d.lunation && !app.viewing && (
+          <IntentionActions reading={{ kind: 'lunation', phase: d.lunation.phaseIdx as 0 | 2 | 4 | 6, sign: d.lunation.signIdx, date: d.date }} />
+        )}
       </SheetSection>
+      <IntentionMarks date={d.date} />
       <SheetSection accent="teal" label={e.eastern} title={fill(e.dayOf, { animal: ea.animals[d.pillar.animal].name })}>
         <p className={css.pillar}>
           <span lang="zh-Hant">{fill(e.pillar, { stem: STEMS_HAN[d.pillar.stem], branch: BRANCHES_HAN[d.pillar.branch], element: el.name, yinyang: d.pillar.yang ? ea.yang : ea.yin })}</span>
@@ -189,6 +215,7 @@ function MonthView({ sel, birth, onOpen }: { sel: string; birth: Birth | null; o
   const m = useMemo(() => monthEnergy(y, mo, birth), [y, mo, birth]);
   const lead = (parse(m.days[0].date).getDay() + 6) % 7;
   const today = isoDate(app.now);
+  const marks = (date: string) => (app.viewing ? [] : dayMarks(app.intentions, date));
   const weekdays = Array.from({ length: 7 }, (_, i) => fmt(addDays('2024-01-01', i), { weekday: 'narrow' })); // 2024-01-01 was a Monday
   return (
     <div className={css.energyCard}>
@@ -222,8 +249,9 @@ function MonthView({ sel, birth, onOpen }: { sel: string; birth: Birth | null; o
           >
             <span className={css.monthDate} aria-hidden="true">{Number(d.date.slice(8))}</span>
             <span className={css.monthNum} aria-hidden="true">{d.number}</span>
-            <span className="sr-only">{`${fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}: ${d.number}${d.lunation ? `, ${c.phases[d.lunation.phaseIdx][0]}` : ''}`}</span>
+            <span className="sr-only">{`${fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}: ${d.number}${d.lunation ? `, ${c.phases[d.lunation.phaseIdx][0]}` : ''}${marks(d.date).map(m => `, ${s.intentions.calendar[m.what]}`).join('')}`}</span>
             {d.lunation && <span className={css.lunGlyph} aria-hidden="true">{['●', '', '◐', '', '○', '', '◑'][d.lunation.phaseIdx]}</span>}
+            {marks(d.date).length > 0 && <span className={css.intentionDot} aria-hidden="true" />}
           </button>
         ))}
       </div>
