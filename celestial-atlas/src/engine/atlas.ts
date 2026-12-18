@@ -18,6 +18,7 @@ import { DECKS, SPREADS } from './tarotDecks';
 import { EN_SYNTHESIS } from './tarotSynthesis';
 import { numCompatKind } from './numCompatKind';
 import { resolveBirthTime, type Disambiguation } from './time';
+import { EASTERN_EN, PERSONAL_MONTH_EN } from './easternText';
 
 const VS = '︎';
 
@@ -739,6 +740,8 @@ export const EN: Content = {
   numTypes: Object.fromEntries(NUM_TYPES.map(t => [t.key, { label: t.label, frame: t.frame }])) as Content['numTypes'],
   personalYear: PERSONAL_YEAR,
   personalDay: PERSONAL_DAY,
+  personalMonth: PERSONAL_MONTH_EN,
+  eastern: EASTERN_EN,
   horoscope: {
     open: OPEN, love: LOVE, work: WORK, well: WELL, keynotes: KEYNOTES, days: DAYS,
     moonRel: {

@@ -6,6 +6,7 @@
 // placeholder when translating.
 import type { BodyKey, CoreNumberKey, Element, Modality, NumberMeaning, PlanetKey } from './atlas';
 import type { SynthesisText } from './tarotSynthesis';
+import type { EasternText } from './easternText';
 
 export interface SignText {
   name: string;
@@ -42,6 +43,9 @@ export interface Content {
   numTypes: Record<CoreNumberKey, { label: string; frame: string }>;
   personalYear: Record<number, string>;
   personalDay: Record<number, string>;
+  personalMonth: Record<number, string>;
+  /** The Eastern calendar: animals, elements and relationships. */
+  eastern: EasternText;
   horoscope: {
     open: Record<Element, string[]>;
     love: string[];

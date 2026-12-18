@@ -8,35 +8,35 @@
   --ion-font-family: 'Work Sans', system-ui, sans-serif;
 
   --ion-background-color: var(--bg);
-  --ion-background-color-rgb: 10, 17, 40;
+  --ion-background-color-rgb: 15, 11, 42;
   --ion-text-color: var(--ink);
   --ion-text-color-rgb: 239, 230, 210;
 
   --ion-color-primary: var(--gold);
-  --ion-color-primary-rgb: 201, 163, 90;
+  --ion-color-primary-rgb: 255, 181, 71;
   --ion-color-primary-contrast: var(--bg);
-  --ion-color-primary-contrast-rgb: 10, 17, 40;
-  --ion-color-primary-shade: #b18f4f;
+  --ion-color-primary-contrast-rgb: 15, 11, 42;
+  --ion-color-primary-shade: #e09f3e;
   --ion-color-primary-tint: var(--gold-bright);
 
   --ion-color-secondary: #8fb4e8;
   --ion-color-secondary-rgb: 143, 180, 232;
   --ion-color-secondary-contrast: var(--bg);
-  --ion-color-secondary-contrast-rgb: 10, 17, 40;
+  --ion-color-secondary-contrast-rgb: 15, 11, 42;
   --ion-color-secondary-shade: #7e9ecc;
   --ion-color-secondary-tint: #9abcea;
 
   --ion-color-danger: #d98c7a;
   --ion-color-danger-rgb: 217, 140, 122;
   --ion-color-danger-contrast: var(--bg);
-  --ion-color-danger-contrast-rgb: 10, 17, 40;
+  --ion-color-danger-contrast-rgb: 15, 11, 42;
   --ion-color-danger-shade: #bf7b6b;
   --ion-color-danger-tint: #dd9887;
 
   --ion-color-medium: var(--muted);
   --ion-color-medium-rgb: 174, 182, 204;
   --ion-color-medium-contrast: var(--bg);
-  --ion-color-medium-contrast-rgb: 10, 17, 40;
+  --ion-color-medium-contrast-rgb: 15, 11, 42;
   --ion-color-medium-shade: #99a0b4;
   --ion-color-medium-tint: #b6bdd1;
 
@@ -121,9 +121,9 @@ ion-content {
 }
 ion-card {
   margin: 0;
-  border: 1px solid rgb(var(--gold-rgb) / 0.28);
-  border-radius: 6px;
-  box-shadow: none;
+  border: 1px solid rgb(var(--violet-rgb) / 0.3);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgb(var(--shadow-rgb) / 0.18);
   color: var(--ion-text-color);
 }
 ion-card-content {
@@ -131,7 +131,7 @@ ion-card-content {
   line-height: 1.6;
 }
 ion-button {
-  --border-radius: 4px;
+  --border-radius: 999px;
   text-transform: none;
   letter-spacing: 0.02em;
   font-weight: 600;
@@ -139,6 +139,13 @@ ion-button {
 }
 ion-segment {
   --background: transparent;
+}
+ion-button.button-solid[color='primary'],
+ion-button.button-solid:not([color]) {
+  --background: var(--accent-grad);
+  --background-hover: var(--accent-grad);
+  --background-activated: var(--accent-grad);
+  --color: var(--on-accent);
 }
 ion-segment-button {
   --color: var(--muted);
@@ -156,7 +163,7 @@ ion-list {
 }
 ion-modal {
   --background: var(--panel-solid);
-  --border-radius: 8px;
+  --border-radius: 22px;
 }
 ion-toast {
   --background: var(--ink);

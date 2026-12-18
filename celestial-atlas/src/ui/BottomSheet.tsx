@@ -1,0 +1,40 @@
+import { IonButton, IonContent, IonModal } from '@ionic/react';
+import { useId, type ReactNode } from 'react';
+import { useStrings } from '../i18n';
+import css from './BottomSheet.module.css';
+
+/** A sheet that slides up from the bottom: half height first, drag up for the whole reading. */
+export function BottomSheet({ open, onClose, kicker, title, children }: {
+  open: boolean; onClose: () => void; kicker?: string; title: string; children: ReactNode;
+}) {
+  const s = useStrings();
+  const id = useId();
+  return (
+    <IonModal isOpen={open} onDidDismiss={onClose} breakpoints={[0, 0.6, 1]} initialBreakpoint={0.6} handle
+      className={`energy-sheet ${css.sheet}`} aria-labelledby={id}>
+      <IonContent>
+        <div className={css.body}>
+          <div className={css.head}>
+            <div>
+              {kicker && <div className={css.kicker}>{kicker}</div>}
+              <h2 id={id} className={css.title}>{title}</h2>
+            </div>
+            <IonButton fill="clear" color="medium" size="small" onClick={onClose}>{s.energy.close}</IonButton>
+          </div>
+          {children}
+        </div>
+      </IonContent>
+    </IonModal>
+  );
+}
+
+/** One titled section inside a sheet. */
+export function SheetSection({ label, title, children, accent }: { label: string; title?: string; children?: ReactNode; accent?: 'amber' | 'violet' | 'teal' }) {
+  return (
+    <section className={`${css.section} ${accent ? css[accent] : ''}`}>
+      <div className={css.sectionLabel}>{label}</div>
+      {title && <h3 className={css.sectionTitle}>{title}</h3>}
+      {children}
+    </section>
+  );
+}
