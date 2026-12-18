@@ -182,6 +182,52 @@ describe("Celestial Atlas badges migration", () => {
     ).rejects.toThrow();
   });
 
+  it("stores the badge collections within their limits", async () => {
+    await as(alice, () =>
+      db.query(
+        "update public.atlas_badge_progress set sun_seasons = '{0,11}', day_animals = '{3}', cards_seen = '{major-0,major-21,cups-13,wands-0}', stars_sections = '{chart,compat}', core_numbers = '{lifePath,soulUrge}', pillars_read = '{1,10}' where user_id = $1",
+        [alice],
+      ),
+    );
+    const row = await as(alice, () =>
+      db.query<{ cards_seen: string[]; pillars_read: number[] }>(
+        "select cards_seen, pillars_read from public.atlas_badge_progress",
+      ),
+    );
+    expect(row.rows[0].cards_seen).toEqual([
+      "major-0",
+      "major-21",
+      "cups-13",
+      "wands-0",
+    ]);
+    expect(row.rows[0].pillars_read).toEqual([1, 10]);
+    await as(alice, () =>
+      db.query(
+        "insert into public.atlas_badges(user_id, badge_id) values ($1, 'wheel_of_year'), ($1, 'student_of_sky') on conflict (user_id, badge_id) do nothing",
+        [alice],
+      ),
+    );
+    for (const bad of [
+      "sun_seasons = '{12}'",
+      "day_animals = '{-1}'",
+      "cards_seen = '{major-22}'",
+      "cards_seen = '{cups-14}'",
+      "cards_seen = '{joker}'",
+      "stars_sections = '{tarot}'",
+      "core_numbers = '{luck}'",
+      "pillars_read = '{0}'",
+      "pillars_read = '{11}'",
+    ])
+      await expect(
+        as(alice, () =>
+          db.query(
+            `update public.atlas_badge_progress set ${bad} where user_id = $1`,
+            [alice],
+          ),
+        ),
+      ).rejects.toThrow();
+  });
+
   it("deletes badges and progress with the account", async () => {
     await db.query("delete from auth.users where id = $1", [alice]);
     const left = await db.query<{ n: number }>(

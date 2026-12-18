@@ -1,7 +1,7 @@
 // Astronomical positions from astronomy-engine (MIT). The method matches the
 // repository's validated web engine (../lib/astronomy.ts): geocentric apparent
 // ecliptic longitudes of date, true obliquity, and apparent sidereal time.
-import { AstroTime, Body, Ecliptic, GeoVector, SearchMoonPhase, SiderealTime, e_tilt } from 'astronomy-engine';
+import { AstroTime, Body, Ecliptic, GeoVector, SearchGlobalSolarEclipse, SearchLunarEclipse, SearchMoonPhase, Seasons, SiderealTime, e_tilt } from 'astronomy-engine';
 
 export const ENGINE_NAME = 'astronomy-engine';
 export const ENGINE_VERSION = '2.1.19';
@@ -65,4 +65,20 @@ export function moonElongation(date: Date): number {
  */
 export function nextMoonPhase(targetDeg: number, start: Date, limitDays: number): Date | null {
   return SearchMoonPhase(targetDeg, start, limitDays)?.date ?? null;
+}
+
+/** The four equinoxes and solstices of a year (March and September equinoxes, June and December solstices). */
+export function seasonTimes(year: number): { march: Date; june: Date; september: Date; december: Date } {
+  const s = Seasons(year);
+  return { march: s.mar_equinox.date, june: s.jun_solstice.date, september: s.sep_equinox.date, december: s.dec_solstice.date };
+}
+
+/** Peak times of the first lunar and first solar eclipse (any kind) after `start`. */
+export function nextEclipses(start: Date): { lunar: Date; solar: Date } {
+  return { lunar: SearchLunarEclipse(start).peak.date, solar: SearchGlobalSolarEclipse(start).peak.date };
+}
+
+/** Whether Mercury stations (its longitude speed changes sign) between `start` and `end`. */
+export function mercuryStationsBetween(start: Date, end: Date): boolean {
+  return Math.sign(speed('mercury', start)) !== Math.sign(speed('mercury', end));
 }

@@ -143,6 +143,7 @@ export function ReadingArticle() {
           <button type="button" className={css.linkButton} onClick={() => { const h = pop.href; setPop(null); follow(h); }}>{pop.action} →</button>
         </div>
       )}
+      <ReadEnd pillar={a.pillar} />
       {a.cta && <p className={`panel ${css.readingCta}`}>{a.cta}</p>}
       {a.mediumUrl && (
         <p className="small" lang={app.locale}>
@@ -157,4 +158,20 @@ export function ReadingArticle() {
       )}
     </article>
   );
+}
+
+/** A marker after the article body: once it scrolls into view, the article counts as read to the end. */
+function ReadEnd({ pillar }: { pillar: number }) {
+  const { noteActivity } = useApp();
+  const mark = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = mark.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const seen = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { noteActivity({ kind: 'article', pillar }); seen.disconnect(); }
+    });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [pillar, noteActivity]);
+  return <div ref={mark} aria-hidden="true" data-read-end="" style={{ height: 1 }} />;
 }

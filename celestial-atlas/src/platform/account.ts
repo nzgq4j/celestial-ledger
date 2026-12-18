@@ -417,13 +417,15 @@ export function entryKind(type: string): string | null {
 
 interface BadgeProgressRow {
   check_in_days: number; last_check_in: string | null; majors_drawn: number[]; journal_kinds: string[];
+  sun_seasons: number[]; day_animals: number[]; cards_seen: string[]; stars_sections: string[]; core_numbers: string[]; pillars_read: number[];
 }
+const PROGRESS_COLUMNS = 'check_in_days,last_check_in,majors_drawn,journal_kinds,sun_seasons,day_animals,cards_seen,stars_sections,core_numbers,pillars_read';
 
 export async function loadBadges(): Promise<BadgeState> {
   const c = client();
   const [badges, progress, awards] = await Promise.all([
     c.from('atlas_badges').select('badge_id,earned_at'),
-    c.from('atlas_badge_progress').select('check_in_days,last_check_in,majors_drawn,journal_kinds').maybeSingle(),
+    c.from('atlas_badge_progress').select(PROGRESS_COLUMNS).maybeSingle(),
     c.from('atlas_event_awards').select('earned_at,event:atlas_badge_events(id,names,blurbs,icon,color)'),
   ]);
   if (badges.error) throw new AccountError('BADGES_LOAD_FAILED', badges.error.message);
@@ -439,6 +441,12 @@ export async function loadBadges(): Promise<BadgeState> {
     majors: p?.majors_drawn ?? [],
     kinds: p?.journal_kinds ?? [],
     events,
+    seasons: p?.sun_seasons ?? [],
+    animals: p?.day_animals ?? [],
+    cards: p?.cards_seen ?? [],
+    sections: p?.stars_sections ?? [],
+    numbers: p?.core_numbers ?? [],
+    pillars: p?.pillars_read ?? [],
   });
 }
 
@@ -474,6 +482,12 @@ export async function saveBadges(state: BadgeState): Promise<void> {
     last_check_in: state.lastCheckIn,
     majors_drawn: state.majors,
     journal_kinds: state.kinds.filter(k => VALID_KINDS.has(k)),
+    sun_seasons: state.seasons,
+    day_animals: state.animals,
+    cards_seen: state.cards,
+    stars_sections: state.sections,
+    core_numbers: state.numbers,
+    pillars_read: state.pillars,
   }, { onConflict: 'user_id' });
   if (progress.error) throw new AccountError('BADGES_SAVE_FAILED', progress.error.message);
   const earned = BADGE_IDS.filter((id: BadgeId) => state.earned[id]);
