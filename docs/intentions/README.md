@@ -11,7 +11,7 @@ the feature predicts, scores or judges whether an intention is fulfilled.
 
 | Part                                                                                 | File                                                                                         |
 | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Database (tables, row-level security, lifecycle trigger, limits)                     | `supabase/migrations/20261218150000_atlas_intentions.sql`                                    |
+| Database (tables, row-level security, lifecycle trigger, limits)                     | `supabase/migrations/20261218165230_atlas_intentions.sql`                                    |
 | Migration dry run (PGlite)                                                           | `__tests__/atlas-intentions-migration.test.ts`                                               |
 | Domain rules: themes, references, periods, lifecycle, connections, timeline, summary | `celestial-atlas/src/state/intentions.ts` (tests: `intentions.test.ts`)                      |
 | Account calls                                                                        | `celestial-atlas/src/platform/intentions.ts`                                                 |
@@ -150,10 +150,13 @@ select action, count(*) from public.atlas_intention_history where at > now() - i
 select kind, state, count(*) from public.atlas_intention_links group by kind, state order by 1, 2;
 ```
 
-## Decisions for the owner
+## Owner decisions
 
-1. **Apply the migration to production** (backup or recorded before state,
-   dry run, apply, read back, record). The web deploy should follow it.
+Approved by the owner on 2026-12-18, all as listed below.
+
+1. **Apply the migration to production.** Applied on 2026-12-18 (production
+   version `20261218165230`): before state recorded, dry run in a
+   rolled-back transaction, applied, read back.
 2. **Retention:** intentions stay until deleted (reflections keep the
    journal's one-year expiry). Alternative: a one-year expiry like the
    journal.

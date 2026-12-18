@@ -1,8 +1,9 @@
 # ADR 0002: personal intentions built on the existing journal, engines and account model
 
-Status: proposed (2026-12-18). The code is complete; the database migration
-`supabase/migrations/20261218150000_atlas_intentions.sql` awaits the owner's
-approval before it is applied to production.
+Status: accepted (2026-12-18). The owner approved the decisions listed in
+`docs/intentions/README.md`, and the database migration
+`supabase/migrations/20261218165230_atlas_intentions.sql` was applied to
+production on 2026-12-18.
 
 ## Context
 

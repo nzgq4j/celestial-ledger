@@ -1,6 +1,6 @@
 // Personal intentions in the member's account. All calls run as the signed-in member under
 // row-level security; the database checks statements, themes, dates and lifecycle changes and
-// writes the history itself (see supabase/migrations/20261218150000_atlas_intentions.sql).
+// writes the history itself (see supabase/migrations/20261218165230_atlas_intentions.sql).
 import { AccountError } from './account';
 import { supabase } from './supabase';
 import {

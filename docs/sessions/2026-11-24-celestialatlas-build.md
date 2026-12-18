@@ -640,10 +640,17 @@ them. Free for every member; account only. Decision record:
 `docs/adr/0002-personal-intentions.md`; feature notes, verification and owner
 decisions: `docs/intentions/README.md`.
 
-Database: migration `20261218150000_atlas_intentions.sql` (three owner-only
+Database: migration `20261218165230_atlas_intentions.sql` (three owner-only
 tables, lifecycle and limits enforced by triggers, journal type
-`reflection`). Not applied to production. It must be applied, with the usual
-approval, record, dry run and read-back, before the web deploy.
+`reflection`). Applied to production on 2026-12-18 with the owner's
+approval: before state recorded (last migration `20261218043944`, 20 journal
+entries with a recorded checksum, no intention tables), a dry run in a
+rolled-back transaction, then applied and read back (3 tables with row-level
+security, 9 policies, 3 triggers, journal check includes `reflection`,
+journal entries unchanged by checksum, no new security advisor findings). The
+owner also approved the decisions in `docs/intentions/README.md`: keep
+intentions until deleted, limits of 200 and 500, the lunar-cycle definition,
+the privacy wording and the theme mapping.
 
 ## Open items
 
