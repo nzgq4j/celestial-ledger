@@ -1,5 +1,6 @@
 // Captures raw app screens for the Play listing from the demo build (vite preview on :4173).
-// Fictional sample profile; demo billing (no real purchase). Output: raw/*.png at 390x696 CSS px, DPR 3.
+// Fictional sample profile, demo Atlas+ and a sample badge record, all set in the
+// browser's storage (no account, no real purchase). Output: raw/*.png at 390x696 CSS px, DPR 3.
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
@@ -11,7 +12,7 @@ const { chromium } = require("playwright");
 
 const out = process.argv[2];
 fs.mkdirSync(out, { recursive: true });
-const BASE = "http://localhost:4173/";
+const BASE = "http://localhost:4173/m/";
 const browser = await chromium.launch();
 const ctx = await browser.newContext({
   viewport: { width: 390, height: 696 },
@@ -31,28 +32,39 @@ const shot = async (name) => {
   await settle(500);
   await page.screenshot({ path: `${out}/${name}.png` });
 };
+// Scroll the visible page so the element sits `offset` px below the top.
+const scrollTo = (selector, text, offset = 16) =>
+  page.evaluate(
+    async ([sel, txt, off]) => {
+      const c = [...document.querySelectorAll("ion-content")].find(
+        (x) => x.offsetParent !== null,
+      );
+      const el = await c?.getScrollElement();
+      const target = [...document.querySelectorAll(sel)].find(
+        (x) => x.offsetParent !== null && (!txt || x.textContent.includes(txt)),
+      );
+      if (el && target)
+        el.scrollTop = Math.max(
+          0,
+          target.getBoundingClientRect().top + el.scrollTop - off,
+        );
+    },
+    [selector, text, offset],
+  );
 const toTop = () =>
   page.evaluate(async () => {
-    const c = document.querySelector("ion-content");
-    const el = await c?.getScrollElement();
-    if (el) el.scrollTop = 0;
+    for (const c of document.querySelectorAll("ion-content")) {
+      const el = await c.getScrollElement();
+      if (el) el.scrollTop = 0;
+    }
   });
-async function pick(label, value) {
-  await page.locator(".picker-field").filter({ hasText: label }).click();
-  const sheet = page.locator("ion-modal.picker-sheet").last();
-  const dt = sheet.locator("ion-datetime");
-  await dt.waitFor();
-  await page.waitForTimeout(400);
-  await dt.evaluate((el, v) => {
-    el.value = v;
-  }, value);
-  await sheet.getByRole("button", { name: "Done" }).click();
-  await page.waitForTimeout(500);
+// Open an address and wait out the splash screen.
+async function open(path, ready) {
+  await page.goto(BASE + path);
+  await page.locator("ion-tab-bar").waitFor({ timeout: 15000 });
+  if (ready) await ready();
+  await settle(1500);
 }
-const seg = (name) =>
-  page.locator("ion-segment-button").filter({ hasText: name }).first();
-const tab = (name) => page.locator("ion-tab-bar").getByRole("tab", { name });
-// Stars and Numbers sections are chosen from the "Section" selector (an action sheet).
 async function section(name) {
   await page
     .locator("ion-select:visible")
@@ -64,69 +76,121 @@ async function section(name) {
     .filter({ hasText: name })
     .first()
     .click();
-  await page.waitForTimeout(400);
+  await settle(600);
 }
 
-// Onboarding with a fictional person.
+// A fictional person (Amelia Rose Laurent, 28 July 1991, 06:45, Avignon) and demo Atlas+.
+const profile = {
+  name: "Amelia Rose Laurent",
+  date: "1991-07-28",
+  time: "06:45",
+  timeUnknown: false,
+  place: {
+    id: 3035681,
+    name: "Avignon",
+    region: "Provence-Alpes-Côte d'Azur",
+    country: "France",
+    lat: 43.9493,
+    lon: 4.8055,
+    timeZone: "Europe/Paris",
+  },
+};
+// A sample badge record: a few weeks of use, badges in five groups (First Quarter level).
+const at = (d) => `2026-${d}T08:30:00.000Z`;
+const badges = {
+  earned: {
+    first_light: at("11-20"),
+    first_entry: at("11-20"),
+    daily_draw: at("11-21"),
+    seven_dawns: at("11-26"),
+    full_moon: at("11-24"),
+    new_moon: at("12-09"),
+    chart_explorer: at("11-22"),
+    four_suits: at("12-02"),
+  },
+  checkInDays: 21,
+  lastCheckIn: "2026-12-17",
+  majors: [0, 1, 6, 10, 17, 19],
+  kinds: ["tarot", "horoscope"],
+  events: [],
+  seasons: [7, 8],
+  animals: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+  cards: [
+    "major-0",
+    "major-1",
+    "major-6",
+    "major-10",
+    "major-17",
+    "major-19",
+    "cups-2",
+    "wands-4",
+    "swords-9",
+    "pentacles-1",
+  ],
+  sections: ["horoscope", "chart", "transits", "compat"],
+  numbers: ["lifePath", "expression"],
+  pillars: [],
+};
 await page.goto(BASE);
-await page.getByText("Build my atlas").waitFor({ timeout: 10000 });
-await page.getByText("Build my atlas").click();
-await page
-  .locator("ion-input")
-  .filter({ hasText: "Full birth name" })
-  .locator("input")
-  .fill("Amelia Rose Laurent");
-await page.getByRole("button", { name: "Continue" }).click();
-await pick("Date of birth", "1991-07-28");
-await pick("Time of birth", "2000-01-01T06:45:00");
-await page.getByRole("button", { name: "Continue" }).click();
-await page.locator("ion-searchbar input").fill("Avignon");
-await page
-  .locator("ion-item[button]")
-  .filter({ hasText: "Avignon" })
-  .first()
-  .click();
-await page.getByText(/Time zone Europe\/Paris/).waitFor();
-await page.getByRole("button", { name: "Create my atlas" }).click();
-await page.getByText(/Good (morning|afternoon|evening), Amelia\./).waitFor();
+await page.evaluate(
+  ([p, b]) => {
+    localStorage.setItem("CapacitorStorage.atlas_profile", JSON.stringify(p));
+    localStorage.setItem("CapacitorStorage.atlas_premium", "true");
+    localStorage.setItem(
+      "CapacitorStorage.atlas_theme",
+      JSON.stringify("dark"),
+    );
+    localStorage.setItem("CapacitorStorage.atlas_badges", JSON.stringify(b));
+  },
+  [profile, badges],
+);
 
-// Demo Atlas+ trial so the Atlas+ screens can be shown.
-await tab("Account").click();
-await page.getByRole("button", { name: /Current plan.*Upgrade/ }).click();
-await page.locator("ion-modal").getByText("See the whole map.").waitFor();
-await page.getByRole("button", { name: "Start 3-day free trial" }).click();
-await settle(800);
-
-await tab("Today").click();
+// 1. Today: the three traditions and the day's energy.
+await open("today", () =>
+  page.getByText(/Good (morning|afternoon|evening), Amelia\./).waitFor(),
+);
 await toTop();
 await shot("01-today");
 
-await tab("Stars").click();
+// 2. Energy Calendar, month view.
+await page
+  .locator("ion-segment-button")
+  .filter({ hasText: "Month" })
+  .first()
+  .click();
+await settle(800);
+await scrollTo("h2", "Energy Calendar", 96);
+await shot("02-energy");
+
+// 3. Horoscope, 4. Birth chart.
+await open("stars", () =>
+  page.getByText("Lucky no.", { exact: false }).first().waitFor(),
+);
 await toTop();
-await shot("02-horoscope");
+await shot("03-horoscope");
 await section("Birth chart");
-await page.locator("svg[role=img]").waitFor();
+await page.locator("svg[role=img]").first().waitFor();
 await toTop();
-await shot("03-chart");
+await shot("04-chart");
 // The chart wheel alone, for the feature graphic.
 await page
   .locator("svg[role=img]")
   .first()
   .screenshot({ path: `${out}/wheel.png` });
 
-await tab("Numbers").click();
+// 5. Numbers.
+await open("numbers");
 await toTop();
-await shot("04-numbers");
+await shot("05-numbers");
 
-await tab("Tarot").click();
-await toTop();
+// 6. Tarot: a chosen, illustrated upright reading (The Magician, The Star, The Sun).
+// drawSpread takes floor(r * remaining) for each card and r < 0.5 for reversed.
+await open("tarot", () => page.getByText("Traditional").first().waitFor());
 await page
   .locator("ion-card")
   .filter({ hasText: "Traditional" })
   .first()
   .click();
-// A chosen, illustrated upright reading for the listing: The Magician, The Star, The Sun.
-// drawSpread takes floor(r * remaining) for each card and r < 0.5 for reversed.
 await page.evaluate(() => {
   const q = [1.5 / 78, 0.9, 16.5 / 77, 0.9, 17.5 / 76, 0.9];
   const orig = Math.random;
@@ -137,63 +201,21 @@ await page
   .filter({ hasText: "Past, Present, Future" })
   .first()
   .click();
-await page.getByText("What it means").waitFor({ timeout: 8000 });
-// Start the view at the reading's heading, above the cards.
-await page.evaluate(async () => {
-  const c = document.querySelector("ion-content");
-  const el = await c.getScrollElement();
-  const h = [...document.querySelectorAll("h1")].find((x) =>
-    x.textContent.includes("Your Reading"),
-  );
-  el.scrollTop = Math.max(0, h.getBoundingClientRect().top + el.scrollTop - 60);
-});
-await shot("05-tarot");
-await page.getByRole("button", { name: "Save to journal" }).click();
+await page.getByText("What it means").first().waitFor({ timeout: 8000 });
+await scrollTo("h1, h2", "Your Reading", 60);
+await shot("06-tarot");
 
-await tab("Today").click();
-await page.locator("ion-card").filter({ hasText: "Read my report" }).click();
-await page.getByText("Three cards for this season").waitFor();
+// 7. The Atlas Report.
+await open("today", () => page.getByText("Read my report").waitFor());
+await page.getByRole("button", { name: "Read my report" }).click();
+await page.getByText("Three Cards for This Season").waitFor();
 await toTop();
-await shot("06-report");
-await page.getByRole("button", { name: "Save report to journal" }).click();
+await shot("07-report");
 
-await tab("Account").click();
-await seg("Journal").click();
-await toTop();
-await page
-  .locator("ion-accordion")
-  .filter({ hasText: "Atlas Report" })
-  .first()
-  .locator("ion-item")
-  .click();
-await shot("07-journal");
-
-// Badges earned along the way.
-await seg("Badges").click();
-await page.locator("[data-badge]").first().waitFor();
-// Start the view at the badge summary card so more shields show.
-await page.evaluate(async () => {
-  const el = await document.querySelector("ion-content")?.getScrollElement();
-  const card = [...document.querySelectorAll("ion-card")].find((x) =>
-    /\d+ of \d+ earned/.test(x.textContent ?? ""),
-  );
-  if (el && card)
-    el.scrollTop = Math.max(
-      0,
-      card.getBoundingClientRect().top + el.scrollTop - 24,
-    );
-});
-await shot("09-badges");
-
-// Light theme.
-await seg("Settings").click();
-await seg("Light").click();
-await page.waitForFunction(() =>
-  document.documentElement.classList.contains("theme-light"),
-);
-await tab("Today").click();
-await toTop();
-await shot("08-today-light");
+// 8. Badges: level, constellation and badges.
+await open("profile/badges", () => page.locator("[data-level]").waitFor());
+await scrollTo("h2", "Your level", 18);
+await shot("08-badges");
 
 console.log(JSON.stringify({ errors }, null, 2));
 await browser.close();
