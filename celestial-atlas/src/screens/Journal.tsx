@@ -1,5 +1,7 @@
 import { IonAccordion, IonAccordionGroup, IonButton, IonCard, IonCardContent, IonIcon, IonItem, IonLabel, useIonAlert } from '@ionic/react';
-import { cloudDoneOutline, phonePortraitOutline } from 'ionicons/icons';
+import { bookmarksOutline, cloudDoneOutline, phonePortraitOutline } from 'ionicons/icons';
+import { SectionHead } from '../ui/SectionHead';
+import { sectionCss as sc } from '../ui/sectionCss';
 import { fill, useStrings } from '../i18n';
 import { useApp } from '../state/store';
 import css from './screens.module.css';
@@ -25,7 +27,7 @@ export function Journal() {
   return (
     <div className="stack" style={{ gap: 18 }}>
       <div className={css.pageHead}>
-        <h2 className="eyebrow" style={{ margin: 0 }}>{journal.length === 1 ? s.one : fill(s.many, { n: journal.length })}</h2>
+        <SectionHead icon={bookmarksOutline} title={journal.length === 1 ? s.one : fill(s.many, { n: journal.length })} />
         {app.account.available && !signedIn && (
           <p className="small" style={{ margin: 0 }}>
             {s.syncHint} <IonButton fill="clear" size="small" onClick={app.openSignIn}>{strings.common.signIn}</IonButton>
@@ -35,7 +37,7 @@ export function Journal() {
       {journal.length === 0 && (
         <IonCard className={css.empty}>
           <IonCardContent>
-            <div className="serif" style={{ fontSize: 24, fontWeight: 600, marginBottom: 8, color: 'var(--ink)' }}>{s.emptyTitle}</div>
+            <h3 className={sc.cardTitle} style={{ marginBottom: 8 }}>{s.emptyTitle}</h3>
             <p className="small" style={{ margin: 0 }}>{s.emptyCopy}</p>
           </IonCardContent>
         </IonCard>
@@ -49,7 +51,7 @@ export function Journal() {
                   <div className="eyebrow" style={{ letterSpacing: '0.14em', marginBottom: 4 }}>
                     {(s.types as Record<string, string>)[e.type] ?? e.type} · {new Date(e.date).toLocaleDateString(app.locale, { month: 'short', day: 'numeric', year: 'numeric' })}
                   </div>
-                  <h2 className="serif" style={{ fontSize: 21, fontWeight: 600 }}>{e.title}</h2>
+                  <h2 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700 }}>{e.title}</h2>
                 </IonLabel>
                 {app.account.available && (
                   <IonIcon slot="end" icon={e.remoteId ? cloudDoneOutline : phonePortraitOutline} aria-label={e.remoteId ? s.synced : s.local} color="medium" />

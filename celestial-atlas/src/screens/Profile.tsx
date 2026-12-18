@@ -4,8 +4,9 @@ import {
 } from '@ionic/react';
 import {
   contrastOutline, documentTextOutline, languageOutline, logInOutline, logOutOutline, mailOutline, megaphoneOutline,
-  notificationsOutline, personCircleOutline, refreshOutline, ribbonOutline, shieldCheckmarkOutline, timeOutline, trashOutline,
+  notificationsOutline, optionsOutline, personCircleOutline, personOutline, refreshOutline, ribbonOutline, shieldCheckmarkOutline, timeOutline, trashOutline,
 } from 'ionicons/icons';
+import { SectionHead, type Tone } from '../ui/SectionHead';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AVAILABLE_LOCALES, LANGUAGE_NAMES, useStrings, type Locale } from '../i18n';
 import * as account from '../platform/account';
@@ -87,9 +88,9 @@ export function AccountSettings() {
     return () => { live = false; };
   }, [signedIn]);
 
-  const section = (label: string, children: ReactNode) => (
+  const section = (label: string, icon: string, tone: Tone, children: ReactNode) => (
     <section className={css.menuSection}>
-      <h2 className={css.menuLabel}>{label}</h2>
+      <SectionHead icon={icon} tone={tone} title={label} />
       {children}
     </section>
   );
@@ -97,7 +98,7 @@ export function AccountSettings() {
   return (
     <div className="stack" style={{ gap: 22 }}>
 
-      {app.account.available && section(s.account, (
+      {app.account.available && section(s.account, personCircleOutline, 'amber', (
         <IonList lines="full" className={css.menuList}>
           {app.account.email ? (
             <>
@@ -126,7 +127,7 @@ export function AccountSettings() {
         </IonList>
       ))}
 
-      {section(s.notifSection, (
+      {section(s.notifSection, notificationsOutline, 'violet', (
         <IonList lines="full" className={css.menuList}>
           <IonItem>
             <IonIcon aria-hidden="true" slot="start" icon={notificationsOutline} className={css.menuIcon} />
@@ -172,7 +173,7 @@ export function AccountSettings() {
         </IonList>
       ))}
 
-      {section(s.preferences, (
+      {section(s.preferences, optionsOutline, 'teal', (
         <IonList lines="full" className={css.menuList}>
           <IonItem>
             <IonIcon aria-hidden="true" slot="start" icon={languageOutline} className={css.menuIcon} />
@@ -195,7 +196,7 @@ export function AccountSettings() {
         </IonList>
       ))}
 
-      {p && section(s.eyebrow, (
+      {p && section(s.eyebrow, personOutline, 'amber', (
         <IonAccordionGroup className={`${css.menuList} menu-card`}>
           <IonAccordion value="birth" className={css.menuAccordion}>
             <IonItem slot="header" lines="none">
@@ -221,7 +222,7 @@ export function AccountSettings() {
         </IonAccordionGroup>
       ))}
 
-      {section(s.legal, (
+      {section(s.legal, documentTextOutline, 'violet', (
         <IonList lines="full" className={css.menuList}>
           <IonItem button detail onClick={() => app.go('privacy')}>
             <IonIcon aria-hidden="true" slot="start" icon={shieldCheckmarkOutline} className={css.menuIcon} />
@@ -238,7 +239,7 @@ export function AccountSettings() {
         </IonList>
       ))}
 
-      {admin && signedIn && section('Administration', (
+      {admin && signedIn && section('Administration', shieldCheckmarkOutline, 'teal', (
         <IonList lines="full" className={css.menuList}>
           <IonItem button detail lines="none" onClick={() => app.go('bluesky')}>
             <IonIcon aria-hidden="true" slot="start" icon={megaphoneOutline} className={css.menuIcon} />

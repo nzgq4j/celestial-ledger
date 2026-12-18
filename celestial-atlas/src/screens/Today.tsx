@@ -1,4 +1,8 @@
-import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonSelect, IonSelectOption } from '@ionic/react';
+import { IonButton, IonCard, IonCardContent, IonSelect, IonSelectOption } from '@ionic/react';
+import { albumsOutline, documentTextOutline, sunnyOutline } from 'ionicons/icons';
+import { SIGNS } from '../engine/atlas';
+import { Section } from '../ui/SectionHead';
+import { sectionCss as sc } from '../ui/sectionCss';
 import { drawCards, horoscope, recordDraw, report } from '../engine/atlas';
 import { cardsIn } from '../engine/localize';
 import { fill, useContent, useStrings } from '../i18n';
@@ -72,48 +76,52 @@ export function Today() {
 
       <div className={sec === 'all' ? 'grid-auto' : 'stack'} style={sec === 'all' ? undefined : { gap: 18, maxWidth: 760 }}>
         {show('horoscope') && (
-        <IonCard>
-          <IonCardHeader>
-            <IonCardSubtitle className="eyebrow">{fill(t.dayKicker, { sign: chart.sun.sign.name })}</IonCardSubtitle>
-          </IonCardHeader>
-          <IonCardContent className="stack" style={{ gap: 12 }}>
-            <p className="lead">{home.overview}</p>
-            <p className="body"><strong style={{ color: 'var(--ink)' }}>{t.love} · </strong>{home.love}</p>
-            <IonButton fill="clear" className="link-button" onClick={() => { app.setUi({ period: 'daily', horoSign: null }); app.go('stars', 'horoscope'); }}>
-              {t.fullHoroscope} →
-            </IonButton>
-          </IonCardContent>
-        </IonCard>
+        <Section icon={sunnyOutline} title={fill(t.dayKicker, { sign: chart.sun.sign.name })}>
+          <IonCard>
+            <IonCardContent className="stack" style={{ gap: 12 }}>
+              <div className={tcss.signRow}>
+                <span className={tcss.signRing} aria-hidden="true">{SIGNS[chart.sun.signIdx].glyph}</span>
+                <p className={sc.text}>{home.overview}</p>
+              </div>
+              <p className={sc.text}><strong style={{ color: 'var(--ink)' }}>{t.love} · </strong>{home.love}</p>
+              <IonButton expand="block" className={sc.cta} onClick={() => { app.setUi({ period: 'daily', horoSign: null }); app.go('stars', 'horoscope'); }}>
+                {t.fullHoroscope}
+              </IonButton>
+            </IonCardContent>
+          </IonCard>
+        </Section>
         )}
 
         {show('card') && (
-        <IonCard data-evidence={draw.evidenceIds[0]}>
-          <IonCardContent className={tcss.row} style={{ alignItems: 'flex-start' }}>
-            <CardFace card={cd.card} accent="#c9a35a" panel="var(--bg-chip)" art={deckArt('traditional', cd.card)} reversed={cd.reversed} width={96} compact />
-            <div className="stack" style={{ gap: 6, minWidth: 0 }}>
-              <div className="eyebrow">{t.cardKicker}</div>
-              <IonCardTitle className="serif" style={{ fontSize: 24 }}>{cod.name}</IonCardTitle>
-              <div className="label-caps">{cod.orientation}</div>
-              <p className="body" style={{ fontSize: 14 }}>{cod.meaning}</p>
+        <Section icon={albumsOutline} tone="violet" title={t.cardKicker}>
+          <IonCard data-evidence={draw.evidenceIds[0]}>
+            <IonCardContent className="stack" style={{ gap: 12 }}>
+              <div className={tcss.row} style={{ alignItems: 'flex-start' }}>
+                <CardFace card={cd.card} accent="#c9a35a" panel="var(--bg-chip)" art={deckArt('traditional', cd.card)} reversed={cd.reversed} width={96} compact />
+                <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+                  <h3 className={sc.cardTitle}>{cod.name}</h3>
+                  <div className={tcss.orient}>{cod.orientation}</div>
+                  <p className={sc.text}>{cod.meaning}</p>
+                </div>
+              </div>
               <SaveToJournalButton onClick={() => app.addJournal('Card of the day', `${cod.name} · ${cod.orientation}`, composeJournal([{ heading: s.tarot.whatItMeans, text: cod.meaning }]), { recordIds: [draw.record.id], evidence: draw.evidence })} />
-              <IonButton fill="clear" color="medium" className="link-button" onClick={() => app.go('tarot')}>{t.fullTarot} →</IonButton>
-            </div>
-          </IonCardContent>
-        </IonCard>
+              <IonButton expand="block" className={sc.cta} onClick={() => app.go('tarot')}>{t.fullTarot}</IonButton>
+            </IonCardContent>
+          </IonCard>
+        </Section>
         )}
       </div>
 
       {sec === 'all' && (
-      <IonCard button className={tcss.reportCta} onClick={openReport}>
-        <IonCardContent className={tcss.reportBody}>
-          <div style={{ maxWidth: 560 }}>
-            <div className="eyebrow" style={{ marginBottom: 8 }}>{app.premium ? t.reportKicker : t.reportLocked}</div>
-            <div className="serif" style={{ fontSize: 26, fontWeight: 600, lineHeight: 1.15, marginBottom: 8, color: 'var(--ink)' }}>{t.reportTitle}</div>
-            <div className="small">{t.reportSub}</div>
-          </div>
-          <span className={tcss.ctaButton}>{app.premium ? t.readReport : t.unlock}</span>
-        </IonCardContent>
-      </IonCard>
+      <Section icon={documentTextOutline} tone="violet" title={app.premium ? t.reportKicker : t.reportLocked}>
+        <IonCard className={tcss.reportCta}>
+          <IonCardContent className="stack" style={{ gap: 12 }}>
+            <h3 className={sc.cardTitle}>{t.reportTitle}</h3>
+            <p className={sc.text}>{t.reportSub}</p>
+            <IonButton expand="block" className={sc.cta} onClick={openReport}>{app.premium ? t.readReport : t.unlock}</IonButton>
+          </IonCardContent>
+        </IonCard>
+      </Section>
       )}
     </div>
   );
@@ -146,35 +154,37 @@ export function GuestToday() {
       <NeedsChart title={t.bigThree} copy={g.big3Copy} />
 
       <div className="grid-auto">
-        <IonCard>
-          <IonCardHeader>
-            <IonCardSubtitle className="eyebrow">{g.horoscopeKicker}</IonCardSubtitle>
-          </IonCardHeader>
-          <IonCardContent className="stack" style={{ gap: 12 }}>
-            <IonSelect className={css.selector} label={s.stars.sign} labelPlacement="stacked" interface="action-sheet"
-              value={sign} selectedText={c.signs[sign].name} onIonChange={e => app.setUi({ horoSign: Number(e.detail.value) })}>
-              {c.signs.map((z, i) => <IonSelectOption key={i} value={i}>{z.name}</IonSelectOption>)}
-            </IonSelect>
-            <p className="lead">{home.overview}</p>
-            <p className="body"><strong style={{ color: 'var(--ink)' }}>{t.love} · </strong>{home.love}</p>
-            <IonButton fill="clear" className="link-button" onClick={() => { app.setUi({ period: 'daily', horoSign: sign }); app.go('stars', 'horoscope'); }}>
-              {t.fullHoroscope} →
-            </IonButton>
-          </IonCardContent>
-        </IonCard>
+        <Section glyph={SIGNS[sign].glyph} title={g.horoscopeKicker}>
+          <IonCard>
+            <IonCardContent className="stack" style={{ gap: 12 }}>
+              <IonSelect className={css.selector} label={s.stars.sign} labelPlacement="stacked" interface="action-sheet"
+                value={sign} selectedText={c.signs[sign].name} onIonChange={e => app.setUi({ horoSign: Number(e.detail.value) })}>
+                {c.signs.map((z, i) => <IonSelectOption key={i} value={i}>{z.name}</IonSelectOption>)}
+              </IonSelect>
+              <p className={sc.text}>{home.overview}</p>
+              <p className={sc.text}><strong style={{ color: 'var(--ink)' }}>{t.love} · </strong>{home.love}</p>
+              <IonButton expand="block" className={sc.cta} onClick={() => { app.setUi({ period: 'daily', horoSign: sign }); app.go('stars', 'horoscope'); }}>
+                {t.fullHoroscope}
+              </IonButton>
+            </IonCardContent>
+          </IonCard>
+        </Section>
 
-        <IonCard>
-          <IonCardContent className={tcss.row} style={{ alignItems: 'flex-start' }}>
-            <CardFace card={cd.card} accent="#c9a35a" panel="var(--bg-chip)" art={deckArt('traditional', cd.card)} reversed={cd.reversed} width={96} compact />
-            <div className="stack" style={{ gap: 6, minWidth: 0 }}>
-              <div className="eyebrow">{t.cardKicker}</div>
-              <IonCardTitle className="serif" style={{ fontSize: 24 }}>{cd.card.name}</IonCardTitle>
-              <div className="label-caps">{cd.reversed ? s.common.reversed : s.common.upright}</div>
-              <p className="body" style={{ fontSize: 14 }}>{cd.reversed ? cd.card.reversed : cd.card.upright}</p>
-              <IonButton fill="clear" color="medium" className="link-button" onClick={() => app.go('tarot')}>{t.fullTarot} →</IonButton>
-            </div>
-          </IonCardContent>
-        </IonCard>
+        <Section icon={albumsOutline} tone="violet" title={t.cardKicker}>
+          <IonCard>
+            <IonCardContent className="stack" style={{ gap: 12 }}>
+              <div className={tcss.row} style={{ alignItems: 'flex-start' }}>
+                <CardFace card={cd.card} accent="#c9a35a" panel="var(--bg-chip)" art={deckArt('traditional', cd.card)} reversed={cd.reversed} width={96} compact />
+                <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+                  <h3 className={sc.cardTitle}>{cd.card.name}</h3>
+                  <div className={tcss.orient}>{cd.reversed ? s.common.reversed : s.common.upright}</div>
+                  <p className={sc.text}>{cd.reversed ? cd.card.reversed : cd.card.upright}</p>
+                </div>
+              </div>
+              <IonButton expand="block" className={sc.cta} onClick={() => app.go('tarot')}>{t.fullTarot}</IonButton>
+            </IonCardContent>
+          </IonCard>
+        </Section>
       </div>
     </div>
   );

@@ -11,3 +11,10 @@
 .reportCta { --background: linear-gradient(135deg, rgb(var(--violet-rgb) / 0.3), rgb(var(--gold-rgb) / 0.14)), var(--card); border-color: rgb(var(--gold-rgb) / 0.5); }
 .reportBody { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 24px; }
 .ctaButton { background: var(--accent-grad); color: var(--on-accent); border-radius: 999px; padding: 13px 24px; font-weight: 600; font-size: 14px; letter-spacing: 0.04em; }
+.signRow { display: flex; gap: 14px; align-items: flex-start; }
+.signRing {
+  flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  font-family: var(--font-glyph); font-size: 28px; line-height: 1; color: var(--gold-bright); font-variant-emoji: text;
+  border: 2px solid rgb(var(--gold-rgb) / 0.7); box-shadow: 0 0 22px -4px rgb(var(--gold-rgb) / 0.55);
+}
+.orient { font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--violet-bright); }

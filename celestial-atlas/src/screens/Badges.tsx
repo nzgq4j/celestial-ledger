@@ -1,9 +1,10 @@
-import { IonButton, IonCard, IonCardHeader, IonCardSubtitle, IonIcon, IonModal, IonNote, IonProgressBar, useIonAlert } from '@ionic/react';
+import { IonButton, IonCard, IonCardContent, IonIcon, IonModal, IonNote, IonProgressBar, useIonAlert } from '@ionic/react';
 import { useState } from 'react';
 import { badgeImageUrl, sharePageUrl } from '../ui/sharePageUrl';
 import { renderBadgeCard } from '../ui/shareCard';
 import { ShareButton, type ShareContent } from '../ui/ShareSheet';
-import { closeOutline, helpOutline, keyOutline } from 'ionicons/icons';
+import { closeOutline, helpOutline, keyOutline, ribbonOutline } from 'ionicons/icons';
+import { Section } from '../ui/SectionHead';
 import { fill, useStrings } from '../i18n';
 import { BADGE_GROUPS, BADGE_IDS, eventText, progressOf, type BadgeId, type EventBadge, type ShieldColor } from '../state/badges';
 import { useApp } from '../state/store';
@@ -117,24 +118,22 @@ export function Badges() {
 
   return (
     <div className="stack" style={{ gap: 18 }}>
+      <Section icon={ribbonOutline} title={s.section} action={<IonNote>{fill(s.count, { n: earnedCount, total: BADGE_IDS.length })}</IonNote>}>
       <IonCard>
-        <IonCardHeader>
-          <div className={css.chartsHead}>
-            <IonCardSubtitle className="eyebrow">{s.section}</IonCardSubtitle>
-            <IonNote>{fill(s.count, { n: earnedCount, total: BADGE_IDS.length })}</IonNote>
-          </div>
+        <IonCardContent>
           <IonProgressBar className={css.badgeTotal} value={earnedCount / BADGE_IDS.length}
             aria-label={fill(s.count, { n: earnedCount, total: BADGE_IDS.length })} />
           <p className="small" style={{ margin: '10px 0 0' }}>{s.intro}</p>
-        </IonCardHeader>
+        </IonCardContent>
       </IonCard>
+      </Section>
 
       {BADGE_GROUPS.map(group => {
         const done = group.badges.filter(id => app.badges.earned[id]).length;
         return (
           <section key={group.id} className={css.badgeGroup} aria-labelledby={`badge-group-${group.id}`}>
             <div className={css.badgeGroupHead}>
-              <h3 id={`badge-group-${group.id}`} className="serif">{s.groups[group.id]}</h3>
+              <h3 id={`badge-group-${group.id}`}>{s.groups[group.id]}</h3>
               <span className={css.badgeCount}>{fill(s.groupCount, { n: done, total: group.badges.length })}</span>
             </div>
             <div className={css.badgeGrid}>

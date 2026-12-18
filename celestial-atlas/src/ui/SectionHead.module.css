@@ -1,0 +1,22 @@
+/* Section headings: bright icon tile and gradient title, as on the energy calendar. */
+.head { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.icon {
+  flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 22px;
+  box-shadow: 0 8px 20px -12px currentColor;
+}
+.amber { color: var(--gold-bright); background: linear-gradient(180deg, rgb(var(--gold-rgb) / 0.3), rgb(var(--gold-rgb) / 0.08)); border: 1px solid rgb(var(--gold-rgb) / 0.55); }
+.violet { color: var(--violet-bright); background: linear-gradient(180deg, rgb(var(--violet-rgb) / 0.32), rgb(var(--violet-rgb) / 0.08)); border: 1px solid rgb(var(--violet-rgb) / 0.6); }
+.teal { color: var(--teal-bright); background: linear-gradient(180deg, rgb(var(--teal-rgb) / 0.28), rgb(var(--teal-rgb) / 0.08)); border: 1px solid rgb(var(--teal-rgb) / 0.55); }
+.glyph { font-family: var(--font-glyph); font-size: 22px; line-height: 1; font-variant-emoji: text; }
+.title {
+  flex: 1; min-width: 0; margin: 0; font-family: var(--font-ui); font-weight: 800; font-size: 24px; line-height: 1.15; letter-spacing: -0.01em;
+  background: var(--accent-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.action { flex: none; }
+
+/* A section: heading above its card, as on the energy calendar. */
+.section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.section > ion-card { margin: 0; }
+.cardTitle.cardTitle { font-family: var(--font-ui); font-weight: 700; font-size: 21px; margin: 0; color: var(--ink); line-height: 1.2; }
+.text.text { font-size: 15px; line-height: 1.55; color: var(--ink-soft); margin: 0; }
+.cta { --background: var(--accent-grad); --color: var(--on-accent); --border-radius: 999px; --box-shadow: 0 10px 26px -12px rgb(var(--gold-rgb) / 0.9); font-weight: 700; margin: 4px 0 0; min-height: 50px; }

@@ -1,5 +1,6 @@
 import { IonButton, IonIcon, IonSegment, IonSegmentButton, IonLabel } from '@ionic/react';
-import { chevronBack, chevronForward } from 'ionicons/icons';
+import { calendarOutline, chevronBack, chevronForward } from 'ionicons/icons';
+import { SectionHead } from '../ui/SectionHead';
 import { useMemo, useState, type ReactNode } from 'react';
 import { SIGNS } from '../engine/atlas';
 import { ANIMAL_HAN, BRANCHES_HAN, STEMS_HAN, easternYear, type Animal, type Element5 } from '../engine/eastern';
@@ -310,10 +311,8 @@ export function EnergyCalendar() {
 
   return (
     <section className={css.calendar} aria-label={e.title}>
-      <div className={css.calTop}>
-        <h2 className={css.calTitle}>{e.title}</h2>
-        {sel !== today && <IonButton fill="clear" size="small" onClick={() => setSel(today)}>{e.today}</IonButton>}
-      </div>
+      <SectionHead icon={calendarOutline} title={e.title}
+        action={sel !== today ? <IonButton fill="clear" size="small" onClick={() => setSel(today)}>{e.today}</IonButton> : undefined} />
       <IonSegment mode="ios" className={`pill-segment ${css.scopes}`} value={scope} onIonChange={ev => setScope(ev.detail.value as EnergyScope)} aria-label={e.title}>
         {(['day', 'week', 'month', 'year'] as const).map(k => <IonSegmentButton key={k} value={k}><IonLabel>{e[k]}</IonLabel></IonSegmentButton>)}
       </IonSegment>
