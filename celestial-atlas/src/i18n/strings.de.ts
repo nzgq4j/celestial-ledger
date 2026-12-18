@@ -199,7 +199,7 @@ export const de: Strings = {
     startOver: 'Neu beginnen',
     chooseKicker: 'Wähle dein Deck',
     chooseTitle: 'Fragen an den Kosmos',
-    chooseLead: 'Jedes Deck enthält dieselben 78 Karten und wird gleich gedeutet, aufrecht oder umgekehrt – nur die Gestaltung trifft deinen Geschmack.',
+    chooseLead: 'Jedes Deck enthält die vollständigen Arkana: alle 78 Karten der Großen und Kleinen Arkana. Wähle die Gestaltung, die dich anspricht, und lass das Geheimnis der Karten sich entfalten.',
     deckSelected: 'Deck {name} ausgewählt',
     depthTitle: 'Wie tief möchtest du gehen?',
     depthLead: 'Von einer einzelnen Karte bis zur großen Legung für Leben und Liebe – jede Karte kann aufrecht oder umgekehrt fallen.',

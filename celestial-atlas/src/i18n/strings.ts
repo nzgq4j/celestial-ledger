@@ -203,7 +203,7 @@ export const en = {
     startOver: 'Start Over',
     chooseKicker: 'Choose your deck',
     chooseTitle: 'Questions for the Cosmos',
-    chooseLead: 'Every deck holds the same 78 cards and reads the same, upright or reversed — the art just meets you where your taste is.',
+    chooseLead: 'Every deck holds the full arcana, all 78 cards of the Major and Minor Arcana. Choose the art that draws you in, and let the mystery of the cards unfold.',
     deckSelected: '{name} deck selected',
     depthTitle: 'How deep do you want to go?',
     depthLead: 'From a single card to the full life-and-love spread — every card can land upright or reversed.',
