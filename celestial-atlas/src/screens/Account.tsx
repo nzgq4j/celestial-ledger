@@ -3,7 +3,6 @@ import { chevronForward, settingsOutline } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
 import { billing } from '../platform/billing';
 import { useApp, type AccountTab } from '../state/store';
-import { SectionHead } from '../ui/SectionHead';
 import { Badges } from './Badges';
 import { Charts } from './Charts';
 import { Journal } from './Journal';
@@ -61,8 +60,7 @@ export function Account() {
       </IonSegment>
 
       {app.accountTab === 'journal' ? <Journal /> : app.accountTab === 'reading' ? <ReadingRoom /> : app.accountTab === 'charts' ? <Charts /> : app.accountTab === 'badges' ? <Badges /> : (
-        <section className="stack" style={{ gap: 12 }} aria-labelledby="settings-h">
-          <div className={css.settingsTitle}><SectionHead id="settings-h" icon={settingsOutline} tone="violet" title={s.settings} /></div>
+        <section className="stack" style={{ gap: 12 }} aria-label={s.settings}>
           <AccountSettings />
         </section>
       )}
