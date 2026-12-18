@@ -628,6 +628,30 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   constraints, row-level security on, existing rows unchanged by checksum,
   new columns empty).
 
+## Personal intentions (2026-12-18, not yet released)
+
+Members can set an intention from a reading or on its own, keep it for a
+lunar cycle, until the next Full or New Moon, a Personal Month or Year, to a
+date or open-ended, and connect readings and journal reflections to it. Today
+shows active intentions and explained connections; More › Intentions holds the
+list and timeline; the Energy calendar marks start, end and review days; the
+daily insight adds one general line on review days; the year recap counts
+them. Free for every member; account only. Decision record:
+`docs/adr/0002-personal-intentions.md`; feature notes, verification and owner
+decisions: `docs/intentions/README.md`.
+
+Database: migration `20261218165230_atlas_intentions.sql` (three owner-only
+tables, lifecycle and limits enforced by triggers, journal type
+`reflection`). Applied to production on 2026-12-18 with the owner's
+approval: before state recorded (last migration `20261218043944`, 20 journal
+entries with a recorded checksum, no intention tables), a dry run in a
+rolled-back transaction, then applied and read back (3 tables with row-level
+security, 9 policies, 3 triggers, journal check includes `reflection`,
+journal entries unchanged by checksum, no new security advisor findings). The
+owner also approved the decisions in `docs/intentions/README.md`: keep
+intentions until deleted, limits of 200 and 500, the lunar-cycle definition,
+the privacy wording and the theme mapping.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
@@ -924,3 +948,6 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     Atlas+ member; ends with sign out (device data removed).
   - `celestial-atlas/e2e/bluesky.mjs`: same stub build; the Bluesky screen for an
     administrator and its absence for a member (`CARD_PNG` may point to a card image).
+  - `celestial-atlas/e2e/intentions.mjs`: same stub build, with in-memory
+    intention tables; sets, reflects, pauses, continues and releases an
+    intention, with axe checks, and checks sign-out clears device data.

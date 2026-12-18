@@ -12,6 +12,7 @@ import { BadgeShield } from '../ui/BadgeShield';
 import { LevelCard, YearRecap } from '../ui/BadgeLevel';
 import { BADGE_ICONS, EVENT_BADGE_ICONS, GROUP_COLORS, badgeColor } from '../ui/badgeArt';
 import css from './screens.module.css';
+import { summary, todayIso } from '../state/intentions';
 import shareCss from '../ui/ShareSection.module.css';
 
 const ICONS = BADGE_ICONS;
@@ -35,9 +36,22 @@ interface BadgeDetail {
 /** Badges section of the Account page. Nothing here can be lost: no streaks, no counters that go down. */
 export function Badges() {
   const app = useApp();
-  const s = useStrings().badges;
+  const strings = useStrings();
+  const s = strings.badges;
   const [alert] = useIonAlert();
   const [detail, setDetail] = useState<BadgeDetail | null>(null);
+  // The year's intentions, counted from their recorded history (no scores).
+  const yearAgo = new Date(app.now); yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+  const sum = summary(app.intentions, todayIso(yearAgo), todayIso(app.now));
+  const r = strings.intentions.recap;
+  const intentionRecap = {
+    title: r.title,
+    lines: [
+      ...(sum.set ? [fill(r.set, { n: sum.set })] : []), ...(sum.continued ? [fill(r.continued, { n: sum.continued })] : []),
+      ...(sum.completed ? [fill(r.completed, { n: sum.completed })] : []), ...(sum.released ? [fill(r.released, { n: sum.released })] : []),
+      ...(sum.themes.length ? [fill(r.themes, { themes: sum.themes.map(t => strings.intentions.themeNames[t]).join(', ') })] : []),
+    ],
+  };
 
   /** What the share window offers for an earned badge. */
   const shareContent = (d: BadgeDetail, earnedAt: string): ShareContent => ({
@@ -131,7 +145,7 @@ export function Badges() {
         <Section icon={hourglassOutline} tone="violet" title={s.recapTitle}>
           <IonCard>
             <IonCardContent>
-              <YearRecap state={app.badges} s={s} locale={app.locale} />
+              <YearRecap state={app.badges} s={s} locale={app.locale} intentions={intentionRecap} />
             </IonCardContent>
           </IonCard>
         </Section>

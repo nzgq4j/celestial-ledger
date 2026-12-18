@@ -6,6 +6,7 @@ import { fill, useStrings } from '../i18n';
 import { useApp } from '../state/store';
 import css from './screens.module.css';
 import { parseJournal } from '../state/journalFormat';
+import { IntentionActions } from '../ui/Intentions';
 
 /** Journal section of the Account page. */
 export function Journal() {
@@ -43,7 +44,7 @@ export function Journal() {
         </IonCard>
       )}
       {journal.length > 0 && (
-        <IonAccordionGroup className={css.journalList} onIonChange={e => {
+        <IonAccordionGroup className={css.journalList} value={app.ui.openEntry != null ? String(app.ui.openEntry) : undefined} onIonChange={e => {
           // Reopening an entry saved long ago counts toward Second Look.
           if (e.target !== e.currentTarget) return;
           const open = journal.find(j => String(j.id) === e.detail.value);
@@ -64,6 +65,9 @@ export function Journal() {
               </IonItem>
               <div slot="content" className={css.journalBody}>
                 <JournalBody body={e.body} />
+                {(!app.account.available || signedIn) && (
+                  <IntentionActions reading={{ kind: 'journal', entryId: e.remoteId ?? String(e.id), type: e.type, date: e.date.slice(0, 10) }} />
+                )}
                 <IonButton fill="clear" color="danger" className="link-button" onClick={() => askDelete(e.id)}>{s.delete}</IonButton>
               </div>
             </IonAccordion>

@@ -17,6 +17,8 @@ export const KEYS = {
   badges: 'atlas_badges',
   /** Looking around without a chart: a setting, not personal data. */
   guest: 'atlas_guest',
+  /** Device copy of the account's personal intentions. */
+  intentions: 'atlas_intentions',
 } as const;
 
 export async function load<T>(key: string, fallback: T): Promise<T> {
@@ -32,8 +34,8 @@ export async function save(key: string, value: unknown): Promise<void> {
   try { await Preferences.set({ key, value: JSON.stringify(value) }); } catch { /* storage unavailable */ }
 }
 
-/** Keys holding a person's data (birth details, journal, charts, membership, badges). Settings are not among them. */
-export const PERSONAL_KEYS = [KEYS.profile, KEYS.journal, KEYS.premium, KEYS.owner, KEYS.charts, KEYS.badges] as const;
+/** Keys holding a person's data (birth details, journal, charts, membership, badges, intentions). Settings are not among them. */
+export const PERSONAL_KEYS = [KEYS.profile, KEYS.journal, KEYS.premium, KEYS.owner, KEYS.charts, KEYS.badges, KEYS.intentions] as const;
 
 /**
  * Whether personal data stored on this device may be shown. With accounts, only data saved under the account

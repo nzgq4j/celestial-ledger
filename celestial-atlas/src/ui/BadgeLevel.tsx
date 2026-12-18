@@ -104,7 +104,10 @@ export function LevelCard({ state, s }: { state: BadgeState; s: LevelStrings }) 
 export interface RecapStrings { recapIntro: string; recapDays: string; recapBadges: string; recapCards: string; recapSeasons: string }
 
 /** The private yearly recap, shown once A Year in the Atlas is earned. Nothing here is shared. */
-export function YearRecap({ state, s, locale }: { state: BadgeState; s: RecapStrings; locale: string }) {
+/** Counts from the member's intentions over the past year, shown under the year's stats. */
+export interface IntentionRecap { title: string; lines: string[] }
+
+export function YearRecap({ state, s, locale, intentions }: { state: BadgeState; s: RecapStrings; locale: string; intentions?: IntentionRecap | null }) {
   const first = state.earned.first_light;
   if (!state.earned.year_in_atlas || !first) return null;
   const since = new Date(first).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -125,6 +128,9 @@ export function YearRecap({ state, s, locale }: { state: BadgeState; s: RecapStr
           </div>
         ))}
       </div>
+      {intentions && intentions.lines.length > 0 && (
+        <p className={css.note}><strong>{intentions.title}:</strong> {intentions.lines.join(' · ')}</p>
+      )}
     </div>
   );
 }

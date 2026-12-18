@@ -4,6 +4,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { EN, numbersCore, sky, type Profile } from '../engine/atlas';
 import { fillTemplate, type Content } from '../engine/content';
+import { isoDate } from '../engine/energy';
 import { isNative } from './native';
 import { disablePush, enablePush } from './push';
 
@@ -34,10 +35,18 @@ const CHANNEL = 'daily-insight';
 const DAYS_AHEAD = 14;
 const ID_BASE = 1000;
 
-export function insightFor(profile: Pick<Profile, 'name' | 'date'>, at: Date, c: Content = EN): { title: string; body: string } {
+/**
+ * Extra lines for particular days. On a day when one of the member's intentions comes up for
+ * review, the daily insight carries one general line (never the intention's own words), so the
+ * reminder arrives with the notification the member already gets rather than as another one.
+ */
+export interface InsightExtras { reviewDays: string[]; reviewLine: string }
+
+export function insightFor(profile: Pick<Profile, 'name' | 'date'>, at: Date, c: Content = EN, extras?: InsightExtras): { title: string; body: string } {
   const pd = numbersCore(profile, at).personalDay;
   const moon = c.signs[sky(at).moon.signIdx].name;
-  return { title: fillTemplate(c.notification.title, { day: pd, moon }), body: c.personalDay[pd] };
+  const review = extras && extras.reviewDays.includes(isoDate(at)) ? ` ${extras.reviewLine}` : '';
+  return { title: fillTemplate(c.notification.title, { day: pd, moon }), body: c.personalDay[pd] + review };
 }
 
 /** The next `DAYS_AHEAD` delivery times at `time`, starting today if it is still ahead. */
@@ -56,7 +65,7 @@ export async function cancelInsights(): Promise<void> {
 }
 
 /** Schedules the daily insight on the device itself (Android app without push). */
-async function scheduleLocal(profile: Profile, settings: NotifSettings, ask: boolean, c: Content): Promise<boolean> {
+async function scheduleLocal(profile: Profile, settings: NotifSettings, ask: boolean, c: Content, extras?: InsightExtras): Promise<boolean> {
   if (!isNative()) return true;
   let perm = await LocalNotifications.checkPermissions();
   if (perm.display !== 'granted' && ask) perm = await LocalNotifications.requestPermissions();
@@ -64,7 +73,7 @@ async function scheduleLocal(profile: Profile, settings: NotifSettings, ask: boo
   await LocalNotifications.createChannel({ id: CHANNEL, name: 'Daily insight', importance: 3, visibility: 0 }).catch(() => undefined);
   await LocalNotifications.schedule({
     notifications: deliveryTimes(settings.time).map((at, i) => ({
-      id: ID_BASE + i, channelId: CHANNEL, ...insightFor(profile, at, c), schedule: { at, allowWhileIdle: false }, smallIcon: 'ic_stat_atlas',
+      id: ID_BASE + i, channelId: CHANNEL, ...insightFor(profile, at, c, extras), schedule: { at, allowWhileIdle: false }, smallIcon: 'ic_stat_atlas',
       // A morning insight does not need exact timing. Inexact alarms avoid the restricted
       // SCHEDULE_EXACT_ALARM permission (removed in AndroidManifest.xml) and its settings prompt.
       isExactNotification: false,
@@ -81,14 +90,14 @@ export type InsightSync = 'ok' | 'blocked' | 'needs-permission' | 'failed';
  * (texts composed here for the next 14 days), otherwise the on-device schedule.
  * Asks for permission only when `ask` is true (the reader just turned it on).
  */
-export async function syncInsights(profile: Profile, settings: NotifSettings, ask = false, c: Content = EN): Promise<InsightSync> {
+export async function syncInsights(profile: Profile, settings: NotifSettings, ask = false, c: Content = EN, extras?: InsightExtras): Promise<InsightSync> {
   if (!anyNotif(settings)) {
     await cancelInsights();
     await disablePush().catch(() => undefined);
     return 'ok';
   }
   // News alone registers the device with no daily messages.
-  const insights = settings.enabled ? deliveryTimes(settings.time).map(at => ({ at, ...insightFor(profile, at, c) })) : [];
+  const insights = settings.enabled ? deliveryTimes(settings.time).map(at => ({ at, ...insightFor(profile, at, c, extras) })) : [];
   const outcome = await enablePush({ ask, locale: c.locale.slice(0, 2), insights, announcements: settings.news });
   if (outcome === 'push') { await cancelInsights(); return 'ok'; }
   if (outcome === 'denied') return 'blocked';
@@ -96,5 +105,5 @@ export async function syncInsights(profile: Profile, settings: NotifSettings, as
   // The web has no on-device fallback, and news always needs push.
   if (!isNative() || !settings.enabled) return 'failed';
   await cancelInsights();
-  return (await scheduleLocal(profile, settings, ask, c)) ? 'ok' : 'blocked';
+  return (await scheduleLocal(profile, settings, ask, c, extras)) ? 'ok' : 'blocked';
 }

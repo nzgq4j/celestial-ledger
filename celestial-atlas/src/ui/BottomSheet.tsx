@@ -3,14 +3,14 @@ import { useId, type ReactNode } from 'react';
 import { useStrings } from '../i18n';
 import css from './BottomSheet.module.css';
 
-/** A sheet that slides up from the bottom: half height first, drag up for the whole reading. */
-export function BottomSheet({ open, onClose, kicker, title, children }: {
-  open: boolean; onClose: () => void; kicker?: string; title: string; children: ReactNode;
+/** A sheet that slides up from the bottom: half height first, drag up for the whole reading. Forms open at full height (`full`). */
+export function BottomSheet({ open, onClose, kicker, title, children, full = false }: {
+  open: boolean; onClose: () => void; kicker?: string; title: string; children: ReactNode; full?: boolean;
 }) {
   const s = useStrings();
   const id = useId();
   return (
-    <IonModal isOpen={open} onDidDismiss={onClose} breakpoints={[0, 0.6, 1]} initialBreakpoint={0.6} handle
+    <IonModal isOpen={open} onDidDismiss={onClose} breakpoints={[0, 0.6, 1]} initialBreakpoint={full ? 1 : 0.6} handle
       className={`energy-sheet ${css.sheet}`} aria-labelledby={id}>
       <IonContent>
         <div className={css.body}>

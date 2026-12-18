@@ -14,6 +14,8 @@ import { EnergyCalendar, TraditionCards } from './Energy';
 import css from './screens.module.css';
 import tcss from './today.module.css';
 import { composeJournal } from '../state/journalFormat';
+import { IntentionActions, IntentionsToday } from '../ui/Intentions';
+import { refThemes, todayIso, type Candidate, type ReadingRef } from '../state/intentions';
 
 /** Opens the Atlas Report for members; shows the paywall otherwise. */
 export function useOpenReport() {
@@ -54,6 +56,16 @@ export function Today() {
   const sec = app.ui.todaySection;
   const show = (k: TodaySection) => sec === 'all' || sec === k;
 
+  // Today's readings, as references an intention can connect to.
+  const day = todayIso(now);
+  const horoRef: ReadingRef = { kind: 'horoscope', sign: chart.sun.signIdx, period: 'daily', date: day };
+  const codRef: ReadingRef = { kind: 'card_of_day', card: cd.card.id, reversed: cd.reversed, date: day };
+  const todayRefs: ReadingRef[] = [
+    horoRef, codRef, { kind: 'numerology', number: 'personalDay', value: app.derived!.nums.personalDay, date: day },
+    ...(sky.phaseIdx % 2 === 0 ? [{ kind: 'lunation' as const, phase: sky.phaseIdx as 0 | 2 | 4 | 6, sign: sky.moon.signIdx, date: day }] : []),
+  ];
+  const candidates: Candidate[] = todayRefs.map(ref => ({ ref, themes: refThemes(ref) }));
+
   return (
     <div className="screen fade-up" style={{ gap: 18 }}>
       <div className={css.pageHead}>
@@ -72,6 +84,7 @@ export function Today() {
       </nav>
 
       {sec === 'all' && <TraditionCards />}
+      {sec === 'all' && !app.viewing && <IntentionsToday candidates={candidates} />}
       {show('energy') && <EnergyCalendar />}
 
       <div className={sec === 'all' ? 'grid-auto' : 'stack'} style={sec === 'all' ? undefined : { gap: 18, maxWidth: 760 }}>
@@ -87,6 +100,7 @@ export function Today() {
               <IonButton expand="block" className={sc.cta} onClick={() => { app.setUi({ period: 'daily', horoSign: null }); app.go('stars', 'horoscope'); }}>
                 {t.fullHoroscope}
               </IonButton>
+              {!app.viewing && <IntentionActions reading={horoRef} />}
             </IonCardContent>
           </IonCard>
         </Section>
@@ -105,6 +119,7 @@ export function Today() {
                 </div>
               </div>
               <SaveToJournalButton onClick={() => app.addJournal('Card of the day', `${cod.name} · ${cod.orientation}`, composeJournal([{ heading: s.tarot.whatItMeans, text: cod.meaning }]), { recordIds: [draw.record.id], evidence: draw.evidence })} />
+              {!app.viewing && <IntentionActions reading={codRef} />}
               <IonButton expand="block" className={sc.cta} onClick={() => app.go('tarot')}>{t.fullTarot}</IonButton>
             </IonCardContent>
           </IonCard>

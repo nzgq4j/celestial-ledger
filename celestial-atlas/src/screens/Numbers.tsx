@@ -13,6 +13,8 @@ import { MIN_DATE, todayISO, validDate } from '../state/validation';
 import { CalcDetails, Meter } from '../ui/components';
 import { PickerField } from '../ui/PickerField';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
+import { IntentionActions } from '../ui/Intentions';
+import { todayIso } from '../state/intentions';
 import css from './screens.module.css';
 import { composeJournal } from '../state/journalFormat';
 import { renderNumbersCard } from '../ui/numbersCard';
@@ -126,6 +128,7 @@ export function Numbers() {
                     { heading: s.challenge, text: nm.challenge },
                   ]),
                   { recordIds: [nums.record.id], evidence: { [nums.evidenceIds[sel]]: nums.evidence[nums.evidenceIds[sel]] } })} />
+                {!app.viewing && <IntentionActions reading={{ kind: 'numerology', number: sel, value: nv, date: todayIso(now) }} />}
               </div>
             </IonCardContent>
           </IonCard>
@@ -137,9 +140,9 @@ export function Numbers() {
       {app.numTab === 'cycles' && (
         <div className="grid-auto">
           {[
-            { label: s.personalYear, value: nums.personalYear, icon: infiniteOutline, tone: 'amber' as Tone, span: `${now.getFullYear()}`, text: c.personalYear[nums.personalYear], ev: nums.evidenceIds.personalYear },
-            { label: s.personalMonth, value: nums.personalMonth, icon: moonOutline, tone: 'violet' as Tone, span: now.toLocaleDateString(c.locale, { month: 'long', year: 'numeric' }), text: fill(s.monthTheme, { text: c.personalDay[nums.personalMonth] }), ev: nums.evidenceIds.personalMonth },
-            { label: s.personalDay, value: nums.personalDay, icon: todayOutline, tone: 'teal' as Tone, span: s.today, text: c.personalDay[nums.personalDay], ev: nums.evidenceIds.personalDay },
+            { key: 'personalYear' as const, label: s.personalYear, value: nums.personalYear, icon: infiniteOutline, tone: 'amber' as Tone, span: `${now.getFullYear()}`, text: c.personalYear[nums.personalYear], ev: nums.evidenceIds.personalYear },
+            { key: 'personalMonth' as const, label: s.personalMonth, value: nums.personalMonth, icon: moonOutline, tone: 'violet' as Tone, span: now.toLocaleDateString(c.locale, { month: 'long', year: 'numeric' }), text: fill(s.monthTheme, { text: c.personalDay[nums.personalMonth] }), ev: nums.evidenceIds.personalMonth },
+            { key: 'personalDay' as const, label: s.personalDay, value: nums.personalDay, icon: todayOutline, tone: 'teal' as Tone, span: s.today, text: c.personalDay[nums.personalDay], ev: nums.evidenceIds.personalDay },
           ].map(c => (
             <Section key={c.label} icon={c.icon} tone={c.tone} title={c.label}>
             <IonCard data-evidence={c.ev}>
@@ -147,6 +150,7 @@ export function Numbers() {
                 <div className={css.numberValue}>{c.value}</div>
                 <div className="small">{c.span}</div>
                 <p className={sec.text}>{c.text}</p>
+                {!app.viewing && <IntentionActions reading={{ kind: 'numerology', number: c.key, value: c.value, date: todayIso(now) }} />}
               </IonCardContent>
             </IonCard>
             </Section>

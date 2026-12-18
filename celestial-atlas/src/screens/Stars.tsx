@@ -19,6 +19,8 @@ import { HoroscopeShare } from '../ui/HoroscopeShare';
 import { NeedsChart } from '../ui/NeedsChart';
 import css from './screens.module.css';
 import { composeJournal } from '../state/journalFormat';
+import { IntentionActions } from '../ui/Intentions';
+import { todayIso } from '../state/intentions';
 
 export function Stars() {
   const app = useApp();
@@ -140,6 +142,7 @@ function HoroscopeTab() {
                   { heading: s.wellbeing, text: h.well },
                 ]),
                 period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined)} />
+              {!app.viewing && <IntentionActions reading={{ kind: 'horoscope', sign, period, date: todayIso(app.now) }} />}
             </div>
           </IonCardContent>
         </IonCard>
@@ -338,6 +341,11 @@ function TransitsTab() {
               ? fill(s.inSun, { bodies: inSun.join(s.and), verb: inSun.length > 1 ? s.inSunMany : s.inSunOne, sign: chart.sun.sign.name })
               : fill(s.noneInSun, { sign: chart.sun.sign.name })}
           </p>
+          {!app.viewing && (
+            <IntentionActions reading={sky.phaseIdx % 2 === 0
+              ? { kind: 'lunation', phase: sky.phaseIdx as 0 | 2 | 4 | 6, sign: sky.moon.signIdx, date: todayIso(app.now) }
+              : { kind: 'transit', body: 'moon', sign: sky.moon.signIdx, date: todayIso(app.now) }} />
+          )}
         </IonCardContent>
       </IonCard>
       </Section>

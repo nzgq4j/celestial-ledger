@@ -16,6 +16,8 @@ import { SPREADS, drawSpread, type DrawnCard } from '../engine/tarotDecks';
 import { synthesizeReading, synthesizeSections } from '../engine/tarotSynthesis';
 import { composeJournal, type JournalBlock } from '../state/journalFormat';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
+import { IntentionActions } from '../ui/Intentions';
+import { todayIso } from '../state/intentions';
 import { ShareSection } from '../ui/ShareSection';
 import { tarotShareUrl } from '../ui/sharePageUrl';
 import { renderTarotCard } from '../ui/tarotCard';
@@ -216,6 +218,9 @@ export function Tarot() {
             </IonButton>
             <SaveToJournalButton onClick={save} />
           </div>
+          {!app.viewing && deckId && (
+            <IntentionActions reading={{ kind: 'tarot', cards: drawn.map(d => ({ id: d.card.id, reversed: d.reversed })), spread: spread.id, deck: deckId, date: todayIso(app.now) }} />
+          )}
         </>
       )}
 
