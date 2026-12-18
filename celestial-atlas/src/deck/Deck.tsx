@@ -208,7 +208,7 @@ export function Deck() {
     <DeckContext.Provider value={api}>
       <div className="bd-app">
         <nav className="bd-rail" aria-label="BlueDeck">
-          <p className="bd-brand"><img src="/favicon.svg" alt="" width={28} height={28} /> <span>BlueDeck</span></p>
+          <p className="bd-brand"><span className="bd-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="currentColor"><circle cx="32" cy="32" r="19" strokeWidth="4" /><circle cx="32" cy="32" r="12" strokeWidth="3" strokeDasharray="4 3.5" opacity=".75" /><path d="M32 6v52M6 32h52" strokeWidth="3" opacity=".75" /><circle cx="32" cy="32" r="6" fill="currentColor" stroke="none" /></svg></span><span>BlueDeck</span></p>
           <button type="button" className="bd-btn bd-btn-gold bd-rail-btn" disabled={!boot.accounts.length} onClick={() => setComposer({})} title="New post (n)">✎ Compose</button>
           <button type="button" className="bd-btn bd-rail-btn" onClick={() => setDialog('add')}>＋ Add column</button>
           <h2 className="bd-rail-head">Decks</h2>
