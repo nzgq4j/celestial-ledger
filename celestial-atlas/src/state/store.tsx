@@ -16,7 +16,18 @@ import { applyTheme, isThemePref, readThemePref, rememberThemePref, type ThemePr
 import { supabase } from '../platform/supabase';
 import type { JournalEntry } from './journal';
 import { chooseProfile, mergeJournal } from './sync';
-import { EMPTY_BADGES, addEvent, checkIn, localDay, mergeBadges, normalizeBadges, recordDraw, recordEntry, type BadgeId, type BadgeState, type BadgeUpdate, type EventBadge } from './badges';
+import {
+  EMPTY_BADGES, addEvent, checkIn, localDay, mergeBadges, normalizeBadges, recordArticle, recordCoreNumber, recordCycles, recordDraw, recordEntry,
+  recordRevisit, recordStarsSection, type BadgeId, type BadgeState, type BadgeUpdate, type CoreNumber, type EventBadge, type StarsSection,
+} from './badges';
+
+/** Something done in the app that counts toward a badge. */
+export type BadgeActivity =
+  | { kind: 'stars'; section: StarsSection }
+  | { kind: 'number'; key: CoreNumber }
+  | { kind: 'cycles' }
+  | { kind: 'article'; pillar: number }
+  | { kind: 'revisit'; savedAt: string };
 import { canGoBack, initHistory, parsePath, pushRoute, replaceRoute, sameRoute, type Route, type TabId } from './router';
 
 export type { TabId } from './router';
@@ -142,6 +153,8 @@ interface AppValue {
   deleteChart: (id: string) => Promise<void>;
   /** A tarot reading was drawn (card ids such as "major-0"), for the tarot badges. */
   recordTarotDraw: (cardIds: string[]) => void;
+  /** Something counted toward a badge: a Stars section, a core number, the cycles, an article read, a journal entry reopened. */
+  noteActivity: (a: BadgeActivity) => void;
   /** Redeem a special-event code; the badge is added when the server accepts it. */
   redeemCode: (code: string) => Promise<RedeemResult>;
 }
@@ -510,6 +523,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     applyBadges(s => recordDraw(s, cardIds, new Date()));
   }, [applyBadges]);
 
+  const noteActivity = useCallback((a: BadgeActivity) => {
+    const at = new Date();
+    applyBadges(s => {
+      switch (a.kind) {
+        case 'stars': return recordStarsSection(s, a.section, at);
+        case 'number': return recordCoreNumber(s, a.key, at);
+        case 'cycles': return recordCycles(s, at);
+        case 'article': return recordArticle(s, a.pillar, at);
+        case 'revisit': return recordRevisit(s, a.savedAt, at);
+      }
+    });
+  }, [applyBadges]);
+
   const redeemCode = useCallback(async (code: string): Promise<RedeemResult> => {
     if (!supabase || !userId) return { status: 'signed_out' };
     try {
@@ -685,7 +711,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, showToast,
     openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),
-    startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw, redeemCode,
+    startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw, noteActivity, redeemCode,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -603,6 +603,30 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   violet pill eyebrow, gradient titles, a summary panel sized to its text)
   and on the server (`lib/og-card.ts` background, `lib/og-blocks.tsx`
   `gradTitle`, `pill`, `PANEL`, `Frame`; all four `app/api/og` routes).
+- **Badges, full set (2026-12-18):** 28 badges in nine groups
+  (`state/badges.ts`). New: the Sky's Calendar (March and September
+  equinoxes, June and December solstices, Wheel of the Year, Eclipse Witness,
+  Mercury Station, Twelve Seasons), Eastern Tradition (Lunar New Year, The
+  Twelve Animals), Tarot (Four Suits, The Whole Deck), Your Chart and Numbers
+  (Chart Explorer, Core Numbers, Personal Cycles), Reading Room (First
+  Article, Student of the Sky) and Reflection (Second Look, A Year in the
+  Atlas). Owner decision: Chart Explorer means opening each Stars section
+  (horoscope, birth chart, transits and Moon, compatibility), because
+  personal planets beyond the Sun and Moon are Atlas+ and no badge may need
+  Atlas+. Dates come from astronomy-engine (`seasonTimes`, `nextEclipses`,
+  `mercuryStationsBetween` in `engine/ephemeris.ts`) and the Eastern engine
+  (`lunarNewYear`, `dayPillar`), on the member's local date. Levels are Moon
+  phases by groups with a badge (New Moon 0, Crescent 2, First Quarter 4,
+  Gibbous 6, Full Moon all 9); they never go down and do not count visits.
+  The Badges page shows the level, a constellation of all badges
+  (`ui/BadgeLevel.tsx`) and, after A Year in the Atlas, a private recap.
+  Progress columns are in migration
+  `20261218043944_atlas_badge_collections.sql` (additive). Applied to
+  production on 2026-12-18 with the owner's approval: before state recorded
+  (4 progress rows, 6 columns, last migration `20261216143853`), a dry run in
+  a rolled-back block, then applied and read back (12 columns, 9 check
+  constraints, row-level security on, existing rows unchanged by checksum,
+  new columns empty).
 
 ## Open items
 

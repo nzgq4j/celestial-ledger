@@ -43,7 +43,12 @@ export function Journal() {
         </IonCard>
       )}
       {journal.length > 0 && (
-        <IonAccordionGroup className={css.journalList}>
+        <IonAccordionGroup className={css.journalList} onIonChange={e => {
+          // Reopening an entry saved long ago counts toward Second Look.
+          if (e.target !== e.currentTarget) return;
+          const open = journal.find(j => String(j.id) === e.detail.value);
+          if (open) app.noteActivity({ kind: 'revisit', savedAt: open.date });
+        }}>
           {journal.map(e => (
             <IonAccordion key={e.id} value={String(e.id)}>
               <IonItem slot="header" lines="full">

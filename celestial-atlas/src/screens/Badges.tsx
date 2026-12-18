@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { badgeImageUrl, sharePageUrl } from '../ui/sharePageUrl';
 import { renderBadgeCard } from '../ui/shareCard';
 import { ShareButton, type ShareContent } from '../ui/ShareSheet';
-import { closeOutline, helpOutline, keyOutline, ribbonOutline } from 'ionicons/icons';
+import { closeOutline, helpOutline, hourglassOutline, keyOutline, moonOutline, ribbonOutline } from 'ionicons/icons';
 import { Section } from '../ui/SectionHead';
 import { fill, useStrings } from '../i18n';
 import { BADGE_GROUPS, BADGE_IDS, eventText, progressOf, type BadgeId, type EventBadge, type ShieldColor } from '../state/badges';
 import { useApp } from '../state/store';
 import { BadgeShield } from '../ui/BadgeShield';
+import { LevelCard, YearRecap } from '../ui/BadgeLevel';
 import { BADGE_ICONS, EVENT_BADGE_ICONS, GROUP_COLORS, badgeColor } from '../ui/badgeArt';
 import css from './screens.module.css';
 import shareCss from '../ui/ShareSection.module.css';
@@ -118,6 +119,24 @@ export function Badges() {
 
   return (
     <div className="stack" style={{ gap: 18 }}>
+      <Section icon={moonOutline} tone="violet" title={s.levelTitle}>
+        <IonCard>
+          <IonCardContent>
+            <LevelCard state={app.badges} s={s} />
+          </IonCardContent>
+        </IonCard>
+      </Section>
+
+      {app.badges.earned.year_in_atlas && (
+        <Section icon={hourglassOutline} tone="violet" title={s.recapTitle}>
+          <IonCard>
+            <IonCardContent>
+              <YearRecap state={app.badges} s={s} locale={app.locale} />
+            </IonCardContent>
+          </IonCard>
+        </Section>
+      )}
+
       <Section icon={ribbonOutline} title={s.section} action={<IonNote>{fill(s.count, { n: earnedCount, total: BADGE_IDS.length })}</IonNote>}>
       <IonCard>
         <IonCardContent>

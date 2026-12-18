@@ -2,6 +2,7 @@ import {
   IonCard, IonCardContent, IonInput, IonItem, IonList,
   IonSelect, IonSelectOption,
 } from '@ionic/react';
+import { useEffect } from 'react';
 import { calculatorOutline, heartOutline, infiniteOutline, keypadOutline, moonOutline, todayOutline } from 'ionicons/icons';
 import { PageTitle, Section, type Tone } from '../ui/SectionHead';
 import { sectionCss as sec } from '../ui/sectionCss';
@@ -32,6 +33,11 @@ export function Numbers() {
   const sel = types.some(t => t.key === app.ui.numSel) ? app.ui.numSel : 'lifePath';
   const nd = typesIn.find(t => t.key === sel)!, nv = nums[sel], nm = c.num[nv];
   const myLP = nums.lifePath;
+  const { noteActivity, numTab } = app;
+  useEffect(() => {
+    if (numTab === 'core') noteActivity({ kind: 'number', key: sel });
+    else if (numTab === 'cycles') noteActivity({ kind: 'cycles' });
+  }, [numTab, sel, noteActivity]);
   const partnerOk = validDate(app.ui.partnerDate);
   const t = strings.shareNumbers;
   const dateLabel = now.toLocaleDateString(c.locale, { month: 'long', day: 'numeric', year: 'numeric' });

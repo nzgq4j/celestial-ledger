@@ -119,3 +119,16 @@ describe("badge share links", () => {
     expect(missing.status).toBe(404);
   });
 });
+
+describe("every badge has a share card", () => {
+  it("resolves each badge in each language, with its icon and colour", async () => {
+    const { BADGE_IDS } = await import("@/celestial-atlas/src/state/badges");
+    for (const lang of ["en", "es", "fr", "de"])
+      for (const b of BADGE_IDS) {
+        const c = await badgeCardContent({ b, d: "2026-12-18", lang });
+        expect(c, `${b} ${lang}`).not.toBeNull();
+        expect(c!.icon.startsWith("data:image/svg+xml")).toBe(true);
+        expect(c!.name.length).toBeGreaterThan(0);
+      }
+  });
+});

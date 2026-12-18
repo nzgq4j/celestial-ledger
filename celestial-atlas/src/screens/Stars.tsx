@@ -2,6 +2,7 @@ import {
   IonButton, IonCard, IonCardContent, IonItem, IonLabel, IonList, IonNote,
   IonSelect, IonSelectOption,
 } from '@ionic/react';
+import { useEffect } from 'react';
 import { flameOutline, gitNetworkOutline, gridOutline, heartOutline, moonOutline, planetOutline, refreshOutline, sparklesOutline } from 'ionicons/icons';
 import { PageTitle, Section } from '../ui/SectionHead';
 import { sectionCss as sec } from '../ui/sectionCss';
@@ -29,6 +30,8 @@ export function Stars() {
   const signA = app.ui.signA ?? own, signB = app.ui.signB;
   const extra = tab === 'horoscope' || tab === 'compat';
   const signOptions = c.signs.map((z, i) => <IonSelectOption key={i} value={i}>{`${z.name} · ${signIn(i, c).dates}`}</IonSelectOption>);
+  const { noteActivity } = app;
+  useEffect(() => { noteActivity({ kind: 'stars', section: tab }); }, [tab, noteActivity]);
   return (
     <div className="screen fade-up">
       <div className={css.pageHead}>

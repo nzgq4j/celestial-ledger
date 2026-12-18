@@ -25,14 +25,25 @@ export const BAND_PATH = 'M8.5 44 C18 49 46 49 55.5 44 C54 49 51 53.5 47 57.5 C3
 const STARTER_ICON_NAMES: Record<string, IconName> = {
   first_light: 'sunny', seven_dawns: 'partlySunny', first_entry: 'create', every_lens: 'aperture', daily_draw: 'albums',
   major_arcana: 'sparkles', new_moon: 'ellipse', full_moon: 'moon', solar_return: 'gift',
+  march_equinox: 'flower', june_solstice: 'sunny', september_equinox: 'leaf', december_solstice: 'snow', wheel_of_year: 'sync',
+  eclipse_witness: 'contrast', mercury_station: 'repeat', twelve_seasons: 'calendar', lunar_new_year: 'flame', twelve_animals: 'paw',
+  four_suits: 'grid', whole_deck: 'layers', chart_explorer: 'telescope', core_numbers: 'keypad', personal_cycles: 'infinite',
+  first_article: 'book', student_of_sky: 'library', second_look: 'eye', year_in_atlas: 'hourglass',
 };
 const EVENT_ICON_NAMES: Record<EventIcon, IconName> = {
   star: 'star', moon: 'moon', sun: 'sunny', eclipse: 'contrast', comet: 'flash', planet: 'planet', gift: 'gift', heart: 'heart', flag: 'flag', sparkles: 'sparkles',
 };
-/** Shield colour of each starter badge: its group's colour (Practice gold, Journal rose, Tarot violet, Sky blue). */
+/**
+ * Shield colour of each badge: its group's colour (Practice gold, Journal rose, Tarot violet, Sky blue,
+ * the Sky's Calendar teal, Eastern Tradition rose, Your Chart and Numbers green, Reading Room gold, Reflection violet).
+ */
 export const STARTER_COLORS: Record<string, ShieldColor> = {
   first_light: 'gold', seven_dawns: 'gold', first_entry: 'rose', every_lens: 'rose', daily_draw: 'violet',
-  major_arcana: 'violet', new_moon: 'blue', full_moon: 'blue', solar_return: 'blue',
+  major_arcana: 'violet', four_suits: 'violet', whole_deck: 'violet', new_moon: 'blue', full_moon: 'blue', solar_return: 'blue',
+  march_equinox: 'teal', june_solstice: 'teal', september_equinox: 'teal', december_solstice: 'teal', wheel_of_year: 'teal',
+  eclipse_witness: 'teal', mercury_station: 'teal', twelve_seasons: 'teal', lunar_new_year: 'rose', twelve_animals: 'rose',
+  chart_explorer: 'green', core_numbers: 'green', personal_cycles: 'green', first_article: 'gold', student_of_sky: 'gold',
+  second_look: 'violet', year_in_atlas: 'violet',
 };
 
 /** The icon (an ionicons data URL) of a starter badge, or undefined for an unknown id. */
