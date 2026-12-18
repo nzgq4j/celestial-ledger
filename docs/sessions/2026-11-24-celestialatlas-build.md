@@ -571,6 +571,14 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   pills, rating bars, meters and badge progress use the amber gradient; the
   journal list and badge groups are cards; hairline tokens (`--hairline*`)
   and Ionic borders are violet.
+- **Website restyled to match (2026-12-18):** the static pages built by
+  `celestial-atlas/prerender.ts` (home, support, privacy, terms, Reading Room
+  index and articles) and the share landing page (`lib/share-page.ts`) use
+  the same indigo, violet and amber palette, card glow and gradient buttons.
+  The home page phone image (`celestial-atlas/site/phone-today.webp`) is a
+  new capture of guest Today, and the Today feature text now describes the
+  energy calendar. Browser `theme-color` is `#0f0b2a`. The server-rendered
+  share card images (`app/api/og/*`) are unchanged.
 
 ## Open items
 
