@@ -55,12 +55,12 @@ export function sharePageResponse(p: SharePage): Response {
 <meta name="twitter:description" content="${e(p.description)}">
 <meta name="twitter:image" content="${e(image)}">
 <style>
-html,body{margin:0;background:#0a1128;color:#efe6d2;font-family:system-ui,sans-serif}
+html,body{margin:0;background:radial-gradient(120% 60% at 50% -10%,rgb(139 108 255/.3),transparent 60%),radial-gradient(120% 50% at 50% 115%,rgb(255 138 43/.14),transparent 60%),#0f0b2a;color:#efe6d2;font-family:system-ui,sans-serif;min-height:100%}
 main{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 16px}
-img{width:100%;max-width:720px;height:auto;border-radius:8px;box-shadow:0 12px 40px rgb(0 0 0/.5)}
+img{width:100%;max-width:720px;height:auto;border-radius:24px;box-shadow:0 18px 50px -16px rgb(139 108 255/.7)}
 p{margin:0;max-width:560px;text-align:center;font-size:17px;line-height:1.5;color:#c4c9d8}
-a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:24px;background:#c9a35a;color:#0a1128;font-weight:600;font-size:16px;text-decoration:none}
-a:focus-visible{outline:2px solid #f3dca6;outline-offset:3px}
+a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:linear-gradient(135deg,#ffd25e,#ff8a2b);color:#1a1030;font-weight:700;box-shadow:0 10px 26px -12px rgb(255 138 43/.9);font-size:16px;text-decoration:none}
+a:focus-visible{outline:2px solid #ffe0a3;outline-offset:3px}
 </style>
 </head>
 <body>
