@@ -621,9 +621,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   The Badges page shows the level, a constellation of all badges
   (`ui/BadgeLevel.tsx`) and, after A Year in the Atlas, a private recap.
   Progress columns are in migration
-  `20261218120000_atlas_badge_collections.sql` (additive; must be applied
-  before the web deploy, or account badge sync fails and badges stay on the
-  device until it is applied).
+  `20261218043944_atlas_badge_collections.sql` (additive). Applied to
+  production on 2026-12-18 with the owner's approval: before state recorded
+  (4 progress rows, 6 columns, last migration `20261216143853`), a dry run in
+  a rolled-back block, then applied and read back (12 columns, 9 check
+  constraints, row-level security on, existing rows unchanged by checksum,
+  new columns empty).
 
 ## Open items
 
