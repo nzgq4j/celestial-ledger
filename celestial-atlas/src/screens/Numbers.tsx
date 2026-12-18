@@ -1,7 +1,10 @@
 import {
-  IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonInput, IonItem, IonList,
+  IonCard, IonCardContent, IonInput, IonItem, IonList,
   IonSelect, IonSelectOption,
 } from '@ionic/react';
+import { heartOutline, infiniteOutline, keypadOutline, moonOutline, todayOutline } from 'ionicons/icons';
+import { Section, type Tone } from '../ui/SectionHead';
+import { sectionCss as sec } from '../ui/sectionCss';
 import { NUM_TYPES, lifePathOf, numCompat } from '../engine/atlas';
 import { fill, useContent, useStrings } from '../i18n';
 import { useApp, type NumTab } from '../state/store';
@@ -91,18 +94,15 @@ export function Numbers() {
       {app.numTab === 'core' && (
         <div className="stack" style={{ gap: 16 }}>
           {!hasName && <p className="small" style={{ margin: 0 }}>{s.addName}</p>}
+          <Section icon={keypadOutline} title={nd.label} action={coreShare}>
           <IonCard>
             <IonCardContent className="grid-auto" style={{ gap: 24 }}>
               <div className="stack" style={{ gap: 12 }} data-evidence={nums.evidenceIds[sel]}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div className="eyebrow">{nd.label}</div>
-                  {coreShare}
-                </div>
                 <div className={css.numberValue}>{nv}</div>
-                <h2 className="display" style={{ fontSize: 32 }}>{nm.title}</h2>
+                <h3 className={sec.cardTitle} style={{ fontSize: 26 }}>{nm.title}</h3>
                 <div style={{ fontSize: 13, letterSpacing: '0.04em', color: 'var(--gold-bright)' }}>{nm.keywords}</div>
                 <p className="small" style={{ margin: 0, lineHeight: 1.6 }}>{nd.frame}</p>
-                <p className="lead">{nm.core}</p>
+                <p className={sec.text} style={{ fontSize: 16.5 }}>{nm.core}</p>
               </div>
               <div className="stack" style={{ gap: 14 }}>
                 {[{ label: s.love, text: nm.love }, { label: s.work, text: nm.work }, { label: s.challenge, text: nm.challenge }].map(a => (
@@ -123,6 +123,7 @@ export function Numbers() {
               </div>
             </IonCardContent>
           </IonCard>
+          </Section>
           <CalcDetails records={[nums.record]} summary={strings.common.howCalculated} />
         </div>
       )}
@@ -130,24 +131,26 @@ export function Numbers() {
       {app.numTab === 'cycles' && (
         <div className="grid-auto">
           {[
-            { label: s.personalYear, value: nums.personalYear, span: `${now.getFullYear()}`, text: c.personalYear[nums.personalYear], ev: nums.evidenceIds.personalYear },
-            { label: s.personalMonth, value: nums.personalMonth, span: now.toLocaleDateString(c.locale, { month: 'long', year: 'numeric' }), text: fill(s.monthTheme, { text: c.personalDay[nums.personalMonth] }), ev: nums.evidenceIds.personalMonth },
-            { label: s.personalDay, value: nums.personalDay, span: s.today, text: c.personalDay[nums.personalDay], ev: nums.evidenceIds.personalDay },
+            { label: s.personalYear, value: nums.personalYear, icon: infiniteOutline, tone: 'amber' as Tone, span: `${now.getFullYear()}`, text: c.personalYear[nums.personalYear], ev: nums.evidenceIds.personalYear },
+            { label: s.personalMonth, value: nums.personalMonth, icon: moonOutline, tone: 'violet' as Tone, span: now.toLocaleDateString(c.locale, { month: 'long', year: 'numeric' }), text: fill(s.monthTheme, { text: c.personalDay[nums.personalMonth] }), ev: nums.evidenceIds.personalMonth },
+            { label: s.personalDay, value: nums.personalDay, icon: todayOutline, tone: 'teal' as Tone, span: s.today, text: c.personalDay[nums.personalDay], ev: nums.evidenceIds.personalDay },
           ].map(c => (
-            <IonCard key={c.label} data-evidence={c.ev}>
-              <IonCardHeader><IonCardSubtitle className="eyebrow">{c.label}</IonCardSubtitle></IonCardHeader>
+            <Section key={c.label} icon={c.icon} tone={c.tone} title={c.label}>
+            <IonCard data-evidence={c.ev}>
               <IonCardContent className="stack" style={{ gap: 8 }}>
-                <div className="serif" style={{ fontSize: 60, fontWeight: 600, color: 'var(--gold-bright)', lineHeight: 1 }}>{c.value}</div>
+                <div className={css.numberValue}>{c.value}</div>
                 <div className="small">{c.span}</div>
-                <p className="body">{c.text}</p>
+                <p className={sec.text}>{c.text}</p>
               </IonCardContent>
             </IonCard>
+            </Section>
           ))}
         </div>
       )}
 
       {app.numTab === 'compat' && (
-        <IonCard style={{ maxWidth: 760 }}>
+        <Section icon={heartOutline} tone="violet" title={s.compat} className={css.narrow}>
+        <IonCard>
           <IonCardContent className="stack" style={{ gap: 18 }}>
             <p className="small" style={{ margin: 0 }}>{fill(s.compare, { n: myLP })}</p>
             <IonList lines="none" className="field-list">
@@ -163,9 +166,9 @@ export function Numbers() {
             {nc && (
               <div className="stack" style={{ gap: 14, paddingTop: 16, borderTop: '1px solid rgb(var(--gold-rgb) / 0.18)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-                  <div className="serif" style={{ fontSize: 46, fontWeight: 600, color: 'var(--gold-bright)', lineHeight: 1 }}>{nc.a} <span style={{ fontSize: 24, color: 'var(--muted)' }}>&amp;</span> {nc.b}</div>
+                  <div className={css.numberValue} style={{ fontSize: 46 }}>{nc.a} <span style={{ fontSize: 24, WebkitTextFillColor: 'var(--muted)' }}>&amp;</span> {nc.b}</div>
                   <div>
-                    <div className="serif" style={{ fontSize: 26, fontWeight: 600, color: 'var(--ink)' }}>{nc.band}</div>
+                    <div className={sec.cardTitle}>{nc.band}</div>
                     <div className="small">{fill(s.youAnd, { score: nc.score, who: nc.who })}</div>
                   </div>
                   <NumbersShareSection placement="inline" share={{ type: 'compat', a: nc.a, b: nc.b }} filename={`celestial-atlas-life-paths-${nc.a}-${nc.b}.png`}
@@ -183,6 +186,7 @@ export function Numbers() {
             )}
           </IonCardContent>
         </IonCard>
+        </Section>
       )}
     </div>
   );

@@ -1,8 +1,9 @@
 import {
-  IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonContent, IonHeader, IonIcon, IonInput,
+  IonButton, IonButtons, IonCard, IonCardContent, IonContent, IonHeader, IonIcon, IonInput,
   IonItem, IonLabel, IonList, IonModal, IonNote, IonText, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
-import { closeOutline } from 'ionicons/icons';
+import { closeOutline, peopleOutline, personOutline } from 'ionicons/icons';
+import { Section } from '../ui/SectionHead';
 import { useState } from 'react';
 import type { Profile } from '../engine/atlas';
 import { fill, useStrings } from '../i18n';
@@ -41,12 +42,12 @@ export function Charts() {
   return (
     <div className="stack" style={{ gap: 18 }}>
       {app.profile && (
+        <Section icon={personOutline} title={s.yours}>
         <IonCard>
-          <IonCardHeader><IonCardSubtitle className="eyebrow">{s.yours}</IonCardSubtitle></IonCardHeader>
           <IonList lines="none">
             <IonItem>
               <IonLabel className="ion-text-wrap">
-                <h2 className="serif" style={{ fontSize: 21, fontWeight: 600 }}>{app.profile.name}</h2>
+                <h2 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700 }}>{app.profile.name}</h2>
                 <p>{when(app.profile)} · {where(app.profile)}</p>
               </IonLabel>
               {app.viewing
@@ -55,21 +56,18 @@ export function Charts() {
             </IonItem>
           </IonList>
         </IonCard>
+        </Section>
       )}
 
+      <Section icon={peopleOutline} tone="violet" title={s.others}
+        action={app.charts.length > 0 ? <IonNote>{fill(s.count, { n: app.charts.length, max: MAX_EXTRA_CHARTS })}</IonNote> : undefined}>
       <IonCard>
-        <IonCardHeader>
-          <div className={css.chartsHead}>
-            <IonCardSubtitle className="eyebrow">{s.others}</IonCardSubtitle>
-            {app.charts.length > 0 && <IonNote>{fill(s.count, { n: app.charts.length, max: MAX_EXTRA_CHARTS })}</IonNote>}
-          </div>
-        </IonCardHeader>
         {app.charts.length > 0 && (
           <IonList lines="full">
             {app.charts.map(c => (
               <IonItem key={c.id}>
                 <IonLabel className="ion-text-wrap">
-                  <h2 className="serif" style={{ fontSize: 20, fontWeight: 600 }}>{c.profile.name}</h2>
+                  <h2 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700 }}>{c.profile.name}</h2>
                   <p>{when(c.profile)} · {where(c.profile)}</p>
                   <div className={css.buttonRow} style={{ marginTop: 6 }}>
                     <IonButton size="small" fill={app.viewing?.id === c.id ? 'solid' : 'outline'} disabled={!app.premium}
@@ -92,6 +90,7 @@ export function Charts() {
             : app.account.available && <IonButton onClick={add}>{s.add}</IonButton>}
         </IonCardContent>
       </IonCard>
+      </Section>
 
       <IonModal isOpen={editing !== null} onDidDismiss={() => setEditing(null)} aria-labelledby="chart-form-title">
         {editing !== null && <ChartForm chart={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}

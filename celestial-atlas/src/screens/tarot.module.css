@@ -27,8 +27,8 @@ ion-label h2.spreadName, .spreadName { font-family: var(--font-display); font-si
 .spreadGrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 16px; }
 .slot { width: 136px; flex-shrink: 0; animation: fadeUp .5s ease both; display: flex; flex-direction: column; align-items: center; }
 .position { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; color: var(--gold); font-weight: 600; margin-bottom: 10px; min-height: 2.6em; display: flex; align-items: flex-end; }
-.cardName { font-family: var(--font-display); font-size: 17px; font-weight: 600; text-align: center; margin-top: 10px; color: var(--ink); }
+.cardName { font-family: var(--font-ui); font-size: 16px; font-weight: 700; text-align: center; margin-top: 10px; color: var(--ink); }
 .orientation { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; color: var(--muted); }
 
 .meaning { border-left: 3px solid; border-image: var(--accent-grad) 1; padding-left: 14px; }
-.meaningHead { font-size: 13.5px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.meaningHead { font-family: var(--font-ui); font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }

@@ -1,7 +1,10 @@
 import {
-  IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonItem, IonLabel, IonList, IonNote,
+  IonButton, IonCard, IonCardContent, IonItem, IonLabel, IonList, IonNote,
   IonSelect, IonSelectOption,
 } from '@ionic/react';
+import { flameOutline, gitNetworkOutline, gridOutline, heartOutline, moonOutline, planetOutline, refreshOutline } from 'ionicons/icons';
+import { Section } from '../ui/SectionHead';
+import { sectionCss as sec } from '../ui/sectionCss';
 import { chartAspects, horoscope, signCompat, signIn, type BodyPlacement, type Chart, type Period, type PlanetPlacement } from '../engine/atlas';
 import { placeLabel } from '../engine/places';
 import { aspectText } from '../engine/localize';
@@ -99,22 +102,17 @@ function HoroscopeTab() {
           </IonCardContent>
         </IonCard>
       ) : (
+        <Section glyph={h.sign.glyph} title={h.sign.name}
+          action={period !== 'monthly' ? (
+            <HoroscopeShare signIdx={sign} moonIdx={sky.moon.signIdx} period={period} name={h.sign.name} label={h.label} overview={h.overview}
+              extra={h.extra} areas={areas}
+              footer={[...h.ratings.map(r => `${ratingLabels[r.label] ?? r.label} ${r.value}/5`), `${s.lucky} ${h.lucky}`].join(' · ')} />
+          ) : undefined}>
         <IonCard>
           <IonCardContent className="grid-auto" style={{ gap: 26 }}>
             <div className="stack" style={{ gap: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%' }}>
-                <div className="glyph" style={{ fontSize: 42, color: 'var(--gold-bright)', lineHeight: 1 }} aria-hidden="true">{h.sign.glyph}</div>
-                <div>
-                  <h2 className="display" style={{ fontSize: 30, lineHeight: 1 }}>{h.sign.name}</h2>
-                  <div className="small" style={{ marginTop: 4 }}>{h.label}</div>
-                </div>
-                {period !== 'monthly' && (
-                  <HoroscopeShare signIdx={sign} moonIdx={sky.moon.signIdx} period={period} name={h.sign.name} label={h.label} overview={h.overview}
-                    extra={h.extra} areas={areas}
-                    footer={[...h.ratings.map(r => `${ratingLabels[r.label] ?? r.label} ${r.value}/5`), `${s.lucky} ${h.lucky}`].join(' · ')} />
-                )}
-              </div>
-              <p className="lead" data-evidence={period === 'daily' ? sky.moon.evidenceId : undefined}>{h.overview}</p>
+              <h3 className={sec.cardTitle}>{h.label}</h3>
+              <p className={sec.text} style={{ fontSize: 16.5 }} data-evidence={period === 'daily' ? sky.moon.evidenceId : undefined}>{h.overview}</p>
               {h.extra && <p className="body" style={{ color: 'var(--gold-bright)' }}>{h.extra}</p>}
             </div>
             <div className="stack" style={{ gap: 14 }}>
@@ -128,7 +126,7 @@ function HoroscopeTab() {
                 {h.ratings.map(r => <RatingBar key={r.label} label={ratingLabels[r.label] ?? r.label} value={r.value} />)}
                 <div>
                   <div className="label-caps" style={{ marginBottom: 2 }}>{s.lucky}</div>
-                  <div className="serif" style={{ fontSize: 22, fontWeight: 600, color: 'var(--gold-bright)', lineHeight: 1 }}>{h.lucky}</div>
+                  <div className={css.statValue} style={{ fontSize: 26 }}>{h.lucky}</div>
                 </div>
               </div>
               <SaveToJournalButton onClick={() => app.addJournal('Horoscope', `${h.sign.name} · ${h.label}`,
@@ -142,6 +140,7 @@ function HoroscopeTab() {
             </div>
           </IonCardContent>
         </IonCard>
+        </Section>
       )}
     </div>
   );
@@ -192,13 +191,13 @@ function BirthChartTab() {
   return (
     <div className="stack" style={{ gap: 16 }}>
       <p className="small" style={{ margin: 0 }}>{birthStr}{p.timeUnknown ? ` · ${s.timeUnknown}` : ' · ' + p.time} · {placeLabel(p.place)}</p>
-      <IonCard>
-        <IonCardContent className="grid-auto" style={{ gap: 24, alignItems: 'start' }}>
-          <div className="stack" style={{ gap: 12, alignItems: 'center' }}>
-            <ChartWheel wheel={wheel} label={wheelLabel} />
-            <p className="note" style={{ textAlign: 'center', maxWidth: 420, lineHeight: 1.5 }}>{chart.rising ? s.wheelNote : s.wheelNoteNoTime}</p>
-          </div>
-          <div className="stack" style={{ gap: 20 }}>
+      <Section icon={planetOutline} title={s.chart}>
+        <IonCard>
+          <IonCardContent className="grid-auto" style={{ gap: 24, alignItems: 'start' }}>
+            <div className="stack" style={{ gap: 12, alignItems: 'center' }}>
+              <ChartWheel wheel={wheel} label={wheelLabel} />
+              <p className="note" style={{ textAlign: 'center', maxWidth: 420, lineHeight: 1.5 }}>{chart.rising ? s.wheelNote : s.wheelNoteNoTime}</p>
+            </div>
             {angleRows.length > 0 && (
               <IonList lines="full">
                 {angleRows.map(a => (
@@ -207,42 +206,51 @@ function BirthChartTab() {
                       <div className="eyebrow" style={{ letterSpacing: '0.14em' }}>{a.label}</div>
                       <p>{a.note}</p>
                     </IonLabel>
-                    <IonNote slot="end" className="serif" style={{ fontSize: 19, fontWeight: 600, color: 'var(--ink)' }}>{a.sign}</IonNote>
+                    <IonNote slot="end" style={{ fontFamily: 'var(--font-ui)', fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>{a.sign}</IonNote>
                   </IonItem>
                 ))}
               </IonList>
             )}
-            <div>
-              <div className="eyebrow" style={{ marginBottom: 12 }}>{s.elementBalance}</div>
+          </IonCardContent>
+        </IonCard>
+      </Section>
+
+      <div className="grid-auto">
+        <Section icon={flameOutline} title={s.elementBalance}>
+          <IonCard>
+            <IonCardContent>
               <div className="stack" style={{ gap: 8 }}>
                 {elements.map(b => (
                   <div key={b.label} style={{ display: 'grid', gridTemplateColumns: '64px minmax(0,1fr) 20px', gap: 10, alignItems: 'center', fontSize: 13 }}>
                     <span style={{ color: 'var(--ink-soft)' }}>{b.label}</span>
-                    <div style={{ height: 6, background: 'rgb(var(--gold-rgb) / 0.14)', borderRadius: 3 }}><div style={{ height: '100%', width: `${b.width}%`, background: 'var(--gold)', borderRadius: 3 }} /></div>
+                    <div style={{ height: 8, background: 'rgb(var(--gold-rgb) / 0.14)', borderRadius: 4 }}><div style={{ height: '100%', width: `${b.width}%`, background: 'var(--accent-grad)', borderRadius: 4 }} /></div>
                     <span style={{ color: 'var(--muted)', textAlign: 'right' }}>{b.n}</span>
                   </div>
                 ))}
               </div>
-              <p className="body" style={{ fontSize: 14, marginTop: 12 }}>{s.elementNotes[domEl]}</p>
-            </div>
-            <div>
-              <div className="eyebrow" style={{ marginBottom: 12 }}>{s.modality}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8 }}>
+              <p className={sec.text} style={{ marginTop: 12 }}>{s.elementNotes[domEl]}</p>
+            </IonCardContent>
+          </IonCard>
+        </Section>
+        <Section icon={gridOutline} tone="teal" title={s.modality}>
+          <IonCard>
+            <IonCardContent>
+              <div className={css.statRow}>
                 {modalities.map(b => (
-                  <div key={b.label} style={{ border: '1px solid rgb(var(--gold-rgb) / 0.22)', borderRadius: 4, padding: '10px 6px', textAlign: 'center' }}>
-                    <div className="serif" style={{ fontSize: 26, fontWeight: 600, color: 'var(--gold-bright)', lineHeight: 1 }}>{b.n}</div>
-                    <div className="label-caps" style={{ letterSpacing: '0.08em', marginTop: 4 }}>{b.label}</div>
+                  <div key={b.label} className={css.stat}>
+                    <div className={css.statValue}>{b.n}</div>
+                    <div className={css.statLabel}>{b.label}</div>
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
-        </IonCardContent>
-      </IonCard>
+            </IonCardContent>
+          </IonCard>
+        </Section>
+      </div>
 
       {aspects.length > 0 && (
+        <Section icon={gitNetworkOutline} tone="violet" title={s.aspects}>
         <IonCard>
-          <IonCardHeader><IonCardSubtitle className="eyebrow">{s.aspects}</IonCardSubtitle></IonCardHeader>
           <IonList lines="full">
             {aspects.map(a => (
               <IonItem key={a.evidenceId} data-evidence={a.evidenceId}>
@@ -255,6 +263,7 @@ function BirthChartTab() {
             ))}
           </IonList>
         </IonCard>
+        </Section>
       )}
 
       <IonCard>
@@ -268,7 +277,7 @@ function BirthChartTab() {
               <IonItem key={r.key} data-evidence={r.evidenceId}>
                 <span slot="start" className="glyph" style={{ fontSize: 24, color: 'var(--gold-bright)', width: 30, textAlign: 'center' }} aria-hidden="true">{r.glyph}</span>
                 <IonLabel className="ion-text-wrap">
-                  <h2 className="serif" style={{ fontSize: 21, fontWeight: 600 }}>
+                  <h2 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700 }}>
                     {fill(s.placementIn, { body: r.name, sign: signText })}{' '}
                     {!moonUnsure && <span className="glyph" style={{ color: 'var(--gold)' }} aria-hidden="true">{r.sign.glyph}</span>}{' '}
                     <IonNote>{hideDeg ? '' : `${r.deg}°`} {retro ? `℞ ${s.retrograde}` : ''}</IonNote>
@@ -282,7 +291,7 @@ function BirthChartTab() {
           {!premium && (
             <IonItem lines="none">
               <IonLabel className="ion-text-wrap">
-                <h2 className="serif" style={{ fontSize: 20, fontWeight: 600 }}>{fill(s.morePlacements, { n: chart.planets.length })}</h2>
+                <h2 style={{ fontFamily: 'var(--font-ui)', fontSize: 19, fontWeight: 700 }}>{fill(s.morePlacements, { n: chart.planets.length })}</h2>
                 <p>{s.morePlacementsCopy}</p>
               </IonLabel>
               <IonButton slot="end" onClick={app.openPaywall}>{s.unlock}</IonButton>
@@ -310,13 +319,13 @@ function TransitsTab() {
   const pct = Math.round(sky.illum * 100);
   return (
     <div className="grid-auto">
+      <Section icon={moonOutline} title={s.moonPhase}>
       <IonCard data-evidence={sky.phaseEvidenceId}>
-        <IonCardHeader><IonCardSubtitle className="eyebrow">{s.moonPhase}</IonCardSubtitle></IonCardHeader>
         <IonCardContent className="stack" style={{ gap: 16 }}>
           <div style={{ display: 'flex', gap: 22, alignItems: 'center' }}>
             <MoonDisc size={120} illum={sky.illum} waxing={sky.waxing} label={`${sky.phase}, ${pct}%`} />
             <div>
-              <div className="serif" style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.05, color: 'var(--ink)' }}>{sky.phase}</div>
+              <div className={sec.cardTitle} style={{ fontSize: 26 }}>{sky.phase}</div>
               <div className="small" style={{ marginTop: 6 }}>{fill(s.illuminated, { percent: pct, sign: sky.moon.sign.name })}</div>
             </div>
           </div>
@@ -328,8 +337,9 @@ function TransitsTab() {
           </p>
         </IonCardContent>
       </IonCard>
+      </Section>
+      <Section icon={planetOutline} tone="violet" title={s.skyNow}>
       <IonCard>
-        <IonCardHeader><IonCardSubtitle className="eyebrow">{s.skyNow}</IonCardSubtitle></IonCardHeader>
         <IonList lines="full">
           {rows.map(x => {
             const retro = 'retro' in x && x.retro;
@@ -343,18 +353,20 @@ function TransitsTab() {
           })}
         </IonList>
       </IonCard>
+      </Section>
+      <Section icon={refreshOutline} tone="teal" title={s.retrogrades}>
       <IonCard>
-        <IonCardHeader><IonCardSubtitle className="eyebrow">{s.retrogrades}</IonCardSubtitle></IonCardHeader>
         <IonCardContent className="stack" style={{ gap: 14 }}>
           {sky.retroNotes.map(n => (
             <div key={n.name}>
-              <div className="serif" style={{ fontSize: 20, fontWeight: 600, color: 'var(--ink)' }}>{fill(s.retrogradeTitle, { name: n.name })}</div>
+              <div className={sec.cardTitle} style={{ fontSize: 18 }}>{fill(s.retrogradeTitle, { name: n.name })}</div>
               <div className="body" style={{ fontSize: 14.5 }}>{n.text}</div>
             </div>
           ))}
           {sky.retroNotes.length === 0 && <div className="body" style={{ fontSize: 14.5 }}>{s.noRetro}</div>}
         </IonCardContent>
       </IonCard>
+      </Section>
       <CalcDetails records={[sky.record]} summary={strings.common.howCalculated} />
     </div>
   );
@@ -370,16 +382,18 @@ function CompatTab() {
   const signA = app.ui.signA ?? app.ownSign, signB = app.ui.signB;
   const sc = signCompat(signA, signB, c);
   return (
-    <IonCard style={{ maxWidth: 760 }}>
+    <Section icon={heartOutline} tone="violet" title={s.compat} className={css.narrow}>
+    <IonCard>
       <IonCardContent className="stack" style={{ gap: 20 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-          <div className="serif" style={{ fontSize: 30, fontWeight: 600, color: 'var(--ink)' }}>{sc.band}</div>
-          <div className="serif" style={{ fontSize: 34, fontWeight: 600, color: 'var(--gold-bright)' }}>{sc.score}<span style={{ fontSize: 18, color: 'var(--muted)' }}>/100</span></div>
+          <div className={sec.cardTitle} style={{ fontSize: 26 }}>{sc.band}</div>
+          <div className={css.statValue}>{sc.score}<span style={{ fontSize: 18, color: 'var(--muted)', WebkitTextFillColor: 'var(--muted)' }}>/100</span></div>
         </div>
         <Meter value={sc.score} label={s.score} />
         <p className="body" style={{ fontSize: 15.5, lineHeight: 1.7 }}>{sc.text}</p>
         <SaveToJournalButton onClick={() => app.addJournal('Compatibility', `${c.signs[signA].name} & ${c.signs[signB].name} · ${sc.band}`, composeJournal([{ heading: sc.band, text: sc.text }]))} />
       </IonCardContent>
     </IonCard>
+    </Section>
   );
 }

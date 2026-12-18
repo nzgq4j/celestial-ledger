@@ -1,7 +1,8 @@
 import {
-  IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonIcon, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption,
+  IonButton, IonCard, IonCardContent, IonIcon, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption,
 } from '@ionic/react';
-import { lockClosedOutline, refreshOutline, shuffleOutline } from 'ionicons/icons';
+import { bookOutline, lockClosedOutline, refreshOutline, shuffleOutline, sparklesOutline } from 'ionicons/icons';
+import { Section } from '../ui/SectionHead';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { recordDraw } from '../engine/atlas';
 import { type TarotCard } from '../engine/tarotData';
@@ -188,8 +189,8 @@ export function Tarot() {
               </div>
             ))}
           </div>
+          <Section icon={bookOutline} title={s.whatItMeans}>
           <IonCard>
-            <IonCardHeader><IonCardSubtitle className="eyebrow">{s.whatItMeans}</IonCardSubtitle></IonCardHeader>
             <IonCardContent className="stack" style={{ gap: 16 }}>
               {drawn.map(d => (
                 <div key={d.position} className={t.meaning}>
@@ -199,14 +200,16 @@ export function Tarot() {
               ))}
             </IonCardContent>
           </IonCard>
+          </Section>
+          <Section icon={sparklesOutline} tone="violet" title={s.together}>
           <IonCard>
-            <IonCardHeader><IonCardSubtitle className="eyebrow">{s.together}</IonCardSubtitle></IonCardHeader>
             <IonCardContent className="stack" style={{ gap: 14 }}>
               {synthesizeReading(drawn, spread.id, synthesis).map((para, i) => (
                 <p key={i} className="body" style={{ lineHeight: 1.75, margin: 0, whiteSpace: 'pre-line' }}>{para}</p>
               ))}
             </IonCardContent>
           </IonCard>
+          </Section>
           <div className={t.actions}>
             <IonButton expand="block" onClick={() => selectSpread(spread.id)}>
               <IonIcon aria-hidden="true" slot="start" icon={shuffleOutline} />{s.drawAgain}

@@ -1,5 +1,12 @@
 import { IonAccordion, IonAccordionGroup, IonButton, IonItem, IonLabel, IonList, IonSpinner, IonText } from '@ionic/react';
+import { codeSlashOutline, documentTextOutline, locationOutline, logoAndroid, planetOutline, textOutline } from 'ionicons/icons';
 import { useState, type ReactNode } from 'react';
+import { SectionHead, type Tone } from '../ui/SectionHead';
+
+const SECTION_ICONS: Record<string, [string, Tone]> = {
+  places: [locationOutline, 'amber'], astronomy: [planetOutline, 'violet'], fonts: [textOutline, 'teal'],
+  software: [codeSlashOutline, 'amber'], android: [logoAndroid, 'violet'], licences: [documentTextOutline, 'teal'],
+};
 import credits from '../data/credits.json';
 import { fill, useStrings } from '../i18n';
 import css from './screens.module.css';
@@ -69,7 +76,7 @@ export function Credits() {
 
   const section = (id: string, label: string, children: ReactNode, note?: string) => (
     <section className={css.menuSection} aria-labelledby={`credits-${id}`}>
-      <h2 id={`credits-${id}`} className={css.menuLabel}>{label}</h2>
+      <SectionHead id={`credits-${id}`} icon={SECTION_ICONS[id]?.[0]} tone={SECTION_ICONS[id]?.[1]} title={label} />
       {note && <p className={`small ${css.creditNote}`}>{note}</p>}
       {children}
     </section>

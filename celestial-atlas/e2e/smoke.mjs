@@ -84,15 +84,15 @@ const section = async name => {
 // Today: the three tradition tiles open bottom sheets.
 const sheet = () => page.locator('ion-modal.energy-sheet.show-modal').last();
 const closeSheet = async () => { await sheet().getByRole('button', { name: 'Close' }).click(); await sheet().waitFor({ state: 'detached' }).catch(() => {}); await page.waitForTimeout(500); };
-await page.locator('section[aria-label="Energy calendar"]').first().waitFor();
+await page.locator('section[aria-label="Energy Calendar"]').first().waitFor();
 await page.getByRole('button', { name: /Eastern/ }).first().click();
 await sheet().getByText(/Born in the year of the/).waitFor();
 await page.waitForTimeout(500); await axe('today-sheet-eastern'); await shot('04a-sheet-eastern');
 await closeSheet();
 // Today: the Section selector shows one card, and All restores the full page.
-await section('Energy calendar');
-if (await page.locator('ion-card:visible').filter({ hasText: 'Your day' }).count()) throw new Error('Today section filter left the horoscope card');
-const cal = page.locator('section[aria-label="Energy calendar"]');
+await section('Energy Calendar');
+if (await page.locator('h2:visible').filter({ hasText: /^Your Day/ }).count()) throw new Error('Today section filter left the horoscope card');
+const cal = page.locator('section[aria-label="Energy Calendar"]');
 await cal.getByText('Personal day').first().waitFor();
 await axe('today-energy-day'); await shot('04b-energy-day');
 await cal.getByRole('button', { name: 'Open full reading' }).click();
@@ -107,7 +107,7 @@ for (const [scope, text] of [['Week', 'The Moon moves through'], ['Month', 'Pers
 await cal.getByRole('button', { name: 'Next' }).click();
 await cal.locator('ion-segment-button').filter({ hasText: 'Day' }).click();
 await section('All');
-await page.locator('ion-card:visible').filter({ hasText: 'The Atlas Report' }).waitFor();
+await page.locator('section:visible').filter({ hasText: 'The Atlas Report' }).waitFor();
 await tab('Stars').click();
 await axe('stars-horoscope'); await shot('05-horoscope');
 // Horoscope sharing: Share opens the share window, with the card preview, the networks (links with the
@@ -133,12 +133,12 @@ await hShare.waitFor({ state: 'detached' });
 // Pick another sign from the sign selector.
 await page.locator('ion-select').filter({ hasText: 'Sign' }).first().click();
 await page.getByRole('button', { name: /^Gemini/ }).or(page.getByRole('radio', { name: /^Gemini/ })).first().click();
-await page.locator('ion-card').filter({ hasText: 'Gemini' }).first().waitFor();
+await page.locator('section').filter({ hasText: 'Gemini' }).first().waitFor();
 await axe('stars-sign-selected'); await shot('05b-horoscope-gemini');
-await section('Birth chart');
+await section('Birth Chart');
 await page.locator('svg[role=img]').waitFor();
 await axe('stars-chart'); await shot('06-chart');
-await section('Transits & moon');
+await section('Transits & Moon');
 await axe('stars-transits'); await shot('07-transits');
 await section('Compatibility');
 await axe('stars-compat');
@@ -231,7 +231,7 @@ await tShare.waitFor({ state: 'detached' });
 await page.getByRole('button', { name: 'Save to journal' }).click();
 
 await tab('Today').click();
-await page.locator('ion-card').filter({ hasText: 'Read my report' }).click();
+await page.locator('ion-button').filter({ hasText: 'Read my report' }).click();
 await page.getByText('Three cards for this season').waitFor();
 await page.getByText('How this was calculated').click();
 await axe('report'); await shot('12-report');
@@ -251,7 +251,7 @@ for (const h of ['Three cards for this season', 'Love']) {
 }
 await page.locator('ion-accordion').filter({ hasText: 'Atlas Report' }).first().locator('ion-item').click();
 await page.locator('ion-accordion').filter({ hasText: 'Past, Present, Future' }).first().locator('ion-item').click();
-for (const h of ['What it means', 'Reading it together', 'Bringing it together']) {
+for (const h of ['What It Means', 'Reading It Together', 'Bringing it together']) {
   await page.locator('ion-accordion').filter({ hasText: 'Past, Present, Future' }).first().locator('h3, h4').filter({ hasText: h }).first().waitFor({ timeout: 5000 });
 }
 await shot('13b-journal-tarot');
@@ -354,7 +354,7 @@ await axe('light-today'); await shot('L3-light-today');
 await tab('Stars').click();
 await section('Horoscope');
 await axe('light-horoscope'); await shot('L4-light-horoscope');
-await section('Birth chart');
+await section('Birth Chart');
 await axe('light-chart'); await shot('L5-light-chart');
 await tab('Numbers').click();
 await axe('light-numbers'); await shot('L6-light-numbers');
@@ -366,7 +366,7 @@ if (lightKept !== 'light') throw new Error(`theme not remembered: ${lightKept}`)
 
 // Back navigation goes to the previous tab.
 await tab('Stars').click();
-await section('Birth chart');
+await section('Birth Chart');
 await shot('15-chart-premium');
 const evidenceMarks = await page.locator('[data-evidence]').count();
 

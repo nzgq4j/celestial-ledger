@@ -579,6 +579,19 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   new capture of guest Today, and the Today feature text now describes the
   energy calendar. Browser `theme-color` is `#0f0b2a`. The server-rendered
   share card images (`app/api/og/*`) are unchanged.
+- **Section headings (2026-12-18):** every section in the app uses the
+  energy calendar's heading: a bright icon tile (amber, violet or teal) beside
+  a bold Work Sans gradient title, with the section's content in a card below
+  (`ui/SectionHead.tsx`: `SectionHead` and `Section`; shared card title, text
+  and gradient button classes in `ui/sectionCss.ts`). Today's Your Day, Card
+  of the Day and Atlas Report sections, Stars, Numbers, Tarot, the Atlas
+  Report, Settings, Credits, Charts, Badges and Journal all use it; the
+  former small amber card kickers are gone. Calls to action on Today are full
+  width gradient buttons. English headings are in Title Case in the strings
+  (for example "Energy Calendar", "Card of the Day"); Spanish, French and
+  German keep their own capitalisation. Page titles (greeting, "The Stars",
+  "Your Numbers") stay in the serif display face. Journal type keys such as
+  `'Card of the day'` are data, not display text, and are unchanged.
 
 ## Open items
 

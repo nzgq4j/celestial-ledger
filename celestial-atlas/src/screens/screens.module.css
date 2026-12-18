@@ -296,7 +296,10 @@
   box-shadow: 0 14px 32px -24px rgb(var(--violet-rgb) / 0.8);
 }
 .badgeGroupHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.badgeGroupHead h3 { margin: 0; font-size: 22px; font-weight: 600; color: var(--ink); }
+.badgeGroupHead h3 {
+  margin: 0; font-family: var(--font-ui); font-size: 20px; font-weight: 800; letter-spacing: -0.01em;
+  background: var(--accent-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 .badgeLead { margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
 .badgeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 8px; }
 .badgeTile {
@@ -369,3 +372,13 @@
 .xrefChip { padding: 3px 7px; border: 1px solid var(--hairline); border-radius: 4px; color: var(--gold-bright); }
 .xrefTitle { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--ink); }
 .xrefSummary { margin: 0 0 10px; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+
+/* Stat tiles (modality counts and similar): bold gradient number over a small caption. */
+.statRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: center; }
+.stat { border: 1px solid var(--hairline); border-radius: 18px; padding: 12px 4px; background: rgb(var(--violet-rgb) / 0.08); }
+.statValue {
+  font-family: var(--font-ui); font-size: 36px; font-weight: 800; line-height: 1;
+  background: var(--accent-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.statLabel { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.narrow { max-width: 760px; }
