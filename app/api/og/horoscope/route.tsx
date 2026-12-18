@@ -4,7 +4,17 @@ import {
   horoscopeCardContent,
   type HoroscopeCardContent,
 } from "@/lib/horoscope-card";
-import { Blocks, Frame, caps, drawStars, fitSize } from "@/lib/og-blocks";
+import {
+  Blocks,
+  Frame,
+  caps,
+  drawStars,
+  fitSize,
+  PANEL,
+  gradTitle,
+  pill,
+  MUTED,
+} from "@/lib/og-blocks";
 import {
   CARD_BACKGROUND,
   CARD_CACHE,
@@ -24,7 +34,7 @@ function landscape(c: HoroscopeCardContent, serif: string, sans: string) {
   const H = 630;
   const textW = 680;
   const textH = 520;
-  const size = fitSize(c.blocks, textW, textH, 25, 12);
+  const size = fitSize(c.blocks, textW - 56, textH - 48, 25, 12);
   return (
     <div
       style={{
@@ -64,7 +74,7 @@ function landscape(c: HoroscopeCardContent, serif: string, sans: string) {
         />
         <div
           style={{
-            ...caps(17, 4, "#e3c27e"),
+            ...pill(15),
             marginTop: 18,
             textAlign: "center",
           }}
@@ -75,10 +85,8 @@ function landscape(c: HoroscopeCardContent, serif: string, sans: string) {
           style={{
             marginTop: 4,
             fontSize: 72,
-            fontWeight: 600,
             lineHeight: 1.05,
-            color: "#efe6d2",
-            fontFamily: serif,
+            ...gradTitle(sans),
           }}
         >
           {c.name}
@@ -88,13 +96,13 @@ function landscape(c: HoroscopeCardContent, serif: string, sans: string) {
             marginTop: 6,
             fontSize: 20,
             fontWeight: 600,
-            color: "#c9a35a",
+            color: "#ffc966",
             textAlign: "center",
           }}
         >
           {c.date}
         </div>
-        <div style={{ marginTop: 26, fontSize: 18, color: "#8d96b3" }}>
+        <div style={{ marginTop: 26, fontSize: 18, color: MUTED }}>
           celestialatlas.app
         </div>
       </div>
@@ -105,7 +113,7 @@ function landscape(c: HoroscopeCardContent, serif: string, sans: string) {
           top: 70,
           width: 1,
           height: 490,
-          background: "rgba(201,163,90,0.35)",
+          background: "rgba(139,108,255,0.45)",
           display: "flex",
         }}
       />
@@ -120,7 +128,9 @@ function landscape(c: HoroscopeCardContent, serif: string, sans: string) {
           alignItems: "center",
         }}
       >
-        <Blocks blocks={c.blocks} size={size} width={textW} />
+        <div style={{ ...PANEL, padding: "24px 28px" }}>
+          <Blocks blocks={c.blocks} size={size} width={textW - 56} />
+        </div>
       </div>
     </div>
   );
@@ -130,7 +140,7 @@ function portrait(c: HoroscopeCardContent, serif: string, sans: string) {
   const W = 1000;
   const H = 1500;
   const textW = 820;
-  const size = fitSize(c.blocks, textW, 760, 34, 16);
+  const size = fitSize(c.blocks, textW - 56, 760 - 48, 34, 16);
   return (
     <div
       style={{
@@ -158,16 +168,14 @@ function portrait(c: HoroscopeCardContent, serif: string, sans: string) {
         alt=""
         style={{ marginTop: 30 }}
       />
-      <div style={{ ...caps(22, 5, "#e3c27e"), marginTop: 26 }}>
+      <div style={{ ...pill(20), marginTop: 26 }}>
         {`${c.kind} · ${c.date}`.toUpperCase()}
       </div>
       <div
         style={{
           marginTop: 6,
           fontSize: 92,
-          fontWeight: 600,
-          color: "#efe6d2",
-          fontFamily: serif,
+          ...gradTitle(sans),
           lineHeight: 1.05,
         }}
       >
@@ -182,14 +190,16 @@ function portrait(c: HoroscopeCardContent, serif: string, sans: string) {
           alignItems: "flex-start",
         }}
       >
-        <Blocks blocks={c.blocks} size={size} width={textW} />
+        <div style={{ ...PANEL, padding: "24px 28px" }}>
+          <Blocks blocks={c.blocks} size={size} width={textW - 56} />
+        </div>
       </div>
       <div
         style={{
           position: "absolute",
           bottom: 72,
           fontSize: 26,
-          color: "#8d96b3",
+          color: MUTED,
         }}
       >
         celestialatlas.app

@@ -1,9 +1,9 @@
-// Share card for a tarot reading, drawn on the device in the badge card's style. It shows the
+// Share card for a tarot reading, drawn on the device in the app's indigo, violet and amber style. It shows the
 // drawn cards' own art (turned over when reversed), each card's position and name, and the
 // complete "Reading it together". Text is never cut off: it shrinks until it fits. The card is
 // 1080 × 1350 for up to five cards and 1080 × 1920 for the larger spreads.
-import { layoutSummary } from './horoscopeCard';
-import { SANS, SERIF, seeded } from './shareCard';
+import { drawSummaryPanel } from './horoscopeCard';
+import { SANS, drawAddress, drawBackdrop, drawBrand, drawGradientTitle, drawPill } from './shareCard';
 
 export interface TarotCardEntry {
   /** "Past — The Fool (Upright)". */
@@ -54,37 +54,20 @@ export async function renderTarotCard(c: TarotCardContent): Promise<Blob> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas unavailable');
   try {
-    await Promise.all([document.fonts.load(`600 76px ${SERIF}`), document.fonts.load(`400 28px ${SANS}`), document.fonts.load(`600 24px ${SANS}`)]);
+    await Promise.all([document.fonts.load(`800 68px ${SANS}`), document.fonts.load(`400 28px ${SANS}`), document.fonts.load(`700 24px ${SANS}`)]);
   } catch { /* fall back to system fonts */ }
   const arts = await Promise.all(c.cards.map(e => (e.art ? loadImage(e.art).catch(() => null) : Promise.resolve(null))));
 
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#16234a'); bg.addColorStop(0.55, '#0d1633'); bg.addColorStop(1, '#070d22');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  const rand = seeded(c.spread);
-  for (let i = 0; i < 170; i++) {
-    const x = rand() * W, y = rand() * H, r = 0.8 + rand() * 1.8, a = 0.25 + rand() * 0.6, gold = rand() > 0.8;
-    if (x > 60 && x < W - 60 && y > 60 && y < H - 40) continue; // stars only around the edges
-    ctx.globalAlpha = a; ctx.fillStyle = gold ? '#e3c27e' : '#efe6d2';
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = 'rgba(201,163,90,0.55)'; ctx.lineWidth = 3; ctx.strokeRect(36, 36, W - 72, H - 72);
-
+  drawBackdrop(ctx, W, H, c.spread, (x, y) => x > 60 && x < W - 60 && y > 60 && y < H - 40);
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#c9a35a'; ctx.font = `600 24px ${SANS}`;
-  ctx.letterSpacing = '8px';
-  ctx.fillText('CELESTIAL ATLAS', W / 2 + 4, 108);
-  ctx.fillStyle = '#e3c27e'; ctx.font = `600 22px ${SANS}`; ctx.letterSpacing = '4px';
-  ctx.fillText(c.eyebrow.toUpperCase(), W / 2 + 2, 160);
-  ctx.letterSpacing = '0px';
-  ctx.fillStyle = '#efe6d2'; ctx.font = `600 72px ${SERIF}`;
-  ctx.fillText(c.spread, W / 2, 238);
+  drawBrand(ctx, W, 104);
+  drawPill(ctx, c.eyebrow, W / 2, 128, 21);
+  drawGradientTitle(ctx, c.spread, W / 2, 246, 66, W - 180);
 
   // The drawn cards.
   const band = W - 180;
   const g = cardGrid(c.cards.length, band);
-  let top = 280;
+  let top = 286;
   c.cards.forEach((e, i) => {
     const row = Math.floor(i / g.perRow);
     const inRow = Math.min(g.perRow, c.cards.length - row * g.perRow);
@@ -103,26 +86,18 @@ export async function renderTarotCard(c: TarotCardContent): Promise<Blob> {
     }
     ctx.restore();
   });
-  top += g.rows * g.h + (g.rows - 1) * g.gap + 20;
+  top += g.rows * g.h + (g.rows - 1) * g.gap + 34;
 
-  // The cards and the reading, at the largest size that fits.
+  // The cards and the reading in a card panel, at the largest size that fits.
   const blocks = [
     { kind: 'label' as const, text: c.cardsHeading },
     ...c.cards.map(e => ({ kind: 'text' as const, text: e.line })),
     { kind: 'label' as const, text: c.togetherHeading },
     ...c.together.map(p => ({ kind: 'text' as const, text: p })),
   ];
-  const left = 110, width = W - 220, room = H - 120 - top;
-  const measure = (font: string, s: string) => { ctx.font = font; return ctx.measureText(s).width; };
-  let size = 28;
-  let laid = layoutSummary(blocks, size, width, measure);
-  while (laid.height > room && size > 14) laid = layoutSummary(blocks, --size, width, measure);
-  ctx.textAlign = 'left';
-  for (const l of laid.lines) { ctx.font = l.font; ctx.fillStyle = l.color; ctx.fillText(l.text, left, top + l.y); }
+  drawSummaryPanel(ctx, blocks, W, top, H - 104, 28, 14);
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#8d96b3'; ctx.font = `500 24px ${SANS}`;
-  ctx.fillText('celestialatlas.app', W / 2, H - 68);
+  drawAddress(ctx, W, H - 62);
 
   return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('card not created'))), 'image/png'));
 }

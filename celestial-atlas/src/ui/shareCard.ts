@@ -1,4 +1,5 @@
-// Social share card for an earned badge: a 1080 × 1080 PNG drawn on the device.
+// Social share card for an earned badge: a 1080 × 1080 PNG drawn on the device, in the app's
+// indigo, violet and amber style.
 // It shows the badge, its name and description, the date earned and the app's
 // address. Nothing personal (no name, email or birth data) is put on the card.
 import { BAND_PATH, SHIELD_PATH, SHIELD_SHADES, type ShieldColor } from './shieldArt';
@@ -78,6 +79,143 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 export const SERIF = "'Cormorant Garamond', Georgia, serif";
 export const SANS = "'Work Sans', system-ui, sans-serif";
 
+/** The app's colours, for drawing outside the page (canvas has no CSS variables). */
+export const THEME = {
+  bgTop: '#1d1458', bg: '#0f0b2a', bgDeep: '#08061c',
+  violet: '#8b6cff', violetBright: '#b9a6ff', amber: '#ffb547', gold: '#ffc966',
+  ink: '#efe6d2', body: '#d9dce6', muted: '#aeb6cc', grad: ['#ffd25e', '#ff8a2b'] as const,
+};
+
+/** A rounded rectangle path. */
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/** The amber-to-orange accent gradient across a box, as on the app's titles and buttons. */
+export function accentGradient(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): CanvasGradient {
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, THEME.grad[0]); g.addColorStop(1, THEME.grad[1]);
+  return g;
+}
+
+/**
+ * The app's backdrop: deep indigo, a violet glow at the top, an orange glow at the bottom, a seeded
+ * star field (stars are skipped where `clear` says so) and a rounded violet frame.
+ */
+export function drawBackdrop(ctx: CanvasRenderingContext2D, W: number, H: number, seed: string, clear: (x: number, y: number) => boolean): void {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, THEME.bgTop); bg.addColorStop(0.45, THEME.bg); bg.addColorStop(1, THEME.bgDeep);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const top = ctx.createRadialGradient(W / 2, 0, 10, W / 2, 0, W * 0.75);
+  top.addColorStop(0, 'rgba(139,108,255,0.42)'); top.addColorStop(1, 'rgba(139,108,255,0)');
+  ctx.fillStyle = top; ctx.fillRect(0, 0, W, H);
+  const bottom = ctx.createRadialGradient(W * 0.2, H, 10, W * 0.2, H, W * 0.8);
+  bottom.addColorStop(0, 'rgba(255,138,43,0.24)'); bottom.addColorStop(1, 'rgba(255,138,43,0)');
+  ctx.fillStyle = bottom; ctx.fillRect(0, 0, W, H);
+  const rand = seeded(seed);
+  for (let i = 0; i < 170; i++) {
+    const x = rand() * W, y = rand() * H, r = 0.8 + rand() * 1.8, a = 0.25 + rand() * 0.6, gold = rand() > 0.8;
+    if (clear(x, y)) continue;
+    ctx.globalAlpha = a; ctx.fillStyle = gold ? THEME.gold : THEME.ink;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  roundRect(ctx, 30, 30, W - 60, H - 60, 44);
+  ctx.strokeStyle = 'rgba(139,108,255,0.55)'; ctx.lineWidth = 3; ctx.stroke();
+}
+
+/** "CELESTIAL ATLAS" in letter-spaced gradient capitals, centred at y. */
+export function drawBrand(ctx: CanvasRenderingContext2D, W: number, y: number, size = 24): void {
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.font = `700 ${size}px ${SANS}`; ctx.letterSpacing = `${Math.round(size / 3)}px`;
+  const w = ctx.measureText('CELESTIAL ATLAS').width;
+  ctx.fillStyle = accentGradient(ctx, W / 2 - w / 2, y - size, w, size);
+  ctx.fillText('CELESTIAL ATLAS', W / 2 + size / 6, y);
+  ctx.restore();
+}
+
+/** A violet pill with letter-spaced capitals, centred at cx (the app's chip). Returns its height. */
+export function drawPill(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, size = 22, maxW = 900): number {
+  ctx.save();
+  ctx.font = `700 ${size}px ${SANS}`; ctx.letterSpacing = `${Math.round(size / 6)}px`;
+  const label = wrapLines(text.toUpperCase(), maxW - size * 2, s => ctx.measureText(s).width, 1)[0];
+  const w = ctx.measureText(label).width + size * 2, h = Math.round(size * 2);
+  roundRect(ctx, cx - w / 2, y, w, h, h / 2);
+  ctx.fillStyle = 'rgba(139,108,255,0.2)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(139,108,255,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = THEME.violetBright; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label, cx + size / 12, y + h / 2 + 1);
+  ctx.restore();
+  return h;
+}
+
+/** Gradient title text (Work Sans 800), centred at cx; shrinks to fit maxW. */
+export function drawGradientTitle(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, size: number, maxW: number): void {
+  ctx.save();
+  let s = size;
+  ctx.font = `800 ${s}px ${SANS}`;
+  while (ctx.measureText(text).width > maxW && s > 24) ctx.font = `800 ${--s}px ${SANS}`;
+  const w = ctx.measureText(text).width;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = accentGradient(ctx, cx - w / 2, y - s, w, s);
+  ctx.fillText(text, cx, y);
+  ctx.restore();
+}
+
+/**
+ * A section heading as in the app: a bright amber tile holding `glyph` beside a gradient title,
+ * centred together at cx with the text baseline at y.
+ */
+export function drawHeading(ctx: CanvasRenderingContext2D, glyph: string, text: string, cx: number, y: number, size: number, maxW: number): void {
+  ctx.save();
+  const tile = Math.round(size * 1.15), gap = Math.round(size * 0.3);
+  let s = size;
+  ctx.font = `800 ${s}px ${SANS}`;
+  while (ctx.measureText(text).width > maxW - tile - gap && s > 24) ctx.font = `800 ${--s}px ${SANS}`;
+  const tw = ctx.measureText(text).width;
+  const x0 = cx - (tile + gap + tw) / 2, ty = y - s * 0.36 - tile / 2;
+  roundRect(ctx, x0, ty, tile, tile, tile * 0.3);
+  const fill = ctx.createLinearGradient(0, ty, 0, ty + tile);
+  fill.addColorStop(0, 'rgba(255,181,71,0.34)'); fill.addColorStop(1, 'rgba(255,181,71,0.08)');
+  ctx.shadowColor = 'rgba(255,181,71,0.5)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(255,181,71,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = THEME.gold; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `400 ${Math.round(tile * 0.56)}px 'Noto Sans Symbols', ${SANS}`;
+  ctx.fillText(glyph, x0 + tile / 2, ty + tile / 2 + 2);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.font = `800 ${s}px ${SANS}`;
+  ctx.fillStyle = accentGradient(ctx, x0 + tile + gap, y - s, tw, s);
+  ctx.fillText(text, x0 + tile + gap, y);
+  ctx.restore();
+}
+
+/** The app's card: a rounded indigo panel with a violet glow at its top and a violet border. */
+export function drawPanel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  ctx.save();
+  roundRect(ctx, x, y, w, h, 36);
+  ctx.shadowColor = 'rgba(139,108,255,0.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+  ctx.fillStyle = '#1b1545'; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  const glow = ctx.createRadialGradient(x + w / 2, y, 10, x + w / 2, y, w * 0.7);
+  glow.addColorStop(0, 'rgba(139,108,255,0.24)'); glow.addColorStop(1, 'rgba(139,108,255,0)');
+  ctx.fillStyle = glow; ctx.fill();
+  ctx.strokeStyle = 'rgba(139,108,255,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+
+/** The site address at the foot of a card. */
+export function drawAddress(ctx: CanvasRenderingContext2D, W: number, y: number, size = 24): void {
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.fillStyle = THEME.muted; ctx.font = `600 ${size}px ${SANS}`;
+  ctx.fillText('celestialatlas.app', W / 2, y);
+  ctx.restore();
+}
+
 /** Draw the card and return it as a PNG. */
 export async function renderBadgeCard(c: CardContent): Promise<Blob> {
   const canvas = document.createElement('canvas');
@@ -86,67 +224,46 @@ export async function renderBadgeCard(c: CardContent): Promise<Blob> {
   if (!ctx) throw new Error('canvas unavailable');
   try {
     await Promise.all([
-      document.fonts.load(`600 92px ${SERIF}`), document.fonts.load(`500 34px ${SANS}`), document.fonts.load(`600 26px ${SANS}`),
+      document.fonts.load(`800 80px ${SANS}`), document.fonts.load(`400 34px ${SANS}`), document.fonts.load(`700 26px ${SANS}`),
     ]);
   } catch { /* fall back to system fonts */ }
 
-  // Night sky.
-  const bg = ctx.createLinearGradient(0, 0, 0, CARD_SIZE);
-  bg.addColorStop(0, '#16234a'); bg.addColorStop(0.55, '#0d1633'); bg.addColorStop(1, '#070d22');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, CARD_SIZE, CARD_SIZE);
-  const rand = seeded(c.name);
-  for (let i = 0; i < 140; i++) {
-    ctx.globalAlpha = 0.25 + rand() * 0.6;
-    ctx.fillStyle = rand() > 0.8 ? '#e3c27e' : '#efe6d2';
-    const x = rand() * CARD_SIZE, y = rand() * CARD_SIZE, r = 0.8 + rand() * 1.8;
-    // Keep the lettering clear: no stars behind the name, description and date.
-    if (x > 90 && x < CARD_SIZE - 90 && y > 560 && y < 1030) continue;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  // Soft glow behind the badge.
+  const C = CARD_SIZE;
+  drawBackdrop(ctx, C, C, c.name, (x, y) => x > 90 && x < C - 90 && y > 540 && y < 1030);
+  // Soft glow behind the badge, in its own colour.
   const glow = ctx.createRadialGradient(540, 330, 20, 540, 330, 330);
-  glow.addColorStop(0, `${SHIELD_SHADES[c.color][0]}55`); glow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, CARD_SIZE, CARD_SIZE);
-  // Gold frame.
-  ctx.strokeStyle = 'rgba(201,163,90,0.55)'; ctx.lineWidth = 3; ctx.strokeRect(36, 36, CARD_SIZE - 72, CARD_SIZE - 72);
+  glow.addColorStop(0, `${SHIELD_SHADES[c.color][0]}66`); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, C, C);
 
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#c9a35a'; ctx.font = `600 26px ${SANS}`;
-  ctx.letterSpacing = '8px';
-  ctx.fillText('CELESTIAL ATLAS', CARD_SIZE / 2 + 4, 118);
-  ctx.letterSpacing = '0px';
+  drawBrand(ctx, C, 112, 26);
 
   // Badge.
   const [shield, icon] = await Promise.all([loadImage(shieldSvg(c.color)), loadImage(tintIcon(c.icon, '#fffaf0'))]);
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
-  ctx.drawImage(shield, 540 - 160, 160, 320, 360);
+  ctx.drawImage(shield, 540 - 150, 150, 300, 338);
   ctx.restore();
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
-  ctx.drawImage(icon, 540 - 62, 160 + 360 * 0.38 - 62, 124, 124);
+  ctx.drawImage(icon, 540 - 58, 150 + 338 * 0.38 - 58, 116, 116);
   ctx.restore();
 
-  ctx.fillStyle = '#e3c27e'; ctx.font = `600 26px ${SANS}`;
-  ctx.letterSpacing = '6px';
-  ctx.fillText(c.eyebrow.toUpperCase(), CARD_SIZE / 2 + 3, 600);
-  ctx.letterSpacing = '0px';
+  drawPill(ctx, c.eyebrow, C / 2, 520, 22);
 
-  ctx.fillStyle = '#efe6d2'; ctx.font = `600 92px ${SERIF}`;
-  const nameLines = wrapLines(c.name, 900, s => ctx.measureText(s).width, 2);
-  let y = 690;
-  for (const l of nameLines) { ctx.fillText(l, CARD_SIZE / 2, y); y += 92; }
+  ctx.font = `800 80px ${SANS}`;
+  const nameLines = wrapLines(c.name, 880, s => ctx.measureText(s).width, 2);
+  let y = 660;
+  for (const l of nameLines) { drawGradientTitle(ctx, l, C / 2, y, 80, 880); y += 86; }
 
-  ctx.fillStyle = '#c4c9d8'; ctx.font = `400 34px ${SANS}`;
+  ctx.fillStyle = THEME.body; ctx.font = `400 34px ${SANS}`;
   const descLines = wrapLines(c.desc, 820, s => ctx.measureText(s).width, nameLines.length > 1 ? 1 : 3);
-  y += 6;
-  for (const l of descLines) { ctx.fillText(l, CARD_SIZE / 2, y); y += 48; }
+  y += 4;
+  for (const l of descLines) { ctx.fillText(l, C / 2, y); y += 48; }
 
-  ctx.fillStyle = '#c9a35a'; ctx.font = `500 30px ${SANS}`;
-  ctx.fillText(c.date, CARD_SIZE / 2, Math.max(y + 24, 960));
-  ctx.fillStyle = '#8d96b3'; ctx.font = `500 26px ${SANS}`;
-  ctx.fillText('celestialatlas.app', CARD_SIZE / 2, 1010);
+  ctx.fillStyle = THEME.gold; ctx.font = `700 30px ${SANS}`;
+  ctx.fillText(c.date, C / 2, Math.max(y + 24, 955));
+  drawAddress(ctx, C, 1012, 26);
 
   return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('card not created'))), 'image/png'));
 }

@@ -7,6 +7,7 @@ import {
   starField,
 } from "@/lib/og-card";
 import { badgeCardContent } from "@/lib/badge-card";
+import { Frame, MUTED, caps, gradTitle, pill } from "@/lib/og-blocks";
 import { shieldSvg, tintIcon } from "@/celestial-atlas/src/ui/shareCard";
 import { SHIELD_SHADES } from "@/celestial-atlas/src/ui/shieldArt";
 
@@ -35,7 +36,7 @@ export async function GET(request: Request): Promise<Response> {
   }
   if (!content) return new Response("not found", { status: 404 });
 
-  const { options, serif, sans } = await cardFonts();
+  const { options, sans } = await cardFonts();
   const glow = SHIELD_SHADES[content.color][0];
 
   return new ImageResponse(
@@ -59,22 +60,12 @@ export async function GET(request: Request): Promise<Response> {
             width: s.size,
             height: s.size,
             borderRadius: s.size,
-            background: s.gold ? "#e3c27e" : "#efe6d2",
+            background: s.gold ? "#ffc966" : "#efe6d2",
             opacity: s.o,
           }}
         />
       ))}
-      <div
-        style={{
-          position: "absolute",
-          left: 28,
-          top: 28,
-          width: W - 56,
-          height: H - 56,
-          border: "2px solid rgba(201,163,90,0.55)",
-          display: "flex",
-        }}
-      />
+      <Frame w={W} h={H} inset={28} />
       <div
         style={{
           position: "absolute",
@@ -125,35 +116,16 @@ export async function GET(request: Request): Promise<Response> {
           justifyContent: "center",
         }}
       >
-        <div
-          style={{
-            fontSize: 22,
-            fontWeight: 600,
-            letterSpacing: 7,
-            color: "#c9a35a",
-          }}
-        >
-          CELESTIAL ATLAS
+        <div style={{ display: "flex", ...caps(22, 7) }}>CELESTIAL ATLAS</div>
+        <div style={{ display: "flex", marginTop: 28 }}>
+          <div style={pill(19)}>{content.eyebrow.toUpperCase()}</div>
         </div>
         <div
           style={{
-            marginTop: 30,
-            fontSize: 22,
-            fontWeight: 600,
-            letterSpacing: 5,
-            color: "#e3c27e",
-          }}
-        >
-          {content.eyebrow.toUpperCase()}
-        </div>
-        <div
-          style={{
-            marginTop: 6,
-            fontSize: 72,
-            fontWeight: 600,
-            lineHeight: 1.05,
-            color: "#efe6d2",
-            fontFamily: serif,
+            marginTop: 16,
+            fontSize: 68,
+            lineHeight: 1.08,
+            ...gradTitle(sans),
           }}
         >
           {content.name}
@@ -163,7 +135,7 @@ export async function GET(request: Request): Promise<Response> {
             marginTop: 16,
             fontSize: 27,
             lineHeight: 1.4,
-            color: "#c4c9d8",
+            color: "#d9dce6",
             maxHeight: 114,
             overflow: "hidden",
           }}
@@ -175,12 +147,12 @@ export async function GET(request: Request): Promise<Response> {
             marginTop: 22,
             fontSize: 25,
             fontWeight: 600,
-            color: "#c9a35a",
+            color: "#ffc966",
           }}
         >
           {content.date}
         </div>
-        <div style={{ marginTop: 10, fontSize: 22, color: "#8d96b3" }}>
+        <div style={{ marginTop: 10, fontSize: 22, color: MUTED }}>
           celestialatlas.app
         </div>
       </div>

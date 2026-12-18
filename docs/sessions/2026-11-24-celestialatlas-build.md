@@ -589,9 +589,20 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   former small amber card kickers are gone. Calls to action on Today are full
   width gradient buttons. English headings are in Title Case in the strings
   (for example "Energy Calendar", "Card of the Day"); Spanish, French and
-  German keep their own capitalisation. Page titles (greeting, "The Stars",
-  "Your Numbers") stay in the serif display face. Journal type keys such as
+  German keep their own capitalisation. Journal type keys such as
   `'Card of the day'` are data, not display text, and are unchanged.
+- **Page titles and share cards (2026-12-18):** page titles use the
+  section-heading style at page scale (`PageTitle` in `ui/SectionHead.tsx`:
+  54px icon tile beside a 34px Work Sans 800 gradient h1; `center` stacks
+  them for the Atlas Report). Applied to Today (sun before 18:00, moon
+  after), Stars, Numbers, Tarot, Credits, Privacy and Terms, the Atlas Report
+  and the Bluesky admin page. The More page shows the name in the gradient
+  title style beside a gradient initial tile, and Settings has a section
+  heading. Share cards follow the same style on the device (`ui/shareCard.ts`
+  helpers: indigo backdrop with violet and orange glows, gradient brand,
+  violet pill eyebrow, gradient titles, a summary panel sized to its text)
+  and on the server (`lib/og-card.ts` background, `lib/og-blocks.tsx`
+  `gradTitle`, `pill`, `PANEL`, `Frame`; all four `app/api/og` routes).
 
 ## Open items
 

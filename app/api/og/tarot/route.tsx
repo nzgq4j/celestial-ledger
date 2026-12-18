@@ -11,6 +11,10 @@ import {
   drawStars,
   fitSize,
   type TextBlock,
+  PANEL,
+  gradTitle,
+  pill,
+  MUTED,
 } from "@/lib/og-blocks";
 import {
   CARD_BACKGROUND,
@@ -91,7 +95,7 @@ function landscape(c: TarotCardContent, art: Art, serif: string, sans: string) {
   const blocks = readingBlocks(c);
   const textW = 640;
   const textH = 530;
-  const size = fitSize(blocks, textW, textH, 23, 11);
+  const size = fitSize(blocks, textW - 56, textH - 48, 23, 11);
   return (
     <div
       style={{
@@ -121,17 +125,15 @@ function landscape(c: TarotCardContent, art: Art, serif: string, sans: string) {
         }}
       >
         <div style={caps(18, 6)}>CELESTIAL ATLAS</div>
-        <div style={{ ...caps(16, 4, "#e3c27e"), marginTop: 16 }}>
+        <div style={{ ...pill(14), marginTop: 16 }}>
           {c.eyebrow.toUpperCase()}
         </div>
         <div
           style={{
             marginTop: 4,
             fontSize: c.spread.length > 18 ? 44 : 56,
-            fontWeight: 600,
             lineHeight: 1.05,
-            color: "#efe6d2",
-            fontFamily: serif,
+            ...gradTitle(sans),
             textAlign: "center",
             justifyContent: "center",
             maxWidth: 400,
@@ -144,7 +146,7 @@ function landscape(c: TarotCardContent, art: Art, serif: string, sans: string) {
             marginTop: 6,
             fontSize: 20,
             fontWeight: 600,
-            color: "#c9a35a",
+            color: "#ffc966",
           }}
         >
           {c.deck}
@@ -152,7 +154,7 @@ function landscape(c: TarotCardContent, art: Art, serif: string, sans: string) {
         <div style={{ marginTop: 18, display: "flex" }}>
           {cardRows(c, art, 380, c.cards.length === 1 ? 170 : 120)}
         </div>
-        <div style={{ marginTop: 16, fontSize: 18, color: "#8d96b3" }}>
+        <div style={{ marginTop: 16, fontSize: 18, color: MUTED }}>
           celestialatlas.app
         </div>
       </div>
@@ -163,7 +165,7 @@ function landscape(c: TarotCardContent, art: Art, serif: string, sans: string) {
           top: 70,
           width: 1,
           height: 490,
-          background: "rgba(201,163,90,0.35)",
+          background: "rgba(139,108,255,0.45)",
           display: "flex",
         }}
       />
@@ -178,7 +180,9 @@ function landscape(c: TarotCardContent, art: Art, serif: string, sans: string) {
           alignItems: "center",
         }}
       >
-        <Blocks blocks={blocks} size={size} width={textW} />
+        <div style={{ ...PANEL, padding: "24px 28px" }}>
+          <Blocks blocks={blocks} size={size} width={textW - 56} />
+        </div>
       </div>
     </div>
   );
@@ -195,7 +199,7 @@ function portrait(c: TarotCardContent, art: Art, serif: string, sans: string) {
   const cardW = Math.min(artW, Math.floor((820 - 10 * (perRow - 1)) / perRow));
   const artH = rows * Math.round(cardW * 1.6) + (rows - 1) * 10;
   const textH = 1500 - 96 - 36 - 34 - 92 - 12 - 30 - 28 - artH - 34 - 140;
-  const size = fitSize(blocks, textW, textH, 32, 14);
+  const size = fitSize(blocks, textW - 56, textH - 48, 32, 14);
   return (
     <div
       style={{
@@ -215,16 +219,14 @@ function portrait(c: TarotCardContent, art: Art, serif: string, sans: string) {
       )}
       <Frame w={W} h={H} inset={34} />
       <div style={caps(24, 9)}>CELESTIAL ATLAS</div>
-      <div style={{ ...caps(22, 5, "#e3c27e"), marginTop: 26 }}>
+      <div style={{ ...pill(20), marginTop: 26 }}>
         {`${c.eyebrow} · ${c.deck}`.toUpperCase()}
       </div>
       <div
         style={{
           marginTop: 6,
           fontSize: 76,
-          fontWeight: 600,
-          color: "#efe6d2",
-          fontFamily: serif,
+          ...gradTitle(sans),
           textAlign: "center",
           lineHeight: 1.05,
           maxWidth: 840,
@@ -245,14 +247,16 @@ function portrait(c: TarotCardContent, art: Art, serif: string, sans: string) {
           alignItems: "flex-start",
         }}
       >
-        <Blocks blocks={blocks} size={size} width={textW} />
+        <div style={{ ...PANEL, padding: "24px 28px" }}>
+          <Blocks blocks={blocks} size={size} width={textW - 56} />
+        </div>
       </div>
       <div
         style={{
           position: "absolute",
           bottom: 72,
           fontSize: 26,
-          color: "#8d96b3",
+          color: MUTED,
         }}
       >
         celestialatlas.app

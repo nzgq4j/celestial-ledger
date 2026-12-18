@@ -109,13 +109,13 @@ export function constellationSvg(slug: SignSlug, w: number, h: number): string {
   const lines = edges
     .map(
       ([a, b]) =>
-        `<line x1="${points[a][0]}" y1="${points[a][1]}" x2="${points[b][0]}" y2="${points[b][1]}" stroke="#d4ac56" stroke-width="0.58" stroke-linecap="round" opacity="0.96"/>`,
+        `<line x1="${points[a][0]}" y1="${points[a][1]}" x2="${points[b][0]}" y2="${points[b][1]}" stroke="#ffc966" stroke-width="0.58" stroke-linecap="round" opacity="0.96"/>`,
     )
     .join("");
   const stars = points
     .map(
       ([x, y], i) =>
-        `<circle cx="${x}" cy="${y}" r="${i % 3 === 0 ? 2.2 : 1.7}" fill="#fff7df"/><circle cx="${x}" cy="${y}" r="${i % 3 === 0 ? 4.8 : 3.9}" fill="none" stroke="#e1bd6b" stroke-width="0.36" opacity="0.72"/>`,
+        `<circle cx="${x}" cy="${y}" r="${i % 3 === 0 ? 2.2 : 1.7}" fill="#fff7df"/><circle cx="${x}" cy="${y}" r="${i % 3 === 0 ? 4.8 : 3.9}" fill="none" stroke="#b9a6ff" stroke-width="0.36" opacity="0.72"/>`,
     )
     .join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 108 90" width="${w}" height="${h}">${lines}${stars}</svg>`;

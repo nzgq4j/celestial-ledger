@@ -5,16 +5,16 @@ import "server-only";
 export type OgFont = {
   name: string;
   data: ArrayBuffer;
-  weight: 400 | 600;
+  weight: 400 | 600 | 800;
   style: "normal";
 };
 let fonts: Promise<OgFont[]> | null = null;
 
-/** Cormorant Garamond and Work Sans as TrueType from Google Fonts, cached per instance. */
+/** Cormorant Garamond and Work Sans (400, 600, 800) as TrueType from Google Fonts, cached per instance. */
 function loadFonts(): Promise<OgFont[]> {
   const one = async (
     family: string,
-    weight: 400 | 600,
+    weight: 400 | 600 | 800,
     name: string,
   ): Promise<OgFont> => {
     const css = await (
@@ -37,6 +37,7 @@ function loadFonts(): Promise<OgFont[]> {
     one("Cormorant+Garamond", 600, "Cormorant Garamond"),
     one("Work+Sans", 400, "Work Sans"),
     one("Work+Sans", 600, "Work Sans"),
+    one("Work+Sans", 800, "Work Sans"),
   ]).catch((e) => {
     fonts = null; // try again on the next request
     throw e;
@@ -93,6 +94,7 @@ export function starField(
   }).filter((s) => keep(s.x, s.y));
 }
 
+/** The app's backdrop: deep indigo with a violet glow at the top and an orange glow at the bottom. */
 export const CARD_BACKGROUND =
-  "linear-gradient(180deg, #16234a 0%, #0d1633 55%, #070d22 100%)";
+  "radial-gradient(ellipse at 50% 0%, rgba(139,108,255,0.42) 0%, rgba(139,108,255,0) 60%), radial-gradient(ellipse at 20% 100%, rgba(255,138,43,0.24) 0%, rgba(255,138,43,0) 55%), linear-gradient(180deg, #1d1458 0%, #0f0b2a 45%, #08061c 100%)";
 export const CARD_CACHE = "public, max-age=3600, s-maxage=86400";

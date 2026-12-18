@@ -33,3 +33,20 @@ export function Section({ children, className, ...head }: Parameters<typeof Sect
     </section>
   );
 }
+
+/**
+ * A page title in the section-heading style: a larger icon tile beside a bold gradient h1.
+ * `center` stacks the tile above the title, for centred page heads such as the Atlas Report.
+ */
+export function PageTitle({ title, icon, glyph, tone = 'amber', center = false, id }: {
+  title: ReactNode; icon?: string; glyph?: string; tone?: Tone; center?: boolean; id?: string;
+}) {
+  return (
+    <div className={`${css.pageTitle}${center ? ` ${css.pageTitleCenter}` : ''}`}>
+      <span className={`${css.icon} ${css.pageIcon} ${css[tone]}`} aria-hidden="true">
+        {icon ? <IonIcon icon={icon} /> : <span className={css.glyph}>{glyph}</span>}
+      </span>
+      <h1 id={id} className={`${css.title} ${css.pageH1}`}>{title}</h1>
+    </div>
+  );
+}

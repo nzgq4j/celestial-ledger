@@ -2,6 +2,7 @@ import {
   IonButton, IonInput, IonItem, IonLabel, IonList, IonNote, IonSegment, IonSegmentButton, IonSelect, IonSelectOption,
   IonSpinner, IonText, IonToggle, useIonAlert,
 } from '@ionic/react';
+import { megaphoneOutline } from 'ionicons/icons';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { API_BASE } from '../platform/api';
 import {
@@ -15,6 +16,7 @@ import {
 import { BlueskyCalendar } from './BlueskyCalendar';
 import cal from './blueskyCalendar.module.css';
 import { useApp } from '../state/store';
+import { PageTitle } from '../ui/SectionHead';
 import { SIGN_SLUGS } from '../ui/signArt';
 import css from './screens.module.css';
 
@@ -107,7 +109,7 @@ export function BlueskyAdmin() {
   if (status === 'forbidden' || status === 'error') {
     return (
       <div className="screen fade-up stack" style={{ gap: 12, maxWidth: 720 }}>
-        <h1 className="h1">Bluesky</h1>
+        <PageTitle icon={megaphoneOutline} tone="violet" title="Bluesky" />
         <p className="body">{status === 'forbidden' ? 'This page is for administrators.' : 'Could not load. Check the connection and try again.'}</p>
         {status === 'error' && <IonButton fill="outline" onClick={() => { setStatus('loading'); void load(); }}>Try again</IonButton>}
       </div>
@@ -174,7 +176,7 @@ export function BlueskyAdmin() {
     <div className="screen fade-up" style={{ gap: 22, maxWidth: 720 }}>
       <div className={css.pageHead}>
         <div className="eyebrow">Administration</div>
-        <h1 className="h1">Bluesky</h1>
+        <PageTitle icon={megaphoneOutline} tone="violet" title="Bluesky" />
         <p className="body" style={{ margin: 0 }}>Horoscope, tarot and numerology posts with their cards, on random rotations. No post goes out within 15 minutes of another.</p>
       </div>
 

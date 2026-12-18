@@ -1,7 +1,7 @@
 import { IonAccordion, IonAccordionGroup, IonButton, IonItem, IonLabel, IonList, IonSpinner, IonText } from '@ionic/react';
-import { codeSlashOutline, documentTextOutline, locationOutline, logoAndroid, planetOutline, textOutline } from 'ionicons/icons';
+import { codeSlashOutline, documentTextOutline, locationOutline, logoAndroid, planetOutline, ribbonOutline, textOutline } from 'ionicons/icons';
 import { useState, type ReactNode } from 'react';
-import { SectionHead, type Tone } from '../ui/SectionHead';
+import { PageTitle, SectionHead, type Tone } from '../ui/SectionHead';
 
 const SECTION_ICONS: Record<string, [string, Tone]> = {
   places: [locationOutline, 'amber'], astronomy: [planetOutline, 'violet'], fonts: [textOutline, 'teal'],
@@ -87,7 +87,7 @@ export function Credits() {
     <div className="screen fade-up" style={{ gap: 22, maxWidth: 720 }}>
       <div className={css.pageHead}>
         <div className="eyebrow">{strings.legal.kicker}</div>
-        <h1 className="h1">{s.title}</h1>
+        <PageTitle icon={ribbonOutline} title={s.title} />
         <p className="body" style={{ margin: 0 }}>{s.intro}</p>
         <p className="small" style={{ margin: 0 }}>{s.disclaimer}</p>
       </div>

@@ -4,7 +4,18 @@ import {
   numbersQuery,
   type NumbersCardContent,
 } from "@/lib/numbers-card";
-import { Blocks, Frame, caps, drawStars, fitSize } from "@/lib/og-blocks";
+import {
+  Blocks,
+  Frame,
+  caps,
+  drawStars,
+  fitSize,
+  PANEL,
+  gradTitle,
+  pill,
+  MUTED,
+  VIOLET_BRIGHT,
+} from "@/lib/og-blocks";
 import {
   CARD_BACKGROUND,
   CARD_CACHE,
@@ -18,17 +29,17 @@ import {
 // and the whole reading.
 export const runtime = "nodejs";
 
-/** The numbers as large gold figures, with their labels (cycles) or a joiner (compatibility). */
+/** The numbers as large gradient figures, with their labels (cycles) or a joiner (compatibility). */
 function Figures({
   c,
   size,
-  serif,
+  sans,
   labelSize,
   gap,
 }: {
   c: NumbersCardContent;
   size: number;
-  serif: string;
+  sans: string;
   labelSize: number;
   gap: number;
 }) {
@@ -38,17 +49,15 @@ function Figures({
       style={{ display: "flex", flexDirection: "column", alignItems: "center" }}
     >
       {f.label ? (
-        <div style={{ ...caps(labelSize, 2, "#e3c27e"), marginBottom: 4 }}>
+        <div style={{ ...caps(labelSize, 2, VIOLET_BRIGHT), marginBottom: 4 }}>
           {f.label.toUpperCase()}
         </div>
       ) : null}
       <div
         style={{
           fontSize: size,
-          fontWeight: 600,
           lineHeight: 1,
-          color: "#e3c27e",
-          fontFamily: serif,
+          ...gradTitle(sans),
         }}
       >
         {String(f.value)}
@@ -62,8 +71,9 @@ function Figures({
             key={`j${i}`}
             style={{
               fontSize: Math.round(size * 0.55),
-              color: "#8d96b3",
-              fontFamily: serif,
+              color: MUTED,
+              fontFamily: sans,
+              fontWeight: 800,
               lineHeight: 1,
             }}
           >
@@ -83,7 +93,7 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
   const H = 630;
   const textW = 640;
   const textH = 530;
-  const size = fitSize(c.blocks, textW, textH, 25, 12);
+  const size = fitSize(c.blocks, textW - 56, textH - 48, 25, 12);
   const three = c.figures.length === 3;
   return (
     <div
@@ -116,7 +126,7 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
         <div style={caps(18, 6)}>CELESTIAL ATLAS</div>
         <div
           style={{
-            ...caps(15, 3, "#e3c27e"),
+            ...pill(13),
             marginTop: 16,
             textAlign: "center",
             justifyContent: "center",
@@ -129,7 +139,7 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
           <Figures
             c={c}
             size={three ? 86 : 130}
-            serif={serif}
+            sans={sans}
             labelSize={12}
             gap={three ? 22 : 18}
           />
@@ -138,10 +148,8 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
           style={{
             marginTop: 18,
             fontSize: c.title.length > 22 ? 36 : 46,
-            fontWeight: 600,
             lineHeight: 1.1,
-            color: "#efe6d2",
-            fontFamily: serif,
+            ...gradTitle(sans),
             textAlign: "center",
             justifyContent: "center",
             maxWidth: 400,
@@ -155,7 +163,7 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
               marginTop: 8,
               fontSize: 19,
               fontWeight: 600,
-              color: "#c9a35a",
+              color: "#ffc966",
               textAlign: "center",
               justifyContent: "center",
               maxWidth: 380,
@@ -164,7 +172,7 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
             {c.subtitle}
           </div>
         ) : null}
-        <div style={{ marginTop: 18, fontSize: 18, color: "#8d96b3" }}>
+        <div style={{ marginTop: 18, fontSize: 18, color: MUTED }}>
           celestialatlas.app
         </div>
       </div>
@@ -175,7 +183,7 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
           top: 70,
           width: 1,
           height: 490,
-          background: "rgba(201,163,90,0.35)",
+          background: "rgba(139,108,255,0.45)",
           display: "flex",
         }}
       />
@@ -190,7 +198,9 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
           alignItems: "center",
         }}
       >
-        <Blocks blocks={c.blocks} size={size} width={textW} />
+        <div style={{ ...PANEL, padding: "24px 28px" }}>
+          <Blocks blocks={c.blocks} size={size} width={textW - 56} />
+        </div>
       </div>
     </div>
   );
@@ -211,7 +221,7 @@ function portrait(c: NumbersCardContent, serif: string, sans: string) {
     (c.subtitle ? 50 : 0) -
     40 -
     150;
-  const size = fitSize(c.blocks, textW, textH, 34, 16);
+  const size = fitSize(c.blocks, textW - 56, textH - 48, 34, 16);
   return (
     <div
       style={{
@@ -231,14 +241,14 @@ function portrait(c: NumbersCardContent, serif: string, sans: string) {
       )}
       <Frame w={W} h={H} inset={34} />
       <div style={caps(24, 9)}>CELESTIAL ATLAS</div>
-      <div style={{ ...caps(22, 5, "#e3c27e"), marginTop: 26 }}>
+      <div style={{ ...pill(20), marginTop: 26 }}>
         {c.eyebrow.toUpperCase()}
       </div>
       <div style={{ marginTop: 34, display: "flex" }}>
         <Figures
           c={c}
           size={three ? 140 : 190}
-          serif={serif}
+          sans={sans}
           labelSize={18}
           gap={three ? 60 : 30}
         />
@@ -247,9 +257,7 @@ function portrait(c: NumbersCardContent, serif: string, sans: string) {
         style={{
           marginTop: 24,
           fontSize: 66,
-          fontWeight: 600,
-          color: "#efe6d2",
-          fontFamily: serif,
+          ...gradTitle(sans),
           textAlign: "center",
           lineHeight: 1.05,
           maxWidth: 840,
@@ -264,7 +272,7 @@ function portrait(c: NumbersCardContent, serif: string, sans: string) {
             marginTop: 12,
             fontSize: 28,
             fontWeight: 600,
-            color: "#c9a35a",
+            color: "#ffc966",
             textAlign: "center",
             justifyContent: "center",
             maxWidth: 820,
@@ -282,14 +290,16 @@ function portrait(c: NumbersCardContent, serif: string, sans: string) {
           alignItems: "flex-start",
         }}
       >
-        <Blocks blocks={c.blocks} size={size} width={textW} />
+        <div style={{ ...PANEL, padding: "24px 28px" }}>
+          <Blocks blocks={c.blocks} size={size} width={textW - 56} />
+        </div>
       </div>
       <div
         style={{
           position: "absolute",
           bottom: 72,
           fontSize: 26,
-          color: "#8d96b3",
+          color: MUTED,
         }}
       >
         celestialatlas.app
