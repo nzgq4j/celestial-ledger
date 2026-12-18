@@ -199,7 +199,7 @@ export const fr: Strings = {
     startOver: 'Recommencer',
     chooseKicker: 'Choisissez votre jeu',
     chooseTitle: 'Questions pour le cosmos',
-    chooseLead: 'Chaque jeu contient les mêmes 78 cartes et se lit de la même façon, à l’endroit ou à l’envers : seul le style visuel change, selon vos goûts.',
+    chooseLead: 'Chaque jeu contient les arcanes au complet : les 78 cartes des arcanes majeurs et mineurs. Choisissez le style qui vous attire et laissez le mystère des cartes se dévoiler.',
     deckSelected: 'Jeu {name} sélectionné',
     depthTitle: 'Jusqu’où voulez-vous aller ?',
     depthLead: 'D’une seule carte au grand tirage vie et amour : chaque carte peut sortir à l’endroit ou à l’envers.',

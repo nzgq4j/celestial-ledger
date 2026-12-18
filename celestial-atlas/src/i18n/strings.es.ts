@@ -199,7 +199,7 @@ export const es: Strings = {
     startOver: 'Empezar de nuevo',
     chooseKicker: 'Elige tu baraja',
     chooseTitle: 'Preguntas para el cosmos',
-    chooseLead: 'Todas las barajas tienen las mismas 78 cartas y se leen igual, al derecho o invertidas: solo cambia el arte, para que encaje con tu gusto.',
+    chooseLead: 'Cada baraja contiene los arcanos completos: las 78 cartas de los Arcanos Mayores y Menores. Elige el arte que te atraiga y deja que se revele el misterio de las cartas.',
     deckSelected: 'Baraja {name} seleccionada',
     depthTitle: '¿Hasta dónde quieres profundizar?',
     depthLead: 'Desde una sola carta hasta la gran tirada de vida y amor: cada carta puede salir al derecho o invertida.',
