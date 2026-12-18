@@ -42,15 +42,15 @@
 
   --ion-toolbar-background: rgb(var(--navy-rgb) / 0.92);
   --ion-toolbar-color: var(--ink);
-  --ion-toolbar-border-color: rgb(var(--gold-rgb) / 0.18);
+  --ion-toolbar-border-color: rgb(var(--violet-rgb) / 0.22);
   --ion-tab-bar-background: rgb(var(--navy-rgb) / 0.96);
-  --ion-tab-bar-border-color: rgb(var(--gold-rgb) / 0.25);
+  --ion-tab-bar-border-color: rgb(var(--violet-rgb) / 0.3);
   --ion-tab-bar-color: var(--muted);
   --ion-tab-bar-color-selected: var(--gold-bright);
   --ion-card-background: var(--card);
   --ion-item-background: transparent;
-  --ion-item-border-color: rgb(var(--gold-rgb) / 0.15);
-  --ion-border-color: rgb(var(--gold-rgb) / 0.28);
+  --ion-item-border-color: rgb(var(--violet-rgb) / 0.2);
+  --ion-border-color: rgb(var(--violet-rgb) / 0.32);
   --ion-placeholder-color: var(--dim);
   --ion-backdrop-color: var(--backdrop);
   --ion-backdrop-opacity: 0.7;
@@ -119,11 +119,13 @@
 ion-content {
   --background: transparent;
 }
+/* Cards share the energy calendar's look: a violet glow at the top, violet border and shadow. */
 ion-card {
   margin: 0;
-  border: 1px solid rgb(var(--violet-rgb) / 0.3);
-  border-radius: 18px;
-  box-shadow: 0 8px 24px rgb(var(--shadow-rgb) / 0.18);
+  --background: radial-gradient(120% 70% at 50% 0%, rgb(var(--violet-rgb) / 0.16), transparent 70%), var(--card);
+  border: 1px solid rgb(var(--violet-rgb) / 0.35);
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -24px rgb(var(--violet-rgb) / 0.8);
   color: var(--ion-text-color);
 }
 ion-card-content {
@@ -183,7 +185,7 @@ ion-list.ios {
 }
 ion-footer ion-toolbar {
   --background: rgb(var(--navy-rgb) / 0.94);
-  --border-color: rgb(var(--gold-rgb) / 0.18);
+  --border-color: rgb(var(--violet-rgb) / 0.22);
   --padding-start: 12px;
   --padding-end: 12px;
 }
@@ -196,13 +198,13 @@ ion-searchbar.md,
 ion-searchbar.ios {
   --background: transparent;
   --box-shadow: none;
-  --border-radius: 4px;
+  --border-radius: var(--radius);
   --icon-color: var(--muted);
   padding-inline: 0;
 }
 ion-searchbar .searchbar-input-container {
-  border: 1px solid rgb(var(--gold-rgb) / 0.28);
-  border-radius: 4px;
+  border: 1px solid rgb(var(--violet-rgb) / 0.4);
+  border-radius: var(--radius);
 }
 
 /* Let switch labels wrap instead of cutting the description short. */

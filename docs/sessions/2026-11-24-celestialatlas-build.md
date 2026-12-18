@@ -565,6 +565,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   not predictions (AGENTS.md). Conventions and verification:
   `docs/energy/eastern-calendar.md`.
 - Web only: no app build is needed.
+- **All pages restyled to match (2026-12-18):** every `ion-card` has the
+  calendar card's violet glow, border and shadow; selector bars are violet
+  panels; big numbers and page kickers use the accent gradient; active
+  pills, rating bars, meters and badge progress use the amber gradient; the
+  journal list and badge groups are cards; hairline tokens (`--hairline*`)
+  and Ionic borders are violet.
 
 ## Open items
 

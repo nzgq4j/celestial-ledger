@@ -70,7 +70,7 @@
 .topbar {
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
   padding: calc(14px + var(--safe-top)) 18px 14px; background: rgb(var(--navy-rgb) / 0.88); backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgb(var(--gold-rgb) / 0.18);
+  -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--hairline-soft);
 }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
 .topActions { display: flex; align-items: center; gap: 10px; }
@@ -86,7 +86,7 @@
 .tabbar {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 760px; z-index: 30;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: rgb(var(--navy-rgb) / 0.94);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid rgb(var(--gold-rgb) / 0.25);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--hairline);
   padding: 6px 4px calc(10px + var(--safe-bottom));
 }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; color: var(--muted); padding: 8px 2px; min-height: 56px; }
@@ -106,22 +106,22 @@
 .close { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; background: none; border: none; color: var(--muted); font-size: 24px; }
 .plan {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; border-radius: var(--radius-lg);
-  padding: 16px 18px; min-height: 64px; text-align: left; background: transparent; border: 1.5px solid rgb(var(--gold-rgb) / 0.25);
+  padding: 16px 18px; min-height: 64px; text-align: left; background: transparent; border: 1.5px solid var(--hairline);
 }
-.planOn { border-color: var(--gold); background: rgb(var(--gold-rgb) / 0.1); }
+.planOn { border-color: var(--gold); background: linear-gradient(135deg, rgb(var(--violet-rgb) / 0.22), rgb(var(--gold-rgb) / 0.12)); }
 
 /* ---------- Shared screen pieces ---------- */
 .pageHead { display: flex; flex-direction: column; gap: 10px; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--muted);
-  border: 1px solid rgb(var(--gold-rgb) / 0.2); border-radius: var(--radius); padding: 8px 11px; min-height: 44px; font-size: 13px;
+  border: 1px solid var(--hairline); border-radius: 999px; padding: 8px 14px; min-height: 44px; font-size: 13px;
 }
-.chipOn { background: rgb(var(--gold-rgb) / 0.16); color: var(--gold-bright); border-color: var(--gold); }
+.chipOn { background: rgb(var(--violet-rgb) / 0.22); color: var(--ink); border-color: rgb(var(--violet-rgb) / 0.7); }
 .pill {
   background: transparent; color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: 22px;
   padding: 0 18px; min-height: 44px; font-size: 13.5px; font-weight: 500; white-space: nowrap;
 }
-.pillOn { background: var(--gold); color: var(--bg); }
+.pillOn { background: var(--accent-grad); color: var(--on-accent); border-color: transparent; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .area { display: flex; flex-direction: column; gap: 5px; }
 .areaLabel { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
@@ -140,15 +140,25 @@
 .featureList li span { color: var(--gold-bright); flex: none; line-height: 1.5; }
 .buttonRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chipRow { display: flex; flex-wrap: wrap; gap: 4px; }
-.numberValue { font-family: var(--font-display); font-size: 60px; font-weight: 600; line-height: 1; color: var(--gold-bright); }
+.numberValue {
+  font-family: var(--font-ui); font-size: 64px; font-weight: 800; line-height: 1;
+  background: var(--accent-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 .empty { text-align: center; padding: 32px 20px; }
-.journalList { border-radius: var(--radius-lg); overflow: hidden; }
+.journalList {
+  border-radius: 22px; overflow: hidden; border: 1px solid var(--hairline);
+  background: radial-gradient(120% 50% at 50% 0%, rgb(var(--violet-rgb) / 0.14), transparent 70%), var(--card);
+  box-shadow: 0 14px 32px -24px rgb(var(--violet-rgb) / 0.8);
+}
+.journalList ion-accordion { background: transparent; }
+.journalList ion-accordion + ion-accordion { border-top: 1px solid var(--hairline-soft); }
+.journalList ion-item { --background: transparent; --border-color: var(--hairline-soft); }
 .journalBody { padding: 4px 16px 18px; white-space: pre-line; }
 .journalText { display: flex; flex-direction: column; gap: 18px; margin-bottom: 8px; }
 .journalText section { display: flex; flex-direction: column; gap: 6px; }
 .journalText p { margin: 0; line-height: 1.7; }
 .journalHead {
-  margin: 6px 0 0; padding-bottom: 6px; border-bottom: 1px solid rgb(var(--gold-rgb) / 0.22);
+  margin: 6px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--hairline);
   font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.2; color: var(--gold-bright);
 }
 .journalSub { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.4; color: var(--gold-bright); }
@@ -188,21 +198,22 @@
 .chartsHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .viewingBar {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 16px;
-  padding: 10px 14px; border: 1px solid var(--gold); border-radius: var(--radius-lg); background: rgb(var(--gold-rgb) / 0.12);
+  padding: 10px 14px; border: 1px solid var(--gold); border-radius: 18px; background: linear-gradient(135deg, rgb(var(--violet-rgb) / 0.2), rgb(var(--gold-rgb) / 0.12));
   color: var(--ink); font-weight: 500;
 }
 
 /* Selector bar (Tarot, Stars): compact action-sheet selects that stay under the status bar. */
 .selectors {
   position: sticky; top: var(--safe-top); z-index: 10; display: flex; align-items: stretch; gap: 8px;
-  margin: 0 0 20px; padding: 6px; border: 1px solid rgb(var(--gold-rgb) / 0.35); border-radius: var(--radius-lg);
-  background: var(--bg); box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.35);
+  margin: 0 0 20px; padding: 6px; border: 1px solid rgb(var(--violet-rgb) / 0.4); border-radius: 22px;
+  background: linear-gradient(180deg, rgb(var(--violet-rgb) / 0.14), rgb(var(--violet-rgb) / 0.05)), var(--bg);
+  box-shadow: 0 12px 28px -18px rgb(var(--violet-rgb) / 0.8);
 }
 .selector {
-  flex: 1 1 0; min-width: 0; min-height: 48px; padding: 2px 12px; border-radius: calc(var(--radius-lg) - 4px);
-  background: rgb(var(--gold-rgb) / 0.1); --highlight-color-focused: var(--gold);
+  flex: 1 1 0; min-width: 0; min-height: 48px; padding: 2px 12px; border-radius: 16px;
+  background: rgb(var(--violet-rgb) / 0.16); --highlight-color-focused: var(--gold);
 }
-.selector::part(label) { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.selector::part(label) { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
 .selector::part(text) { font-weight: 600; color: var(--ink); }
 /* Three selectors: on phones the first takes its own row so every value reads in full. */
 @media (max-width: 599px) {
@@ -215,10 +226,10 @@
 /* Account: plan card and grouped menus (Sisma-style settings layout). */
 .planCard {
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: start; cursor: pointer;
-  padding: 16px 18px; border-radius: 18px; border: 1px solid var(--hairline); background: var(--card); color: var(--ink);
+  padding: 16px 18px; border-radius: 22px; border: 1px solid var(--hairline); background: var(--card); color: var(--ink);
   font: inherit;
 }
-.planActive { background: linear-gradient(135deg, rgb(var(--gold-rgb) / 0.22), rgb(var(--gold-rgb) / 0.08)); border-color: var(--hairline-strong); }
+.planActive { background: linear-gradient(135deg, rgb(var(--violet-rgb) / 0.3), rgb(var(--gold-rgb) / 0.16)); border-color: rgb(var(--gold-rgb) / 0.5); box-shadow: 0 14px 32px -20px rgb(var(--violet-rgb) / 0.9); }
 .planCard:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
 .planTop { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
 .planKicker { font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -230,8 +241,8 @@
 .menuSection { display: flex; flex-direction: column; gap: 8px; }
 .menuLabel { margin: 0 6px; font-family: var(--font-ui); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
 .menuList.menuList, .menuCard {
-  margin: 0; padding: 4px 0; --ion-item-background: transparent; border-radius: 18px; overflow: hidden; border: 1px solid var(--hairline-soft);
-  background: var(--card); box-shadow: none;
+  margin: 0; padding: 4px 0; --ion-item-background: transparent; border-radius: 22px; overflow: hidden; border: 1px solid var(--hairline);
+  background: radial-gradient(120% 70% at 50% 0%, rgb(var(--violet-rgb) / 0.12), transparent 70%), var(--card); box-shadow: 0 14px 32px -24px rgb(var(--violet-rgb) / 0.8);
 }
 .menuAccordion { background: transparent; }
 .menuAccordion:global(.accordion-expanded) ion-item[slot='header'] { --border-width: 0 0 1px 0; }
@@ -278,8 +289,12 @@
 .dangerButton:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
 
 /* Badges */
-.badgeTotal { height: 6px; border-radius: 3px; margin-top: 10px; --background: var(--hairline-soft); --progress-background: var(--gold); }
-.badgeGroup { padding: 0 4px; }
+.badgeTotal { height: 6px; border-radius: 3px; margin-top: 10px; --background: var(--hairline-soft); --progress-background: var(--accent-grad); }
+.badgeGroup {
+  padding: 16px 14px 18px; border-radius: 22px; border: 1px solid var(--hairline);
+  background: radial-gradient(120% 60% at 50% 0%, rgb(var(--violet-rgb) / 0.14), transparent 70%), var(--card);
+  box-shadow: 0 14px 32px -24px rgb(var(--violet-rgb) / 0.8);
+}
 .badgeGroupHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .badgeGroupHead h3 { margin: 0; font-size: 22px; font-weight: 600; color: var(--ink); }
 .badgeLead { margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
@@ -295,7 +310,7 @@
 .badgeEarned .badgeStatus { color: var(--gold); }
 .badgeCount { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .badgeCodeButton { margin-top: 14px; }
-.badgeModal { --width: min(340px, calc(100vw - 32px)); --height: auto; --border-radius: 10px; }
+.badgeModal { --width: min(340px, calc(100vw - 32px)); --height: auto; --border-radius: 24px; }
 .badgeModal :global(.ion-page) { position: relative; contain: content; }
 .badgeDetail { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 22px 26px; }
 .badgeDetail h2 { margin: 14px 0 6px; font-size: 26px; font-weight: 600; color: var(--ink); }
@@ -303,7 +318,7 @@
 .badgeDetailStatus, .badgeDetailEarned { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .badgeDetailEarned { color: var(--gold); font-weight: 600; }
 .badgeDetailProgress { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 14px; }
-.badgeDetailProgress ion-progress-bar { flex: 1; height: 6px; border-radius: 3px; --background: var(--hairline-soft); --progress-background: var(--gold); }
+.badgeDetailProgress ion-progress-bar { flex: 1; height: 6px; border-radius: 3px; --background: var(--hairline-soft); --progress-background: var(--accent-grad); }
 .badgeDetailActions { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; }
 
 /* Account sections: four labels; they share the row when they fit and scroll sideways when a language needs more room. */
