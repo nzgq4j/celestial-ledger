@@ -289,6 +289,7 @@ export const de: Strings = {
     reviewOn: 'Rückblick am {date}',
     reviewDue: 'Bereit für den Rückblick',
     actions: {
+      more: 'Weitere Aktionen',
       edit: 'Bearbeiten',
       pause: 'Pausieren',
       resume: 'Fortsetzen',
