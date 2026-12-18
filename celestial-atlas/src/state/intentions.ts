@@ -366,7 +366,7 @@ export function dayMarks(intentions: Intention[], date: string): { intention: In
 
 /** Counts for a period's look back, from recorded history only. */
 export function summary(intentions: Intention[], from: string, to: string): { set: number; continued: number; completed: number; released: number; themes: Theme[] } {
-  const inRange = (at: string) => at.slice(0, 10) >= from && at.slice(0, 10) <= to;
+  const inRange = (at: string) => localDay(at) >= from && localDay(at) <= to;
   const count = (a: Action) => intentions.reduce((n, i) => n + i.history.filter(h => h.action === a && inRange(h.at)).length, 0);
   const tally = new Map<Theme, number>();
   for (const i of intentions) for (const l of i.links) if (l.state === 'saved' && inRange(l.createdAt)) for (const t of l.themes) tally.set(t, (tally.get(t) ?? 0) + 1);
@@ -394,4 +394,6 @@ export function normalizeIntention(v: unknown): Intention | null {
 
 /** Today's local date. */
 export const todayIso = (now: Date): string => isoDate(now);
+/** The member's local date of a date or a server timestamp (timestamps are stored in UTC). */
+export const localDay = (at: string): string => (at.length > 10 ? isoDate(new Date(at)) : at);
 export const startOf = (iso: string): Date => fromIso(iso);

@@ -293,6 +293,7 @@ export const en = {
     reviewOn: 'Review on {date}',
     reviewDue: 'Ready for review',
     actions: {
+      more: 'More actions',
       edit: 'Edit',
       pause: 'Pause',
       resume: 'Resume',

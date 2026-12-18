@@ -3,12 +3,12 @@
 // themes only; the member decides whether to save or dismiss each one. Nothing here scores a
 // person or predicts whether an intention will be fulfilled.
 import { IonButton, IonCard, IonCardContent, IonIcon, IonToggle, useIonActionSheet, useIonAlert } from '@ionic/react';
-import { addCircleOutline, flagOutline, linkOutline, sparklesOutline } from 'ionicons/icons';
+import { addCircleOutline, ellipsisHorizontal, flagOutline, linkOutline, sparklesOutline } from 'ionicons/icons';
 import { useMemo, useState, type ReactNode } from 'react';
 import { fill, useContent, useStrings, type Strings } from '../i18n';
 import {
   DURATIONS, MAX_THEMES, STATEMENT_MAX, THEMES, allowedActions, connectionsFor, cyclePosition, draftProblem, linkedTo,
-  periodEnd, refThemes, reviewDue, startOf, suggestThemes, timeline, todayIso,
+  localDay, periodEnd, refThemes, reviewDue, startOf, suggestThemes, timeline, todayIso,
   type Action, type Candidate, type Duration, type Intention, type ReadingRef, type Theme,
 } from '../state/intentions';
 import { useApp } from '../state/store';
@@ -23,7 +23,7 @@ type S = Strings['intentions'];
 /* ---------- Labels ---------- */
 
 const themeList = (themes: Theme[], s: S) => themes.map(t => s.themeNames[t]).join(', ');
-const shortDate = (iso: string, locale: string) => startOf(iso.slice(0, 10)).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
+const shortDate = (iso: string, locale: string) => startOf(localDay(iso)).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
 
 /** Elapsed time in the period, as a bar and words (never a score). */
 function Progress({ i, today, s }: { i: Intention; today: string; s: S }) {
@@ -277,16 +277,17 @@ function Timeline({ i }: { i: Intention }) {
         }
         if (t.kind === 'link') {
           const journalEntry = t.link.kind === 'journal' ? entry(t.link.journalEntryId) : undefined;
+          const body = journalEntry?.body.trim();
           return (
             <li key={n} className={`${css.event} ${css.eventLink}`}>
-              <span className={css.eventTitle}>{t.link.kind === 'journal' && journalEntry ? journalEntry.title : refLabel(t.link.ref, c, strings)}</span>
+              <span className={css.eventTitle}>{t.link.kind === 'journal' ? s.linkKinds.journal : refLabel(t.link.ref, c, strings)}</span>
               <span className={css.meta}>{shortDate(t.at, c.locale)}{t.link.themes.length ? ` · ${themeList(t.link.themes, s)}` : ''}</span>
-              {t.link.kind === 'journal' && (journalEntry
-                ? <p className={css.eventBody}>{journalEntry.body.length > 280 ? `${journalEntry.body.slice(0, 280)}…` : journalEntry.body}</p>
-                : <p className={css.eventBody}>{s.deletedEntry}</p>)}
-              <div className={css.actions}>
-                {journalEntry && <IonButton size="small" fill="clear" onClick={() => { app.closeIntention(); app.setUi({ openEntry: journalEntry.id }); app.setAccountTab('journal'); app.go('profile'); }}>{s.openJournal}</IonButton>}
-                <IonButton size="small" fill="clear" color="medium" onClick={() => void app.unlinkReading(i.id, t.link.id)}>{s.remove}</IonButton>
+              {t.link.kind === 'journal' && (body
+                ? <p className={css.eventBody}>{body.length > 280 ? `${body.slice(0, 280)}…` : body}</p>
+                : !journalEntry && <p className={css.eventBody}>{s.deletedEntry}</p>)}
+              <div className={css.eventActions}>
+                {journalEntry && <button type="button" className={css.textButton} onClick={() => { app.closeIntention(); app.setUi({ openEntry: journalEntry.id }); app.setAccountTab('journal'); app.go('profile'); }}>{s.openJournal}</button>}
+                <button type="button" className={`${css.textButton} ${css.textMuted}`} onClick={() => void app.unlinkReading(i.id, t.link.id)}>{s.remove}</button>
               </div>
             </li>
           );
@@ -308,6 +309,7 @@ function Detail({ i }: { i: Intention }) {
   const c = useContent();
   const s = strings.intentions;
   const [alert] = useIonAlert();
+  const [sheet] = useIonActionSheet();
   const [mode, setMode] = useState<'view' | 'edit' | 'continue' | 'reflect'>('view');
   const today = todayIso(app.now);
   const allowed = allowedActions(i.status);
@@ -319,35 +321,53 @@ function Detail({ i }: { i: Intention }) {
   if (mode === 'edit') return <Edit i={i} onDone={() => setMode('view')} />;
   if (mode === 'continue') return <Continue i={i} onDone={() => setMode('view')} />;
   if (mode === 'reflect') return <Reflect i={i} onDone={() => setMode('view')} />;
+  const open = i.status === 'active' || i.status === 'paused';
+  const change = (action: Action) => void app.changeIntention(i.id, {}, action);
+  const deleteButton = { text: s.actions.delete, role: 'destructive', handler: () => ask(s.confirmDelete, s.actions.delete, () => void app.deleteIntention(i.id), true) };
+  // Less frequent steps sit in one menu, so the sheet shows a single row of buttons.
+  const more = () => void sheet({
+    header: i.statement,
+    buttons: [
+      ...(allowed.includes('reviewed') && reviewDue(i, today) ? [{ text: s.actions.review, handler: () => change('reviewed') }] : []),
+      ...(allowed.includes('paused') ? [{ text: s.actions.pause, handler: () => change('paused') }] : []),
+      ...(allowed.includes('completed') ? [{ text: s.actions.complete, handler: () => ask(s.confirmComplete, s.actions.complete, () => change('completed')) }] : []),
+      ...(allowed.includes('released') ? [{ text: s.actions.release, handler: () => ask(s.confirmRelease, s.actions.release, () => change('released')) }] : []),
+      deleteButton,
+      { text: s.cancel, role: 'cancel' },
+    ],
+  });
   return (
-    <div className={css.form}>
-      <div className={css.row}>
+    <div className={css.detail}>
+      <div className={css.tags}>
         <span className={`${css.tag} ${tone}`}>{s.status[i.status]}</span>
         {reviewDue(i, today) && <span className={`${css.tag} ${css.tagAmber}`}>{s.reviewDue}</span>}
-        {i.reviewOn && i.status !== 'completed' && i.status !== 'released' && <span className={css.meta}>{fill(s.reviewOn, { date: shortDate(i.reviewOn, c.locale) })}</span>}
+        {i.themes.map(t => <span key={t} className={css.tag}>{s.themeNames[t]}</span>)}
       </div>
-      {(i.status === 'active' || i.status === 'paused') && <Progress i={i} today={today} s={s} />}
+      {open && <Progress i={i} today={today} s={s} />}
+      {i.reviewOn && open && <p className={css.meta}>{fill(s.reviewOn, { date: shortDate(i.reviewOn, c.locale) })}</p>}
       {i.description && <p className={sc.text} style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{i.description}</p>}
-      {i.themes.length > 0 && <div className={css.chips}>{i.themes.map(t => <span key={t} className={css.tag}>{s.themeNames[t]}</span>)}</div>}
       {i.origin && <p className={css.meta}>{fill(s.origin, { reading: refLabel(i.origin, c, strings) })}</p>}
 
-      {allowed.length > 0 && (
-        <div className={css.actions}>
+      {allowed.length > 0 ? (
+        <div className={css.toolbar}>
           <IonButton size="small" className={sc.cta} onClick={() => setMode('reflect')}>{s.reflect}</IonButton>
-          {allowed.includes('edited') && <IonButton size="small" fill="outline" onClick={() => setMode('edit')}>{s.actions.edit}</IonButton>}
-          {allowed.includes('reviewed') && reviewDue(i, today) && <IonButton size="small" fill="outline" onClick={() => void app.changeIntention(i.id, {}, 'reviewed')}>{s.actions.review}</IonButton>}
+          {allowed.includes('resumed')
+            ? <IonButton size="small" fill="outline" onClick={() => change('resumed')}>{s.actions.resume}</IonButton>
+            : allowed.includes('edited') && <IonButton size="small" fill="outline" onClick={() => setMode('edit')}>{s.actions.edit}</IonButton>}
           {allowed.includes('continued') && <IonButton size="small" fill="outline" onClick={() => setMode('continue')}>{s.actions.continue}</IonButton>}
-          {allowed.includes('paused') && <IonButton size="small" fill="outline" onClick={() => void app.changeIntention(i.id, {}, 'paused')}>{s.actions.pause}</IonButton>}
-          {allowed.includes('resumed') && <IonButton size="small" fill="outline" onClick={() => void app.changeIntention(i.id, {}, 'resumed')}>{s.actions.resume}</IonButton>}
-          {allowed.includes('completed') && <IonButton size="small" fill="outline" onClick={() => ask(s.confirmComplete, s.actions.complete, () => void app.changeIntention(i.id, {}, 'completed'))}>{s.actions.complete}</IonButton>}
-          {allowed.includes('released') && <IonButton size="small" fill="outline" onClick={() => ask(s.confirmRelease, s.actions.release, () => void app.changeIntention(i.id, {}, 'released'))}>{s.actions.release}</IonButton>}
+          <IonButton size="small" fill="clear" className={css.moreButton} onClick={more} aria-label={s.actions.more}>
+            <IonIcon slot="icon-only" aria-hidden="true" icon={ellipsisHorizontal} />
+          </IonButton>
+        </div>
+      ) : (
+        <div className={css.toolbar}>
+          <IonButton size="small" fill="clear" color="danger" onClick={() => deleteButton.handler()}>{s.actions.delete}</IonButton>
         </div>
       )}
 
       <SheetSection label={s.timeline}>
         <Timeline i={i} />
       </SheetSection>
-      <IonButton fill="clear" color="danger" size="small" onClick={() => ask(s.confirmDelete, s.actions.delete, () => void app.deleteIntention(i.id), true)}>{s.actions.delete}</IonButton>
       <p className={css.note}>{s.note}</p>
     </div>
   );

@@ -40,7 +40,7 @@
 .itemTitle { font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.2; margin: 0; color: var(--ink); }
 .meta { font-size: 13px; color: var(--muted); margin: 0; }
 
-.timeline { list-style: none; margin: 0; padding: 0 0 0 14px; display: flex; flex-direction: column; gap: 12px; border-left: 2px solid rgb(var(--violet-rgb) / 0.3); }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 14px; display: flex; flex-direction: column; gap: 10px; border-left: 2px solid rgb(var(--violet-rgb) / 0.3); }
 .event { position: relative; display: flex; flex-direction: column; gap: 2px; }
 .event::before {
   content: ''; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%;
@@ -60,3 +60,17 @@
 .readingActions { display: flex; flex-wrap: wrap; gap: 8px; }
 .readingActions ion-button { flex: 1 1 180px; margin: 0; }
 .linkedNote { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* Detail sheet: one row of tags, one row of buttons, a compact timeline. */
+.detail { display: flex; flex-direction: column; gap: 12px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.toolbar ion-button { margin: 0; flex: 0 1 auto; min-width: 0; }
+.moreButton { margin-left: auto !important; --color: var(--ink-soft); }
+.eventActions { display: flex; gap: 18px; margin-top: 2px; }
+.textButton {
+  font: inherit; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 32px; background: none; border: 0;
+  color: var(--gold); cursor: pointer;
+}
+.textButton:focus-visible { outline: 2px solid rgb(var(--violet-rgb) / 0.7); outline-offset: 2px; border-radius: 4px; }
+.textMuted { color: var(--muted); font-weight: 600; }

@@ -289,6 +289,7 @@ export const es: Strings = {
     reviewOn: 'Revisión el {date}',
     reviewDue: 'Lista para revisar',
     actions: {
+      more: 'Más acciones',
       edit: 'Editar',
       pause: 'Pausar',
       resume: 'Reanudar',
