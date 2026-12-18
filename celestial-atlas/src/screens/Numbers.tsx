@@ -2,8 +2,8 @@ import {
   IonCard, IonCardContent, IonInput, IonItem, IonList,
   IonSelect, IonSelectOption,
 } from '@ionic/react';
-import { heartOutline, infiniteOutline, keypadOutline, moonOutline, todayOutline } from 'ionicons/icons';
-import { Section, type Tone } from '../ui/SectionHead';
+import { calculatorOutline, heartOutline, infiniteOutline, keypadOutline, moonOutline, todayOutline } from 'ionicons/icons';
+import { PageTitle, Section, type Tone } from '../ui/SectionHead';
 import { sectionCss as sec } from '../ui/sectionCss';
 import { NUM_TYPES, lifePathOf, numCompat } from '../engine/atlas';
 import { fill, useContent, useStrings } from '../i18n';
@@ -73,7 +73,7 @@ export function Numbers() {
     <div className="screen fade-up">
       <div className={css.pageHead} style={{ position: 'relative' }}>
         <div className="eyebrow">{s.eyebrow}</div>
-        <h1 className="h1">{s.title}</h1>
+        <PageTitle icon={calculatorOutline} tone="teal" title={s.title} />
         {app.numTab === 'cycles' && cyclesShare}
       </div>
       <nav className={css.selectors} aria-label={s.sections}>

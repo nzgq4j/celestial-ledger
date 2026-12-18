@@ -171,13 +171,19 @@
 /* ---------- Account page ---------- */
 .backRow { margin: -6px 0 6px -8px; }
 .accountHead { display: flex; align-items: center; gap: 16px; }
-.accountHead .avatar { flex: none; width: 56px; height: 56px; font-size: 24px; display: inline-flex; align-items: center; justify-content: center; }
+.accountHead .avatar {
+  flex: none; width: 56px; height: 56px; border-radius: 18px; font-family: var(--font-ui); font-size: 26px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--on-accent); background: var(--accent-grad); border: 0; box-shadow: 0 10px 24px -12px rgb(var(--gold-rgb) / 0.9);
+}
 .accountWho { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .settingsGear { flex: none; align-self: flex-start; margin: -4px -8px 0 0; --color: var(--muted); --padding-start: 10px; --padding-end: 10px; min-height: 44px; font-size: 22px; }
 .settingsGearOn { --color: var(--gold-bright); }
-.settingsTitle { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--ink); }
+.settingsTitle { margin: 0; }
 .menuEmail { color: var(--ink-soft) !important; overflow-wrap: anywhere; }
-.accountName { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1.15; color: var(--ink); overflow-wrap: anywhere; }
+.accountName {
+  margin: 0; font-family: var(--font-ui); font-size: 30px; font-weight: 800; line-height: 1.12; letter-spacing: -0.015em; overflow-wrap: anywhere;
+  background: var(--accent-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
 /* Sign in: the link to the other screen (Create account or Sign in). */
 .switchRow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hairline-soft); }

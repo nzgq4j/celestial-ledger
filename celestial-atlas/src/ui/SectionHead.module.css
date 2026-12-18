@@ -20,3 +20,12 @@
 .cardTitle.cardTitle { font-family: var(--font-ui); font-weight: 700; font-size: 21px; margin: 0; color: var(--ink); line-height: 1.2; }
 .text.text { font-size: 15px; line-height: 1.55; color: var(--ink-soft); margin: 0; }
 .cta { --background: var(--accent-grad); --color: var(--on-accent); --border-radius: 999px; --box-shadow: 0 10px 26px -12px rgb(var(--gold-rgb) / 0.9); font-weight: 700; margin: 4px 0 0; min-height: 50px; }
+
+/* Page titles: the section-heading style at page scale. */
+.pageTitle { display: flex; align-items: center; gap: 14px; min-height: 56px; }
+.pageIcon.pageIcon { width: 54px; height: 54px; border-radius: 17px; font-size: 28px; }
+.pageIcon .glyph { font-size: 28px; }
+.pageH1.pageH1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.pageTitleCenter { flex-direction: column; justify-content: center; text-align: center; gap: 12px; }
+.pageTitleCenter .pageH1 { flex: none; }
+@media (max-width: 380px) { .pageH1.pageH1 { font-size: 30px; } }

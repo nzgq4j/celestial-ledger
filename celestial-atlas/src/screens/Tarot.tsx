@@ -1,8 +1,8 @@
 import {
   IonButton, IonCard, IonCardContent, IonIcon, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption,
 } from '@ionic/react';
-import { bookOutline, lockClosedOutline, refreshOutline, shuffleOutline, sparklesOutline } from 'ionicons/icons';
-import { Section } from '../ui/SectionHead';
+import { albumsOutline, bookOutline, lockClosedOutline, refreshOutline, shuffleOutline, sparklesOutline } from 'ionicons/icons';
+import { PageTitle, Section } from '../ui/SectionHead';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { recordDraw } from '../engine/atlas';
 import { type TarotCard } from '../engine/tarotData';
@@ -89,7 +89,7 @@ export function Tarot() {
   const head = (eyebrow: string, title: string, lead?: string) => (
     <div className={css.pageHead}>
       <div className="eyebrow">{eyebrow}</div>
-      <h1 className="h1">{title}</h1>
+      <PageTitle icon={albumsOutline} tone="violet" title={title} />
       {lead && <p className="body" style={{ maxWidth: 640 }}>{lead}</p>}
     </div>
   );

@@ -1,6 +1,6 @@
 import { IonButton, IonCard, IonCardContent } from '@ionic/react';
-import { albumsOutline } from 'ionicons/icons';
-import { Section, SectionHead, type Tone } from '../ui/SectionHead';
+import { albumsOutline, documentTextOutline } from 'ionicons/icons';
+import { PageTitle, Section, SectionHead, type Tone } from '../ui/SectionHead';
 import { sectionCss as sc } from '../ui/sectionCss';
 
 const TONES: Tone[] = ['amber', 'violet', 'teal'];
@@ -40,7 +40,7 @@ export function ReportScreen() {
         <div className="eyebrow" style={{ letterSpacing: '0.22em', marginBottom: 12 }}>
           {fill(s.kicker, { date: now.toLocaleDateString(c.locale, { month: 'long', day: 'numeric', year: 'numeric' }) })}
         </div>
-        <h1 className="display" style={{ fontSize: 42, lineHeight: 1.05, marginBottom: 12 }}>{p.name}</h1>
+        <div style={{ marginBottom: 12 }}><PageTitle center icon={documentTextOutline} tone="violet" title={p.name} /></div>
         <div className="small">{sub}</div>
       </div>
       {rep.sections.map((sec, i) => (

@@ -1,7 +1,7 @@
 import { IonButton, IonCard, IonCardContent, IonSelect, IonSelectOption } from '@ionic/react';
-import { albumsOutline, documentTextOutline, sunnyOutline } from 'ionicons/icons';
+import { albumsOutline, documentTextOutline, moonOutline, sunnyOutline } from 'ionicons/icons';
 import { SIGNS } from '../engine/atlas';
-import { Section } from '../ui/SectionHead';
+import { PageTitle, Section } from '../ui/SectionHead';
 import { sectionCss as sc } from '../ui/sectionCss';
 import { drawCards, horoscope, recordDraw, report } from '../engine/atlas';
 import { cardsIn } from '../engine/localize';
@@ -58,7 +58,7 @@ export function Today() {
     <div className="screen fade-up" style={{ gap: 18 }}>
       <div className={css.pageHead}>
         <div className="eyebrow">{now.toLocaleDateString(c.locale, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
-        <h1 className="display" style={{ fontSize: 40, lineHeight: 1.08 }}>{greeting}</h1>
+        <PageTitle icon={hour < 18 ? sunnyOutline : moonOutline} tone={hour < 18 ? 'amber' : 'violet'} title={greeting} />
       </div>
 
       <nav className={css.selectors} aria-label={t.sections}>
@@ -146,7 +146,7 @@ export function GuestToday() {
     <div className="screen fade-up" style={{ gap: 18 }}>
       <div className={css.pageHead}>
         <div className="eyebrow">{now.toLocaleDateString(c.locale, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
-        <h1 className="display" style={{ fontSize: 40, lineHeight: 1.08 }}>{greeting}</h1>
+        <PageTitle icon={hour < 18 ? sunnyOutline : moonOutline} tone={hour < 18 ? 'amber' : 'violet'} title={greeting} />
       </div>
 
       <TraditionCards />

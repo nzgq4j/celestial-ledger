@@ -1,7 +1,7 @@
 import "server-only";
 
 // Text for the cards rendered on the server (next/og), laid out like the cards the app draws on
-// the device: paragraphs, small gold labels and gold lines, at the largest size that fits the box.
+// the device: paragraphs, small amber labels and gold lines, at the largest size that fits the box.
 // Satori cannot measure text before drawing, so widths are estimated on the safe side for
 // Work Sans (wider than its average letter).
 
@@ -77,7 +77,7 @@ export function Blocks({
               fontWeight: 600,
               letterSpacing: 1,
               lineHeight: 1.6,
-              color: "#e3c27e",
+              color: "#ffb547",
             }}
           >
             {b.text.toUpperCase()}
@@ -94,7 +94,7 @@ export function Blocks({
               fontSize: size,
               fontWeight: b.kind === "gold" ? 600 : 400,
               lineHeight: LEAD,
-              color: b.kind === "gold" ? "#c9a35a" : "#d3d7e3",
+              color: b.kind === "gold" ? "#ffc966" : "#d9dce6",
             }}
           >
             {b.text}
@@ -119,21 +119,64 @@ export const drawStars = (
         width: s.size,
         height: s.size,
         borderRadius: s.size,
-        background: s.gold ? "#e3c27e" : "#efe6d2",
+        background: s.gold ? "#ffc966" : "#efe6d2",
         opacity: s.o,
       }}
     />
   ));
 
-/** Letter-spaced capitals. */
-export const caps = (size: number, spacing: number, color = "#c9a35a") => ({
-  fontSize: size,
-  fontWeight: 600,
-  letterSpacing: spacing,
-  color,
+/** The app's amber-to-orange accent gradient. */
+export const ACCENT = "linear-gradient(135deg, #ffd25e 0%, #ff8a2b 100%)";
+export const VIOLET_BRIGHT = "#b9a6ff";
+export const MUTED = "#aeb6cc";
+
+/** Text filled with the accent gradient, in Work Sans 800 (the app's section headings). */
+export const gradTitle = (sans: string) => ({
+  fontFamily: sans,
+  fontWeight: 800,
+  backgroundImage: ACCENT,
+  backgroundClip: "text" as const,
+  color: "transparent",
 });
 
-/** The thin gold frame inset `inset` px. */
+/** Letter-spaced capitals; without a colour, the accent gradient (the brand line). */
+export const caps = (size: number, spacing: number, color?: string) => ({
+  fontSize: size,
+  fontWeight: color ? 600 : 800,
+  letterSpacing: spacing,
+  ...(color
+    ? { color }
+    : {
+        backgroundImage: ACCENT,
+        backgroundClip: "text" as const,
+        color: "transparent",
+      }),
+});
+
+/** A violet pill around a short caption (the app's chip). */
+export const pill = (size: number) => ({
+  display: "flex",
+  fontSize: size,
+  fontWeight: 600,
+  letterSpacing: Math.round(size / 5),
+  color: VIOLET_BRIGHT,
+  padding: `${Math.round(size * 0.45)}px ${Math.round(size * 0.9)}px`,
+  borderRadius: 999,
+  background: "rgba(139,108,255,0.2)",
+  border: "2px solid rgba(139,108,255,0.6)",
+});
+
+/** The app's card: an indigo panel with a violet glow at its top and a violet border. */
+export const PANEL = {
+  display: "flex",
+  borderRadius: 28,
+  border: "2px solid rgba(139,108,255,0.45)",
+  backgroundImage:
+    "radial-gradient(ellipse at 50% 0%, rgba(139,108,255,0.26) 0%, rgba(139,108,255,0) 70%), linear-gradient(180deg, #1f184d 0%, #1b1545 100%)",
+  boxShadow: "0 14px 40px rgba(139,108,255,0.35)",
+} as const;
+
+/** The rounded violet frame inset `inset` px. */
 export const Frame = ({
   w,
   h,
@@ -150,7 +193,8 @@ export const Frame = ({
       top: inset,
       width: w - inset * 2,
       height: h - inset * 2,
-      border: "2px solid rgba(201,163,90,0.55)",
+      border: "2px solid rgba(139,108,255,0.55)",
+      borderRadius: 36,
       display: "flex",
     }}
   />

@@ -2,8 +2,8 @@ import {
   IonButton, IonCard, IonCardContent, IonItem, IonLabel, IonList, IonNote,
   IonSelect, IonSelectOption,
 } from '@ionic/react';
-import { flameOutline, gitNetworkOutline, gridOutline, heartOutline, moonOutline, planetOutline, refreshOutline } from 'ionicons/icons';
-import { Section } from '../ui/SectionHead';
+import { flameOutline, gitNetworkOutline, gridOutline, heartOutline, moonOutline, planetOutline, refreshOutline, sparklesOutline } from 'ionicons/icons';
+import { PageTitle, Section } from '../ui/SectionHead';
 import { sectionCss as sec } from '../ui/sectionCss';
 import { chartAspects, horoscope, signCompat, signIn, type BodyPlacement, type Chart, type Period, type PlanetPlacement } from '../engine/atlas';
 import { placeLabel } from '../engine/places';
@@ -33,7 +33,7 @@ export function Stars() {
     <div className="screen fade-up">
       <div className={css.pageHead}>
         <div className="eyebrow">{s.eyebrow}</div>
-        <h1 className="h1">{s.title}</h1>
+        <PageTitle icon={sparklesOutline} title={s.title} />
       </div>
       <nav className={`${css.selectors} ${extra ? css.three : ''}`} aria-label={s.sections}>
         <IonSelect className={css.selector} label={s.sectionLabel} labelPlacement="stacked" interface="action-sheet"
