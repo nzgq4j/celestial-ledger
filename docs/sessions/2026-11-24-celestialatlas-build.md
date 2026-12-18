@@ -733,6 +733,14 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     Developer API has no experiments endpoint, so the owner sets them up in
     Play Console; record each experiment and its result in that README. A
     winner goes live by copying it into the main listing files and merging.
+    Listing update (branch `claude/play-listing-energy-badges`, 2026-12-18): the
+    owner asked to publish updated screenshots and text for review, including the
+    Energy Calendar and gamification. New set of 8 screenshots of the current
+    design (Journal left out to make room for the Energy Calendar), a sample
+    badge record on the badges screen, and new Energy Calendar and Badges and
+    levels sections in all four descriptions. `tools/capture.mjs` now sets the
+    sample profile, demo Atlas+ and badges in storage instead of going through
+    onboarding. Merging publishes and sends the listing for review.
 
 12. **Bluesky posts (branch `claude/bluesky-posting`, 2026-12-16):** modelled on
     Sisma's posting, rebuilt as our own code (`docs/operations/bluesky.md`). The owner chose

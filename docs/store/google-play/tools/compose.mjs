@@ -54,42 +54,42 @@ export const SHOTS = [
   {
     raw: "01-today",
     eyebrow: "Today",
-    title: "A daily reflection for your chart",
+    title: "Your day in three traditions",
   },
   {
-    raw: "02-horoscope",
+    raw: "02-energy",
+    eyebrow: "Energy Calendar",
+    title: "Day, week, month and year at a glance",
+  },
+  {
+    raw: "03-horoscope",
     eyebrow: "Horoscopes",
     title: "Daily, weekly and monthly readings",
   },
   {
-    raw: "03-chart",
+    raw: "04-chart",
     eyebrow: "Birth chart",
     title: "Your chart, calculated precisely on your device",
   },
   {
-    raw: "04-numbers",
+    raw: "05-numbers",
     eyebrow: "Numerology",
     title: "Your core numbers from name and birth date",
   },
   {
-    raw: "05-tarot",
+    raw: "06-tarot",
     eyebrow: "Tarot",
     title: "Five decks. 78 cards. One question.",
   },
   {
-    raw: "06-report",
+    raw: "07-report",
     eyebrow: "The Atlas Report",
     title: "Your chart, numbers and three cards in one reading",
   },
   {
-    raw: "07-journal",
-    eyebrow: "Journal",
-    title: "Keep the readings that matter to you",
-  },
-  {
-    raw: "09-badges",
-    eyebrow: "Badges",
-    title: "Badges that stay once earned",
+    raw: "08-badges",
+    eyebrow: "Badges and levels",
+    title: "Badges and levels that never go down",
   },
 ];
 

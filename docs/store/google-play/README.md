@@ -4,7 +4,9 @@ The main store listing for `com.celestialatlas.app`: English (`en-US`, sent
 to the app's English default language) and translations `es-ES`, `fr-FR` and
 `de-DE`, with the icon, feature graphic and 8 phone screenshots. First
 published 2026-12-07; updated 2026-12-16 for sign-in, the free plan, badges
-and sharing, with new screenshots on the owner's background art.
+and sharing, with new screenshots on the owner's background art; updated
+2026-12-18 for the Energy Calendar, badges and Moon-phase levels, with new
+screenshots of the current design.
 
 **These files are the source of truth.** Edit them here and merge; the
 [Play store listing workflow](#publishing-to-play) publishes what differs.
@@ -63,7 +65,7 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
 | ----------------- | ---------- | ----- | ----- | ----- | ----- |
 | App name          | 30         | 26    | 27    | 28    | 27    |
 | Short description | 80         | 76    | 80    | 79    | 79    |
-| Full description  | 4000       | 2350  | 2659  | 2795  | 2747  |
+| Full description  | 4000       | 3067  | 3461  | 3647  | 3549  |
 
 **English (en-US)**
 
@@ -72,8 +74,10 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
 - Short description: Astrology, numerology and tarot for daily reflection,
   from your birth chart.
 - Full description: see `listing.json`. It covers:
-  - the five areas: Today, Stars, Numbers, Tarot and Journal, then Badges
-    and Share;
+  - the areas: Today, the Energy Calendar (day, week, month and year from
+    numerology and Western and Eastern tradition), Stars, Numbers, Tarot and
+    Journal, then Badges and levels (28 badges in nine groups, five
+    Moon-phase levels that never go down) and Share;
   - what is free (the Daily Draw with the Traditional deck) and what Atlas+
     adds (monthly forecasts, the full chart, the Atlas Report, every deck and
     spread, up to 7 more charts);
@@ -101,15 +105,15 @@ first production release, and `release-notes-<version>.md` for later ones.
 
 Screenshot order and captions:
 
-1. Today: "A daily reflection for your chart"
-2. Horoscopes: "Daily, weekly and monthly readings"
-3. Birth chart: "Your chart, calculated precisely on your device"
-4. Numerology: "Your core numbers from name and birth date"
-5. Tarot: "Five decks. 78 cards. One question." (The Magician, The Star and
+1. Today: "Your day in three traditions"
+2. Energy Calendar (month view): "Day, week, month and year at a glance"
+3. Horoscopes: "Daily, weekly and monthly readings"
+4. Birth chart: "Your chart, calculated precisely on your device"
+5. Numerology: "Your core numbers from name and birth date"
+6. Tarot: "Five decks. 78 cards. One question." (The Magician, The Star and
    The Sun, upright)
-6. The Atlas Report: "Your chart, numbers and three cards in one reading"
-7. Journal: "Keep the readings that matter to you"
-8. Badges: "Badges that stay once earned"
+7. The Atlas Report: "Your chart, numbers and three cards in one reading"
+8. Badges and levels: "Badges and levels that never go down"
 
 The background is the owner's art,
 [`graphics/source/screenshot-background.webp`](./graphics/source/screenshot-background.webp)
@@ -119,7 +123,8 @@ least 1920 px tall would be sharper.
 
 All screens use a **fictional sample profile** (Amelia Rose Laurent,
 28 July 1991, 06:45, Avignon). No real person's data appears. Atlas+ screens
-were captured with the demo trial.
+were captured with the demo trial. The badges screen shows a sample badge
+record (8 badges in five groups, the First Quarter level).
 
 ## Store settings (suggested)
 
@@ -168,9 +173,9 @@ node ../docs/store/google-play/tools/capture.mjs /tmp/store-raw
 node ../docs/store/google-play/tools/compose.mjs /tmp/store-raw /tmp/store-out
 ```
 
-- `capture.mjs` drives the local build (no account, demo billing) through
-  onboarding with the sample profile, and also saves `wheel.png`, the chart
-  wheel for the feature graphic.
+- `capture.mjs` sets the sample profile, demo Atlas+ and a sample badge
+  record in the local build's storage (no account, no purchase), opens each
+  screen, and also saves `wheel.png`, the chart wheel for the feature graphic.
 - `compose.mjs` adds captions, the frame and the background, and builds the
   feature graphic. Its captions and order are defined in `SHOTS`.
 - Copy `phone-*.png` into `screenshots/` and `feature-graphic.png` to
