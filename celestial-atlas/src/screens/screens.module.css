@@ -178,7 +178,6 @@
 .accountWho { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .settingsGear { flex: none; align-self: flex-start; margin: -4px -8px 0 0; --color: var(--muted); --padding-start: 10px; --padding-end: 10px; min-height: 44px; font-size: 22px; }
 .settingsGearOn { --color: var(--gold-bright); }
-.settingsTitle { margin: 0; }
 .menuEmail { color: var(--ink-soft) !important; overflow-wrap: anywhere; }
 .accountName {
   margin: 0; font-family: var(--font-ui); font-size: 30px; font-weight: 800; line-height: 1.12; letter-spacing: -0.015em; overflow-wrap: anywhere;

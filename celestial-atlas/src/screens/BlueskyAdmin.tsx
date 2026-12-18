@@ -2,7 +2,7 @@ import {
   IonButton, IonInput, IonItem, IonLabel, IonList, IonNote, IonSegment, IonSegmentButton, IonSelect, IonSelectOption,
   IonSpinner, IonText, IonToggle, useIonAlert,
 } from '@ionic/react';
-import { megaphoneOutline } from 'ionicons/icons';
+import { calendarOutline, createOutline, gridOutline, megaphoneOutline, personCircleOutline, timerOutline } from 'ionicons/icons';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { API_BASE } from '../platform/api';
 import {
@@ -16,7 +16,7 @@ import {
 import { BlueskyCalendar } from './BlueskyCalendar';
 import cal from './blueskyCalendar.module.css';
 import { useApp } from '../state/store';
-import { PageTitle } from '../ui/SectionHead';
+import { PageTitle, SectionHead } from '../ui/SectionHead';
 import { SIGN_SLUGS } from '../ui/signArt';
 import css from './screens.module.css';
 
@@ -97,10 +97,14 @@ export function BlueskyAdmin() {
     try { await task(); if (done) app.showToast(done); await Promise.all([load(), loadCalendar(month)]); } catch (e) { app.showToast(message(e)); } finally { setBusy(null); }
   };
 
+  const SECTION_ICONS: Record<string, [string, 'amber' | 'violet' | 'teal']> = {
+    deck: [gridOutline, 'violet'], account: [personCircleOutline, 'teal'], auto: [timerOutline, 'amber'],
+    manual: [createOutline, 'violet'], calendar: [calendarOutline, 'teal'],
+  };
   const section = (id: string, label: string, children: ReactNode, note?: string) => (
-    <section className={css.menuSection} aria-labelledby={`bsky-${id}`}>
-      <h2 id={`bsky-${id}`} className={css.menuLabel}>{label}</h2>
-      {note && <p className="small" style={{ margin: '0 4px 10px' }}>{note}</p>}
+    <section className={css.menuSection} style={{ gap: 12 }} aria-labelledby={`bsky-${id}`}>
+      <SectionHead id={`bsky-${id}`} icon={SECTION_ICONS[id]?.[0]} tone={SECTION_ICONS[id]?.[1]} title={label} />
+      {note && <p className="small" style={{ margin: '0 4px' }}>{note}</p>}
       {children}
     </section>
   );
