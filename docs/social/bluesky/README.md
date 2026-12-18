@@ -1,7 +1,11 @@
 # Bluesky profile: @celestialatlas.app
 
-Avatar made 2026-12-16 from the app icon's mark and the owner's background art
-(`docs/store/google-play/graphics/source/screenshot-background.webp`).
+Avatar redrawn 2026-12-18 to match the banner: the app icon's mark (ring,
+dashed inner ring, cross and centre point) in the gold-to-amber accent
+gradient on the violet night background, inside a fine-line chart wheel with
+three points in the section colours. Everything sits inside the circle Bluesky
+crops avatars to. Rebuild it with
+`node docs/social/bluesky/tools/avatar.mjs docs/social/bluesky/avatar.jpg`.
 
 Banner redrawn 2026-12-18 in the app's current style: the violet night
 gradient, the gold-to-amber gradient wordmark in Work Sans, and the bright
@@ -13,7 +17,7 @@ the banner's lower left.
 
 | Field        | File / text                    | Bluesky limit                               |
 | ------------ | ------------------------------ | ------------------------------------------- |
-| Avatar       | `avatar.jpg`, 1000 × 1000 JPEG | PNG or JPEG, under 1,000,000 bytes (125 KB) |
+| Avatar       | `avatar.jpg`, 1000 × 1000 JPEG | PNG or JPEG, under 1,000,000 bytes (103 KB) |
 | Banner       | `banner.jpg`, 1500 × 500 JPEG  | PNG or JPEG, under 1,000,000 bytes (98 KB)  |
 | Display name | Celestial Atlas                | 64 characters                               |
 | Bio          | below (216 characters)         | 256 characters                              |
