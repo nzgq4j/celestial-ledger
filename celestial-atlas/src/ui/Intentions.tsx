@@ -372,7 +372,6 @@ function Detail({ i }: { i: Intention }) {
       <SheetSection label={s.timeline}>
         <Timeline i={i} />
       </SheetSection>
-      <p className={css.note}>{s.note}</p>
     </div>
   );
 }
@@ -387,7 +386,7 @@ export function IntentionSheetHost() {
   // A fresh form each time the sheet opens.
   const key = sheet ? (sheet.mode === 'new' ? `new:${JSON.stringify(sheet.origin)}` : `view:${sheet.id}`) : 'closed';
   return (
-    <BottomSheet full open={open} onClose={app.closeIntention} kicker={s.kicker} title={sheet?.mode === 'new' ? s.newTitle : current?.statement ?? ''}>
+    <BottomSheet full closeIcon open={open} onClose={app.closeIntention} kicker={s.kicker} title={sheet?.mode === 'new' ? s.newTitle : current?.statement ?? ''}>
       {sheet?.mode === 'new' && <NewIntention key={key} origin={sheet.origin} onDone={app.closeIntention} />}
       {current && <Detail key={key} i={current} />}
     </BottomSheet>
