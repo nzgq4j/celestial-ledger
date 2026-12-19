@@ -62,9 +62,9 @@ export const SHOTS = [
     title: "Day, week, month and year at a glance",
   },
   {
-    raw: "03-horoscope",
-    eyebrow: "Horoscopes",
-    title: "Daily, weekly and monthly readings",
+    raw: "03-intentions",
+    eyebrow: "Intentions",
+    title: "Set an intention and see what connects",
   },
   {
     raw: "04-chart",

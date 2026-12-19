@@ -131,9 +131,85 @@ const badges = {
   numbers: ["lifePath", "expression"],
   pillars: [],
 };
+// A sample intention (set from the Leo horoscope) with three connections and a reflection.
+// The First Quarter Moon of 17 Dec 2026 is in Pisces; each link's themes are the ones it shares.
+const reflection = {
+  id: 9001,
+  type: "reflection",
+  title: "Reflection · Make time for the work I love",
+  body: "Two quiet mornings this week went to drawing. It felt easier once I stopped waiting for a free day.",
+  date: "2026-12-14T07:40:00.000Z",
+};
+const iso = (d, t = "08:30") => `2026-${d}T${t}:00.000Z`;
+const link = (id, ref, themes, created, journalEntryId = null) => ({
+  id,
+  kind: ref.kind,
+  key: id,
+  ref,
+  journalEntryId,
+  themes,
+  state: "saved",
+  createdAt: created,
+});
+const intentions = [
+  {
+    id: "sample-intention-1",
+    statement: "Make time for the work I love",
+    description: null,
+    themes: ["creativity", "purpose", "confidence"],
+    origin: { kind: "horoscope", sign: 4, period: "daily", date: "2026-12-06" },
+    duration: "lunar_cycle",
+    startsOn: "2026-12-06",
+    endsOn: "2027-01-04",
+    reviewOn: "2026-12-28",
+    status: "active",
+    notify: true,
+    createdAt: iso("12-06"),
+    updatedAt: iso("12-14"),
+    closedAt: null,
+    history: [{ action: "created", at: iso("12-06"), detail: {} }],
+    links: [
+      link(
+        "l1",
+        { kind: "horoscope", sign: 4, period: "daily", date: "2026-12-06" },
+        ["creativity", "confidence"],
+        iso("12-06"),
+      ),
+      link(
+        "l2",
+        {
+          kind: "card_of_day",
+          card: "major-17",
+          reversed: false,
+          date: "2026-12-09",
+        },
+        ["purpose"],
+        iso("12-09", "09:10"),
+      ),
+      link(
+        "l3",
+        {
+          kind: "journal",
+          entryId: "9001",
+          type: "reflection",
+          date: "2026-12-14",
+        },
+        [],
+        iso("12-14", "07:40"),
+        "9001",
+      ),
+      link(
+        "l4",
+        { kind: "lunation", phase: 2, sign: 11, date: "2026-12-17" },
+        ["confidence"],
+        iso("12-17", "10:05"),
+      ),
+    ],
+  },
+];
 await page.goto(BASE);
 await page.evaluate(
-  ([p, b]) => {
+  ([p, b, i, j]) => {
     localStorage.setItem("CapacitorStorage.atlas_profile", JSON.stringify(p));
     localStorage.setItem("CapacitorStorage.atlas_premium", "true");
     localStorage.setItem(
@@ -141,8 +217,13 @@ await page.evaluate(
       JSON.stringify("dark"),
     );
     localStorage.setItem("CapacitorStorage.atlas_badges", JSON.stringify(b));
+    localStorage.setItem(
+      "CapacitorStorage.atlas_intentions",
+      JSON.stringify(i),
+    );
+    localStorage.setItem("CapacitorStorage.atlas_journal", JSON.stringify(j));
   },
-  [profile, badges],
+  [profile, badges, intentions, [reflection]],
 );
 
 // 1. Today: the three traditions and the day's energy.
@@ -162,12 +243,22 @@ await settle(800);
 await scrollTo("h2", "Energy Calendar", 96);
 await shot("02-energy");
 
-// 3. Horoscope, 4. Birth chart.
+// 3. Intentions: the sample intention's detail view, opened from Today.
+await open("today", () =>
+  page.getByRole("heading", { name: "Your Intentions" }).waitFor(),
+);
+await page
+  .getByRole("button", { name: /^Make time for the work I love/ })
+  .first()
+  .click();
+await page.locator("ion-modal.energy-sheet").getByText("Timeline").waitFor();
+await settle(900);
+await shot("03-intentions");
+
+// 4. Birth chart.
 await open("stars", () =>
   page.getByText("Lucky no.", { exact: false }).first().waitFor(),
 );
-await toTop();
-await shot("03-horoscope");
 await section("Birth chart");
 await page.locator("svg[role=img]").first().waitFor();
 await toTop();

@@ -6,7 +6,9 @@ to the app's English default language) and translations `es-ES`, `fr-FR` and
 published 2026-12-07; updated 2026-12-16 for sign-in, the free plan, badges
 and sharing, with new screenshots on the owner's background art; updated
 2026-12-18 for the Energy Calendar, badges and Moon-phase levels, with new
-screenshots of the current design.
+screenshots of the current design; updated 2026-12-19 for Intentions, with a
+new Intentions screenshot in place of Horoscopes (owner's choice) and the
+other seven screenshots recaptured.
 
 **These files are the source of truth.** Edit them here and merge; the
 [Play store listing workflow](#publishing-to-play) publishes what differs.
@@ -65,7 +67,7 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
 | ----------------- | ---------- | ----- | ----- | ----- | ----- |
 | App name          | 30         | 26    | 27    | 28    | 27    |
 | Short description | 80         | 76    | 80    | 79    | 79    |
-| Full description  | 4000       | 3067  | 3461  | 3647  | 3549  |
+| Full description  | 4000       | 3510  | 3943  | 4000  | 3956  |
 
 **English (en-US)**
 
@@ -78,6 +80,10 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
     numerology and Western and Eastern tradition), Stars, Numbers, Tarot and
     Journal, then Badges and levels (28 badges in nine groups, five
     Moon-phase levels that never go down) and Share;
+  - Intentions: set from any reading or on its own, for a lunar cycle, until
+    the next New or Full Moon, a Personal Month or Year, a chosen date or
+    open-ended; readings that share its themes; reflections and a timeline;
+    pause, continue, complete or release; free for every member;
   - what is free (the Daily Draw with the Traditional deck) and what Atlas+
     adds (monthly forecasts, the full chart, the Atlas Report, every deck and
     spread, up to 7 more charts);
@@ -107,7 +113,8 @@ Screenshot order and captions:
 
 1. Today: "Your day in three traditions"
 2. Energy Calendar (month view): "Day, week, month and year at a glance"
-3. Horoscopes: "Daily, weekly and monthly readings"
+3. Intentions: "Set an intention and see what connects" (a sample
+   intention's detail view and timeline)
 4. Birth chart: "Your chart, calculated precisely on your device"
 5. Numerology: "Your core numbers from name and birth date"
 6. Tarot: "Five decks. 78 cards. One question." (The Magician, The Star and
@@ -124,7 +131,11 @@ least 1920 px tall would be sharper.
 All screens use a **fictional sample profile** (Amelia Rose Laurent,
 28 July 1991, 06:45, Avignon). No real person's data appears. Atlas+ screens
 were captured with the demo trial. The badges screen shows a sample badge
-record (8 badges in five groups, the First Quarter level).
+record (8 badges in five groups, the First Quarter level). The Intentions
+screen shows a sample intention ("Make time for the work I love", set from
+the Leo horoscope) with connections whose themes follow the app's theme
+mapping and a real Moon phase (First Quarter in Pisces, 17 Dec 2026), and one
+sample reflection.
 
 ## Store settings (suggested)
 
@@ -173,8 +184,8 @@ node ../docs/store/google-play/tools/capture.mjs /tmp/store-raw
 node ../docs/store/google-play/tools/compose.mjs /tmp/store-raw /tmp/store-out
 ```
 
-- `capture.mjs` sets the sample profile, demo Atlas+ and a sample badge
-  record in the local build's storage (no account, no purchase), opens each
+- `capture.mjs` sets the sample profile, demo Atlas+, a sample badge record
+  and a sample intention with a reflection in the local build's storage (no account, no purchase), opens each
   screen, and also saves `wheel.png`, the chart wheel for the feature graphic.
 - `compose.mjs` adds captions, the frame and the background, and builds the
   feature graphic. Its captions and order are defined in `SHOTS`.

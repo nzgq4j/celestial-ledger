@@ -777,6 +777,12 @@ Reading Room is second again, per the owner decision.
     levels sections in all four descriptions. `tools/capture.mjs` now sets the
     sample profile, demo Atlas+ and badges in storage instead of going through
     onboarding. Merging publishes and sends the listing for review.
+    Listing update (branch `claude/play-listing-intentions`, 2026-12-19): the
+    owner asked to update the listing and screenshots. The owner chose to
+    replace the Horoscopes screenshot with Intentions (Play allows 8). All
+    eight screenshots and the feature graphic were recaptured from the current
+    app; an Intentions section was added to all four descriptions (the French
+    one was tightened to fit the 4,000-character limit).
 
 12. **Bluesky posts (branch `claude/bluesky-posting`, 2026-12-16):** modelled on
     Sisma's posting, rebuilt as our own code (`docs/operations/bluesky.md`). The owner chose
