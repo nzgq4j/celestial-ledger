@@ -348,6 +348,8 @@ export const ES: Content = {
       'Concede a alguien el beneficio de la duda; casi todos los roces son malentendidos.',
       'Dedica tiempo a tus propias necesidades antes de atender las de los demás.',
       'Hablar con sinceridad de tus expectativas ahorra semanas de confusión.',
+      "Fíjate en cómo te sientes después de pasar tiempo con alguien; dice más que cualquier análisis.",
+      "El cariño crece con la atención. Haz una pregunta y escucha de verdad la respuesta.",
     ],
     work: [
       'Elige la tarea que de verdad marca la diferencia y hazla primero.',
@@ -360,6 +362,8 @@ export const ES: Content = {
       'Pide una segunda opinión a un compañero: colaborar da mejores resultados que ir por libre.',
       'Repasa tu presupuesto o tus facturas; las pequeñas fugas se acumulan.',
       'Termina algo que empezaste. El impulso nace de acabar las cosas.',
+      "Apunta lo que has terminado esta semana; así verás mejor el siguiente paso.",
+      "Una pequeña mejora en una tarea rutinaria te ahorrará tiempo durante meses.",
     ],
     well: [
       'Sal al aire libre veinte minutos; te cambia el ánimo.',
@@ -372,6 +376,8 @@ export const ES: Content = {
       'Di que no a una obligación. Descansar no es opcional.',
       'Estírate entre tarea y tarea; la tensión se acumula sin que te des cuenta.',
       'Llama a alguien que te haga reír.',
+      "Come con calma y sin el móvil, y nota la diferencia.",
+      "Durante un minuto, suelta el aire más despacio de lo que lo tomas; calma el cuerpo enseguida.",
     ],
     keynotes: [
       'Buen momento para hablar de dinero',
@@ -389,6 +395,9 @@ export const ES: Content = {
       support: 'La Luna en {moon} apoya a tu signo. Los demás se muestran receptivos; es un buen día para pedir algo.',
       tense: 'La Luna en {moon} choca con tu elemento. Puede haber pequeños roces: no tomes grandes decisiones en caliente.',
     },
+    focus: ["Hoy conviene más terminar que empezar. Tu forma de ser ({keywords}) rinde más cuando cierra un asunto pendiente.", "Elige una prioridad y deja que el resto espere. {sign} trabaja mejor con un objetivo claro.", "Observa dónde te contienes por costumbre. Basta con un paso pequeño y sincero hacia delante.", "El tema de hoy es escuchar. Deja que la otra persona termine antes de responder y quizá oigas lo que de verdad quiere decir.", "El orden a tu alrededor ayuda al orden interior. Despeja una mesa, una bandeja de entrada o una lista antes del mediodía.", "La generosidad llega más lejos de lo habitual. Ofrece ayuda donde a ti te cueste poco y a otra persona le importe mucho.", "Atiende a tu energía más que al reloj. Deja el trabajo exigente para cuando tengas la mente más despejada.", "Una pregunta que has ido evitando merece una respuesta directa. {sign} la resuelve mejor nombrándola con claridad.", "Haz sitio para el juego. Una hora más ligera repone la energía ({keywords}) de la que dependes.", "Revisa antes de decidir. Mira qué funcionó la última vez y deja que eso guíe la decisión de hoy.", "Hoy, poner límites es una forma de amabilidad. Decir qué puedes hacer y qué no aclara cualquier relación.", "La curiosidad es tu mejor herramienta. Haz una pregunta más de lo habitual y sigue la respuesta."],
+    reflect: ["¿Qué harías hoy si confiaras un poco más en tu propio criterio?", "¿Qué compromiso te pide más de lo que te devuelve?", "¿Quién te ha apoyado últimamente, y se lo has dicho?", "¿Qué pequeño hábito haría más fácil la próxima semana?", "¿Dónde estás esperando un permiso que no necesitas?", "¿Qué sentimiento vuelve una y otra vez, y hacia dónde podría señalar?", "¿Cómo sería descansar si te lo tomaras en serio?", "¿Qué conversación despejaría el ambiente si la empezaras tú?", "¿Qué logro tuyo ha pasado desapercibido para los demás?", "¿De qué puedes desprenderte sin perder nada que importe?", "¿Dónde quieres más sinceridad en tu vida, empezando por ti?", "¿Cómo es un buen día para ti, y cuánto se le parece el de hoy?"],
+    wellElement: { Fire: "Los signos de Fuego suelen ir a mil: equilibra el esfuerzo con una pausa de verdad para que la energía no se convierta en inquietud.", Earth: "Los signos de Tierra suelen cargar mucho en silencio: un paseo, unos estiramientos o una comida en condiciones te ayudan a soltar parte de ese peso.", Air: "Los signos de Aire suelen vivir en su cabeza: un rato lejos de pantallas y conversaciones deja que tus pensamientos se asienten.", Water: "Los signos de Agua suelen absorber el ánimo de su entorno: un poco de soledad te ayuda a separar tus emociones de las de los demás." },
     overview: '{open} {sign} da lo mejor de sí con una {style}: aprovéchala.',
     trap: ' Cuidado con tu trampa habitual: {shadow}',
     weekOf: 'Semana del {date}',
@@ -401,42 +410,43 @@ export const ES: Content = {
     sign: {
       mirror: {
         band: 'Pareja espejo',
-        body: 'Se entienden al instante, y comparten los mismos puntos ciegos. Asegúrense de que alguien se ocupe de lo que a ninguno de los dos le gusta hacer.',
+        body: "Dos signos de {sa} se entienden al instante, y comparten los mismos puntos ciegos. Asegúrense de que alguien se ocupe de lo que a ninguno de los dos le gusta hacer.",
       },
       opposite: {
         band: 'Opuestos magnéticos',
-        body: 'Una fuerte atracción desde extremos opuestos del zodiaco. Cada uno tiene lo que le falta al otro; el reto es respetarlo en lugar de intentar cambiarlo.',
+        body: "{sa} y {sb} están en extremos opuestos del zodiaco, lo que crea una fuerte atracción. Cada uno tiene lo que le falta al otro; el reto es respetarlo en lugar de intentar cambiarlo.",
       },
       same: {
         band: 'Afinidad natural',
-        body: 'Dos signos de {element}: funcionan con el mismo combustible. Ritmo fácil, valores compartidos y menos malentendidos.',
+        body: "{sa} y {sb} son dos signos de {element}: funcionan con el mismo combustible. Ritmo fácil, valores compartidos y menos malentendidos.",
       },
       support: {
         band: 'Complementarios',
-        body: '{a} y {b} se alimentan mutuamente. Sacan lo mejor del otro cuando mantienen la comunicación.',
+        body: "{sa} aporta {a} y {sb} aporta {b}, y los dos se alimentan mutuamente. Sacan lo mejor del otro cuando mantienen la comunicación.",
       },
       tense: {
         band: 'Pareja de crecimiento',
-        body: '{a} y {b} funcionan de forma distinta. Requiere esfuerzo, pero es como más pueden aprender el uno del otro.',
+        body: "{sa} se mueve con {a} y {sb} con {b}, así que funcionan de forma distinta. Requiere esfuerzo, pero es como más pueden aprender el uno del otro.",
       },
+      modality: { Cardinal: "Como dos signos cardinales, a los dos les gusta empezar cosas, así que acuerden quién lidera cada proyecto.", Fixed: "Como dos signos fijos, son leales y constantes, e igual de tercos; decidan pronto cómo resolver un bloqueo.", Mutable: "Como dos signos mutables, se adaptan fácilmente el uno al otro; asegúrense de que alguien se comprometa con un plan.", CardinalFixed: "Un signo cardinal que pone las cosas en marcha y uno fijo que las mantiene: un buen reparto si se respetan ambos papeles.", CardinalMutable: "Un signo cardinal marca la dirección y uno mutable ajusta los detalles, algo que funciona mejor cuando los planes se dicen en voz alta.", FixedMutable: "Un signo fijo se mantiene firme mientras uno mutable se adapta: uno aporta estabilidad y el otro mantiene las cosas en movimiento." },
       tail: '{a} aporta {aKeywords}; {b} aporta {bKeywords}. En la práctica: {aLove}',
     },
     num: {
       mirror: {
         band: 'Pareja espejo',
-        body: 'El mismo número principal: se entienden por instinto. Cuidado con competir por el mismo papel.',
+        body: "El {a} y el {b} comparten el mismo número principal: se entienden por instinto. Cuidado con competir por el mismo papel.",
       },
       natural: {
         band: 'Afinidad natural',
-        body: 'Sus números comparten un mismo ritmo de fondo. Los objetivos y el ritmo suelen coincidir sin mucha negociación.',
+        body: "El {a} y el {b} comparten un mismo ritmo de fondo. Los objetivos y el ritmo suelen coincidir sin mucha negociación.",
       },
       complementary: {
         band: 'Complementarios',
-        body: 'Fortalezas distintas que encajan bien. Si se reparten los papeles con claridad, se cubren mutuamente.',
+        body: "El {a} y el {b} tienen fortalezas distintas que encajan bien. Si se reparten los papeles con claridad, se cubren mutuamente.",
       },
       growth: {
         band: 'Pareja de crecimiento',
-        body: 'Prioridades distintas. Funciona cuando se dicen claramente las necesidades en lugar de darlas por supuestas.',
+        body: "El {a} y el {b} tienen prioridades distintas. Funciona cuando se dicen claramente las necesidades en lugar de darlas por supuestas.",
       },
       tail: 'Tú ({a}, {aTitle}) aportas {aKeywords}. La otra persona ({b}, {bTitle}) aporta {bKeywords}.',
     },

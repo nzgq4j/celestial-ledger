@@ -125,6 +125,8 @@ export const de: Strings = {
     workMoney: 'Arbeit und Geld',
     overview: 'Überblick',
     wellbeing: 'Wohlbefinden',
+    focus: "Im Fokus",
+    reflect: "Zum Nachdenken",
     rating: '{label}: {value} von 5',
     ratingLove: 'Liebe',
     ratingWork: 'Arbeit',

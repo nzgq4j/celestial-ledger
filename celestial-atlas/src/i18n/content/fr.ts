@@ -454,7 +454,9 @@ export const FR: Content = {
       "Les tensions à la maison s'apaisent si vous faites preuve de curiosité plutôt que de vouloir avoir raison.",
       "Accordez à quelqu'un le bénéfice du doute ; la plupart des frictions viennent de malentendus.",
       "Prenez du temps pour vos propres besoins avant d'être là pour ceux de tout le monde.",
-      "Être honnête sur vos attentes vous épargne des semaines de confusion."
+      "Être honnête sur vos attentes vous épargne des semaines de confusion.",
+      "Observez ce que vous ressentez après un moment avec quelqu'un ; cela en dit plus que n'importe quelle analyse.",
+      "L'affection grandit avec l'attention. Posez une question et écoutez vraiment la réponse.",
     ],
     "work": [
       "Choisissez la tâche qui fait vraiment avancer les choses et faites-la en premier.",
@@ -466,7 +468,9 @@ export const FR: Content = {
       "Refusez une réunion et protégez un créneau de concentration.",
       "Demandez un second avis à un collègue : la collaboration vaut mieux que l'effort solitaire.",
       "Revoyez votre budget ou vos factures ; les petites fuites s'additionnent.",
-      "Terminez quelque chose que vous avez commencé. L'élan naît de l'achèvement."
+      "Terminez quelque chose que vous avez commencé. L'élan naît de l'achèvement.",
+      "Notez ce que vous avez terminé cette semaine ; l'étape suivante n'en sera que plus claire.",
+      "Une petite amélioration d'une tâche routinière vous fera gagner du temps pendant des mois.",
     ],
     "well": [
       "Sortez vingt minutes ; cela remet votre humeur à zéro.",
@@ -478,7 +482,9 @@ export const FR: Content = {
       "Écrivez cinq minutes dans un carnet : qu'est-ce qui vous pèse vraiment ?",
       "Renoncez à une obligation. Le repos n'est pas facultatif.",
       "Étirez-vous entre deux tâches ; la tension s'accumule sans bruit.",
-      "Appelez un ami qui vous fait rire."
+      "Appelez un ami qui vous fait rire.",
+      "Prenez un repas lentement, sans téléphone, et remarquez la différence.",
+      "Pendant une minute, expirez plus longtemps que vous n'inspirez ; le corps se calme rapidement.",
     ],
     "keynotes": [
       "Propice aux discussions d'argent",
@@ -504,6 +510,9 @@ export const FR: Content = {
       "support": "La Lune en {moon} soutient votre signe. Les autres sont réceptifs ; c'est une bonne journée pour demander quelque chose.",
       "tense": "La Lune en {moon} frotte contre votre élément. Attendez-vous à de petites frictions : évitez les grandes décisions sous le coup de l'agacement."
     },
+    "focus": ["Aujourd'hui, mieux vaut terminer que commencer. Votre tempérament ({keywords}) est le plus utile quand il boucle un dossier en suspens.", "Choisissez une priorité et laissez le reste attendre. Le signe {sign} donne le meilleur de lui-même avec un objectif clair.", "Remarquez où vous vous retenez par habitude. Un petit pas sincère en avant suffit pour aujourd'hui.", "Le thème du jour est l'écoute. Laissez l'autre finir avant de répondre : vous entendrez peut-être ce qu'il veut vraiment dire.", "L'ordre autour de vous aide l'ordre intérieur. Dégagez un bureau, une boîte de réception ou une liste avant midi.", "La générosité porte plus loin que d'habitude. Proposez votre aide là où elle vous coûte peu et compte beaucoup pour quelqu'un.", "Fiez-vous à votre énergie plutôt qu'à l'horloge. Gardez le travail exigeant pour le moment où vous avez l'esprit le plus clair.", "Une question que vous évitez mérite une réponse directe. Le signe {sign} s'en sort le mieux en la nommant franchement.", "Faites de la place au jeu. Une heure plus légère recharge l'énergie ({keywords}) sur laquelle vous comptez.", "Faites le point avant de décider. Regardez ce qui a fonctionné la dernière fois et laissez cela guider votre choix.", "Poser des limites est une forme de bienveillance aujourd'hui. Dire ce que vous pouvez faire ou non clarifie toutes vos relations.", "La curiosité est votre meilleur outil. Posez une question de plus que d'habitude et suivez la réponse."],
+    "reflect": ["Que feriez-vous aujourd'hui si vous faisiez un peu plus confiance à votre jugement ?", "Quel engagement vous demande plus qu'il ne vous rend ?", "Qui vous a apporté son soutien récemment, et le lui avez-vous dit ?", "Quelle petite habitude rendrait la semaine prochaine plus facile ?", "Où attendez-vous une permission dont vous n'avez pas besoin ?", "Quel sentiment revient sans cesse, et vers quoi pourrait-il vous orienter ?", "À quoi ressemblerait le repos si vous le preniez au sérieux ?", "Quelle conversation détendrait l'atmosphère si vous l'engagiez ?", "Quelle réussite personnelle est passée inaperçue aux yeux des autres ?", "De quoi pouvez-vous vous défaire sans rien perdre d'essentiel ?", "Où souhaitez-vous plus d'honnêteté dans votre vie, à commencer par vous-même ?", "À quoi ressemble une bonne journée pour vous, et celle-ci s'en approche-t-elle ?"],
+    "wellElement": { "Fire": "Les signes de Feu tournent souvent à plein régime : alternez l'effort avec une vraie pause pour que l'énergie ne devienne pas de l'agitation.", "Earth": "Les signes de Terre portent souvent beaucoup en silence : une marche, quelques étirements ou un vrai repas vous aident à en déposer une partie.", "Air": "Les signes d'Air vivent souvent dans leur tête : un moment loin des écrans et des conversations laisse vos pensées se poser.", "Water": "Les signes d'Eau absorbent souvent l'humeur ambiante : un peu de solitude vous aide à distinguer vos émotions de celles des autres." },
     "overview": "{open} {sign}, vous donnez le meilleur de vous-même avec une {style} : servez-vous-en.",
     "trap": " Attention à votre piège habituel : {shadow}",
     "weekOf": "Semaine du {date}",
@@ -516,42 +525,43 @@ export const FR: Content = {
     "sign": {
       "mirror": {
         "band": "Effet miroir",
-        "body": "Vous vous comprenez instantanément, et vous partagez les mêmes angles morts. Veillez à ce que quelqu'un s'occupe de ce qu'aucun de vous deux n'aime faire."
+        "body": "Deux signes {sa} se comprennent tout de suite, et partagent les mêmes angles morts. Veillez à ce que quelqu'un s'occupe de ce qu'aucun de vous deux n'aime faire.",
       },
       "opposite": {
         "band": "Opposés qui s'attirent",
-        "body": "Une forte attirance entre deux extrémités du zodiaque. Chacun a ce qui manque à l'autre ; le travail consiste à le respecter plutôt qu'à vouloir le changer."
+        "body": "{sa} et {sb} se font face aux deux extrémités du zodiaque, d'où une forte attraction. Chacun a ce qui manque à l'autre ; le travail consiste à le respecter plutôt qu'à vouloir le changer.",
       },
       "same": {
         "band": "Accord naturel",
-        "body": "Deux signes d'élément {element} : vous fonctionnez avec le même carburant. Un rythme facile, des valeurs communes et moins de malentendus."
+        "body": "{sa} et {sb} sont deux signes de l'élément {element} : vous fonctionnez avec le même carburant. Un rythme facile, des valeurs partagées et moins de malentendus.",
       },
       "support": {
         "band": "Complémentaires",
-        "body": "Les éléments {a} et {b} se nourrissent mutuellement. Vous faites ressortir les forces l'un de l'autre tant que vous continuez à vous parler."
+        "body": "{sa} apporte l'élément {a} et {sb} l'élément {b}, et les deux se nourrissent. Vous révélez les forces de l'autre tant que vous continuez à vous parler.",
       },
       "tense": {
         "band": "Duo pour grandir",
-        "body": "Les éléments {a} et {b} fonctionnent différemment. Cela demande des efforts, mais c'est l'un de l'autre que vous apprendrez le plus."
+        "body": "{sa} vit l'élément {a} et {sb} l'élément {b} : vous fonctionnez différemment. Cela demande des efforts, mais c'est ainsi que vous apprendrez le plus l'un de l'autre.",
       },
+      "modality": { "Cardinal": "Deux signes cardinaux aiment tous deux lancer les choses : mettez-vous d'accord sur qui mène quel projet.", "Fixed": "Deux signes fixes sont loyaux et constants, et tout aussi têtus : décidez tôt comment sortir d'une impasse.", "Mutable": "Deux signes mutables s'adaptent facilement l'un à l'autre : veillez à ce que quelqu'un s'engage quand même sur un plan.", "CardinalFixed": "Un signe cardinal qui lance les choses et un signe fixe qui les fait durer : un partage utile quand chacun respecte le rôle de l'autre.", "CardinalMutable": "Un signe cardinal donne la direction et un signe mutable ajuste les détails, ce qui fonctionne mieux quand les projets sont dits à voix haute.", "FixedMutable": "Un signe fixe tient bon pendant qu'un signe mutable s'adapte : l'un apporte la stabilité, l'autre garde les choses en mouvement." },
       "tail": "{a} apporte son côté {aKeywords} ; {b}, son côté {bKeywords}. En pratique : {aLove}"
     },
     "num": {
       "mirror": {
         "band": "Effet miroir",
-        "body": "Même nombre central : vous vous comprenez d'instinct. Attention à ne pas vous disputer le même rôle."
+        "body": "Le {a} et le {b} partagent le même nombre de base : vous vous comprenez d'instinct. Attention à ne pas vous disputer le même rôle.",
       },
       "natural": {
         "band": "Accord naturel",
-        "body": "Vos nombres partagent un même rythme de fond. Les objectifs et le tempo ont tendance à s'accorder sans grande négociation."
+        "body": "Le {a} et le {b} partagent un même rythme de fond. Les objectifs et le tempo s'accordent sans trop de négociation.",
       },
       "complementary": {
         "band": "Complémentaires",
-        "body": "Des forces différentes qui s'emboîtent bien. Répartissez clairement les rôles et vous vous couvrirez mutuellement."
+        "body": "Le {a} et le {b} ont des forces différentes qui s'emboîtent bien. Répartissez clairement les rôles et vous vous couvrez mutuellement.",
       },
       "growth": {
         "band": "Duo pour grandir",
-        "body": "Des priorités différentes. Cela fonctionne quand vous exprimez clairement vos besoins au lieu de supposer."
+        "body": "Le {a} et le {b} ont des priorités différentes. Cela fonctionne quand vous exprimez vos besoins au lieu de les supposer.",
       },
       "tail": "Vous ({a}, {aTitle}) apportez {aKeywords}. L'autre ({b}, {bTitle}) apporte {bKeywords}."
     }

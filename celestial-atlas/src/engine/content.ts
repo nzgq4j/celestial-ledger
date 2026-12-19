@@ -55,6 +55,12 @@ export interface Content {
     /** Monday first. */
     days: string[];
     moonRel: { same: string; support: string; tense: string };
+    /** Daily focus paragraphs, at least 12. {sign} {keywords} */
+    focus: string[];
+    /** Reflection questions, at least 12. */
+    reflect: string[];
+    /** A wellbeing note for each element. */
+    wellElement: Record<Element, string>;
     /** {open} {sign} {style} */
     overview: string;
     /** {shadow} */
@@ -80,6 +86,8 @@ export interface Content {
       support: BandText;
       /** {a} {b} (elements) */
       tense: BandText;
+      /** One sentence for each pair of modalities. */
+      modality: { Cardinal: string; Fixed: string; Mutable: string; CardinalFixed: string; CardinalMutable: string; FixedMutable: string };
       /** {a} {aKeywords} {b} {bKeywords} {aLove} */
       tail: string;
     };

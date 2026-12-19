@@ -92,7 +92,12 @@ function HoroscopeTab() {
   const period = app.ui.period;
   const locked = period === 'monthly' && !app.premium;
   const h = horoscope(sign, period, app.now, sky.moon.signIdx, c);
+  // The share card keeps the short lines; the full horoscope adds each sign's own notes.
   const areas = [{ label: s.love, text: h.love }, { label: s.workMoney, text: h.work }, { label: s.wellbeing, text: h.well }];
+  const fullAreas = [
+    { label: s.love, text: `${h.love} ${h.loveMore}` }, { label: s.workMoney, text: `${h.work} ${h.workMore}` },
+    { label: s.wellbeing, text: `${h.well} ${h.wellMore}` },
+  ];
   const ratingLabels: Record<string, string> = { Love: s.ratingLove, Work: s.ratingWork, Energy: s.ratingEnergy };
 
   return (
@@ -119,9 +124,17 @@ function HoroscopeTab() {
               <h3 className={sec.cardTitle}>{h.label}</h3>
               <p className={sec.text} style={{ fontSize: 16.5 }} data-evidence={period === 'daily' ? sky.moon.evidenceId : undefined}>{h.overview}</p>
               {h.extra && <p className="body" style={{ color: 'var(--gold-bright)' }}>{h.extra}</p>}
+              <div className={css.area} data-horoscope-focus>
+                <div className={css.areaLabel}>{s.focus}</div>
+                <div className="body">{h.focus}</div>
+              </div>
+              <div className={css.area} data-horoscope-reflect>
+                <div className={css.areaLabel}>{s.reflect}</div>
+                <div className="body" style={{ fontStyle: 'italic' }}>{h.reflect}</div>
+              </div>
             </div>
             <div className="stack" style={{ gap: 14 }}>
-              {areas.map(a => (
+              {fullAreas.map(a => (
                 <div key={a.label} className={css.area}>
                   <div className={css.areaLabel}>{a.label}</div>
                   <div className="body">{a.text}</div>
@@ -136,9 +149,9 @@ function HoroscopeTab() {
               </div>
               <SaveToJournalButton type={'Horoscope'} title={`${h.sign.name} · ${h.label}`} body={composeJournal([
                   { heading: s.overview, text: h.extra ? `${h.overview}\n${h.extra}` : h.overview },
-                  { heading: s.love, text: h.love },
-                  { heading: s.workMoney, text: h.work },
-                  { heading: s.wellbeing, text: h.well },
+                  { heading: s.focus, text: h.focus },
+                  ...fullAreas.map(a => ({ heading: a.label, text: a.text })),
+                  { heading: s.reflect, text: h.reflect },
                 ])} refs={period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined} />
               {!app.viewing && <IntentionActions reading={{ kind: 'horoscope', sign, period, date: todayIso(app.now) }} />}
             </div>

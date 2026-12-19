@@ -129,6 +129,8 @@ export const en = {
     workMoney: 'Work & money',
     overview: 'Overview',
     wellbeing: 'Wellbeing',
+    focus: "Focus",
+    reflect: "To reflect on",
     rating: '{label}: {value} out of 5',
     ratingLove: 'Love',
     ratingWork: 'Work',

@@ -68,22 +68,27 @@ describe.skipIf(!hasLegacy)('parity with the prototype engine', () => {
     }
   });
 
-  it('produces identical horoscopes', async () => {
+  // Since 2026-12-19 the reading text deliberately differs from the prototype, whose small pools gave several signs
+  // the same lines on the same day (see readingVariety.test.ts). Everything else in a horoscope still matches.
+  it('produces the same horoscope dates, ratings and lucky numbers', async () => {
     const { lib } = await loadLegacy();
     const periods: atlas.Period[] = ['daily', 'weekly', 'monthly'];
     for (let d = 0; d < 90; d += 7) {
       const date = new Date(2026, 0, 1 + d, 10);
       for (let s = 0; s < 12; s++) for (const period of periods) {
-        expect(atlas.horoscope(s, period, date, (s * 5 + d) % 12)).toEqual(lib.horoscope(s, period, date, (s * 5 + d) % 12));
+        const ours = atlas.horoscope(s, period, date, (s * 5 + d) % 12), theirs = lib.horoscope(s, period, date, (s * 5 + d) % 12);
+        expect({ label: ours.label, extra: ours.extra, ratings: ours.ratings, lucky: ours.lucky, sign: ours.sign.name })
+          .toEqual({ label: theirs.label, extra: theirs.extra, ratings: theirs.ratings, lucky: theirs.lucky, sign: theirs.sign.name });
       }
     }
   });
 
-  it('produces identical compatibility text', async () => {
+  it('gives the same compatibility scores and match names', async () => {
     const { lib } = await loadLegacy();
-    for (let a = 0; a < 12; a++) for (let b = 0; b < 12; b++) expect(atlas.signCompat(a, b)).toEqual(lib.signCompat(a, b));
+    const head = (x: { score: number; band: string }) => ({ score: x.score, band: x.band });
+    for (let a = 0; a < 12; a++) for (let b = 0; b < 12; b++) expect(head(atlas.signCompat(a, b))).toEqual(head(lib.signCompat(a, b)));
     const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33];
-    for (const a of nums) for (const b of nums) expect(atlas.numCompat(a, b)).toEqual(lib.numCompat(a, b));
+    for (const a of nums) for (const b of nums) expect(head(atlas.numCompat(a, b))).toEqual(head(lib.numCompat(a, b)));
   });
 
   it('produces identical card draws', async () => {
