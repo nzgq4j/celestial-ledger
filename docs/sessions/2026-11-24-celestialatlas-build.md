@@ -918,6 +918,29 @@ because the active $6.99 yearly price row has no Stripe price ID (open item
 1). The Stripe connector reaches only the Polar Lights account, so the price
 could not be created from the session.
 
+## Reading pools ×20 (2026-12-19)
+
+The owner asked for the reading pools to be multiplied by 20 in every
+language, so that drawing the same or a similar line becomes very unlikely.
+
+- Love, work and wellbeing lines: 12 → 240 per language (English, Spanish,
+  French, German). The original 12 stay first; the 228 new lines were written
+  in English and translated in the same order.
+- Compatibility: every kind of sign pairing (mirror, opposite, same element,
+  supporting, tense), every modality pairing and every Life Path kind now has
+  20 texts instead of 1. A pairing keeps one text: `pairSlot` in
+  `engine/atlas.ts` numbers the unordered pairs of each kind, so pairings of
+  one kind read different texts (up to 20) and the text for a pairing never
+  changes between visits. Scores and bands are unchanged.
+- `BandText.body` and the modality sentences are now string arrays
+  (`engine/content.ts`).
+- Not multiplied (not in the request): openings, focus and reflect lines.
+- Size: the chunk that holds the four language packs grew from 1.59 MB
+  (388 kB gzipped) to 1.98 MB (512 kB gzipped).
+- Tests: `engine/readingVariety.test.ts` checks 240 distinct lines per pool,
+  20 distinct texts per compatibility kind, and that pairings of one kind use
+  different texts.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
