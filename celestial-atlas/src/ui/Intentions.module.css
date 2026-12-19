@@ -56,7 +56,6 @@
   background: rgb(var(--teal-rgb) / 0.09); border: 1px solid rgb(var(--teal-rgb) / 0.3);
 }
 .connection p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
-.note { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.5; }
 /* On readings: connected intentions stand out; the intention button stays quiet. */
 .readingIntent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .linkedChip {

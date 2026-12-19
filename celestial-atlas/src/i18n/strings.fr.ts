@@ -377,7 +377,6 @@ export const fr: Strings = {
       released: '{n} libérées',
       themes: 'Thèmes que vous avez le plus reliés : {themes}',
     },
-    note: 'Les intentions sont un espace de réflexion. Les lectures sont symboliques et ne prédisent pas si une intention se réalisera.',
   },
   report: {
     journalTitle: 'Rapport Atlas · {date}',
