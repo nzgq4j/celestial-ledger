@@ -57,9 +57,22 @@
 }
 .connection p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
 .note { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.5; }
-.readingActions { display: flex; flex-wrap: wrap; gap: 8px; }
-.readingActions ion-button { flex: 1 1 180px; margin: 0; }
-.linkedNote { font-size: 13px; color: var(--muted); margin: 0; }
+/* On readings: connected intentions stand out; the intention button stays quiet. */
+.readingIntent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.linkedChip {
+  display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 36px; padding: 6px 14px 6px 11px;
+  border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left;
+  color: var(--ink); background: rgb(var(--teal-rgb) / 0.16); border: 1px solid rgb(var(--teal-rgb) / 0.55);
+}
+.linkedChip ion-icon { flex: none; font-size: 15px; color: rgb(var(--teal-rgb)); }
+.linkedText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intentButton {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px;
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted);
+  background: transparent; border: 1px solid rgb(var(--violet-rgb) / 0.35);
+}
+.intentButton ion-icon { font-size: 15px; }
+.linkedChip:focus-visible, .intentButton:focus-visible { outline: 2px solid rgb(var(--violet-rgb) / 0.8); outline-offset: 2px; }
 
 /* Detail sheet: one row of tags, one row of buttons, a compact timeline. */
 .detail { display: flex; flex-direction: column; gap: 12px; }

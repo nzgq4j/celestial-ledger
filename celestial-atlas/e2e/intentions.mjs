@@ -173,6 +173,23 @@ if (await suggestion.count()) {
 await page.getByRole('heading', { name: 'Your Intentions' }).scrollIntoViewIfNeeded();
 await axe('today-active'); await shot('I3-today-active');
 
+// 3b. On readings: the connected intention stands out, and one quiet button sets or connects.
+const chip = horoscopeCard.getByRole('button', { name: 'Connected to: Say plainly what I need' });
+await expect('horoscope shows its connected intention', chip);
+await horoscopeCard.scrollIntoViewIfNeeded();
+await shot('I3b-reading-connected');
+const cardOfDay = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Card of the Day' }) }).first();
+await cardOfDay.getByRole('button', { name: 'Intention', exact: true }).click();
+await page.locator('ion-action-sheet').getByRole('button', { name: 'Connect to “Say plainly what I need”' }).click();
+await expect('card of the day connected from the menu', cardOfDay.getByRole('button', { name: 'Connected to: Say plainly what I need' }));
+await page.waitForTimeout(500);
+checks.push(db.links.some(l => l.kind === 'card_of_day' && l.state === 'saved') ? 'ok: menu connection stored' : 'FAILED: menu connection');
+await axe('reading-connected');
+await chip.click();
+await expect('chip opens the intention', page.locator('ion-modal.energy-sheet').getByText('Timeline'));
+await page.keyboard.press('Escape');
+await page.waitForTimeout(600);
+
 // 4. Look after it: pause, resume, reflect, continue.
 await page.getByRole('heading', { name: 'Say plainly what I need' }).click();
 const detail = page.locator('ion-modal.energy-sheet').filter({ has: page.getByRole('heading', { name: 'Say plainly what I need', level: 2 }) }).last();

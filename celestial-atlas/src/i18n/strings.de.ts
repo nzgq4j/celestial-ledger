@@ -239,6 +239,8 @@ export const de: Strings = {
     todayTitle: 'Deine Absichten',
     set: 'Absicht setzen',
     connect: 'Mit einer Absicht verbinden',
+    menu: 'Absicht',
+    connectTo: 'Verbinden mit „{statement}“',
     connectHeader: 'Diese Deutung verbinden mit',
     emptyTitle: 'Noch keine Absichten',
     emptyCopy: 'Eine Absicht ist ein kurzer Satz darüber, worauf du eine Zeit lang achten möchtest. Setze sie bei einer beliebigen Deutung oder beginne hier.',

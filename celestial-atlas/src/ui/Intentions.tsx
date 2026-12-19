@@ -3,7 +3,7 @@
 // themes only; the member decides whether to save or dismiss each one. Nothing here scores a
 // person or predicts whether an intention will be fulfilled.
 import { IonButton, IonCard, IonCardContent, IonIcon, IonToggle, useIonActionSheet, useIonAlert } from '@ionic/react';
-import { addCircleOutline, ellipsisHorizontal, flagOutline, linkOutline, sparklesOutline } from 'ionicons/icons';
+import { addCircleOutline, addOutline, ellipsisHorizontal, flag, flagOutline, sparklesOutline } from 'ionicons/icons';
 import { useMemo, useState, type ReactNode } from 'react';
 import { fill, useContent, useStrings, type Strings } from '../i18n';
 import {
@@ -401,28 +401,35 @@ export function IntentionActions({ reading }: { reading: ReadingRef }) {
   const strings = useStrings();
   const s = strings.intentions;
   const [sheet] = useIonActionSheet();
-  const active = app.intentions.filter(i => i.status === 'active');
   const linked = linkedTo(app.intentions, reading);
-  const connect = () => void sheet({
-    header: s.connectHeader,
-    buttons: [
-      ...active.map(i => ({ text: i.statement, handler: () => void app.linkReading(i.id, reading, refThemes(reading).slice(0, 5), 'saved') })),
-      { text: s.cancel, role: 'cancel' },
-    ],
-  });
+  // Active intentions this reading can still be connected to.
+  const open = app.intentions.filter(i => i.status === 'active' && !linked.some(l => l.id === i.id));
+  const setNew = () => app.openIntention({ mode: 'new', origin: reading });
+  // One quiet button: it sets an intention, or offers set and connect when there is a choice.
+  const choose = () => {
+    if (!open.length) return setNew();
+    void sheet({
+      header: s.connectHeader,
+      buttons: [
+        ...open.map(i => ({ text: fill(s.connectTo, { statement: i.statement }), handler: () => void app.linkReading(i.id, reading, refThemes(reading).slice(0, 5), 'saved') })),
+        { text: s.set, handler: setNew },
+        { text: s.cancel, role: 'cancel' },
+      ],
+    });
+  };
   return (
-    <div className="stack" style={{ gap: 6 }}>
-      <div className={css.readingActions}>
-        <IonButton fill="outline" onClick={() => app.openIntention({ mode: 'new', origin: reading })}>
-          <IonIcon aria-hidden="true" slot="start" icon={flagOutline} />{s.set}
-        </IonButton>
-        {active.length > 0 && (
-          <IonButton fill="outline" onClick={connect}>
-            <IonIcon aria-hidden="true" slot="start" icon={linkOutline} />{s.connect}
-          </IonButton>
-        )}
-      </div>
-      {linked.length > 0 && <p className={css.linkedNote}>{fill(s.connectedTo, { list: linked.map(i => i.statement).join(' · ') })}</p>}
+    <div className={css.readingIntent}>
+      {linked.map(i => (
+        <button key={i.id} type="button" className={css.linkedChip} onClick={() => app.openIntention({ mode: 'view', id: i.id })}
+          aria-label={fill(s.connectedTo, { list: i.statement })}>
+          <IonIcon aria-hidden="true" icon={flag} />
+          <span className={css.linkedText}>{i.statement}</span>
+        </button>
+      ))}
+      <button type="button" className={css.intentButton} onClick={choose} aria-haspopup={open.length ? 'menu' : undefined}>
+        <IonIcon aria-hidden="true" icon={linked.length ? addOutline : flagOutline} />
+        {open.length ? s.menu : s.set}
+      </button>
     </div>
   );
 }
