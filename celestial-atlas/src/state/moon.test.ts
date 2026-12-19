@@ -103,6 +103,8 @@ describe('Sky Tasks', () => {
     const w = (q: 0 | 1 | 2 | 3) => ({ quarter: q, start: new Date(), end: new Date(), key: `2027-01-0${q + 1}:${q}` });
     expect(pickTask(w(0), EMPTY_MOON, { unexplored: [], hasIntention: false })).toBe('intention_set');
     expect(pickTask(w(2), EMPTY_MOON, { unexplored: [], hasIntention: true })).toBe('intention_review');
+    // A free account that already keeps its one intention is not asked to set another.
+    expect(pickTask(w(0), EMPTY_MOON, { unexplored: [], hasIntention: false, canSetIntention: false })).not.toBe('intention_set');
     const done: MoonState = { ...EMPTY_MOON, tasksDone: ['tarot_journal', 'cycles', 'transits'] };
     expect(pickTask(w(1), done, { unexplored: [], hasIntention: true })).toBe('article');
     for (const q of [0, 1, 2, 3] as const) {

@@ -53,6 +53,10 @@ beforeAll(async () => {
   for (const file of readdirSync("supabase/migrations").sort())
     await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
   await db.exec(`insert into auth.users(id) values ('${alice}'), ('${bob}');`);
+  // These tests cover Atlas+ (up to 200 intentions); free-plan limits are in atlas-free-limits-migration.test.ts.
+  await db.exec(
+    `insert into public.admin_roles(user_id, role) values ('${alice}', 'site_admin'), ('${bob}', 'site_admin');`,
+  );
 }, 120_000);
 
 afterAll(async () => {

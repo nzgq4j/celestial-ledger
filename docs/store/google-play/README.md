@@ -83,10 +83,13 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
   - Intentions: set from any reading or on its own, for a lunar cycle, until
     the next New or Full Moon, a Personal Month or Year, a chosen date or
     open-ended; readings that share its themes; reflections and a timeline;
-    pause, continue, complete or release; free for every member;
-  - what is free (the Daily Draw with the Traditional deck) and what Atlas+
-    adds (monthly forecasts, the full chart, the Atlas Report, every deck and
-    spread, up to 7 more charts);
+    pause, continue, complete or release; one intention with every account,
+    up to 200 with Atlas+;
+  - what is free (daily horoscopes, the Energy Calendar day view, the Daily
+    Draw with the Traditional deck, one draw every 12 hours) and what Atlas+
+    adds (weekly and monthly forecasts, the full chart, the Energy Calendar
+    by week, month and year, the Atlas Report, every deck and spread with 10
+    draws a day, up to 200 intentions, up to 7 more charts);
   - privacy (calculated on the device; sign-in with Google or email required;
     nothing personal left on the device after sign-out; account deletion in
     the app);

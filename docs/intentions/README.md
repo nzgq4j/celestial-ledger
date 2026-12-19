@@ -169,6 +169,25 @@ Approved by the owner on 2026-12-18, all as listed below.
    Moon phases, planets and tarot cards (`state/intentions.ts`) are an
    editorial choice.
 
+## Free and Atlas+ limits (2026-12-19)
+
+The owner changed the entitlement on 2026-12-19. This replaces "intentions
+are free" and "no new paywall" in the tables above.
+
+- A free account holds one intention in total, of any status. To set a new
+  one, the member deletes the one they have. Releasing or completing an
+  intention does not free the place.
+- Atlas+ holds up to 200 intentions, as before.
+- A member whose Atlas+ ends keeps every intention they have and cannot set
+  a new one while they hold one or more.
+- Enforced in the database by `private.atlas_intention_before()`
+  (migration `20261219180000_atlas_free_limits.sql`, error
+  `INTENTION_FREE_LIMIT`) and in the app (`store.tsx` `overFreeLimit`,
+  which opens Atlas+). The Sky Task to set an intention is not offered to a
+  free member who already holds one.
+- The Energy Calendar's week, month and year views, where the intention
+  marks appear in the month view, are part of Atlas+.
+
 ## Deviations from the request
 
 - **No analytics events.** The app has none, and its privacy text says no

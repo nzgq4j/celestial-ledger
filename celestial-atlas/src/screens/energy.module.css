@@ -31,6 +31,7 @@
 /* Calendar shell */
 .calendar { display: flex; flex-direction: column; gap: 12px; }
 .scopes { max-width: 520px; }
+.scopeLock { font-size: 11px; margin-left: 4px; vertical-align: -1px; opacity: 0.8; }
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .navLabel { font-weight: 600; font-size: 15px; text-align: center; flex: 1; color: var(--ink); }
 

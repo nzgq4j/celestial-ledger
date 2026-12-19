@@ -972,6 +972,40 @@ capabilities anywhere in it (describe what the app does; no limitation disclaime
   every link and related slug resolves, that every screenshot exists with alt
   text, and that the text has no dashes and no banned words.
 
+## Free and Atlas+ limits (built 2026-12-19, migration not yet applied)
+
+Owner request: weekly horoscopes, the Energy Calendar's week, month and year
+views, more than one intention and more tarot draws become Atlas+. Owner
+decisions: a free account holds one intention in total (any status; delete it
+to set another); members who already hold more keep them and cannot add new
+ones; Atlas+ tarot is 10 draws in a rolling 24 hours; free tarot is one draw
+in a rolling 12 hours; enforced on the server and in the app.
+
+- Stars: Weekly and Monthly show the Atlas+ card for free members
+  (`screens/Stars.tsx`).
+- Energy Calendar: Week, Month and Year carry a lock and open Atlas+; free
+  members see Day (`screens/Energy.tsx`).
+- Intentions: `private.atlas_intention_before()` raises `INTENTION_FREE_LIMIT`
+  when a non-Atlas+ account already holds one; the app checks first
+  (`store.tsx` `overFreeLimit`) and opens Atlas+. The Sky Task to set an
+  intention is not offered when it cannot be done (`state/moon.ts`).
+- Tarot: `public.atlas_claim_tarot_draw()` records each draw in
+  `public.atlas_tarot_draws` (owner-readable, rows older than 24 hours
+  removed) and returns `{ok, plan, remaining, nextAt}`. Signed-out use counts
+  on the device (`state/tarotLimit.ts`, key `atlas_tarot_draws`). If the
+  function cannot be reached, the app falls back to the device count. The
+  Card of the Day is not counted. When the limit is reached, Tarot shows the
+  time of the next draw.
+- Copy: paywall list (4 languages), Support guides and FAQs, website
+  pricing, intentions page and support answers, Google Play listing
+  (4 languages; within the 4,000-character limit), `docs/intentions/README.md`.
+- Migration: `supabase/migrations/20261219180000_atlas_free_limits.sql`, tests
+  in `__tests__/atlas-free-limits-migration.test.ts`. NOT applied to
+  production: it needs the owner's approval, then the before state, a
+  rolled-back dry run, the apply, a read-back and an entry here. Until it is
+  applied, intention limits are enforced by the app only and signed-in tarot
+  draws are counted on the device.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

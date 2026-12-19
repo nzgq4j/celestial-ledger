@@ -32,3 +32,4 @@ ion-label h2.spreadName, .spreadName { font-family: var(--font-display); font-si
 
 .meaning { border-left: 3px solid; border-image: var(--accent-grad) 1; padding-left: 14px; }
 .meaningHead { font-family: var(--font-ui); font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.limit { border: 1px solid color-mix(in srgb, var(--gold-bright) 45%, transparent); }

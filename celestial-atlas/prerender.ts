@@ -247,8 +247,8 @@ const PRODUCT_HUNT =
 
 export function homeHtml(): string {
   const inside = [
-    ['An energy calendar', 'Themes for the day, week, month and year from numerology and from Western and Eastern tradition, for reflection.'],
-    ['Twelve horoscopes', 'Daily horoscopes for every zodiac sign. Atlas+ adds monthly forecasts with key dates.'],
+    ['An energy calendar', 'Themes for the day from numerology and from Western and Eastern tradition, for reflection. Atlas+ adds the week, month and year.'],
+    ['Twelve horoscopes', 'Daily horoscopes for every zodiac sign. Atlas+ adds weekly forecasts, and monthly forecasts with key dates.'],
     ['Your astrology chart', 'The Sun, Moon and planets for your date, time and place of birth, explained in plain language.'],
     ['The sky right now', 'The Moon phase and where the planets are today.'],
     ['Your numerology', 'Life Path, Expression, Soul Urge, Personality and Personal Year numbers from your name and birth date.'],
@@ -307,14 +307,14 @@ ${inside.map(([t, d], i) => mini(i + 1, t, d)).join('\n')}
 <p class="label">Free</p>
 <p class="price">$0</p>
 <p class="sub">Sign in with Google or email</p>
-<ul class="ticks"><li>Daily readings</li><li>Daily and weekly horoscopes for every sign</li><li>Your Sun, Moon and rising sign</li><li>Your numerology profile</li><li>A daily tarot card</li><li>A private journal and badges</li></ul>
+<ul class="ticks"><li>Daily readings</li><li>Daily horoscopes for every sign</li><li>The energy calendar for the day</li><li>Your Sun, Moon and rising sign</li><li>Your numerology profile</li><li>A daily tarot card, and one tarot draw every 12 hours</li><li>One intention</li><li>A private journal and badges</li></ul>
 <a class="btn btn-line" href="${APP}">Open the app</a>
 </div>
 <div class="plan plan-plus">
 <p class="label">Atlas+</p>
 <p class="price">US$6.99 <small>/ year</small></p>
 <p class="sub">About US$0.58 a month, with a 3-day free trial. Cancel any time.</p>
-<ul class="ticks"><li>Everything in Free, plus</li><li>Your full chart, from Mercury to Pluto</li><li>Monthly forecasts with key dates for every sign</li><li>The Atlas Report: chart, numbers and tarot in one reading</li><li>Every tarot deck and spread</li><li>Up to 8 saved charts for family and friends</li></ul>
+<ul class="ticks"><li>Everything in Free, plus</li><li>Your full chart, from Mercury to Pluto</li><li>Weekly and monthly forecasts for every sign, with key dates</li><li>The energy calendar by week, month and year</li><li>The Atlas Report: chart, numbers and tarot in one reading</li><li>Every tarot deck and spread, with 10 draws a day</li><li>Up to 200 intentions</li><li>Up to 8 saved charts for family and friends</li></ul>
 <a class="btn btn-gold" href="/m/profile">Start 3-day free trial</a>
 </div>
 </div>
@@ -345,7 +345,7 @@ export function intentionsHtml(): string {
 <span class="pill">Intentions</span>
 <h1>Intentions</h1>
 <p class="tagline">A short statement of what you want to give your attention to for a while.</p>
-<p class="lead">Set an intention from any reading, or on its own, and choose how long it runs. Celestial Atlas shows it on Today, points out readings that share its themes, and keeps a timeline of your reflections. Intentions are free for every member.</p>
+<p class="lead">Set an intention from any reading, or on its own, and choose how long it runs. Celestial Atlas shows it on Today, points out readings that share its themes, and keeps a timeline of your reflections. Every account holds one intention, and Atlas+ holds up to 200.</p>
 <div class="actions"><a class="btn btn-gold" href="${APP}">Open the app</a><a class="btn btn-line" href="#how">How it works</a></div>
 </div>
 ${shotFig('intentions-today', 'The Your Intentions section on Today, showing the intention “Say plainly what I need” on day 1 of 31 and a suggested connection with the First Quarter Moon in Aries.', 'Today shows each active intention and how far into its period you are.', true)}
@@ -383,7 +383,7 @@ ${shotFig('intentions-reading', 'Today’s Leo horoscope with a highlighted chip
 <h2>Reflect and look back</h2>
 <p>Choose Reflect to write a reflection. The app offers a prompt, such as “What has this intention brought to your attention?”, and saves what you write to your journal, linked to the intention.</p>
 <p>Each intention keeps a timeline: when you set it, the readings you connected, your reflections, and every pause, continuation or change. If you reword an intention, the timeline keeps the earlier wording.</p>
-<p>The energy calendar marks the days an intention starts, ends or comes up for review. If you turn on the reminder and daily notifications, the daily insight on your review date carries one general line. It never includes the words of your intention. Your year recap in Badges counts the intentions you set, continued, completed and released.</p>
+<p>With Atlas+, the energy calendar’s month view marks the days an intention starts, ends or comes up for review. If you turn on the reminder and daily notifications, the daily insight on your review date carries one general line. It never includes the words of your intention. Your year recap in Badges counts the intentions you set, continued, completed and released.</p>
 </div>
 ${shotFig('intentions-timeline', 'An intention’s detail view: status and theme chips, day 1 of 13 with its dates, the Reflect button, and a timeline listing the horoscope, a reflection, the card of the day, a pause and a resume.', 'The timeline of one intention.')}
 </section>
@@ -409,7 +409,7 @@ ${shotFig('intentions-actions', 'The intention menu with Edit, Continue and Paus
 <div class="section-head"><h2>Good to know</h2><p>How intentions fit with the rest of Celestial Atlas.</p></div>
 <div class="facts">
 <div class="mini"><h3>A space for reflection</h3><p>Readings are symbolic. Nothing in Celestial Atlas predicts, scores or judges whether an intention is fulfilled.</p></div>
-<div class="mini"><h3>Free, with an account</h3><p>Intentions are free for every member. Sign in with Google or email to keep them in your account, on every device you use.</p></div>
+<div class="mini"><h3>One with every account</h3><p>Every account holds one intention, and Atlas+ holds up to 200. Sign in with Google or email to keep them in your account, on every device you use.</p></div>
 <div class="mini"><h3>Private to you</h3><p>Only you can see your intentions. They stay until you delete them, and they are deleted with your account. Reflections follow the journal’s one-year expiry.</p></div>
 </div>
 <p class="note">More about your data is in our <a href="/privacy">privacy policy</a>. Questions are answered on the <a href="/support">support</a> page.</p>
@@ -449,7 +449,7 @@ ${qa('How do I sign out?', `Go to More › Settings and choose Sign out. Your bi
 ${qa('What does Reset app &amp; start over do?', `It signs you out and clears Celestial Atlas from this device. It does not delete your account; to do that, see <a href="#delete-account">Delete your account</a>.`)}
 
 <h2 id="using">Using the app</h2>
-${qa('Which tarot readings are free?', `The Daily Draw, one card with the Traditional deck, is free. Atlas+ adds every deck and spread: five illustrated decks of 78 cards, and spreads from three cards to the 14-card Life &amp; Love Grand Spread.`)}
+${qa('Which tarot readings are free?', `The Daily Draw, one card with the Traditional deck, is free, with one draw every 12 hours. Atlas+ adds every deck and spread, with 10 draws in any 24 hours: five illustrated decks of 78 cards, and spreads from three cards to the 14-card Life &amp; Love Grand Spread. The card of the day on Today does not count toward either limit.`)}
 ${qa('How many birth charts can I keep?', `The free plan keeps your own chart. With Atlas+ you can keep up to 7 more for family and friends, 8 in all. Manage them in More › Charts.`)}
 ${qa('What are badges?', `Small marks of time spent with the sky, earned as you use the app: opening it on different days, saving to your journal, drawing tarot cards, and moments such as a new or full Moon. There are no streaks to keep and nothing to lose: once earned, a badge stays. See them in More › Badges.`)}
 ${qa('How do I use a special event code?', `Some events give out a code for a secret badge. Go to More › Badges, choose Enter a code, and type the code exactly as you received it.`)}
@@ -457,7 +457,7 @@ ${qa('How do I share a reading or a badge?', `Choose the share icon on a horosco
 ${qa('A shared link opened in my browser instead of the app.', `Make sure the Celestial Atlas app from Google Play is installed and up to date. On Android, open Settings › Apps › Celestial Atlas › Open by default and check that links to www.celestialatlas.app are allowed.`)}
 
 <h2 id="billing">Billing and Atlas+</h2>
-${qa('What does Atlas+ include?', `Monthly forecasts with key dates for every sign; your full birth chart from Mercury to Pluto; the Atlas Report, your chart, numbers and tarot in one reading on life and love; every tarot deck and spread; and up to 8 saved charts.`)}
+${qa('What does Atlas+ include?', `Weekly forecasts, and monthly forecasts with key dates, for every sign; your full birth chart from Mercury to Pluto; the energy calendar by week, month and year; the Atlas Report, your chart, numbers and tarot in one reading on life and love; every tarot deck and spread, with 10 draws in any 24 hours; up to 200 intentions; and up to 8 saved charts.`)}
 ${qa('How much does it cost?', `Atlas+ costs US$6.99 a year, with a 3-day free trial. It renews automatically each year until you cancel. Google Play may show the price in your local currency.`)}
 ${qa('Will I be charged for the free trial?', `No. If you cancel before the 3-day trial ends, you are not charged.`)}
 ${qa('How do I cancel?', `Cancel through the same place you subscribed. In the app, choose the Current plan card at the top of the More page, then Manage; it opens the right place for your subscription:</p>

@@ -506,6 +506,18 @@ export async function moonTask(task: SkyTask, window: string, zone: string): Pro
   return moonReply(data, 'MOON_TASK_REFUSED');
 }
 
+export interface TarotClaim { ok: boolean; remaining: number; nextAt: number | null }
+
+/** Claim one tarot draw: the server records it, or says when the next one is available. */
+export async function claimTarotDraw(): Promise<TarotClaim> {
+  const { data, error } = await client().rpc('atlas_claim_tarot_draw');
+  if (error) throw new AccountError('TAROT_FAILED', error.message);
+  const r = (data ?? {}) as Record<string, unknown>;
+  if (typeof r.ok !== 'boolean') throw new AccountError('TAROT_FAILED', 'Unexpected reply');
+  const next = typeof r.nextAt === 'string' ? Date.parse(r.nextAt) : NaN;
+  return { ok: r.ok, remaining: Number.isInteger(r.remaining) ? Math.max(r.remaining as number, 0) : 0, nextAt: Number.isFinite(next) ? next : null };
+}
+
 const VALID_KINDS = BADGE_KINDS;
 
 /** Save the counters and every earned badge; badges already saved are left as they are. */

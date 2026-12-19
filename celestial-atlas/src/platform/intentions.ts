@@ -44,7 +44,7 @@ export function rowToLink(r: LinkRow): IntentionLink | null {
 }
 
 const fail = (code: string) => (error: { message: string }) =>
-  new AccountError(error.message.includes('LIMIT_REACHED') ? 'INTENTION_LIMIT' : error.message.includes('INTENTION_CLOSED') ? 'INTENTION_CLOSED' : code, error.message);
+  new AccountError(error.message.includes('INTENTION_FREE_LIMIT') ? 'INTENTION_FREE_LIMIT' : error.message.includes('LIMIT_REACHED') ? 'INTENTION_LIMIT' : error.message.includes('INTENTION_CLOSED') ? 'INTENTION_CLOSED' : code, error.message);
 
 /** The member's intentions, newest first, each with its history and links. */
 export async function loadIntentions(): Promise<Intention[]> {

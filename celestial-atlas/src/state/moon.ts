@@ -190,6 +190,8 @@ export interface TaskContext {
   unexplored: string[];
   /** The member has an active intention. */
   hasIntention: boolean;
+  /** The member can set a new intention (a free account keeps one). Defaults to true. */
+  canSetIntention?: boolean;
 }
 
 /** The badge group each task leads into. */
@@ -202,10 +204,11 @@ const TASK_GROUP: Record<SkyTask, string> = {
 export function pickTask(window: SkyWindow, state: MoonState, ctx: TaskContext): SkyTask {
   let options = [...QUARTER_TASKS[window.quarter]];
   // An active intention is reviewed at the Full Moon; without one, the New Moon asks for one.
-  if (ctx.hasIntention) options = options.filter(t => t !== 'intention_set');
-  else options = options.filter(t => t !== 'intention_review');
+  const canSet = ctx.canSetIntention !== false;
+  if (ctx.hasIntention || !canSet) options = options.filter(t => t !== 'intention_set');
+  if (!ctx.hasIntention) options = options.filter(t => t !== 'intention_review');
   if (ctx.hasIntention && window.quarter === 2) return 'intention_review';
-  if (!ctx.hasIntention && window.quarter === 0) return 'intention_set';
+  if (!ctx.hasIntention && canSet && window.quarter === 0) return 'intention_set';
   const score = (t: SkyTask) => (state.tasksDone.includes(t) ? 0 : 2) + (ctx.unexplored.includes(TASK_GROUP[t]) ? 1 : 0);
   // Ties rotate with the window, so the same task does not repeat every month.
   const seed = [...window.key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
