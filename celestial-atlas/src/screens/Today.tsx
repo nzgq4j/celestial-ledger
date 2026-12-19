@@ -84,7 +84,6 @@ export function Today() {
         </IonSelect>
       </nav>
 
-      {sec === 'all' && <MoonToday />}
       {sec === 'all' && <TraditionCards />}
       {show('energy') && <EnergyCalendar />}
 
@@ -128,6 +127,7 @@ export function Today() {
         )}
       </div>
 
+      {sec === 'all' && <MoonToday />}
       {sec === 'all' && !app.viewing && <IntentionsToday candidates={candidates} />}
 
       {sec === 'all' && (

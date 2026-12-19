@@ -1,5 +1,6 @@
 // Your Moon and the Zodiac Wheel: the Badges page card, the Today strip, and the passage sheet.
 import { IonButton, IonCard, IonCardContent } from '@ionic/react';
+import { moonOutline } from 'ionicons/icons';
 import { SIGNS } from '../engine/atlas';
 import { fill, useContent, useStrings } from '../i18n';
 import { NIGHTS_TO_FULL, SIGNS as SIGN_COUNT, STAGES, STARS_PER_SIGN, litFraction, stageIndex, type MoonState, type SkyTask } from '../state/moon';
@@ -7,6 +8,7 @@ import { useApp } from '../state/store';
 import { MoonPhase } from './BadgeLevel';
 import { moonPath } from './moonPath';
 import { BottomSheet } from './BottomSheet';
+import { Section } from './SectionHead';
 import css from './MoonCycle.module.css';
 
 /** A calendar date (YYYY-MM-DD) in the member's language. */
@@ -195,25 +197,27 @@ export function MoonToday() {
   const sky = app.skyTask;
   return (
     <>
-      <IonCard className={css.today} data-moon-today={moon.nights}>
-        <IonCardContent>
-          <div className={css.todayRow}>
-            <MoonPhase lit={litFraction(moon.nights)} size={56} />
-            <div className={css.todayText}>
-              <div className={css.todayTitle}>{m.title}</div>
-              <div className={css.todayLine}>{fill(m.line, { n: moon.nights, total: NIGHTS_TO_FULL, stage: m.stages[STAGES[stage].id] })}</div>
-              {sky && !sky.done && <div className={css.todayTask}>{m.skyTitle}: {m.tasks[sky.task].title}</div>}
+      <Section icon={moonOutline} tone="violet" title={m.title}>
+        <IonCard className={css.today} data-moon-today={moon.nights} data-stage={STAGES[stage].id}>
+          <IonCardContent>
+            <div className={css.todayRow}>
+              <MoonPhase lit={litFraction(moon.nights)} size={56} />
+              <div className={css.todayText}>
+                <div className={css.todayTitle}>{m.stages[STAGES[stage].id]}</div>
+                <div className={css.todayLine}>{fill(m.night, { n: moon.nights, total: NIGHTS_TO_FULL })}</div>
+                {sky && !sky.done && <div className={css.todayTask}>{m.skyTitle}: {m.tasks[sky.task].title}</div>}
+              </div>
+              <IonButton fill="clear" size="small" onClick={() => app.go('profile', 'badges')}>{m.open}</IonButton>
             </div>
-            <IonButton fill="clear" size="small" onClick={() => app.go('profile', 'badges')}>{m.open}</IonButton>
-          </div>
-          {notice && (
-            <div className={css.notice} role="status">
-              <span>{notice}</span>
-              <IonButton fill="clear" size="small" onClick={app.dismissMoonNotice}>{m.ok}</IonButton>
-            </div>
-          )}
-        </IonCardContent>
-      </IonCard>
+            {notice && (
+              <div className={css.notice} role="status">
+                <span>{notice}</span>
+                <IonButton fill="clear" size="small" onClick={app.dismissMoonNotice}>{m.ok}</IonButton>
+              </div>
+            )}
+          </IonCardContent>
+        </IonCard>
+      </Section>
       <BottomSheet open={stage > moon.shown} onClose={app.markStageShown} kicker={m.title} title={m.stages[STAGES[stage].id]}>
         <div className={css.sheetMoon}><MoonPhase lit={litFraction(moon.nights)} size={120} /></div>
         <p className={css.sheetLine}>{fill(m.night, { n: moon.nights, total: NIGHTS_TO_FULL })}</p>
