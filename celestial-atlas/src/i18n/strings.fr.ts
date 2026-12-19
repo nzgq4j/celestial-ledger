@@ -239,6 +239,8 @@ export const fr: Strings = {
     todayTitle: 'Vos intentions',
     set: 'Poser une intention',
     connect: 'Relier à une intention',
+    menu: 'Intention',
+    connectTo: 'Relier à « {statement} »',
     connectHeader: 'Relier cette lecture à',
     emptyTitle: 'Aucune intention pour l’instant',
     emptyCopy: 'Une intention est une courte phrase sur ce à quoi vous voulez prêter attention pendant un temps. Posez-en une depuis n’importe quelle lecture, ou commencez ici.',

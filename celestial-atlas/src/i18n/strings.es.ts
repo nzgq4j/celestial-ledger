@@ -239,6 +239,8 @@ export const es: Strings = {
     todayTitle: 'Tus intenciones',
     set: 'Fijar una intención',
     connect: 'Conectar con una intención',
+    menu: 'Intención',
+    connectTo: 'Conectar con «{statement}»',
     connectHeader: 'Conectar esta lectura con',
     emptyTitle: 'Aún no hay intenciones',
     emptyCopy: 'Una intención es una frase breve sobre aquello a lo que quieres prestar atención durante un tiempo. Fíjala desde cualquier lectura o empieza aquí.',
