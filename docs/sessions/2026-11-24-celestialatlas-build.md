@@ -941,6 +941,33 @@ language, so that drawing the same or a similar line becomes very unlikely.
   20 distinct texts per compatibility kind, and that pairings of one kind use
   different texts.
 
+## Atlas+ web checkout: Stripe price (2026-12-19)
+
+Upgrading on the website (desktop, iPhone, any browser) stopped at
+"Atlas+ is not available yet." because the active price row had no Stripe
+price ID. The owner chose the Polar Lights Stripe account (shown to customers
+as Crucible Insight) for Celestial Atlas.
+
+- Stripe, live mode, Polar Lights account: product "Celestial Atlas Atlas+"
+  (`prod_Vq60OExdiLPI0J`), price USD 6.99 per year
+  (`price_1UoPoFPwzJbSNp9RA7hDgw3G`, lookup key
+  `celestial_atlas_premium_year`). The 3-day trial comes from the database
+  row, not the price.
+- Production database, with owner approval: `commerce_plan_prices` row
+  `252952b0-119d-4b72-8fe3-c18d6432e0b6` (premium, yearly, 699 USD, active,
+  catalog version 2). Before: `stripe_price_id` null. Dry run in a rolled-back
+  transaction, then applied; read back with the new price ID.
+- Still blocking checkout: the website's `STRIPE_SECRET_KEY` belongs to a
+  different Stripe account. The two Stripe customers the site created in
+  August 2026 do not exist in Polar Lights. The owner must replace the key in
+  Vercel with the Polar Lights live secret key. After that: create a webhook
+  to `https://www.celestialatlas.app/api/stripe/webhook` for the nine events
+  the route handles, set `STRIPE_WEBHOOK_SECRET` to its signing secret,
+  redeploy, and test the upgrade. Polar Lights currently has webhooks only for
+  sisma.io and polarlights.io.
+- The two existing `billing_customers` rows point at customers in the old
+  account; they will need recreating once the key changes.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
