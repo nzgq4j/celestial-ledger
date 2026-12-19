@@ -725,6 +725,39 @@ Reading Room is second again, per the owner decision.
   `public.atlas_event_awards` on 2026-12-19, at the owner's request. It did
   not use one of the code's 50 uses.
 
+## Your Moon and the Zodiac Wheel (built 2026-12-19, not deployed)
+
+Owner request: replace the badge-group level, and its note that the level
+"never goes down", with a harder daily story in the manner of a growth
+ritual. Design: `docs/adr/0003-moon-cycle-and-zodiac-wheel.md`, which also
+answers the gamification concepts in the owner-supplied EDUCBA article.
+
+- Owner choices: Moon then Zodiac Wheel; a missed day costs one night; keep
+  all badges and replace only the level. Defaults for the open questions:
+  passages written by Claude, nights lost from the first night, badge name
+  "The Turning Wheel".
+- Rules (`celestial-atlas/src/state/moon.ts`): +1 night per local day opened,
+  -1 per whole day missed, Full at 28, Full lights the Sun's sign (or the
+  next unlit sign) at once and holds 7 days, then a new Moon. Twelve signs
+  complete a Wheel, award `turning_wheel`, and start a new ring. Sky Tasks
+  open at night 9; one per quarter of the real Moon; each lights one star
+  (four per sign) in the Sun's sign that day.
+- Server (`supabase/migrations/20261219090000_atlas_moon_cycle.sql`, not
+  applied): table `public.atlas_moon`, select-only for the owner;
+  `public.atlas_moon_checkin(p_zone)` and `public.atlas_moon_task(...)`
+  credit nights and stars by the server clock. Dry run:
+  `__tests__/atlas-moon-migration.test.ts` (9 tests, including agreement
+  with astronomy-engine on the Sun's sign for 2020 to 2029).
+- App: Moon card on Badges (Moon in the Wheel, the 28 nights, phases with
+  passages, Sky Task), Today strip with check-in notice and a passage sheet
+  once per phase, the badge constellation moved under Badges, strings in
+  four languages. All bottom sheets now close with an X (owner request).
+- Before applying: deploy the web app first, then apply the migration with
+  owner approval (before state: no `atlas_moon` table). Until it is applied,
+  signed-in members' check-ins fail quietly and their Moon stays at Night 0.
+- Not built: evening reminder, Moon share cards, first-view choice, Personal
+  Day line in passages.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

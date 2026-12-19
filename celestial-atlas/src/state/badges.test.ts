@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { dayPillar, lunarNewYear } from '../engine/eastern';
 import { mercuryStationsBetween, moonElongation, nextEclipses, nextMoonPhase, seasonTimes, speed } from '../engine/ephemeris';
 import {
-  BADGE_IDS, CORE_NUMBERS, DAWNS_NEEDED, DECK_SIZE, EMPTY_BADGES, LENS_KINDS, LEVELS, PILLAR_COUNT, STARS_SECTIONS, SUITS, checkIn, levelOf, localDay,
+  BADGE_IDS, CORE_NUMBERS, DAWNS_NEEDED, DECK_SIZE, EMPTY_BADGES, LENS_KINDS, PILLAR_COUNT, STARS_SECTIONS, SUITS, checkIn, localDay, recordWheel,
   mergeBadges, moonPhaseOnDay, BADGE_GROUPS, addEvent, eventText, nearBirthday, normalizeBadges, normalizeEvent, progressOf, recordArticle,
   recordCoreNumber, recordCycles, recordDraw, recordEntry, recordRevisit, recordStarsSection,
   type BadgeState,
@@ -164,8 +164,8 @@ describe('storage and sync', () => {
     })).toMatchObject({ seasons: [11], animals: [0], cards: ['cups-13', 'major-21'], sections: ['chart'], numbers: ['soulUrge'], pillars: [1, 10] });
   });
 
-  it('lists 28 badges in nine groups', () => {
-    expect(BADGE_IDS).toHaveLength(28);
+  it('lists 29 badges in nine groups', () => {
+    expect(BADGE_IDS).toHaveLength(29);
     expect(BADGE_GROUPS).toHaveLength(9);
   });
 });
@@ -362,25 +362,10 @@ describe('chart, numbers, reading and reflection', () => {
   });
 });
 
-describe('levels', () => {
-  const withGroups = (n: number): BadgeState => ({
-    ...EMPTY_BADGES,
-    earned: Object.fromEntries(BADGE_GROUPS.slice(0, n).map(g => [g.badges[0], '2026-01-01T00:00:00Z'])),
-  });
-
-  it('rises with the number of groups explored, not the number of badges', () => {
-    expect(levelOf(EMPTY_BADGES)).toEqual({ id: 'new', index: 0, groups: 0, next: 2 });
-    expect(levelOf(withGroups(1)).id).toBe('new');
-    expect(levelOf(withGroups(2)).id).toBe('crescent');
-    expect(levelOf(withGroups(4)).id).toBe('firstQuarter');
-    expect(levelOf(withGroups(6)).id).toBe('gibbous');
-    expect(levelOf(withGroups(9))).toEqual({ id: 'full', index: 4, groups: 9, next: null });
-    // Many badges in one group stay at New Moon.
-    const oneGroup = { ...EMPTY_BADGES, earned: { first_light: 'x', seven_dawns: 'x' } };
-    expect(levelOf(oneGroup).groups).toBe(1);
-  });
-
-  it('never needs Atlas+: every level threshold fits within the groups', () => {
-    expect(LEVELS[LEVELS.length - 1].groups).toBe(BADGE_GROUPS.length);
+describe('the Turning Wheel', () => {
+  it('is awarded once, when a Zodiac Wheel is completed', () => {
+    const r = recordWheel(EMPTY_BADGES, new Date('2027-12-01T00:00:00Z'));
+    expect(r.newly).toEqual(['turning_wheel']);
+    expect(recordWheel(r.state, new Date()).newly).toEqual([]);
   });
 });

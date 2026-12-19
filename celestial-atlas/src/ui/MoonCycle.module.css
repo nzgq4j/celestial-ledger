@@ -1,0 +1,66 @@
+/* Your Moon and the Zodiac Wheel. */
+.card { display: flex; flex-direction: column; gap: 14px; }
+.wheel {
+  width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--violet-rgb) / 0.32), rgb(11 8 36 / 0.92) 78%, transparent 100%);
+}
+.seg { fill: rgb(214 220 240 / 0.04); stroke: rgb(214 220 240 / 0.16); stroke-width: 0.6; }
+.segOn { fill: rgb(255 210 94 / 0.16); stroke: rgb(255 210 94 / 0.7); stroke-width: 0.8; }
+.segDone { fill: rgb(255 210 94 / 0.34); stroke: #ffd25e; stroke-width: 1.2; }
+.glyph { font-size: 15px; fill: rgb(214 220 240 / 0.42); }
+.glyphOn { font-size: 15px; fill: #ffe39a; }
+.starOn { fill: #ffe39a; }
+.starOff { fill: rgb(214 220 240 / 0.3); }
+.round { fill: none; stroke: rgb(255 210 94 / 0.55); stroke-width: 0.7; }
+.moonDark { fill: rgb(var(--violet-rgb) / 0.28); }
+.moonRim { fill: none; stroke: rgb(var(--gold-rgb) / 0.7); stroke-width: 1.2; }
+.center { text-align: center; }
+.stage {
+  font-family: var(--font-ui); font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -0.01em;
+  background: var(--accent-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.nightLine { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+.nights { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; max-width: 360px; margin: 0 auto; width: 100%; }
+.nightOn, .nightOff { aspect-ratio: 1; border-radius: 50%; }
+.nightOn { background: radial-gradient(circle at 40% 35%, #fff3c4, #ffd25e 60%, #ff9a3c); box-shadow: 0 0 6px rgb(255 210 94 / 0.5); }
+.nightOff { border: 1px solid rgb(var(--violet-rgb) / 0.45); }
+.rule { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.signs { margin: 0; font-size: 14px; color: var(--ink); }
+.block { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--hairline); padding-top: 12px; }
+.blockTitle { margin: 0; font-family: var(--font-ui); font-weight: 700; font-size: 17px; color: var(--ink); }
+.task {
+  border: 1px solid rgb(var(--gold-rgb) / 0.45); border-radius: 18px; padding: 12px 14px;
+  background: linear-gradient(160deg, rgb(var(--violet-rgb) / 0.14), rgb(var(--gold-rgb) / 0.08));
+  display: flex; flex-direction: column; gap: 6px;
+}
+.taskHead { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.taskKicker { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--ink-soft); }
+.taskWhen { color: var(--muted); }
+.taskTitle { font-family: var(--font-ui); font-weight: 700; font-size: 18px; color: var(--ink); }
+.taskDesc { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.taskButton { align-self: flex-start; margin: 4px 0 0; }
+.phases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.phase { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--hairline); border-radius: 18px; padding: 10px 12px; }
+.phase[data-reached='false'] { opacity: 0.6; }
+.phaseNow { border-color: rgb(var(--gold-rgb) / 0.6); background: rgb(var(--gold-rgb) / 0.06); }
+.phaseIcon { flex: none; }
+.phaseText { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.phaseName { font-weight: 700; font-size: 16px; color: var(--ink); }
+.phaseFrom { font-size: 12px; color: var(--muted); }
+.passage { margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.phaseLocked { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-style: italic; }
+.current { margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.today { margin: 0; }
+.todayRow { display: flex; align-items: center; gap: 12px; }
+.todayText { flex: 1; min-width: 0; }
+.todayTitle { font-family: var(--font-ui); font-weight: 700; font-size: 17px; color: var(--ink); }
+.todayLine { font-size: 14px; color: var(--ink-soft); }
+.todayTask { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.notice {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 8px 10px;
+  border-radius: 14px; background: rgb(var(--violet-rgb) / 0.12); font-size: 14px; color: var(--ink);
+}
+.sheetMoon { display: flex; justify-content: center; margin: 8px 0; }
+.sheetLine { text-align: center; margin: 0; color: var(--ink-soft); }

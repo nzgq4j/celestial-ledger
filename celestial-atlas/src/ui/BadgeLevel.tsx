@@ -1,25 +1,24 @@
-// The Badges page's level (a Moon phase), the constellation of badges and the yearly recap.
-import { BADGE_GROUPS, BADGE_IDS, LEVELS, levelOf, type BadgeId, type BadgeState } from '../state/badges';
+// The Badges page's Moon drawing, the constellation of badges and the yearly recap.
+import { BADGE_GROUPS, BADGE_IDS, type BadgeId, type BadgeState } from '../state/badges';
 import { fill } from '../i18n';
 import css from './BadgeLevel.module.css';
+import { moonPath } from './moonPath';
 
-/** The Moon at a level: 0 New, 1 Crescent, 2 First Quarter, 3 Gibbous, 4 Full. */
-export function MoonPhase({ index, size = 64 }: { index: number; size?: number }) {
-  const lit = index / (LEVELS.length - 1);
+/** A waxing Moon, lit from 0 (New) to 1 (Full). */
+export function MoonPhase({ lit, size = 64 }: { lit: number; size?: number }) {
   const r = 26, cx = 32, cy = 32;
-  const rx = r * Math.abs(1 - 2 * lit);
-  const path = `M${cx} ${cy - r} A${r} ${r} 0 0 1 ${cx} ${cy + r} A${rx} ${r} 0 0 ${lit < 0.5 ? 0 : 1} ${cx} ${cy - r} Z`;
+  const id = `moonLit${Math.round(lit * 1000)}`;
   return (
     <svg className={css.moon} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
-        <radialGradient id="moonLit" cx="40%" cy="35%" r="70%">
+        <radialGradient id={id} cx="40%" cy="35%" r="70%">
           <stop offset="0" stopColor="#fff3c4" />
           <stop offset="0.6" stopColor="#ffd25e" />
           <stop offset="1" stopColor="#ff9a3c" />
         </radialGradient>
       </defs>
       <circle cx={cx} cy={cy} r={r} className={css.moonDark} />
-      {lit > 0 && <path d={path} fill="url(#moonLit)" />}
+      {lit >= 1 ? <circle cx={cx} cy={cy} r={r} fill={`url(#${id})`} /> : lit > 0 && <path d={moonPath(cx, cy, r, lit)} fill={`url(#${id})`} />}
       <circle cx={cx} cy={cy} r={r} className={css.moonRim} />
     </svg>
   );
@@ -60,44 +59,6 @@ export function Constellation({ state, label }: { state: BadgeState; label: stri
         );
       })}
     </svg>
-  );
-}
-
-export interface LevelStrings {
-  levelTitle: string; levelGroups: string; levelNext: string; levelNextOne: string; levelDone: string; levelNote: string;
-  constellation: string; levels: Record<string, string>;
-}
-
-/** The level card: the Moon phase, its name, what the next one needs, and the constellation. */
-export function LevelCard({ state, s }: { state: BadgeState; s: LevelStrings }) {
-  const level = levelOf(state);
-  const total = BADGE_GROUPS.length;
-  const lit = BADGE_IDS.filter(id => state.earned[id]).length;
-  const nextName = level.next === null ? null : s.levels[LEVELS[level.index + 1].id];
-  const need = level.next === null ? 0 : level.next - level.groups;
-  return (
-    <div className={css.card} data-level={level.id}>
-      <div className={css.head}>
-        <MoonPhase index={level.index} />
-        <div className={css.text}>
-          <div className={css.name}>{s.levels[level.id]}</div>
-          <div className={css.groups}>{fill(s.levelGroups, { n: level.groups, total })}</div>
-        </div>
-      </div>
-      <ol className={css.steps} aria-label={s.levelTitle}>
-        {LEVELS.map((l, i) => (
-          <li key={l.id} className={i <= level.index ? css.stepOn : css.step} aria-current={i === level.index ? 'step' : undefined}>
-            <MoonPhase index={i} size={24} />
-            <span>{s.levels[l.id]}</span>
-          </li>
-        ))}
-      </ol>
-      <p className={css.next}>
-        {nextName === null ? s.levelDone : fill(need === 1 ? s.levelNextOne : s.levelNext, { n: need, level: nextName })}
-      </p>
-      <Constellation state={state} label={fill(s.constellation, { n: lit, total: BADGE_IDS.length })} />
-      <p className={css.note}>{s.levelNote}</p>
-    </div>
   );
 }
 

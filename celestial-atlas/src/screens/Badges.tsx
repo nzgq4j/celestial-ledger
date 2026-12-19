@@ -9,7 +9,8 @@ import { fill, useStrings } from '../i18n';
 import { BADGE_GROUPS, BADGE_IDS, eventText, progressOf, type BadgeId, type EventBadge, type ShieldColor } from '../state/badges';
 import { useApp } from '../state/store';
 import { BadgeShield } from '../ui/BadgeShield';
-import { LevelCard, YearRecap } from '../ui/BadgeLevel';
+import { Constellation, YearRecap } from '../ui/BadgeLevel';
+import { MoonCard } from '../ui/MoonCycle';
 import { BADGE_ICONS, EVENT_BADGE_ICONS, GROUP_COLORS, badgeColor } from '../ui/badgeArt';
 import css from './screens.module.css';
 import { summary, todayIso } from '../state/intentions';
@@ -33,7 +34,7 @@ interface BadgeDetail {
 }
 
 
-/** Badges section of the Account page. Nothing here can be lost: no streaks, no counters that go down. */
+/** Badges section of the Account page: Your Moon and the Zodiac Wheel, then the badges. An earned badge stays. */
 export function Badges() {
   const app = useApp();
   const strings = useStrings();
@@ -133,10 +134,10 @@ export function Badges() {
 
   return (
     <div className="stack" style={{ gap: 18 }}>
-      <Section icon={moonOutline} tone="violet" title={s.levelTitle}>
+      <Section icon={moonOutline} tone="violet" title={strings.moon.title}>
         <IonCard>
           <IonCardContent>
-            <LevelCard state={app.badges} s={s} />
+            <MoonCard />
           </IonCardContent>
         </IonCard>
       </Section>
@@ -157,6 +158,9 @@ export function Badges() {
           <IonProgressBar className={css.badgeTotal} value={earnedCount / BADGE_IDS.length}
             aria-label={fill(s.count, { n: earnedCount, total: BADGE_IDS.length })} />
           <p className="small" style={{ margin: '10px 0 0' }}>{s.intro}</p>
+          <div style={{ marginTop: 12 }}>
+            <Constellation state={app.badges} label={fill(s.constellation, { n: earnedCount, total: BADGE_IDS.length })} />
+          </div>
         </IonCardContent>
       </IonCard>
       </Section>

@@ -1,7 +1,7 @@
 // Badges: small marks for activity in the app. Pure rules, no storage.
 //
-// Nothing is ever taken away: there are no streaks to break and no counters that
-// go down. Moon phases come from astronomy-engine (via the engine), never from text.
+// An earned badge is never taken away. The daily Moon, which can wane, is in state/moon.ts.
+// Moon phases come from astronomy-engine (via the engine), never from text.
 import { DateTime } from 'luxon';
 import { dayPillar, lunarNewYear } from '../engine/eastern';
 import { longitude, mercuryStationsBetween, nextEclipses, nextMoonPhase, seasonTimes } from '../engine/ephemeris';
@@ -15,13 +15,13 @@ export const BADGE_IDS = [
   'four_suits', 'whole_deck',
   'chart_explorer', 'core_numbers', 'personal_cycles',
   'first_article', 'student_of_sky',
-  'second_look', 'year_in_atlas',
+  'second_look', 'year_in_atlas', 'turning_wheel',
 ] as const;
 export type BadgeId = (typeof BADGE_IDS)[number];
 
 /** How the Badges screen groups the badges, in order. */
 export const BADGE_GROUPS = [
-  { id: 'practice', badges: ['first_light', 'seven_dawns'] },
+  { id: 'practice', badges: ['first_light', 'seven_dawns', 'turning_wheel'] },
   { id: 'journal', badges: ['first_entry', 'every_lens'] },
   { id: 'tarot', badges: ['daily_draw', 'major_arcana', 'four_suits', 'whole_deck'] },
   { id: 'sky', badges: ['new_moon', 'full_moon', 'solar_return'] },
@@ -72,16 +72,6 @@ export type CoreNumber = (typeof CORE_NUMBERS)[number];
 export const PILLAR_COUNT = 10;
 /** Second Look: reopening a journal entry at least this many days after it was saved. */
 export const SECOND_LOOK_DAYS = 30;
-/** Levels, named for the Moon's phases, by how many badge groups have at least one badge. */
-export const LEVELS = [
-  { id: 'new', groups: 0 },
-  { id: 'crescent', groups: 2 },
-  { id: 'firstQuarter', groups: 4 },
-  { id: 'gibbous', groups: 6 },
-  { id: 'full', groups: BADGE_GROUPS.length },
-] as const;
-export type LevelId = (typeof LEVELS)[number]['id'];
-
 const CARD_ID = /^(major-(\d|1\d|2[01])|(wands|cups|swords|pentacles)-(\d|1[0-3]))$/;
 
 export interface BadgeState {
@@ -395,21 +385,7 @@ export function progressOf(state: BadgeState, id: BadgeId): BadgeProgress | null
   }
 }
 
-export interface Level {
-  id: LevelId;
-  /** 0 (New Moon) to 4 (Full Moon). */
-  index: number;
-  /** Badge groups with at least one badge earned. */
-  groups: number;
-  /** Groups needed for the next level, or null at Full Moon. */
-  next: number | null;
-}
-
-/** The member's level: it depends on how many groups they have explored, never on daily use, and never goes down. */
-export function levelOf(state: BadgeState): Level {
-  const groups = BADGE_GROUPS.filter(g => (g.badges as readonly BadgeId[]).some(id => state.earned[id])).length;
-  let index = 0;
-  LEVELS.forEach((l, i) => { if (groups >= l.groups) index = i; });
-  const following = LEVELS[index + 1];
-  return { id: LEVELS[index].id, index, groups, next: following ? following.groups : null };
+/** A Zodiac Wheel was completed (see state/moon.ts). */
+export function recordWheel(state: BadgeState, at: Date): BadgeUpdate {
+  return award(state, ['turning_wheel'], at);
 }
