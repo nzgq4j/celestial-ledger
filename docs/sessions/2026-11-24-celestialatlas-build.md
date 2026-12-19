@@ -789,7 +789,7 @@ intention".
 - Journal notes: each entry has an optional note (1 to 2,000 characters),
   added, edited or removed in place (`JournalNote` in `screens/Journal.tsx`).
   Signed in, the note is kept in the account through
-  `supabase/migrations/20261219100000_atlas_journal_notes.sql`: an additive
+  `supabase/migrations/20261219101840_atlas_journal_notes.sql`: an additive
   `note` column on `public.atlas_journal_entries`, a column-level UPDATE
   grant on `note` only, and an owner-only update policy for unexpired
   entries. Dry run: `__tests__/atlas-journal-notes-migration.test.ts`
@@ -806,7 +806,15 @@ intention".
 - Checks: `e2e/intentions.mjs` now covers the timeline summary and cards,
   Saved to journal, and adding and removing a note (stubbed journal PATCH
   accepts only `note`).
-- Status: PR open, not deployed; migration not applied to production.
+- Deployed 2026-12-19 (owner: "Proceed"). The migration went first,
+  because the app selects `note`. Before state: 25 journal entries, no
+  `note` column, three policies (select, insert, delete), no UPDATE grant,
+  last migration 20261219084426. Dry run: the PGlite tests above. Applied
+  as version 20261219101840 (`atlas_journal_notes`); the repository file
+  was renamed to match. Read-back: 25 entries, 0 with a note; `note` is
+  nullable text; four policies (the new one for UPDATE); table grants to
+  authenticated still DELETE, INSERT, SELECT, plus UPDATE on `note` only;
+  anon has no UPDATE; RLS on. Then PR 162 was merged and deployed.
 
 ## Open items
 
