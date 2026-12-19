@@ -431,6 +431,8 @@ export const DE: Content = {
       'Gib jemandem einen Vertrauensvorschuss; die meiste Reibung entsteht aus Missverständnissen.',
       'Nimm dir Zeit für deine eigenen Bedürfnisse, bevor du für alle anderen da bist.',
       'Ehrlichkeit über Erwartungen erspart dir wochenlange Verwirrung.',
+      "Achte darauf, wie du dich nach der Zeit mit jemandem fühlst; das sagt mehr als jede Analyse.",
+      "Zuneigung wächst durch Aufmerksamkeit. Stell eine Frage und hör der Antwort wirklich zu.",
     ],
     work: [
       'Such dir die eine Aufgabe aus, die wirklich etwas bewegt, und erledige sie zuerst.',
@@ -443,6 +445,8 @@ export const DE: Content = {
       'Bitte eine Kollegin oder einen Kollegen um eine zweite Meinung – Zusammenarbeit schlägt Alleingang.',
       'Sieh dir dein Budget oder deine Rechnungen an; kleine Lecks summieren sich.',
       'Bring etwas zu Ende, das du angefangen hast. Schwung entsteht durch Abschluss.',
+      "Schreib auf, was du diese Woche abgeschlossen hast; so siehst du den nächsten Schritt klarer.",
+      "Eine kleine Verbesserung an einer Routineaufgabe spart dir monatelang Zeit.",
     ],
     well: [
       'Geh zwanzig Minuten nach draußen; das hebt deine Stimmung.',
@@ -455,6 +459,8 @@ export const DE: Content = {
       'Sag eine Verpflichtung ab. Ruhe ist kein Luxus.',
       'Dehn dich zwischen den Aufgaben; Verspannung baut sich leise auf.',
       'Ruf jemanden an, der dich zum Lachen bringt.',
+      "Iss eine Mahlzeit in Ruhe und ohne Handy und spür den Unterschied.",
+      "Atme eine Minute lang länger aus als ein; das beruhigt den Körper schnell.",
     ],
     keynotes: [
       'Gut für Gespräche über Geld',
@@ -472,6 +478,9 @@ export const DE: Content = {
       support: 'Der Mond im Zeichen {moon} unterstützt dein Zeichen. Andere sind offen für dich; ein guter Tag, um nach etwas zu fragen.',
       tense: 'Der Mond im Zeichen {moon} reibt sich an deinem Element. Rechne mit kleinen Reibereien – triff keine großen Entscheidungen, solange du gereizt bist.',
     },
+    focus: ["Heute zählt Abschließen mehr als Anfangen. Deine Art ({keywords}) hilft am meisten, wenn sie eine offene Sache zu Ende bringt.", "Wähle eine Priorität und lass den Rest warten. Als {sign} arbeitest du am besten mit einem klaren Ziel.", "Achte darauf, wo du dich aus Gewohnheit zurückhältst. Ein kleiner, ehrlicher Schritt nach vorn reicht für heute.", "Das Thema heute ist Zuhören. Lass andere ausreden, bevor du antwortest, und du hörst vielleicht, was sie wirklich meinen.", "Ordnung um dich herum hilft der Ordnung in dir. Räum vor Mittag einen Tisch, ein Postfach oder eine Liste auf.", "Großzügigkeit reicht heute weiter als sonst. Biete Hilfe an, wo sie dich wenig kostet und jemand anderem viel bedeutet.", "Richte dich nach deiner Energie statt nach der Uhr. Erledige Anspruchsvolles, wenn dein Kopf am klarsten ist.", "Eine Frage, der du ausweichst, verdient eine direkte Antwort. Als {sign} klärst du sie am besten, wenn du sie offen ansprichst.", "Schaff Raum für Spiel. Eine leichtere Stunde lädt die Energie ({keywords}) auf, auf die du dich verlässt.", "Schau zurück, bevor du entscheidest. Was hat beim letzten Mal funktioniert? Lass dich davon leiten.", "Grenzen sind heute eine Form von Freundlichkeit. Zu sagen, was du kannst und was nicht, macht jede Beziehung klarer.", "Neugier ist dein bestes Werkzeug. Stell eine Frage mehr als sonst und folge der Antwort."],
+    reflect: ["Was würdest du heute tun, wenn du deinem eigenen Urteil etwas mehr vertrauen würdest?", "Welche Verpflichtung verlangt mehr von dir, als sie dir zurückgibt?", "Wer hat dich in letzter Zeit unterstützt, und hast du es dieser Person gesagt?", "Welche kleine Gewohnheit würde die nächste Woche leichter machen?", "Wo wartest du auf eine Erlaubnis, die du nicht brauchst?", "Welches Gefühl kehrt immer wieder, und worauf könnte es hinweisen?", "Wie sähe Ruhe aus, wenn du sie ernst nehmen würdest?", "Welches Gespräch würde die Luft reinigen, wenn du es beginnst?", "Worauf bist du stolz, was sonst niemand bemerkt hat?", "Was kannst du loslassen, ohne etwas Wichtiges zu verlieren?", "Wo wünschst du dir mehr Ehrlichkeit in deinem Leben, angefangen bei dir selbst?", "Wie sieht ein guter Tag für dich aus, und wie nah kommt ihm der heutige?"],
+    wellElement: { Fire: "Feuerzeichen laufen oft auf Hochtouren: Gleiche Einsatz mit einer echten Pause aus, damit Energie nicht zu Unruhe wird.", Earth: "Erdzeichen tragen oft viel, ohne es zu zeigen: Ein Spaziergang, etwas Dehnen oder eine richtige Mahlzeit hilft dir, einiges davon abzulegen.", Air: "Luftzeichen leben oft im Kopf: Zeit ohne Bildschirme und Gespräche lässt deine Gedanken zur Ruhe kommen.", Water: "Wasserzeichen nehmen oft die Stimmungen um sich herum auf: Etwas Zeit für dich hilft, deine Gefühle von denen anderer zu trennen." },
     overview: '{open} {sign} entfaltet sich am besten mit dieser Energie: {style}. Nutze sie.',
     trap: ' Achte auf deine typische Falle: {shadow}',
     weekOf: 'Woche vom {date}',
@@ -484,42 +493,43 @@ export const DE: Content = {
     sign: {
       mirror: {
         band: 'Spiegelbild',
-        body: 'Ihr versteht euch sofort – und teilt dieselben blinden Flecken. Sorgt dafür, dass sich jemand um das kümmert, was keiner von euch gern macht.',
+        body: "Zwei Zeichen {sa} verstehen sich sofort und teilen dieselben blinden Flecken. Sorgt dafür, dass sich jemand um das kümmert, was keiner von euch gern macht.",
       },
       opposite: {
         band: 'Anziehende Gegensätze',
-        body: 'Starke Anziehung von entgegengesetzten Enden des Tierkreises. Jede Seite hat, was der anderen fehlt; die Aufgabe ist, das zu respektieren, statt es ändern zu wollen.',
+        body: "{sa} und {sb} stehen sich im Tierkreis gegenüber, was eine starke Anziehung erzeugt. Jede Seite hat, was der anderen fehlt; die Aufgabe ist, das zu respektieren, statt es ändern zu wollen.",
       },
       same: {
         band: 'Natürliche Verbindung',
-        body: 'Ihr gehört beide zum Element {element} – ihr lauft mit demselben Treibstoff. Ein leichter Rhythmus, gemeinsame Werte und weniger Übersetzungsprobleme.',
+        body: "{sa} und {sb} gehören beide zum Element {element}: Ihr lauft mit demselben Treibstoff. Ein leichter Rhythmus, gemeinsame Werte und weniger Übersetzungsprobleme.",
       },
       support: {
         band: 'Ergänzend',
-        body: '{a} und {b} nähren einander. Ihr bringt gegenseitig eure Stärken hervor, solange ihr im Gespräch bleibt.',
+        body: "{sa} bringt das Element {a} mit, {sb} das Element {b}, und beide nähren einander. Ihr bringt gegenseitig eure Stärken hervor, solange ihr im Gespräch bleibt.",
       },
       tense: {
         band: 'Verbindung zum Wachsen',
-        body: '{a} und {b} funktionieren unterschiedlich. Das kostet Mühe, aber ihr könnt am meisten voneinander lernen.',
+        body: "{sa} lebt das Element {a}, {sb} das Element {b}: Ihr funktioniert unterschiedlich. Das kostet Mühe, aber ihr könnt am meisten voneinander lernen.",
       },
+      modality: { Cardinal: "Als zwei kardinale Zeichen fangt ihr beide gern Dinge an; legt fest, wer welches Projekt leitet.", Fixed: "Als zwei fixe Zeichen seid ihr treu und beständig und gleich stur; klärt früh, wie ihr eine Pattsituation löst.", Mutable: "Als zwei veränderliche Zeichen passt ihr euch leicht aneinander an; sorgt dafür, dass sich trotzdem jemand auf einen Plan festlegt.", CardinalFixed: "Ein kardinales Zeichen bringt Dinge in Gang, ein fixes hält sie am Laufen: eine nützliche Aufteilung, wenn ihr beide Rollen respektiert.", CardinalMutable: "Ein kardinales Zeichen gibt die Richtung vor, ein veränderliches passt die Details an; das klappt am besten, wenn Pläne ausgesprochen werden.", FixedMutable: "Ein fixes Zeichen bleibt standfest, während ein veränderliches sich anpasst: Das eine bringt Stabilität, das andere hält die Dinge in Bewegung." },
       tail: '{a} bringt „{aKeywords}“ ein, {b} bringt „{bKeywords}“ ein. In der Praxis heißt das: {aLove}',
     },
     num: {
       mirror: {
         band: 'Spiegelbild',
-        body: 'Dieselbe Kernzahl – ihr versteht euch instinktiv. Achtet darauf, nicht um dieselbe Rolle zu konkurrieren.',
+        body: "Die {a} und die {b} haben dieselbe Kernzahl, also versteht ihr euch instinktiv. Achtet darauf, nicht um dieselbe Rolle zu konkurrieren.",
       },
       natural: {
         band: 'Natürliche Verbindung',
-        body: 'Eure Zahlen teilen einen Grundrhythmus. Ziele und Tempo passen meist ohne viel Verhandeln zusammen.',
+        body: "Die {a} und die {b} teilen einen gemeinsamen Grundrhythmus. Ziele und Tempo passen meist ohne viel Verhandeln zusammen.",
       },
       complementary: {
         band: 'Ergänzend',
-        body: 'Unterschiedliche Stärken, die gut zusammenpassen. Verteilt die Rollen klar, dann ergänzt ihr euch.',
+        body: "Die {a} und die {b} haben unterschiedliche Stärken, die gut zusammenpassen. Verteilt die Rollen klar, dann ergänzt ihr euch.",
       },
       growth: {
         band: 'Verbindung zum Wachsen',
-        body: 'Unterschiedliche Prioritäten. Es funktioniert, wenn ihr eure Bedürfnisse aussprecht, statt sie vorauszusetzen.',
+        body: "Die {a} und die {b} setzen unterschiedliche Prioritäten. Es funktioniert, wenn ihr eure Bedürfnisse aussprecht, statt sie vorauszusetzen.",
       },
       tail: 'Du ({a}, {aTitle}) bringst {aKeywords} ein. Die andere Person ({b}, {bTitle}) bringt {bKeywords} ein.',
     },

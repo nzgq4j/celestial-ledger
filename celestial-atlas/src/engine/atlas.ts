@@ -189,6 +189,12 @@ export interface Horoscope {
   love: string;
   work: string;
   well: string;
+  /** Longer text for the full horoscope: the sign's own love, work and wellbeing notes, a focus and a question. */
+  loveMore: string;
+  workMore: string;
+  wellMore: string;
+  focus: string;
+  reflect: string;
   ratings: Rating[];
   lucky: number;
   extra: string | null;
@@ -576,6 +582,11 @@ export function rng(seed: string): () => number {
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
 const pick = <T,>(r: () => number, arr: readonly T[]): T => arr[Math.floor(r() * arr.length)];
+/**
+ * A line from a pool for one sign: the pool is turned by a random step for the period, then each sign takes
+ * its own slot, so signs never share a line in the same period while the pool holds at least as many lines as slots.
+ */
+const rotated = <T,>(seed: string, pool: readonly T[], slot: number): T => pool[(Math.floor(rng(seed)() * pool.length) + slot) % pool.length];
 
 const OPEN: Record<Element, string[]> = {
   Fire:['Your energy is high — channel it into one clear goal.','Confidence carries you; just watch the urge to rush.',"A bold move pays off if you've done the homework.","You're at your best when you take the lead."],
@@ -583,9 +594,9 @@ const OPEN: Record<Element, string[]> = {
   Air:['Conversations open doors — reach out.','Your ideas are sharp; write them down before they drift.','Networking and learning are favored.','A fresh perspective solves an old problem.'],
   Water:['Trust your read on people; your instincts are accurate.','Emotional honesty strengthens your closest bonds.',"Make space for rest — you're absorbing a lot.",'Creative work flows when you stop overthinking.'],
 };
-const LOVE = ["If something's been left unsaid, say it plainly — clarity beats guessing.","Plan something simple with someone you care about. Presence matters more than the plan.","Single? You're more noticeable than you think. Go where people are.","Don't read too much into a slow reply. Ask directly if it matters.","An old connection may resurface. Decide what you actually want before responding.","Small gestures land well — a message, a coffee, remembering a detail.","Tension at home eases if you lead with curiosity instead of being right.","Give someone the benefit of the doubt; most friction is miscommunication.","Make time for your own needs before showing up for everyone else's.","Honesty about expectations saves weeks of confusion."];
-const WORK = ["Pick the one task that moves the needle and do it first.","A conversation with a manager or client goes better if you bring numbers.","Update your résumé or portfolio — someone may be looking.","Delegate the work that drains you; your time is better spent elsewhere.","Double-check details before you hit send.","An idea you've been sitting on is ready. Pitch it.","Say no to one meeting and protect a block of focus time.","Ask a colleague for a second opinion — collaboration beats solo effort.","Review your budget or invoices; small leaks add up.","Finish something you started. Momentum comes from completion."];
-const WELL = ["Get outside for twenty minutes; it resets your mood.","Sleep is your highest-return investment right now.","Move your body in a way you actually enjoy.","Cut back on screens tonight — your mind needs quiet.","Drink more water and eat something real at lunch.","Book the appointment you've been putting off.","Journal for five minutes: what's actually bothering you?","Say no to one obligation. Rest isn't optional.","Stretch between tasks; tension builds quietly.","Call a friend who makes you laugh."];
+const LOVE = ["If something's been left unsaid, say it plainly — clarity beats guessing.","Plan something simple with someone you care about. Presence matters more than the plan.","Single? You're more noticeable than you think. Go where people are.","Don't read too much into a slow reply. Ask directly if it matters.","An old connection may resurface. Decide what you actually want before responding.","Small gestures land well — a message, a coffee, remembering a detail.","Tension at home eases if you lead with curiosity instead of being right.","Give someone the benefit of the doubt; most friction is miscommunication.","Make time for your own needs before showing up for everyone else's.","Honesty about expectations saves weeks of confusion.","Notice how you feel after time with someone; it says more than any analysis.","Affection grows through attention. Ask a question and really listen to the answer."];
+const WORK = ["Pick the one task that moves the needle and do it first.","A conversation with a manager or client goes better if you bring numbers.","Update your résumé or portfolio — someone may be looking.","Delegate the work that drains you; your time is better spent elsewhere.","Double-check details before you hit send.","An idea you've been sitting on is ready. Pitch it.","Say no to one meeting and protect a block of focus time.","Ask a colleague for a second opinion — collaboration beats solo effort.","Review your budget or invoices; small leaks add up.","Finish something you started. Momentum comes from completion.","Write down what you finished this week; it makes the next step easier to see.","A small improvement to a routine task will save you time for months."];
+const WELL = ["Get outside for twenty minutes; it resets your mood.","Sleep is your highest-return investment right now.","Move your body in a way you actually enjoy.","Cut back on screens tonight — your mind needs quiet.","Drink more water and eat something real at lunch.","Book the appointment you've been putting off.","Journal for five minutes: what's actually bothering you?","Say no to one obligation. Rest isn't optional.","Stretch between tasks; tension builds quietly.","Call a friend who makes you laugh.","Eat a slow meal without your phone and notice the difference.","For one minute, breathe out for longer than you breathe in; it calms the body quickly."];
 const KEYNOTES = ['Good for money conversations','Social energy peaks','Rest and reset','Strong day to start something','Clear the backlog','Romance is favored','Ask for feedback','Plans and travel go smoothly'];
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 
@@ -610,7 +621,12 @@ export function horoscope(signIdx: number, period: Period, date: Date = new Date
   const label = period === 'daily' ? date.toLocaleDateString(c.locale, { weekday:'long', month:'long', day:'numeric' })
     : period === 'weekly' ? fill(h.weekOf, { date: startOfWeek.toLocaleDateString(c.locale, { month:'long', day:'numeric' }) })
     : date.toLocaleDateString(c.locale, { month:'long', year:'numeric' });
-  let overview = fill(h.overview, { open: pick(r, h.open[s.element]), sign: s.name, style: s.style });
+  const turn = (part: string) => `${period}|${key}|${part}`;
+  // Fire, Earth, Air and Water signs follow each other, so signIdx / 4 is the sign's place within its element.
+  let overview = fill(h.overview, { open: rotated(turn(`open-${s.element}`), h.open[s.element], Math.floor(signIdx / 4)), sign: s.name, style: s.style });
+  // The prototype drew the opening and the three area lines from r; they now come from the rotation above, but r
+  // still advances the same way so the best day, key dates, ratings and lucky number are unchanged.
+  r();
   if (period === 'daily' && moonIdx !== null) overview += ' ' + fill(h.moonRel[elemRel(s.element, SIGNS[moonIdx].element)], { moon: c.signs[moonIdx].name });
   if (period !== 'daily') overview += fill(h.trap, { shadow: lowerFirstIn(c, s.shadow) });
   let extra: string | null = null;
@@ -623,36 +639,48 @@ export function horoscope(signIdx: number, period: Period, date: Date = new Date
       note: lowerIn(c, pick(r, h.keynotes)),
     })).join(h.keyDateSeparator) });
   }
+  r(); r(); r();
   const rate = (): number => 2 + Math.floor(r()*4);
   return {
     sign:s, period, label, overview,
-    love: pick(r, h.love) + (period === 'monthly' ? ' ' + s.love : ''),
-    work: pick(r, h.work) + (period === 'monthly' ? ' ' + s.work : ''),
-    well: pick(r, h.well),
+    love: rotated(turn('love'), h.love, signIdx),
+    work: rotated(turn('work'), h.work, signIdx),
+    well: rotated(turn('well'), h.well, signIdx),
+    loveMore: s.love,
+    workMore: s.work,
+    wellMore: h.wellElement[s.element],
+    focus: fill(rotated(turn('focus'), h.focus, signIdx), { sign: s.name, keywords: keywordList(c, s.keywords) }),
+    reflect: rotated(turn('reflect'), h.reflect, signIdx),
     ratings:[{ label:'Love', value:rate() }, { label:'Work', value:rate() }, { label:'Energy', value:rate() }],
     lucky: 1 + Math.floor(r()*9), extra,
   };
 }
 
+const MODALITY_ORDER: Modality[] = ['Cardinal', 'Fixed', 'Mutable'];
+
 export function signCompat(a: number, b: number, c: Content = EN): Compat {
   const A = signIn(a, c), B = signIn(b, c), diff = Math.abs(a-b), t = c.compat.sign;
   let score: number, band: string, body: string;
-  if (a === b) { score = 80; ({ band, body } = t.mirror); }
-  else if (diff === 6) { score = 76; ({ band, body } = t.opposite); }
+  const ea = c.elements[A.element], eb = c.elements[B.element];
+  const names = { sa: A.name, sb: B.name, element: ea, a: ea, b: eb };
+  if (a === b) { score = 80; band = t.mirror.band; body = fill(t.mirror.body, names); }
+  else if (diff === 6) { score = 76; band = t.opposite.band; body = fill(t.opposite.body, names); }
   else {
     const rel = elemRel(A.element, B.element);
-    const ea = c.elements[A.element], eb = c.elements[B.element];
-    if (rel === 'same') { score = 90; band = t.same.band; body = fill(t.same.body, { element: ea }); }
-    else if (rel === 'support') { score = 83; band = t.support.band; body = fill(t.support.body, { a: ea, b: eb }); }
-    else { score = 58; band = t.tense.band; body = fill(t.tense.body, { a: ea, b: eb }); }
+    if (rel === 'same') { score = 90; band = t.same.band; body = fill(t.same.body, names); }
+    else if (rel === 'support') { score = 83; band = t.support.band; body = fill(t.support.body, names); }
+    else { score = 58; band = t.tense.band; body = fill(t.tense.body, names); }
   }
-  return { score, band, text: `${body} ${fill(t.tail, { a: A.name, aKeywords: lowerIn(c, A.keywords), b: B.name, bKeywords: lowerIn(c, B.keywords), aLove: lowerFirstIn(c, A.love) })}` };
+  const mods = [A.modality, B.modality].sort((x, y) => MODALITY_ORDER.indexOf(x) - MODALITY_ORDER.indexOf(y));
+  const modality = t.modality[(mods[0] === mods[1] ? mods[0] : `${mods[0]}${mods[1]}`) as keyof typeof t.modality];
+  return { score, band, text: `${body} ${modality} ${fill(t.tail, { a: A.name, aKeywords: lowerIn(c, A.keywords), b: B.name, bKeywords: lowerIn(c, B.keywords), aLove: lowerFirstIn(c, A.love) })}` };
 }
 
 export function numCompat(a: number, b: number, c: Content = EN): Compat {
   const t = c.compat.num;
   const { kind, score } = numCompatKind(a, b);
-  const { band, body } = t[kind];
+  const { band } = t[kind];
+  const body = fill(t[kind].body, { a, b });
   return { score, band, text: `${body} ${fill(t.tail, { a, aTitle: c.num[a].title, aKeywords: keywordList(c, c.num[a].keywords), b, bTitle: c.num[b].title, bKeywords: keywordList(c, c.num[b].keywords) })}` };
 }
 
@@ -752,6 +780,9 @@ export const EN: Content = {
       support: "The Moon in {moon} supports your sign. Others are receptive; it's a good day to ask for something.",
       tense: "The Moon in {moon} rubs against your element. Expect small friction — don't make big calls while irritated.",
     },
+    focus: ["Today favors finishing over starting. Your {keywords} side is most useful when it closes one open loop.", "Choose one priority and let the rest wait. {sign} does its best work with a clear target.", "Notice where you hold back out of habit. A small, honest step forward is enough for today.", "Listening is the theme. Let someone finish before you answer, and you may hear what they really mean.", "Order around you helps order within. Clear one desk, one inbox or one list before noon.", "Generosity carries further than usual. Offer help where it costs you little and means a lot to someone else.", "Follow your energy rather than the clock. Save demanding work for when your mind is clearest.", "A question you have been avoiding deserves a direct answer. {sign} handles it best by naming it plainly.", "Make room for play. A lighter hour restores the {keywords} energy you rely on.", "Review before you decide. Look at what worked last time and let that guide today's choice.", "Boundaries are a kindness today. Saying what you can and cannot do keeps every relationship clearer.", "Curiosity is your best tool. Ask one more question than you normally would and follow the answer."],
+    reflect: ["What would you do today if you trusted your own judgment a little more?", "Which commitment asks more of you than it gives back?", "Who has supported you lately, and have you told them?", "What small habit would make next week easier?", "Where are you waiting for permission you do not need?", "What feeling keeps returning, and what might it be pointing to?", "What would rest look like if you took it seriously?", "Which conversation would clear the air if you started it?", "What are you proud of that nobody else has noticed?", "What can you let go of without losing anything that matters?", "Where do you want more honesty in your life, starting with yourself?", "What does a good day look like for you, and how close is today to it?"],
+    wellElement: { Fire: "Fire signs often run hot: balance effort with a real pause so energy does not turn into restlessness.", Earth: "Earth signs often carry a lot quietly: a walk, a stretch or a proper meal helps you set some of it down.", Air: "Air signs often live in their heads: time away from screens and conversations lets your thoughts settle.", Water: "Water signs often absorb the moods around them: a little solitude helps you sort your feelings from everyone else's." },
     overview: '{open} {sign} works best with {style} — use it.',
     trap: ' Watch for your usual trap: {shadow}',
     weekOf: 'Week of {date}',
@@ -762,18 +793,19 @@ export const EN: Content = {
   },
   compat: {
     sign: {
-      mirror: { band: 'Mirror match', body: "You understand each other instantly — and share the same blind spots. Make sure someone handles what neither of you likes doing." },
-      opposite: { band: 'Magnetic opposites', body: 'Strong attraction from opposite ends of the zodiac. Each of you has what the other lacks; the work is respecting it instead of trying to change it.' },
-      same: { band: 'Natural match', body: 'Both {element} signs — you run on the same fuel. Easy rhythm, shared values, and fewer translation problems.' },
-      support: { band: 'Complementary', body: "{a} and {b} feed each other. You bring out each other's strengths when you keep talking." },
-      tense: { band: 'Growth match', body: "{a} and {b} work differently. It takes effort, but you'll learn the most from each other." },
+      mirror: { band: 'Mirror match', body: "Two {sa} signs understand each other instantly, and share the same blind spots. Make sure someone handles what neither of you likes doing." },
+      opposite: { band: 'Magnetic opposites', body: "{sa} and {sb} sit at opposite ends of the zodiac, which brings strong attraction. Each of you has what the other lacks; the work is respecting it instead of trying to change it." },
+      same: { band: 'Natural match', body: "{sa} and {sb} are both {element} signs, so you run on the same fuel. Easy rhythm, shared values, and fewer translation problems." },
+      support: { band: 'Complementary', body: "{sa} brings {a} and {sb} brings {b}, and the two feed each other. You bring out each other's strengths when you keep talking." },
+      tense: { band: 'Growth match', body: "{sa} works through {a} and {sb} through {b}, so you work differently. It takes effort, but you'll learn the most from each other." },
+      modality: { Cardinal: "As two cardinal signs, you both like to start things, so agree on who leads which project.", Fixed: "As two fixed signs, you are loyal and steady, and equally stubborn; decide early how you settle a standoff.", Mutable: "As two mutable signs, you adapt easily to each other; make sure someone still commits to a plan.", CardinalFixed: "A cardinal sign that starts things meets a fixed sign that keeps them going, a useful split when both roles are respected.", CardinalMutable: "A cardinal sign sets direction and a mutable sign adjusts the details, which works best when plans are said out loud.", FixedMutable: "A fixed sign holds steady while a mutable sign adapts; one brings stability, the other keeps things moving." },
       tail: '{a} brings {aKeywords} energy; {b} brings {bKeywords}. In practice: {aLove}',
     },
     num: {
-      mirror: { band: 'Mirror match', body: 'Same core number — you instinctively get each other. Watch for competing over the same role.' },
-      natural: { band: 'Natural match', body: 'Your numbers share a core rhythm. Goals and pace tend to line up without much negotiation.' },
-      complementary: { band: 'Complementary', body: 'Different strengths that fit together well. Divide roles clearly and you cover each other.' },
-      growth: { band: 'Growth match', body: "Different priorities. It works when you're explicit about needs instead of assuming." },
+      mirror: { band: 'Mirror match', body: "{a} and {b} share the same core number, so you instinctively get each other. Watch for competing over the same role." },
+      natural: { band: 'Natural match', body: "{a} and {b} share a core rhythm. Goals and pace tend to line up without much negotiation." },
+      complementary: { band: 'Complementary', body: "{a} and {b} bring different strengths that fit together well. Divide roles clearly and you cover each other." },
+      growth: { band: 'Growth match', body: "{a} and {b} have different priorities. It works when you're explicit about needs instead of assuming." },
       tail: 'You ({a}, {aTitle}) bring {aKeywords}. They ({b}, {bTitle}) bring {bKeywords}.',
     },
   },

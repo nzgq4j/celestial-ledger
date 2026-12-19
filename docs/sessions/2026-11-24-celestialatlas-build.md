@@ -885,6 +885,39 @@ production-engine golden fixtures. Stars, Journal and Energy open in the
 new shell at desktop width with their phone layouts; their desktop boards
 are not built yet.
 
+## Reading variety (2026-12-19)
+
+Owner report: generic horoscopes (no account) repeated across signs, the full
+horoscope was short, and compatibility readings repeated across pairs.
+Measured before the change (English, one day): the 12 signs shared 5 love,
+8 work and 6 wellbeing lines; 144 sign pairs shared 18 opening sentences;
+144 Life Path pairs shared 4 main texts.
+
+Changed (branch `claude/reading-variety`), text only, no calculation:
+
+- Horoscope lines are taken from a pool turned once per period, with each
+  sign in its own slot, so the 12 signs never share a love, work, wellbeing,
+  focus or reflection line in the same period, and the three signs of an
+  element get different openings. Pools hold at least 12 lines in every
+  language (`readingVariety.test.ts`).
+- The full horoscope adds a focus paragraph, a reflection question, and each
+  sign's own love and work notes and an element wellbeing note. Today's card
+  and the share card keep the short lines.
+- Compatibility text names both signs or both numbers in its opening and
+  adds a sentence for the pair's modalities. Scores and match names are
+  unchanged.
+- The prototype parity test now checks dates, best day, key dates, ratings,
+  lucky numbers, scores and match names; the reading text deliberately
+  differs from the prototype. Ratings and lucky numbers are unchanged.
+- Intention details re-create a horoscope from its sign, period and date,
+  so older intentions show the new wording. Journal entries keep the text
+  that was saved.
+
+Atlas+ on iPhone (web): checkout answers "Atlas+ is not available yet"
+because the active $6.99 yearly price row has no Stripe price ID (open item
+1). The Stripe connector reaches only the Polar Lights account, so the price
+could not be created from the session.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
