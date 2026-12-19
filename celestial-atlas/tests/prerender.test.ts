@@ -21,6 +21,14 @@ describe('static public pages', () => {
     // The home page always shows; it never sends visitors into the app.
     expect(html).not.toMatch(/<script/i);
   });
+
+  it('has a Product Hunt section with the launch date and the launch page link', () => {
+    const html = homeHtml();
+    expect(html).toContain('id="product-hunt"');
+    expect(html).toContain('Tuesday, December 22, 2026, at 12:01 AM Pacific time');
+    expect(html).toContain('href="https://www.producthunt.com/posts/celestial-atlas-astrology-and-tarot"');
+    expect(html).toContain('src="/site/product-hunt-today.webp"');
+  });
   it('writes the full privacy policy as a standalone page', () => {
     const html = privacyHtml();
     for (const h of ['1. Who we are', '2. What we collect and why', 'Google user data', '8. Deleting your account', '13. Contact'])
