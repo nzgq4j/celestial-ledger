@@ -117,9 +117,9 @@ export function Today() {
                   <p className={sc.text}>{cod.meaning}</p>
                 </div>
               </div>
+              <IonButton expand="block" className={sc.cta} onClick={() => app.go('tarot')}>{t.fullTarot}</IonButton>
               <SaveToJournalButton onClick={() => app.addJournal('Card of the day', `${cod.name} · ${cod.orientation}`, composeJournal([{ heading: s.tarot.whatItMeans, text: cod.meaning }]), { recordIds: [draw.record.id], evidence: draw.evidence })} />
               {!app.viewing && <IntentionActions reading={codRef} />}
-              <IonButton expand="block" className={sc.cta} onClick={() => app.go('tarot')}>{t.fullTarot}</IonButton>
             </IonCardContent>
           </IonCard>
         </Section>

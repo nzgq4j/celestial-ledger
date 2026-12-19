@@ -17,6 +17,7 @@ import {
 import { useApp } from '../state/store';
 import { BottomSheet, SheetSection } from './BottomSheet';
 import { sectionCss as sc } from './sectionCss';
+import { Section } from './SectionHead';
 import { refLabel } from './intentionLabels';
 import css from './Intentions.module.css';
 
@@ -481,29 +482,28 @@ export function IntentionsToday({ candidates }: { candidates: Candidate[] }) {
     .filter(x => x.m)
     .sort((a, b) => b.m!.shared.length - a.m!.shared.length)[0];
   return (
-    <section className={css.strip} aria-labelledby="today-intentions">
-      <div className={css.stripHead}>
-        <h2 id="today-intentions" className={css.label} style={{ margin: 0 }}>{s.todayTitle}</h2>
-        {all.length > active.length && (
-          <button type="button" className={`${css.textButton} ${css.textMuted}`} onClick={() => { app.setAccountTab('intentions'); app.go('profile'); }}>
-            {fill(s.moreCount, { n: all.length - active.length })}
-          </button>
-        )}
+    <Section icon={flagOutline} tone="teal" title={s.todayTitle}
+      action={all.length > active.length ? (
+        <button type="button" className={`${css.textButton} ${css.textMuted}`} onClick={() => { app.setAccountTab('intentions'); app.go('profile'); }}>
+          {fill(s.moreCount, { n: all.length - active.length })}
+        </button>
+      ) : undefined}>
+      <div className={css.strip}>
+        {active.map(i => {
+          const pos = cyclePosition(i, today);
+          return (
+            <button key={i.id} type="button" className={css.stripItem} onClick={() => app.openIntention({ mode: 'view', id: i.id })}>
+              <span className={css.stripTitle}>{i.statement}</span>
+              <span className={css.stripMeta}>
+                {reviewDue(i, today) ? s.reviewDue : pos ? fill(s.dayOf, pos) : s.durations.open}
+              </span>
+              {pos && <span className={css.stripBar} aria-hidden="true"><span style={{ width: `${Math.round((pos.day / pos.total) * 100)}%` }} /></span>}
+            </button>
+          );
+        })}
+        {best && <ConnectionLine intention={best.i} candidate={best.m!.candidate} shared={best.m!.shared} />}
       </div>
-      {active.map(i => {
-        const pos = cyclePosition(i, today);
-        return (
-          <button key={i.id} type="button" className={css.stripItem} onClick={() => app.openIntention({ mode: 'view', id: i.id })}>
-            <span className={css.stripTitle}>{i.statement}</span>
-            <span className={css.stripMeta}>
-              {reviewDue(i, today) ? s.reviewDue : pos ? fill(s.dayOf, pos) : s.durations.open}
-            </span>
-            {pos && <span className={css.stripBar} aria-hidden="true"><span style={{ width: `${Math.round((pos.day / pos.total) * 100)}%` }} /></span>}
-          </button>
-        );
-      })}
-      {best && <ConnectionLine intention={best.i} candidate={best.m!.candidate} shared={best.m!.shared} />}
-    </section>
+    </Section>
   );
 }
 
