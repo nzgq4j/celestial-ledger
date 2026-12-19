@@ -253,7 +253,10 @@ await tab('Today').click();
 await page.locator('ion-button').filter({ hasText: 'Read my report' }).click();
 await page.getByText('Three cards for this season').waitFor();
 await page.getByText('How this was calculated').click();
+// Three Cards for This Season: each card shows a small card face.
+if (await page.locator('[data-report-card] [role="img"]').count() !== 3) throw new Error('Report cards are missing their card faces');
 await axe('report'); await shot('12-report');
+await page.locator('[data-report-card]').first().scrollIntoViewIfNeeded(); await shot('12b-report-cards');
 await page.getByRole('button', { name: 'Save report to journal' }).click();
 
 await tab('More').click();
