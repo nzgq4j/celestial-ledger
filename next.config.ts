@@ -19,8 +19,6 @@ const policy = (img: string) =>
 const contentSecurityPolicy = policy("");
 // BlueDeck (/deck, administrators only) shows Bluesky's images, avatars, video thumbnails and link
 // card images; its own calls still go to this site only.
-// The home page shows Product Hunt's launch badge, an image served by api.producthunt.com.
-const homeSecurityPolicy = policy(" https://api.producthunt.com");
 const deckSecurityPolicy = policy(
   " https://cdn.bsky.app https://video.bsky.app https://video.cdn.bsky.app https://cardyb.bsky.app",
 );
@@ -176,10 +174,6 @@ const nextConfig: NextConfig = {
     ...["/m/bluesky", "/m/bluesky/:path*"].map((source) => ({
       source,
       headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
-    })),
-    ...["/", "/home.html"].map((source) => ({
-      source,
-      headers: [{ key: "Content-Security-Policy", value: homeSecurityPolicy }],
     })),
     ...["/deck", "/deck.html"].map((source) => ({
       source,
