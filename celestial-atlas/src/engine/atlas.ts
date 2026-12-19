@@ -221,6 +221,8 @@ export interface ReportSection {
 
 export interface ReportCard {
   position: string;
+  /** The drawn card's id, for its face. */
+  cardId: string;
   name: string;
   orientation: 'Upright' | 'Reversed';
   meaning: string;
@@ -715,7 +717,7 @@ export function report(p: Profile, ch: Chart, nums: Numbers, sk: Sky, cards: rea
   const used = new Set([...sections.flatMap(s => s.evidenceIds), ...draw.evidenceIds]);
   return {
     sections,
-    cards: drawn.map((d,i) => ({ position:pos[i], name:c.tarot.cards[d.card.id]?.name ?? d.card.name, orientation: d.reversed ? 'Reversed' : 'Upright', meaning: (c.tarot.cards[d.card.id] ?? d.card)[d.reversed ? 'reversed' : 'upright'], evidenceId: draw.evidenceIds[i] })),
+    cards: drawn.map((d,i) => ({ position:pos[i], cardId: d.card.id, name:c.tarot.cards[d.card.id]?.name ?? d.card.name, orientation: d.reversed ? 'Reversed' : 'Upright', meaning: (c.tarot.cards[d.card.id] ?? d.card)[d.reversed ? 'reversed' : 'upright'], evidenceId: draw.evidenceIds[i] })),
     recordIds: [ch.record.id, nums.record.id, sk.record.id, draw.record.id],
     records: [ch.record, nums.record, sk.record, draw.record],
     evidence: Object.fromEntries(Object.entries(evidence).filter(([id]) => used.has(id))),

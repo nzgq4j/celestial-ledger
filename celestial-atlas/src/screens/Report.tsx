@@ -6,7 +6,8 @@ import { sectionCss as sc } from '../ui/sectionCss';
 const TONES: Tone[] = ['amber', 'violet', 'teal'];
 import { fill, useContent, useStrings } from '../i18n';
 import { useApp } from '../state/store';
-import { CalcDetails, ROMAN } from '../ui/components';
+import { CalcDetails, CardFace, ROMAN, deckArt } from '../ui/components';
+import { cardsIn } from '../engine/localize';
 import { composeJournal } from '../state/journalFormat';
 
 export function ReportScreen() {
@@ -14,6 +15,7 @@ export function ReportScreen() {
   const strings = useStrings();
   const s = strings.report;
   const c = useContent();
+  const deck = cardsIn(c);
   const rep = app.report!, p = app.chartProfile!, { chart, nums } = app.derived!, now = app.now;
   const moon = chart.moon.uncertain ? chart.moon.possibleSigns.map(x => x.name).join(' / ') : chart.moon.sign.name;
   const sub = fill(s.sub, {
@@ -54,16 +56,26 @@ export function ReportScreen() {
       ))}
       <SectionHead icon={albumsOutline} tone="violet" title={s.cardsTitle} />
       <div className="grid-auto" style={{ gap: 14 }}>
-        {rep.cards.map(c => (
-          <IonCard key={c.position} data-evidence={c.evidenceId}>
-            <IonCardContent className="stack" style={{ gap: 4 }}>
-              <div className="eyebrow">{c.position}</div>
-              <h3 className={sc.cardTitle}>{c.name}</h3>
-              <div className="label-caps">{c.orientation === 'Reversed' ? strings.common.reversed : strings.common.upright}</div>
-              <p className="body" style={{ fontSize: 14, marginTop: 6 }}>{c.meaning}</p>
-            </IonCardContent>
-          </IonCard>
-        ))}
+        {rep.cards.map(c => {
+          const card = deck.find(d => d.id === c.cardId);
+          return (
+            <IonCard key={c.position} data-evidence={c.evidenceId}>
+              <IonCardContent style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+                {card && (
+                  <div style={{ flex: 'none' }} data-report-card={card.id}>
+                    <CardFace card={card} accent="#c9a35a" panel="var(--bg-chip)" art={deckArt('traditional', card)} reversed={c.orientation === 'Reversed'} width={72} compact />
+                  </div>
+                )}
+                <div className="stack" style={{ gap: 4, minWidth: 0 }}>
+                  <div className="eyebrow">{c.position}</div>
+                  <h3 className={sc.cardTitle}>{c.name}</h3>
+                  <div className="label-caps">{c.orientation === 'Reversed' ? strings.common.reversed : strings.common.upright}</div>
+                  <p className="body" style={{ fontSize: 14, marginTop: 6 }}>{c.meaning}</p>
+                </div>
+              </IonCardContent>
+            </IonCard>
+          );
+        })}
       </div>
       <IonButton expand="block" onClick={saveReport}>{s.save}</IonButton>
       <CalcDetails records={rep.records} evidence={Object.values(rep.evidence)} summary={strings.common.howCalculated}>
