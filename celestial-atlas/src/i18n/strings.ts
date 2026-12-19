@@ -381,7 +381,6 @@ export const en = {
       released: '{n} released',
       themes: 'Themes you connected most: {themes}',
     },
-    note: 'Intentions are a space for reflection. Readings are symbolic and do not predict whether an intention will be fulfilled.',
   },
   report: {
     journalTitle: 'Atlas Report · {date}',

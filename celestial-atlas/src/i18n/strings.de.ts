@@ -377,7 +377,6 @@ export const de: Strings = {
       released: '{n} losgelassen',
       themes: 'Am häufigsten verbundene Themen: {themes}',
     },
-    note: 'Absichten sind ein Raum zum Nachdenken. Deutungen sind symbolisch und sagen nicht voraus, ob sich eine Absicht erfüllt.',
   },
   report: {
     journalTitle: 'Atlas-Bericht · {date}',

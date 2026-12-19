@@ -135,7 +135,6 @@ function NewIntention({ origin, onDone }: { origin: ReadingRef | null; onDone: (
       </label>
       {problem && <p className={css.error} role="alert">{s.problems[problem]}</p>}
       <IonButton expand="block" className={sc.cta} disabled={busy} onClick={() => void submit()}>{s.save}</IonButton>
-      <p className={css.note}>{s.note}</p>
     </div>
   );
 }
@@ -556,7 +555,6 @@ export function IntentionsPanel() {
       <Group title={s.groups.active} items={intentions.filter(i => i.status === 'active')} />
       <Group title={s.groups.paused} items={intentions.filter(i => i.status === 'paused')} />
       <Group title={s.groups.closed} items={intentions.filter(i => i.status === 'completed' || i.status === 'released')} />
-      {intentions.length > 0 && <p className={css.note}>{s.note}</p>}
     </div>
   );
 }
