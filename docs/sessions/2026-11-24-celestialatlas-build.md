@@ -725,7 +725,7 @@ Reading Room is second again, per the owner decision.
   `public.atlas_event_awards` on 2026-12-19, at the owner's request. It did
   not use one of the code's 50 uses.
 
-## Your Moon and the Zodiac Wheel (built 2026-12-19, not deployed)
+## Your Moon and the Zodiac Wheel (live 2026-12-19)
 
 Owner request: replace the badge-group level, and its note that the level
 "never goes down", with a harder daily story in the manner of a growth
@@ -742,8 +742,8 @@ answers the gamification concepts in the owner-supplied EDUCBA article.
   complete a Wheel, award `turning_wheel`, and start a new ring. Sky Tasks
   open at night 9; one per quarter of the real Moon; each lights one star
   (four per sign) in the Sun's sign that day.
-- Server (`supabase/migrations/20261219090000_atlas_moon_cycle.sql`, not
-  applied): table `public.atlas_moon`, select-only for the owner;
+- Server (`supabase/migrations/20261219084426_atlas_moon_cycle.sql`):
+  table `public.atlas_moon`, select-only for the owner;
   `public.atlas_moon_checkin(p_zone)` and `public.atlas_moon_task(...)`
   credit nights and stars by the server clock. Dry run:
   `__tests__/atlas-moon-migration.test.ts` (9 tests, including agreement
@@ -752,9 +752,19 @@ answers the gamification concepts in the owner-supplied EDUCBA article.
   passages, Sky Task), Today strip with check-in notice and a passage sheet
   once per phase, the badge constellation moved under Badges, strings in
   four languages. All bottom sheets now close with an X (owner request).
-- Before applying: deploy the web app first, then apply the migration with
-  owner approval (before state: no `atlas_moon` table). Until it is applied,
-  signed-in members' check-ins fail quietly and their Moon stays at Night 0.
+- Deployed 2026-12-19 (owner: "Deploy and apply"). The web app went first:
+  PR 157 merged as 3005f88, and the live bundle has the Moon RPCs and
+  strings and none of the old level wording. Before state: no `atlas_moon`
+  table, no Moon functions, last migration 20261219073805, 11 badge rows, 0
+  `turning_wheel` awards. Dry run: the PGlite tests above. Applied as version
+  20261219084426 (`atlas_moon_cycle`); the repository file was renamed to
+  match. Read-back: RLS on; one policy (select, authenticated); table grant
+  to authenticated is SELECT only; the five functions exist (the two public
+  ones security definer); authenticated can execute both, anon neither; 0
+  Moon rows; badges still 11; `private.atlas_sun_sign('2026-12-19','UTC')`
+  returns 8 (Sagittarius). The security advisor lists the two new functions
+  under "authenticated can execute SECURITY DEFINER", which is intended, as
+  for `redeem_badge_code`.
 - Not built: evening reminder, Moon share cards, first-view choice, Personal
   Day line in passages.
 
