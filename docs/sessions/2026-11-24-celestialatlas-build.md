@@ -680,11 +680,11 @@ Reading Room is second again, per the owner decision.
   Calendar, Intentions, Birth chart, Tarot, The Atlas Report. Captions follow
   the Play listing wording; Atlas+ features are labelled as such.
 - Website: the home page has a Product Hunt section (`#product-hunt` in
-  `celestial-atlas/prerender.ts`) with the launch date, a link to
-  `https://www.producthunt.com/posts/celestial-atlas-astrology-and-tarot` and
-  `celestial-atlas/site/product-hunt-today.webp`. It also shows Product Hunt's
-  launch badge (the owner's embed code: an image from `api.producthunt.com`);
-  `next.config.ts` allows that host in `img-src` for the home page only. Its text is written for the
+  `celestial-atlas/prerender.ts`) with the launch date, a link to Product Hunt and
+  `celestial-atlas/site/product-hunt-today.webp`. The button uses the link from
+  Product Hunt's embed code (the `/products/` address with its `utm_` tags)
+  and opens in a new tab; the owner chose the site's own button over Product
+  Hunt's badge image, so nothing on the site loads from Product Hunt. Its text is written for the
   days before launch: after 22 December, change it to past tense or remove it.
 
 ## Open items

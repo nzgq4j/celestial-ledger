@@ -99,7 +99,6 @@ section.block{padding:88px 0 0}
 .launch h2{font-size:clamp(32px,4.4vw,44px);line-height:1.08;margin:12px 0 14px}.launch p{margin:0 0 14px}
 .launch .label{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-bright);margin:0}
 .launch>img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}
-.ph-badge{margin:18px 0 0}.ph-badge img{display:block;width:250px;height:54px}
 @media (max-width:760px){.launch{grid-template-columns:1fr;gap:24px;padding:24px}}
 .doc{max-width:760px;padding:56px 24px 0;margin:0 auto}
 .doc h1{font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0 0 12px}
@@ -242,7 +241,9 @@ const mini = (n: number, title: string, text: string) =>
   `<div class="mini"><span class="num">${String(n).padStart(2, '0')}</span><h3>${title}</h3><p>${text}</p></div>`;
 
 /** The home page: what Celestial Atlas is, readable without signing in. */
-const PRODUCT_HUNT = 'https://www.producthunt.com/posts/celestial-atlas-astrology-and-tarot';
+// The link from Product Hunt's embed code, shown as the site's own button.
+const PRODUCT_HUNT =
+  'https://www.producthunt.com/products/celestial-atlas-astrology-and-tarot?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-celestial-atlas-astrology-and-tarot';
 
 export function homeHtml(): string {
   const inside = [
@@ -284,8 +285,7 @@ ${card(ICONS.tarot, 'Tarot', 'Five illustrated decks of 78 cards. Draw one card 
 <p class="label">Product Hunt</p>
 <h2 id="product-hunt-h">Launching on Product Hunt</h2>
 <p>Celestial Atlas launches on Product Hunt on Tuesday, December 22, 2026, at 12:01 AM Pacific time. If you use the app, we would welcome your feedback and questions on the launch page.</p>
-<div class="actions"><a class="btn btn-gold" href="${PRODUCT_HUNT}">Celestial Atlas on Product Hunt</a></div>
-<p class="ph-badge"><a href="https://www.producthunt.com/products/celestial-atlas-astrology-and-tarot?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-celestial-atlas-astrology-and-tarot" target="_blank" rel="noopener noreferrer"><img alt="Celestial Atlas: Astrology and Tarot - Personalized daily astrology, numerology, and tarot readings | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1370676&amp;theme=light&amp;t=1797656914507"></a></p>
+<div class="actions"><a class="btn btn-gold" href="${PRODUCT_HUNT}" target="_blank" rel="noopener noreferrer">Celestial Atlas on Product Hunt</a></div>
 <p class="note">The launch page opens on launch day.</p>
 </div>
 <img src="/site/product-hunt-today.webp" width="1270" height="760" loading="lazy" alt="The Celestial Atlas Product Hunt gallery image: the Today screen beside the caption Your day in three traditions." />
