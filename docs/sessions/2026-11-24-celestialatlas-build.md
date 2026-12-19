@@ -884,6 +884,7 @@ calculation, and adding one is a calculation change that needs
 production-engine golden fixtures. Stars, Journal and Energy open in the
 new shell at desktop width with their phone layouts; their desktop boards
 are not built yet.
+
 ## Reading variety (2026-12-19)
 
 Owner report: generic horoscopes (no account) repeated across signs, the full
