@@ -518,6 +518,27 @@ export function IntentionsToday({ candidates }: { candidates: Candidate[] }) {
   );
 }
 
+/** Intentions that start, end or come up for review on a calendar day, as rows like Today's strip. */
+export function IntentionDayRows({ marks }: { marks: { intention: Intention; what: 'start' | 'end' | 'review' }[] }) {
+  const app = useApp();
+  const s = useStrings().intentions;
+  const today = todayIso(app.now);
+  return (
+    <div className={css.stripPlain}>
+      {marks.map(({ intention: i, what }) => {
+        const pos = cyclePosition(i, today);
+        return (
+          <button key={`${i.id}${what}`} type="button" className={css.stripItem} data-intention-mark={what} onClick={() => app.openIntention({ mode: 'view', id: i.id })}>
+            <span className={css.stripTitle}>{i.statement}</span>
+            <span className={css.stripMeta}>{s.calendar[what]}</span>
+            {pos && i.status === 'active' && <span className={css.stripBar} aria-hidden="true"><span style={{ width: `${Math.round((pos.day / pos.total) * 100)}%` }} /></span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ---------- More › Intentions ---------- */
 
 function Group({ title, items, children }: { title: string; items: Intention[]; children?: ReactNode }) {

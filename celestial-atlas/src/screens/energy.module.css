@@ -72,6 +72,21 @@
 .muted { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.5; }
 .note { font-size: 12px; color: var(--dim); margin: 0; line-height: 1.5; }
 .lunation { margin: 0; font-weight: 600; color: var(--gold-bright); }
+.sheetNumber {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  font-family: var(--font-ui); font-weight: 800; font-size: 34px; line-height: 1; color: var(--on-accent);
+  background: var(--accent-grad); box-shadow: 0 10px 24px -12px rgb(var(--gold-rgb) / 0.9);
+}
+.sheetMoon {
+  display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
+  border: 2px solid rgb(var(--gold-rgb) / 0.6); box-shadow: 0 0 20px -6px rgb(var(--gold-rgb) / 0.55);
+}
+.lead { font-size: 16px !important; color: var(--ink) !important; }
+.sheetMoonWrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sheetMoonPct { font-size: 12.5px; font-weight: 700; color: var(--gold-bright); }
+.facet { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--hairline-soft); }
+.facetHead { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); }
+.facetGlyph { font-size: 18px; letter-spacing: 0; color: var(--gold-bright); }
 .pillar { font-weight: 600; color: var(--teal-bright) !important; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
