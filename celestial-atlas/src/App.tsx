@@ -18,6 +18,12 @@ import { Splash } from './screens/Splash';
 import { Stars } from './screens/Stars';
 import { Tarot } from './screens/Tarot';
 import { GuestToday, Today } from './screens/Today';
+import { useOpenReport } from './screens/todayModel';
+import { DesktopToday } from './screens/DesktopToday';
+import { DesktopNav } from './ui/DesktopNav';
+import dcss from './ui/desktop.module.css';
+import { desktopEligible, useWideWindow } from './ui/useDesktop';
+import { Capacitor } from '@capacitor/core';
 import { NeedsChart } from './ui/NeedsChart';
 import css from './screens/screens.module.css';
 import { useApp, type TabId } from './state/store';
@@ -52,6 +58,8 @@ export function App() {
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   const [splashDone, setSplashDone] = useState(false);
   const [skipOnboarding, setSkipOnboarding] = useState(false);
+  const wide = useWideWindow();
+  const desktop = desktopEligible({ native: Capacitor.isNativePlatform(), wide, signedIn: app.account.signedIn, hasProfile: !!app.profile });
   const openSunHoroscope = () => { app.setUi({ period: 'daily', horoSign: null }); app.go('stars', 'horoscope'); };
 
   useEffect(() => {
@@ -110,7 +118,7 @@ export function App() {
           ]}
         />
         {/* The store closes the toast 2.6 s after the latest message, so a following message gets its full time. */}
-        <IonToast isOpen={!!app.toast} message={app.toast ?? ''} position="bottom" positionAnchor="atlas-tabbar" />
+        <IonToast isOpen={!!app.toast} message={app.toast ?? ''} position="bottom" positionAnchor={desktop ? undefined : 'atlas-tabbar'} />
       </IonApp>
     </LocaleContext.Provider>
   );
@@ -119,7 +127,11 @@ export function App() {
 function Shell() {
   const app = useApp();
   const s = useStrings();
-  const sub = !MAIN_TABS.has(app.tab);
+  const openReport = useOpenReport();
+  const wide = useWideWindow();
+  // Signed-in members on a wide web browser get the desktop dashboard: a left menu in place of the tab bar.
+  const desktop = desktopEligible({ native: Capacitor.isNativePlatform(), wide, signedIn: app.account.signedIn, hasProfile: !!app.profile });
+  const sub = !desktop && !MAIN_TABS.has(app.tab);
 
   const screen = (() => {
     if (app.tab === 'privacy' || app.tab === 'terms') return <Legal kind={app.tab} />;
@@ -145,7 +157,7 @@ function Shell() {
       );
     }
     switch (app.tab) {
-      case 'home': return <Today />;
+      case 'home': return desktop && app.ui.todaySection === 'all' ? <DesktopToday /> : <Today />;
       case 'stars': return <Stars />;
       case 'numbers': return <Numbers />;
       case 'tarot': return <Tarot />;
@@ -157,11 +169,12 @@ function Shell() {
   const currentTab = selectedTab(app.tab);
 
   return (
-    <div className="ion-page" id="atlas-shell">
+    <div className={`ion-page${desktop ? ` ${dcss.shell}` : ''}`} id="atlas-shell" data-layout={desktop ? 'desktop' : 'phone'}>
       {/* No header bar: this keeps the status-bar area solid so content never scrolls under the clock. */}
       <div className={css.safeTop} aria-hidden="true" />
+      {desktop && <DesktopNav onReport={openReport} />}
       <IonContent fullscreen>
-        <main className={css.main}>
+        <main className={`${css.main}${desktop ? ` ${dcss.main}` : ''}`}>
           {sub && (
             <div className={css.backRow}>
               <IonButton fill="clear" size="small" onClick={() => { if (!app.back()) app.go('home'); }}>
@@ -179,7 +192,7 @@ function Shell() {
           {screen}
         </main>
       </IonContent>
-      {(app.profile || app.guest) && (
+      {!desktop && (app.profile || app.guest) && (
         <IonFooter>
           {/* Ionic's React tab bar only tracks router links, which this app does not use, so each button gets its
               own selected state from the current screen. */}
