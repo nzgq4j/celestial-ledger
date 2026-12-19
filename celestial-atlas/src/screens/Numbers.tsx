@@ -119,15 +119,13 @@ export function Numbers() {
                     <div className="body">{a.text}</div>
                   </div>
                 ))}
-                <SaveToJournalButton onClick={() => app.addJournal('Numerology', `${nd.label} ${nv} · ${nm.title}`,
-                  composeJournal([
+                <SaveToJournalButton type={'Numerology'} title={`${nd.label} ${nv} · ${nm.title}`} body={composeJournal([
                     { heading: nd.label, text: nd.frame },
                     { heading: nm.title, text: nm.core },
                     { heading: s.love, text: nm.love },
                     { heading: s.work, text: nm.work },
                     { heading: s.challenge, text: nm.challenge },
-                  ]),
-                  { recordIds: [nums.record.id], evidence: { [nums.evidenceIds[sel]]: nums.evidence[nums.evidenceIds[sel]] } })} />
+                  ])} refs={{ recordIds: [nums.record.id], evidence: { [nums.evidenceIds[sel]]: nums.evidence[nums.evidenceIds[sel]] } }} />
                 {!app.viewing && <IntentionActions reading={{ kind: 'numerology', number: sel, value: nv, date: todayIso(now) }} />}
               </div>
             </IonCardContent>
@@ -191,7 +189,7 @@ export function Numbers() {
                 </div>
                 <Meter value={nc.score} label={s.score} />
                 <p className="body" style={{ fontSize: 15.5, lineHeight: 1.7 }}>{nc.text}</p>
-                <SaveToJournalButton onClick={() => app.addJournal('Compatibility', fill(s.journalTitle, { a: nc.a, b: nc.b, band: nc.band }), composeJournal([{ heading: nc.band, text: nc.text }]))} />
+                <SaveToJournalButton type={'Compatibility'} title={fill(s.journalTitle, { a: nc.a, b: nc.b, band: nc.band })} body={composeJournal([{ heading: nc.band, text: nc.text }])} />
               </div>
             )}
           </IonCardContent>

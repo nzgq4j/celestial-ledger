@@ -772,6 +772,91 @@ answers the gamification concepts in the owner-supplied EDUCBA article.
   Day). Its card shows the phase as the level (for example "First Light")
   with "Night n of 28" beneath it.
 
+## Saved to journal, journal notes, intention timeline cards (2026-12-19)
+
+Owner request: "Change Save to Journal to a saved to journal button that
+points to the saved journal entry. In journal entries add a note capability
+for each. In the intention timeline view add a short summary of the addition
+and a pop up card with the details of each component a user adds to their
+intention".
+
+- Saved to journal (`celestial-atlas/src/ui/SaveToJournalButton.tsx`): every
+  Save to journal button (Today card of the day, Stars horoscope and
+  compatibility, Numbers, Tarot, Atlas Report) becomes "Saved to journal"
+  once the same reading (type, title and body) is in the journal for that
+  local day (`findSaved` in `state/journal.ts`). It opens that entry in the
+  Journal, which scrolls to it.
+- Journal notes: each entry has an optional note (1 to 2,000 characters),
+  added, edited or removed in place (`JournalNote` in `screens/Journal.tsx`).
+  Signed in, the note is kept in the account through
+  `supabase/migrations/20261219101840_atlas_journal_notes.sql`: an additive
+  `note` column on `public.atlas_journal_entries`, a column-level UPDATE
+  grant on `note` only, and an owner-only update policy for unexpired
+  entries. Dry run: `__tests__/atlas-journal-notes-migration.test.ts`
+  (6 tests). Order: the app selects `note`, so the migration must be
+  applied before the web deploy.
+- Intention timeline: each addition shows a one-line summary
+  (`ui/intentionSummary.ts`) and a Details button that opens a card
+  (`ui/intentionDetails.tsx`) with the full reading, rebuilt from the saved
+  reference with the app's own content: horoscope sections, number meaning,
+  card art and meaning, each tarot card by position, Moon phase guidance,
+  placements, or the journal entry with its note. A daily horoscope is shown
+  without the Moon sentence, because that depends on the Moon at viewing time
+  (`horoscope(..., moonIdx: null)`).
+- Checks: `e2e/intentions.mjs` now covers the timeline summary and cards,
+  Saved to journal, and adding and removing a note (stubbed journal PATCH
+  accepts only `note`).
+- Deployed 2026-12-19 (owner: "Proceed"). The migration went first,
+  because the app selects `note`. Before state: 25 journal entries, no
+  `note` column, three policies (select, insert, delete), no UPDATE grant,
+  last migration 20261219084426. Dry run: the PGlite tests above. Applied
+  as version 20261219101840 (`atlas_journal_notes`); the repository file
+  was renamed to match. Read-back: 25 entries, 0 with a note; `note` is
+  nullable text; four policies (the new one for UPDATE); table grants to
+  authenticated still DELETE, INSERT, SELECT, plus UPDATE on `note` only;
+  anon has no UPDATE; RLS on. Then PR 162 was merged and deployed.
+
+## Security audit of user-entered data (2026-12-19)
+
+Owner request: audit user-entered data for escaping, code injection and
+other weaknesses. Covered and found sound:
+
+- Share pages (`/badge`, `/horoscope`, `/numbers`, `/tarot`): every query
+  value is checked against fixed lists or patterns and every value in the
+  HTML is escaped (`lib/share-page.ts`); redirects go to the site's own
+  origin. Share links hold no birth data or member text.
+- Sign-in callbacks accept only token-shaped values and always redirect to
+  `/m/profile`. Contact form: strict schema, same-origin and reCAPTCHA,
+  plain-text email with a fixed subject. Diagnostics: fixed values plus a
+  scrubbed detail line.
+- Private API routes authenticate the caller; admin routes also check the
+  admin role; request bodies are size-limited and parsed with strict
+  schemas. No raw SQL in server code; Supabase filters are never built
+  from strings.
+- Database: every member-writable text column has a length or value check;
+  RLS is on for all tables; all SECURITY DEFINER functions pin
+  `search_path` and use no dynamic SQL.
+- App: member text (journal, notes, intentions, names) is rendered as
+  React text only. The one raw-HTML path is the Reading Room, whose
+  renderer escapes everything and allows only https, mailto and site
+  links; its content comes from the repository. JSON-LD escapes `<`.
+- Link previews in BlueDeck go through Bluesky's card service, and card
+  images are fetched only from that host (no server-side request forgery).
+
+Found and fixed (branch `claude/deck-link-safety`): a Bluesky link card's
+address was shown in BlueDeck without a scheme check, so any Bluesky author
+could publish a `javascript:` link card that the admin deck rendered as a
+link (the app uses React 18, which does not block such links, and the
+site's CSP allows inline script). The server now passes only http(s)
+link-card addresses, and every outside link in a deck post goes through
+`webHref` in `celestial-atlas/src/deck/logic.ts`. Tests cover both.
+
+Not changed, for the owner to decide: the CSP keeps `'unsafe-inline'` in
+`script-src`, which the website's inline scripts need. Moving to nonces or
+hashes would remove that allowance. The `UPDATE/` folder holds design
+reference files with `innerHTML` and `new Function`; they are not part of
+the website or app build.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
@@ -1076,4 +1161,6 @@ answers the gamification concepts in the owner-supplied EDUCBA article.
     administrator and its absence for a member (`CARD_PNG` may point to a card image).
   - `celestial-atlas/e2e/intentions.mjs`: same stub build, with in-memory
     intention tables; sets, reflects, pauses, continues and releases an
-    intention, with axe checks, and checks sign-out clears device data.
+    intention, with axe checks, and checks sign-out clears device data. It
+    also opens the timeline detail cards, uses Saved to journal and adds and
+    removes a journal note.

@@ -14,7 +14,7 @@ import { onAppLink } from '../platform/appLinks';
 import { KEYS, deviceDataAllowed, load, removeAll, removePersonal, save } from '../platform/storage';
 import { applyTheme, isThemePref, readThemePref, rememberThemePref, type ThemePref } from '../platform/theme';
 import { supabase } from '../platform/supabase';
-import type { JournalEntry } from './journal';
+import { NOTE_MAX, type JournalEntry } from './journal';
 import { chooseProfile, mergeJournal } from './sync';
 import * as intentionsApi from '../platform/intentions';
 import {
@@ -158,6 +158,8 @@ interface AppValue {
   setProfile: (p: Profile) => Promise<void>;
   addJournal: (type: string, title: string, body: string, refs?: { recordIds?: string[]; evidence?: EvidenceMap }) => void;
   deleteJournal: (id: number) => void;
+  /** Sets the member's note on a journal entry; an empty note removes it. */
+  setJournalNote: (id: number, note: string) => Promise<void>;
   showToast: (msg: string) => void;
   openPaywall: () => void;
   closePaywall: () => void;
@@ -719,10 +721,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (kind === 'tarot') noteTask('tarot_journal');
     if (userId) {
       void account.addJournalEntry(entry).then(remote => {
-        setJournal(prev => { const next = prev.map(e => (e.id === entry.id ? { ...remote, id: entry.id } : e)); void save(KEYS.journal, next); return next; });
+        // A note written while the entry was being saved is kept and sent on.
+        const local = journalRef.current.find(e => e.id === entry.id);
+        const note = local?.note ?? null;
+        setJournal(prev => { const next = prev.map(e => (e.id === entry.id ? { ...remote, id: entry.id, note } : e)); void save(KEYS.journal, next); return next; });
+        if (remote.remoteId && note !== (remote.note ?? null)) void account.setJournalNote(remote.remoteId, note).catch(() => showToast(stringsRef.current.toasts.noteFailed));
       }).catch(() => undefined);
     }
   }, [showToast, userId, applyBadges, noteTask]);
+
+  const setJournalNote = useCallback(async (id: number, raw: string) => {
+    const note = raw.trim().slice(0, NOTE_MAX) || null;
+    const target = journalRef.current.find(e => e.id === id);
+    if (!target) return;
+    setJournal(prev => { const next = prev.map(e => (e.id === id ? { ...e, note } : e)); void save(KEYS.journal, next); return next; });
+    if (target.remoteId && userId) {
+      try { await account.setJournalNote(target.remoteId, note); }
+      catch { showToast(stringsRef.current.toasts.noteFailed); }
+    }
+  }, [userId, showToast]);
 
   const deleteJournal = useCallback((id: number) => {
     const target = journalRef.current.find(e => e.id === id);
@@ -990,7 +1007,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     loaded, locale, content, setLocale, theme, setTheme, passwordPrompt, closePasswordPrompt: () => setPasswordPrompt(false), profile, journal, premium, notif, notifIssue, route, tab, starsTab, numTab, accountTab, paywall, signInOpen, toast, ui, report, now, charts, viewing, chartProfile, derived, derivedError, sky: skyNow, ownSign: derived?.chart.sun.signIdx ?? skyNow.sun.signIdx, guest, setGuest,
     account: { available: supabase !== null, email: session?.user.email ?? null, name: account.displayName(session?.user ?? null), membership, syncing, signedIn: session !== null, ready: session !== null && readyFor === session.user.id },
     badges, moon, moonNotice, dismissMoonNotice: () => setMoonNotice(null), skyTask, markStageShown,
-    go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, showToast,
+    go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, setJournalNote, showToast,
     openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),
     startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw, noteActivity, redeemCode,

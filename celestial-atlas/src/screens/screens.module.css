@@ -385,3 +385,19 @@
 }
 .statLabel { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
 .narrow { max-width: 760px; }
+
+/* Journal: the member's own note on an entry. */
+.journalNote {
+  display: flex; flex-direction: column; gap: 8px; margin: 4px 0 6px; padding: 14px 16px; border-radius: 16px;
+  background: rgb(var(--gold-rgb) / 0.08); border: 1px solid rgb(var(--gold-rgb) / 0.3);
+}
+.journalNoteLabel { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; color: var(--gold-bright); }
+.journalNoteText { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.journalNoteInput { --background: var(--bg-chip); --color: var(--ink); --placeholder-color: var(--muted); --border-radius: 12px; font-size: 15px; }
+.journalNoteActions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.journalNoteEdit {
+  align-self: flex-start; font: inherit; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 32px;
+  background: none; border: 0; color: var(--gold); cursor: pointer;
+}
+.journalNoteEdit:focus-visible { outline: 2px solid rgb(var(--gold-rgb) / 0.7); outline-offset: 2px; border-radius: 4px; }
+.journalNoteAdd { align-self: flex-start; margin: 4px 0 6px; }

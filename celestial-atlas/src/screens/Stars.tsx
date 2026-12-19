@@ -134,14 +134,12 @@ function HoroscopeTab() {
                   <div className={css.statValue} style={{ fontSize: 26 }}>{h.lucky}</div>
                 </div>
               </div>
-              <SaveToJournalButton onClick={() => app.addJournal('Horoscope', `${h.sign.name} · ${h.label}`,
-                composeJournal([
+              <SaveToJournalButton type={'Horoscope'} title={`${h.sign.name} · ${h.label}`} body={composeJournal([
                   { heading: s.overview, text: h.extra ? `${h.overview}\n${h.extra}` : h.overview },
                   { heading: s.love, text: h.love },
                   { heading: s.workMoney, text: h.work },
                   { heading: s.wellbeing, text: h.well },
-                ]),
-                period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined)} />
+                ])} refs={period === 'daily' ? { recordIds: [sky.record.id], evidence: { [sky.moon.evidenceId]: sky.evidence[sky.moon.evidenceId] } } : undefined} />
               {!app.viewing && <IntentionActions reading={{ kind: 'horoscope', sign, period, date: todayIso(app.now) }} />}
             </div>
           </IonCardContent>
@@ -402,7 +400,7 @@ function CompatTab() {
         </div>
         <Meter value={sc.score} label={s.score} />
         <p className="body" style={{ fontSize: 15.5, lineHeight: 1.7 }}>{sc.text}</p>
-        <SaveToJournalButton onClick={() => app.addJournal('Compatibility', `${c.signs[signA].name} & ${c.signs[signB].name} · ${sc.band}`, composeJournal([{ heading: sc.band, text: sc.text }]))} />
+        <SaveToJournalButton type={'Compatibility'} title={`${c.signs[signA].name} & ${c.signs[signB].name} · ${sc.band}`} body={composeJournal([{ heading: sc.band, text: sc.text }])} />
       </IonCardContent>
     </IonCard>
     </Section>
