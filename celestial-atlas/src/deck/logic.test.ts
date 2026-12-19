@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorFrom, appendPage, isGone, vanished, columnTitle, emptyFilters, filtersActive, firstLink, mentionAt, mergeTop, move, newColumn, passes, unreadCount } from './logic';
+import { actorFrom, appendPage, isGone, vanished, columnTitle, emptyFilters, filtersActive, firstLink, mentionAt, mergeTop, move, newColumn, passes, unreadCount, webHref } from './logic';
 import type { DeckPost, FeedItem, NotificationItem } from './types';
 
 const post = (o: Partial<DeckPost> = {}): DeckPost => ({
@@ -109,5 +109,14 @@ describe('BlueDeck deleted posts', () => {
     const like: NotificationItem = { key: 'n', reason: 'like', author: p.post.author, at: at(6), isRead: false, post: null, subjectUri: p.post.uri };
     expect(isGone(like, deleted)).toBe(true);
     expect(isGone(p, new Set())).toBe(false);
+  });
+});
+
+describe('webHref', () => {
+  it('passes web addresses and refuses every other scheme', () => {
+    expect(webHref('https://bsky.app/profile/a.test')).toBe('https://bsky.app/profile/a.test');
+    expect(webHref('http://example.com/')).toBe('http://example.com/');
+    for (const bad of ['javascript:alert(1)', ' javascript:alert(1)', 'JAVASCRIPT:alert(1)', 'data:text/html,x', 'vbscript:x', '//evil.test', '', null, undefined])
+      expect(webHref(bad)).toBeUndefined();
   });
 });

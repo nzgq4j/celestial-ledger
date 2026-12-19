@@ -280,7 +280,8 @@ function embedOf(v: unknown): PostEmbed | null {
     const x = obj(e.external);
     return {
       external: {
-        uri: str(x.uri, 2000),
+        // Any Bluesky author sets this address; only web addresses are shown as links.
+        uri: httpsOrHttp(x.uri) ? str(x.uri, 2000) : "",
         title: str(x.title, 300),
         description: str(x.description, 1000),
         thumb: httpsUrl(x.thumb),

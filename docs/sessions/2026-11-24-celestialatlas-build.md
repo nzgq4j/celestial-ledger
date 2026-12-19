@@ -816,6 +816,47 @@ intention".
   authenticated still DELETE, INSERT, SELECT, plus UPDATE on `note` only;
   anon has no UPDATE; RLS on. Then PR 162 was merged and deployed.
 
+## Security audit of user-entered data (2026-12-19)
+
+Owner request: audit user-entered data for escaping, code injection and
+other weaknesses. Covered and found sound:
+
+- Share pages (`/badge`, `/horoscope`, `/numbers`, `/tarot`): every query
+  value is checked against fixed lists or patterns and every value in the
+  HTML is escaped (`lib/share-page.ts`); redirects go to the site's own
+  origin. Share links hold no birth data or member text.
+- Sign-in callbacks accept only token-shaped values and always redirect to
+  `/m/profile`. Contact form: strict schema, same-origin and reCAPTCHA,
+  plain-text email with a fixed subject. Diagnostics: fixed values plus a
+  scrubbed detail line.
+- Private API routes authenticate the caller; admin routes also check the
+  admin role; request bodies are size-limited and parsed with strict
+  schemas. No raw SQL in server code; Supabase filters are never built
+  from strings.
+- Database: every member-writable text column has a length or value check;
+  RLS is on for all tables; all SECURITY DEFINER functions pin
+  `search_path` and use no dynamic SQL.
+- App: member text (journal, notes, intentions, names) is rendered as
+  React text only. The one raw-HTML path is the Reading Room, whose
+  renderer escapes everything and allows only https, mailto and site
+  links; its content comes from the repository. JSON-LD escapes `<`.
+- Link previews in BlueDeck go through Bluesky's card service, and card
+  images are fetched only from that host (no server-side request forgery).
+
+Found and fixed (branch `claude/deck-link-safety`): a Bluesky link card's
+address was shown in BlueDeck without a scheme check, so any Bluesky author
+could publish a `javascript:` link card that the admin deck rendered as a
+link (the app uses React 18, which does not block such links, and the
+site's CSP allows inline script). The server now passes only http(s)
+link-card addresses, and every outside link in a deck post goes through
+`webHref` in `celestial-atlas/src/deck/logic.ts`. Tests cover both.
+
+Not changed, for the owner to decide: the CSP keeps `'unsafe-inline'` in
+`script-src`, which the website's inline scripts need. Moving to nonces or
+hashes would remove that allowance. The `UPDATE/` folder holds design
+reference files with `innerHTML` and `new Function`; they are not part of
+the website or app build.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
