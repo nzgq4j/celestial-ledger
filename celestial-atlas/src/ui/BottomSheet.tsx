@@ -1,11 +1,15 @@
-import { IonButton, IonContent, IonModal } from '@ionic/react';
+import { IonButton, IonContent, IonIcon, IonModal } from '@ionic/react';
+import { close } from 'ionicons/icons';
 import { useId, type ReactNode } from 'react';
 import { useStrings } from '../i18n';
 import css from './BottomSheet.module.css';
 
-/** A sheet that slides up from the bottom: half height first, drag up for the whole reading. Forms open at full height (`full`). */
-export function BottomSheet({ open, onClose, kicker, title, children, full = false }: {
-  open: boolean; onClose: () => void; kicker?: string; title: string; children: ReactNode; full?: boolean;
+/**
+ * A sheet that slides up from the bottom: half height first, drag up for the whole reading.
+ * Forms open at full height (`full`). `closeIcon` shows an X in place of the word Close.
+ */
+export function BottomSheet({ open, onClose, kicker, title, children, full = false, closeIcon = false }: {
+  open: boolean; onClose: () => void; kicker?: string; title: string; children: ReactNode; full?: boolean; closeIcon?: boolean;
 }) {
   const s = useStrings();
   const id = useId();
@@ -19,7 +23,13 @@ export function BottomSheet({ open, onClose, kicker, title, children, full = fal
               {kicker && <div className={css.kicker}>{kicker}</div>}
               <h2 id={id} className={css.title}>{title}</h2>
             </div>
-            <IonButton fill="clear" color="medium" size="small" onClick={onClose}>{s.energy.close}</IonButton>
+            {closeIcon ? (
+              <IonButton fill="clear" color="medium" className={css.closeIcon} onClick={onClose} aria-label={s.energy.close}>
+                <IonIcon slot="icon-only" aria-hidden="true" icon={close} />
+              </IonButton>
+            ) : (
+              <IonButton fill="clear" color="medium" size="small" onClick={onClose}>{s.energy.close}</IonButton>
+            )}
           </div>
           {children}
         </div>
