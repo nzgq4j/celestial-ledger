@@ -7,6 +7,7 @@
 // that load no app code:
 //   home.html    served at /         what Celestial Atlas is, with a link into the app
 //   support.html served at /support  questions and answers, billing and contact
+//   intentions.html served at /intentions  what intentions are and how they work, with screenshots
 //   privacy.html served at /privacy  the full privacy policy
 //   terms.html   served at /terms    the terms of use, from the app's strings
 // The app itself lives under /m and opens at /m/today. Web builds only; the
@@ -81,12 +82,19 @@ section.block{padding:88px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{padding:9px 18px;border-radius:999px;background:rgb(139 108 255/.14);border:1px solid var(--line);color:var(--ink);font-size:15px;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
 .chip:hover,.chip:focus-visible{background:rgb(139 108 255/.3);border-color:var(--violet-bright);color:var(--ink)}
-.about{max-width:760px;color:var(--muted)}
 .site-footer{margin-top:96px;border-top:1px solid var(--line);background:rgb(10 7 32/.6)}
 .site-footer .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;padding-top:32px;padding-bottom:40px}
-.site-footer .fine{flex:1;min-width:260px;margin:0;font-size:13px;color:var(--muted)}
 .site-footer nav{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}
 .site-footer nav a{text-decoration:none}
+.feat{display:grid;grid-template-columns:1fr 300px;gap:56px;align-items:center;padding:72px 0 0}
+.feat.flip{grid-template-columns:300px 1fr}.feat.flip .shot{order:-1}
+.shot{width:300px;margin:0;justify-self:center}.shot .phone{width:100%}
+.feat h2{font-size:clamp(32px,4.4vw,44px);line-height:1.08;margin:0 0 14px}
+.feat p{margin:0 0 14px}.feat ul{margin:0 0 14px;padding-left:22px}.feat li{margin:6px 0}
+.shot figcaption{font-size:14px;color:var(--muted);text-align:center;margin:14px 8px 0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:980px){.facts{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.feat,.feat.flip{grid-template-columns:1fr;gap:28px;padding-top:56px}.feat.flip .shot{order:0}.shot{width:min(300px,100%)}.facts{grid-template-columns:1fr}}
 .doc{max-width:760px;padding:56px 24px 0;margin:0 auto}
 .doc h1{font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0 0 12px}
 .doc h2{font-size:28px;line-height:1.2;margin:40px 0 8px}
@@ -163,7 +171,7 @@ const LANGUAGES = [
 const APP = '/m/today';
 
 const FOOTER_LINKS = `<nav aria-label="Site">
-<a href="/">Home</a><a href="${APP}">Open the app</a><a href="${READING_ROOM_PATH}">Reading Room</a><a href="/support">Support</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/support#contact">Contact</a>
+<a href="/">Home</a><a href="${APP}">Open the app</a><a href="/intentions">Intentions</a><a href="${READING_ROOM_PATH}">Reading Room</a><a href="/support">Support</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/support#contact">Contact</a>
 </nav>`;
 
 /**
@@ -198,14 +206,13 @@ ${head}${STYLE}
 <body>
 <header class="site-header"><div class="wrap">
 <a class="brand" href="/"><img src="/icon-192.png" alt="" width="32" height="32" />Celestial Atlas</a>
-<nav class="site-nav" aria-label="Sections"><a href="/#features">Features</a><a href="/#pricing">Pricing</a><a href="${READING_ROOM_PATH}">Reading Room</a><a href="/support">Support</a></nav>
+<nav class="site-nav" aria-label="Sections"><a href="/#features">Features</a><a href="/#pricing">Pricing</a><a href="/intentions">Intentions</a><a href="${READING_ROOM_PATH}">Reading Room</a><a href="/support">Support</a></nav>
 <a class="btn btn-gold btn-sm" href="${APP}">Open the app</a>
 </div></header>
 <main${wide ? '' : ' class="doc"'}>
 ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
-<p class="fine"><strong>Celestial Atlas</strong> is operated by ${OPERATOR}. Astrology, numerology and tarot are presented as symbolic traditions for reflection and entertainment, not scientific prediction or professional advice. Birthplaces from GeoNames (CC BY 4.0).</p>
 ${FOOTER_LINKS}
 </div></footer>
 </body>
@@ -295,10 +302,95 @@ ${inside.map(([t, d], i) => mini(i + 1, t, d)).join('\n')}
 <div class="section-head"><h2>Speaks your language</h2><p>Celestial Atlas is available in English, Spanish, French and German. Choose one to open the app in that language.</p></div>
 <div class="chips">${LANGUAGES.map(([code, name]) => `<a class="chip" href="${APP}?lang=${code}" lang="${code}" hreflang="${code}">${name}</a>`).join('')}</div>
 </section>
+</div>`,
+    '',
+    true,
+  );
+}
 
-<section class="block about">
-<h2>About Celestial Atlas</h2>
-<p>Astrology, numerology and tarot are presented as symbolic traditions for reflection and entertainment. They are not scientific prediction and are not medical, legal, financial or other professional advice. Read our <a href="/privacy">privacy policy</a> and <a href="/terms">terms of use</a>, see <a href="/support">support</a> for common questions, or contact us at <a href="mailto:${PRIVACY_EMAIL}">${PRIVACY_EMAIL}</a>.</p>
+const shotFig = (src: string, alt: string, caption: string, eager = false) =>
+  `<figure class="shot"><div class="phone"><img src="/site/${src}.webp" width="560" height="1212" alt="${esc(alt)}"${eager ? '' : ' loading="lazy"'} /></div><figcaption>${caption}</figcaption></figure>`;
+
+/** What personal intentions are and how they work, with screenshots from the app. */
+export function intentionsHtml(): string {
+  const d = en.intentions.durations;
+  return page(
+    'Intentions — Celestial Atlas',
+    'Intentions in Celestial Atlas: set a short intention from any reading, see which readings connect with it, reflect in your journal, and pause, continue, complete or release it.',
+    `<div class="wrap">
+<section class="hero">
+<div>
+<span class="pill">Intentions</span>
+<h1>Intentions</h1>
+<p class="tagline">A short statement of what you want to give your attention to for a while.</p>
+<p class="lead">Set an intention from any reading, or on its own, and choose how long it runs. Celestial Atlas shows it on Today, points out readings that share its themes, and keeps a timeline of your reflections. Intentions are free for every member.</p>
+<div class="actions"><a class="btn btn-gold" href="${APP}">Open the app</a><a class="btn btn-line" href="#how">How it works</a></div>
+</div>
+${shotFig('intentions-today', 'The Your Intentions section on Today, showing the intention “Say plainly what I need” on day 1 of 31 and a suggested connection with the First Quarter Moon in Aries.', 'Today shows each active intention and how far into its period you are.', true)}
+</section>
+
+<section id="how" class="feat">
+<div>
+<p class="kicker">Step 1</p>
+<h2>Set an intention</h2>
+<p>Write it in your own words, in up to 200 characters, for example “Say plainly what I need.” If you start from a reading, the app notes which one and preselects the themes Celestial Atlas associates with that reading. You can change them.</p>
+<p>Choose up to five of fifteen themes, such as Communication, Boundaries or Renewal. Themes are how the app recognizes readings that connect with your intention. Then choose how long it runs:</p>
+<ul>
+<li>“${d.new_moon}”, “${d.full_moon}” or “${d.lunar_cycle}”: periods calculated from the Moon’s actual position</li>
+<li>“${d.personal_month}” or “${d.personal_year}”: periods from your numerology cycles</li>
+<li>“${d.custom}” or “${d.open}”</li>
+</ul>
+<p>You can add a review date, notes and a first reflection, which is saved to your journal.</p>
+</div>
+${shotFig('intentions-set', 'The Set an Intention form: the statement, fifteen theme chips with four selected, the period set to one lunar cycle ending Jan 18, 2027, a review date and a reminder switch.', 'Set from today’s Leo horoscope, with suggested themes selected.')}
+</section>
+
+<section class="feat flip">
+<div>
+<p class="kicker">Step 2</p>
+<h2>See which readings connect</h2>
+<p>You can set or connect an intention from Today’s horoscope and card of the day, the Stars horoscopes and Moon phase, your numerology numbers and cycles, a tarot reading, a lunation day in the energy calendar, or a journal entry. A reading that is connected shows the intention beneath it.</p>
+<p>When a reading on Today shares themes with an active intention, Today says so and names the shared themes, for example “First Quarter · Aries shares Confidence with ‘Say plainly what I need’.” Choose Save connection to add it to the intention’s timeline, or Not now to dismiss it. Nothing is connected unless you choose it.</p>
+</div>
+${shotFig('intentions-reading', 'Today’s Leo horoscope with a highlighted chip reading “Say plainly what I need” beneath it, and a smaller Set an intention button.', 'A connected intention appears under the reading.')}
+</section>
+
+<section class="feat">
+<div>
+<p class="kicker">Step 3</p>
+<h2>Reflect and look back</h2>
+<p>Choose Reflect to write a reflection. The app offers a prompt, such as “What has this intention brought to your attention?”, and saves what you write to your journal, linked to the intention.</p>
+<p>Each intention keeps a timeline: when you set it, the readings you connected, your reflections, and every pause, continuation or change. If you reword an intention, the timeline keeps the earlier wording.</p>
+<p>The energy calendar marks the days an intention starts, ends or comes up for review. If you turn on the reminder and daily notifications, the daily insight on your review date carries one general line. It never includes the words of your intention. Your year recap in Badges counts the intentions you set, continued, completed and released.</p>
+</div>
+${shotFig('intentions-timeline', 'An intention’s detail view: status and theme chips, day 1 of 13 with its dates, the Reflect button, and a timeline listing the horoscope, a reflection, the card of the day, a pause and a resume.', 'The timeline of one intention.')}
+</section>
+
+<section class="feat flip">
+<div>
+<p class="kicker">Step 4</p>
+<h2>Look after it your way</h2>
+<p>An intention stays under your control. From its menu you can:</p>
+<ul>
+<li><strong>Edit</strong> its wording, themes, end date, review date, reminder or notes</li>
+<li><strong>Continue</strong> it for another period</li>
+<li><strong>Pause</strong> it, and resume it later</li>
+<li><strong>Complete</strong> it, or <strong>Release</strong> it when it no longer fits</li>
+<li><strong>Delete</strong> it with its timeline. Your reflections stay in your journal.</li>
+</ul>
+<p>All of your intentions, active, paused and closed, are listed in More › Intentions.</p>
+</div>
+${shotFig('intentions-actions', 'The intention menu with Edit, Continue and Pause in one group, Complete and Release in another, and Delete on its own.', 'Every action is in the intention’s menu.')}
+</section>
+
+<section class="block">
+<div class="section-head"><h2>Good to know</h2><p>How intentions fit with the rest of Celestial Atlas.</p></div>
+<div class="facts">
+<div class="mini"><h3>A space for reflection</h3><p>Readings are symbolic. Nothing in Celestial Atlas predicts, scores or judges whether an intention is fulfilled.</p></div>
+<div class="mini"><h3>Free, with an account</h3><p>Intentions are free for every member. Sign in with Google or email to keep them in your account, on every device you use.</p></div>
+<div class="mini"><h3>Private to you</h3><p>Only you can see your intentions. They stay until you delete them, and they are deleted with your account. Reflections follow the journal’s one-year expiry.</p></div>
+</div>
+<p class="note">More about your data is in our <a href="/privacy">privacy policy</a>. Questions are answered on the <a href="/support">support</a> page.</p>
 </section>
 </div>`,
     '',
@@ -763,6 +855,7 @@ export function prerender(): Plugin {
       copySiteAssets(root, outDir);
       fs.writeFileSync(path.join(outDir, 'home.html'), homeHtml());
       fs.writeFileSync(path.join(outDir, 'support.html'), supportHtml());
+      fs.writeFileSync(path.join(outDir, 'intentions.html'), intentionsHtml());
       fs.writeFileSync(path.join(outDir, 'privacy.html'), privacyHtml());
       fs.writeFileSync(path.join(outDir, 'terms.html'), legalHtml('terms'));
       writeReadingRoom(path.resolve(root, '..', 'editorial', 'articles'), outDir);

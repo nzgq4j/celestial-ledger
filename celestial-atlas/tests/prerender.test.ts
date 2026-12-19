@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homeHtml, legalHtml, privacyHtml, supportHtml } from '../prerender';
+import { homeHtml, intentionsHtml, legalHtml, privacyHtml, supportHtml } from '../prerender';
 import { en } from '../src/i18n/strings';
 
 describe('static public pages', () => {
@@ -8,7 +8,9 @@ describe('static public pages', () => {
     expect(html).toContain('id="features"');
     expect(html).toContain('<h1>Celestial Atlas</h1>');
     expect(html).toContain('Celestial Atlas is an astrology, numerology and tarot app.');
-    expect(html).toContain('operated by Crucible Insight LLC');
+    expect(html).not.toContain('operated by Crucible Insight LLC');
+    expect(html).not.toContain('About Celestial Atlas');
+    expect(html).toContain('href="/intentions"');
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
     expect(html).toContain('href="/m/today"');
@@ -34,6 +36,15 @@ describe('static public pages', () => {
     expect(html).toContain('How do I cancel?');
     expect(html).toContain('mailto:admin@crucibleinsight.com');
     expect(html).toContain('href="/m/today"');
+    expect(html).not.toMatch(/<script|type="module"|\/assets\//);
+  });
+  it('explains intentions with screenshots', () => {
+    const html = intentionsHtml();
+    expect(html).toContain('<h1>Intentions</h1>');
+    for (const img of ['intentions-today', 'intentions-set', 'intentions-reading', 'intentions-timeline', 'intentions-actions'])
+      expect(html).toMatch(new RegExp(`src="/site/${img}\\.webp"[^>]*alt="[^"]+"`));
+    for (const d of Object.values(en.intentions.durations)) expect(html.toLowerCase()).toContain(d.toLowerCase());
+    expect(html).toContain('Nothing in Celestial Atlas predicts, scores or judges');
     expect(html).not.toMatch(/<script|type="module"|\/assets\//);
   });
   it('writes the terms from the app strings', () => {

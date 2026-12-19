@@ -628,7 +628,7 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   constraints, row-level security on, existing rows unchanged by checksum,
   new columns empty).
 
-## Personal intentions (2026-12-18, not yet released)
+## Personal intentions (released 2026-12-18)
 
 Members can set an intention from a reading or on its own, keep it for a
 lunar cycle, until the next Full or New Moon, a Personal Month or Year, to a
@@ -651,6 +651,18 @@ journal entries unchanged by checksum, no new security advisor findings). The
 owner also approved the decisions in `docs/intentions/README.md`: keep
 intentions until deleted, limits of 200 and 500, the lunar-cycle definition,
 the privacy wording and the theme mapping.
+
+Website (2026-12-19): `/intentions` explains what intentions are and how
+they work, with five screenshots from the browser walkthrough
+(`e2e/intentions.mjs`, run with `DPR=2`; images in `celestial-atlas/site/`).
+It is linked from the header and footer and listed in the sitemap. At the
+owner's request the footer no longer carries the operator and disclaimer
+paragraph, and the home page no longer has the "About Celestial Atlas" block.
+The operator is still named on the support, privacy and terms pages, and the
+GeoNames CC BY 4.0 attribution remains in the app's Credits screen.
+
+More page (2026-12-19): the five-item segment is now one Section selector;
+Reading Room is second again, per the owner decision.
 
 ## Open items
 

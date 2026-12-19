@@ -38,6 +38,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     { path: "/", priority: 1, changeFrequency: "daily" as const },
     { path: "/support", priority: 0.5, changeFrequency: "monthly" as const },
+    {
+      path: "/intentions",
+      priority: 0.6,
+      changeFrequency: "monthly" as const,
+    },
     { path: "/m/today", priority: 0.8, changeFrequency: "daily" as const },
     { path: "/m/stars", priority: 0.8, changeFrequency: "daily" as const },
     { path: "/m/numbers", priority: 0.7, changeFrequency: "weekly" as const },
