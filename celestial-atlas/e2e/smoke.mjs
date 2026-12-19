@@ -57,6 +57,13 @@ await page.getByText(/Badge earned: .*First Light/).waitFor({ timeout: 5000 });
 await axe('first-horoscope'); await shot('03b-first-horoscope');
 await page.locator('ion-tab-button[tab="home"]').click();
 await page.getByText('Good morning, Amelia.').or(page.getByText(/Good (afternoon|evening), Amelia\./)).waitFor();
+// Your Moon: the first night opens First Light, whose passage is shown once in a sheet over Today.
+const phaseSheet = page.locator('ion-modal.energy-sheet').filter({ hasText: 'First Light' });
+await phaseSheet.getByText(/thin edge of light returns/).waitFor({ timeout: 5000 });
+await axe('moon-phase-sheet'); await shot('04a-moon-phase');
+await phaseSheet.getByRole('button', { name: 'Close' }).click();
+await phaseSheet.waitFor({ state: 'hidden' });
+await page.locator('[data-moon-today="1"]').getByText('Night 1 of 28 · First Light').waitFor();
 await axe('today'); await shot('04-today');
 
 // The tab bar marks the current screen: after onboarding, after an in-app link, and after Back.
@@ -266,7 +273,14 @@ for (const id of ['first_light', 'daily_draw', 'first_entry']) {
 if ((await page.locator('[data-badge="major_arcana"]').getAttribute('data-earned')) !== 'false') throw new Error('Major Arcana earned too early');
 await page.locator('[data-badge="major_arcana"]').getByText(/^\d+ of 22$/).waitFor({ timeout: 3000 });
 await page.locator('[data-badge="seven_dawns"]').getByText('1 of 7').waitFor({ timeout: 3000 });
-await page.getByText(/no streaks to keep and nothing to lose/).waitFor();
+await page.getByText(/Once earned, a badge stays\./).waitFor();
+// Your Moon: one night after one day, its phases with the reached passages, and Sky Tasks still closed.
+const moonCard = page.locator('[data-nights="1"][data-stage="firstLight"]');
+await moonCard.getByText('Night 1 of 28').waitFor();
+await moonCard.locator('[data-sky="locked"]').waitFor();
+if ((await moonCard.locator('li[data-reached="true"]').count()) !== 2) throw new Error('Moon phases reached should be New Moon and First Light');
+if (await page.getByText(/no streaks|never goes down/i).count()) throw new Error('old level wording still shown');
+await axe('badges-moon'); await moonCard.screenshot({ path: `${out}/13c-moon.png` });
 // Badges are grouped as shields; a tile opens its details.
 await page.getByRole('heading', { name: 'Tarot' }).waitFor();
 // The badge window shows the shield as it is now (earned or not) above the text.

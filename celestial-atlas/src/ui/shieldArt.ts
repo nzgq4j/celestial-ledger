@@ -28,7 +28,7 @@ const STARTER_ICON_NAMES: Record<string, IconName> = {
   march_equinox: 'flower', june_solstice: 'sunny', september_equinox: 'leaf', december_solstice: 'snow', wheel_of_year: 'sync',
   eclipse_witness: 'contrast', mercury_station: 'repeat', twelve_seasons: 'calendar', lunar_new_year: 'flame', twelve_animals: 'paw',
   four_suits: 'grid', whole_deck: 'layers', chart_explorer: 'telescope', core_numbers: 'keypad', personal_cycles: 'infinite',
-  first_article: 'book', student_of_sky: 'library', second_look: 'eye', year_in_atlas: 'hourglass',
+  first_article: 'book', student_of_sky: 'library', second_look: 'eye', year_in_atlas: 'hourglass', turning_wheel: 'planet',
 };
 const EVENT_ICON_NAMES: Record<EventIcon, IconName> = {
   star: 'star', moon: 'moon', sun: 'sunny', eclipse: 'contrast', comet: 'flash', planet: 'planet', gift: 'gift', heart: 'heart', flag: 'flag', sparkles: 'sparkles',
@@ -43,7 +43,7 @@ export const STARTER_COLORS: Record<string, ShieldColor> = {
   march_equinox: 'teal', june_solstice: 'teal', september_equinox: 'teal', december_solstice: 'teal', wheel_of_year: 'teal',
   eclipse_witness: 'teal', mercury_station: 'teal', twelve_seasons: 'teal', lunar_new_year: 'rose', twelve_animals: 'rose',
   chart_explorer: 'green', core_numbers: 'green', personal_cycles: 'green', first_article: 'gold', student_of_sky: 'gold',
-  second_look: 'violet', year_in_atlas: 'violet',
+  second_look: 'violet', year_in_atlas: 'violet', turning_wheel: 'gold',
 };
 
 /** The icon (an ionicons data URL) of a starter badge, or undefined for an unknown id. */

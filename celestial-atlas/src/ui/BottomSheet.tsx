@@ -6,10 +6,10 @@ import css from './BottomSheet.module.css';
 
 /**
  * A sheet that slides up from the bottom: half height first, drag up for the whole reading.
- * Forms open at full height (`full`). `closeIcon` shows an X in place of the word Close.
+ * Forms open at full height (`full`). The sheet closes with an X button.
  */
-export function BottomSheet({ open, onClose, kicker, title, children, full = false, closeIcon = false }: {
-  open: boolean; onClose: () => void; kicker?: string; title: string; children: ReactNode; full?: boolean; closeIcon?: boolean;
+export function BottomSheet({ open, onClose, kicker, title, children, full = false }: {
+  open: boolean; onClose: () => void; kicker?: string; title: string; children: ReactNode; full?: boolean;
 }) {
   const s = useStrings();
   const id = useId();
@@ -23,13 +23,9 @@ export function BottomSheet({ open, onClose, kicker, title, children, full = fal
               {kicker && <div className={css.kicker}>{kicker}</div>}
               <h2 id={id} className={css.title}>{title}</h2>
             </div>
-            {closeIcon ? (
-              <IonButton fill="clear" color="medium" className={css.closeIcon} onClick={onClose} aria-label={s.energy.close}>
-                <IonIcon slot="icon-only" aria-hidden="true" icon={close} />
-              </IonButton>
-            ) : (
-              <IonButton fill="clear" color="medium" size="small" onClick={onClose}>{s.energy.close}</IonButton>
-            )}
+            <IonButton fill="clear" color="medium" className={css.closeIcon} onClick={onClose} aria-label={s.energy.close}>
+              <IonIcon slot="icon-only" aria-hidden="true" icon={close} />
+            </IonButton>
           </div>
           {children}
         </div>

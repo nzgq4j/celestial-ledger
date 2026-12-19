@@ -1,6 +1,6 @@
 # ADR 0003: the Moon Cycle and the Zodiac Wheel
 
-Status: proposed (design for owner review, not built)
+Status: accepted 2026-12-19; built on branch `claude/moon-cycle-design` (see "Build status")
 Date: 2026-12-19
 
 ## Context
@@ -57,10 +57,9 @@ Each member has a Moon of their own. It begins dark, at Night 0.
   one night.
 - For each whole local day with no visit, the Moon loses one night. It never
   falls below Night 0.
-- At Night 28 the Moon is Full. It stays Full for 7 days whether or not the
-  member visits, and visits during those days are still counted.
-- When the 7 days end, the Full Moon is recorded on the Zodiac Wheel and a
-  new Moon begins at Night 0.
+- At Night 28 the Moon is Full and lights its constellation on the Zodiac
+  Wheel at once. It stays Full for 7 days whether or not the member visits.
+- The first visit after the 7 days begins a new Moon at Night 1.
 
 A cycle therefore takes at least 28 consecutive days of visits plus the
 7-day hold, and twelve cycles take at least 420 days. Every step depends on
@@ -100,7 +99,7 @@ the member was away.
 A ring of the twelve zodiac constellations sits around the Moon on the
 Badges page and starts dark.
 
-- Each completed Full Moon lights one constellation: the sign the Sun
+- Each Full Moon lights one constellation: the sign the Sun
   occupies (tropical, from the engine) on the day the Moon became Full. If
   that sign is already lit, the next unlit sign in zodiac order is lit
   instead.
@@ -132,10 +131,10 @@ Each window offers one Sky Task, shown on Today and the Badges page.
 - Tasks adapt. Among the tasks that suit the window, the app prefers one the
   member has not done, or one from a badge group they have not explored. A
   member with an active intention gets tasks connected to it.
-- Each completed task lights one star inside the constellation the current
-  Moon cycle is heading toward. A constellation lit by a Full Moon alone
-  shows its outline; with all its stars (four to six, one per completed
-  task) it is complete and drawn in gold. Stars are optional depth for the
+- Each completed task lights one star in the constellation of the sign the
+  Sun is in that day, at most one star per quarter window. A constellation
+  lit by a Full Moon shows in gold outline; with all four of its stars it is
+  complete and filled in gold. Stars are optional depth for the
   most engaged members. They never cost nights and never block a Full Moon.
 - No task can be completed by opening the app alone, and none requires
   Atlas+.
@@ -208,15 +207,17 @@ badges.
   It applies lost nights, adds tonight, handles the Full Moon hold and the
   Wheel, and returns the new state. Changing the device clock has no effect.
 - Signed-out members: the same rules run on the device (pure functions in
-  `state/moon.ts`), stored locally. On sign-in the server keeps the copy
-  with the later credited day, so a device copy cannot raise the server's
-  record past what the server would have credited.
-- Storage: an additive migration on `public.atlas_badge_progress` with
-  `moon_nights smallint`, `moon_day date` (last credited local day),
-  `full_until date`, `wheel_signs smallint[]` (0 to 11, in order lit),
-  `wheel_rounds smallint`, `sky_stars jsonb` (stars per sign) and
-  `sky_task text` (the current window's completed task). Row-level security
-  stays owner-only. No birth data is stored.
+  `state/moon.ts`), stored locally. Device progress is never uploaded: once
+  signed in, the account's Moon (credited only by the server) is the one
+  shown, so a device copy cannot raise the server's record.
+- Storage: a new table `public.atlas_moon` (migration
+  `20261219090000_atlas_moon_cycle.sql`, additive only) with `nights`,
+  `last_day`, `full_until`, `wheel_signs`, `wheel_rounds`, `sky_stars`,
+  `task_window`, `tasks_done` and `tasks_open`. Members can select their own
+  row and have no insert or update rights; only the two functions write it.
+  The server's Sun sign comes from a low-precision solar formula, checked
+  against astronomy-engine for every day from 2020 to 2029 in the migration
+  tests. No birth data is stored.
 - Existing members start at Night 0 when the feature is released. Past
   check-in days are not converted, so the starting point is the same for
   everyone.
@@ -258,3 +259,19 @@ tuned after release without a schema change.
    First Light.
 3. The new badge's name, "The Turning Wheel", and whether completing a
    constellation's stars should also earn a badge.
+
+## Build status (2026-12-19)
+
+Built and tested: the rules (`state/moon.ts`), the migration and server
+functions with PGlite tests, the Badges page card (Moon in the Wheel, the
+28 nights, the phases with passages, the Wheel and the Sky Task), the Today
+strip with the check-in notice and the once-per-phase passage sheet, Sky
+Tasks wired to intentions, the journal, the Reading Room, Stars and Numbers,
+the Turning Wheel badge, and all text in English, Spanish, French and
+German. Defaults taken for the open questions: Claude wrote the passages; a
+missed day costs a night from the first night; the badge is "The Turning
+Wheel".
+
+Not built yet: the evening reminder, share cards for a Full Moon, a lit
+constellation and a complete Wheel, the choice of first view on the Badges
+page, and the Personal Day line in the passages.

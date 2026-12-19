@@ -15,6 +15,7 @@ import css from './screens.module.css';
 import tcss from './today.module.css';
 import { composeJournal } from '../state/journalFormat';
 import { IntentionActions, IntentionsToday } from '../ui/Intentions';
+import { MoonToday } from '../ui/MoonCycle';
 import { refThemes, todayIso, type Candidate, type ReadingRef } from '../state/intentions';
 
 /** Opens the Atlas Report for members; shows the paywall otherwise. */
@@ -83,6 +84,7 @@ export function Today() {
         </IonSelect>
       </nav>
 
+      {sec === 'all' && <MoonToday />}
       {sec === 'all' && <TraditionCards />}
       {show('energy') && <EnergyCalendar />}
 

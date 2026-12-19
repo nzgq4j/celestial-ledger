@@ -15,6 +15,7 @@ export const KEYS = {
   charts: 'atlas_charts',
   /** Badges earned and the counters behind them. */
   badges: 'atlas_badges',
+  moon: 'atlas_moon',
   /** Looking around without a chart: a setting, not personal data. */
   guest: 'atlas_guest',
   /** Device copy of the account's personal intentions. */
@@ -35,7 +36,7 @@ export async function save(key: string, value: unknown): Promise<void> {
 }
 
 /** Keys holding a person's data (birth details, journal, charts, membership, badges, intentions). Settings are not among them. */
-export const PERSONAL_KEYS = [KEYS.profile, KEYS.journal, KEYS.premium, KEYS.owner, KEYS.charts, KEYS.badges, KEYS.intentions] as const;
+export const PERSONAL_KEYS = [KEYS.profile, KEYS.journal, KEYS.premium, KEYS.owner, KEYS.charts, KEYS.badges, KEYS.moon, KEYS.intentions] as const;
 
 /**
  * Whether personal data stored on this device may be shown. With accounts, only data saved under the account

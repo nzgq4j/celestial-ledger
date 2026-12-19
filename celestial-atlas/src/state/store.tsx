@@ -23,8 +23,12 @@ import {
 } from './intentions';
 import {
   EMPTY_BADGES, addEvent, checkIn, localDay, mergeBadges, normalizeBadges, recordArticle, recordCoreNumber, recordCycles, recordDraw, recordEntry,
-  recordRevisit, recordStarsSection, type BadgeId, type BadgeState, type BadgeUpdate, type CoreNumber, type EventBadge, type StarsSection,
+  recordRevisit, recordStarsSection, recordWheel, BADGE_GROUPS, type BadgeId, type BadgeState, type BadgeUpdate, type CoreNumber, type EventBadge, type StarsSection,
 } from './badges';
+import {
+  EMPTY_MOON, moonCheckIn, normalizeMoon, pickTask, recordTask, skyWindow, stageIndex, sunSignOn,
+  type MoonState, type SkyTask, type SkyWindow,
+} from './moon';
 
 /** Something done in the app that counts toward a badge. */
 export type BadgeActivity =
@@ -131,6 +135,15 @@ interface AppValue {
   account: AccountState;
   /** Badges earned and the progress behind them. */
   badges: BadgeState;
+  /** Your Moon and the Zodiac Wheel. */
+  moon: MoonState;
+  /** What changed at today's check-in (nights lost, a sign lit, a Wheel completed), until dismissed. */
+  moonNotice: MoonNotice | null;
+  dismissMoonNotice: () => void;
+  /** The current quarter of the real Moon and its Sky Task (null until Sky Tasks open). */
+  skyTask: { window: SkyWindow; task: SkyTask; done: boolean } | null;
+  /** The passage of the Moon's current stage has been read. */
+  markStageShown: () => void;
   /** Personal intentions, newest first. */
   intentions: Intention[];
   /** The intention sheet: open to set one (optionally from a reading) or to look after one. */
@@ -180,6 +193,8 @@ interface AppValue {
   /** Save a reflection to the journal, connected to an intention. */
   addReflection: (intentionId: string, title: string, body: string) => Promise<boolean>;
 }
+
+export interface MoonNotice { lost: number; lit: number | null; wheel: boolean }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -252,6 +267,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [syncing, setSyncing] = useState(false);
   const [badges, setBadges] = useState<BadgeState>(EMPTY_BADGES);
   const badgesRef = useRef<BadgeState>(EMPTY_BADGES);
+  const [moon, setMoonState] = useState<MoonState>(EMPTY_MOON);
+  const moonRef = useRef<MoonState>(EMPTY_MOON);
+  const [moonNotice, setMoonNotice] = useState<MoonNotice | null>(null);
   const [intentions, setIntentionsState] = useState<Intention[]>([]);
   const intentionsRef = useRef<Intention[]>([]);
   const [intentionSheet, setIntentionSheet] = useState<IntentionSheet | null>(null);
@@ -291,8 +309,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         load<unknown>(KEYS.badges, null),
         load<boolean>(KEYS.guest, false),
         load<unknown>(KEYS.intentions, []),
+        load<unknown>(KEYS.moon, null),
       ]);
-    })().then(([p, j, pr, n, l, t, ch, b, g, it]) => {
+    })().then(([p, j, pr, n, l, t, ch, b, g, it, mo]) => {
       if (alive && Array.isArray(ch)) setCharts(ch);
       if (alive && requestedLocale) void save(KEYS.locale, requestedLocale);
       else if (alive && isLocale(l)) setLocaleState(l);
@@ -305,6 +324,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setNotifState(normalizeNotif(n));
       badgesRef.current = normalizeBadges(b);
       setBadges(badgesRef.current);
+      moonRef.current = normalizeMoon(mo);
+      setMoonState(moonRef.current);
       intentionsRef.current = Array.isArray(it) ? it.map(normalizeIntention).filter((x): x is Intention => x !== null) : [];
       setIntentionsState(intentionsRef.current);
       setLoaded(true);
@@ -570,12 +591,75 @@ export function AppProvider({ children }: { children: ReactNode }) {
     applyBadges(s => checkIn(s, new Date(), zone, birthDate));
   }, [badgesReady, today, zone, birthDate, applyBadges]);
 
+  /* ---------- Your Moon ---------- */
+
+  const setMoon = useCallback((next: MoonState) => {
+    moonRef.current = next;
+    setMoonState(next);
+    void save(KEYS.moon, next);
+  }, []);
+  // A device-only field (which passages were read) survives the server's copy.
+  const fromServer = useCallback((m: MoonState) => ({ ...m, shown: Math.min(moonRef.current.shown, stageIndex(m.nights)) }), []);
+  const moonSignedIn = supabase !== null && userId !== null && readyFor === userId;
+  useEffect(() => {
+    if (!badgesReady) return;
+    let alive = true;
+    const after = (r: { state: MoonState; lost: number; lit: number | null; wheel: boolean }) => {
+      if (!alive) return;
+      setMoon(r.state);
+      if (r.wheel) applyBadges(s => recordWheel(s, new Date()));
+      if (r.lost > 0 || r.lit !== null || r.wheel) setMoonNotice({ lost: r.lost, lit: r.lit, wheel: r.wheel });
+    };
+    if (moonSignedIn) {
+      // Signed in, the server credits the night by its own clock; on failure, it is tried again next time.
+      void account.moonCheckIn(zone).then(r => after({ ...r, state: fromServer(r.state) })).catch(() => undefined);
+    } else if (supabase === null || !userId) {
+      after(moonCheckIn(moonRef.current, today, sunSignOn(today, zone)));
+    }
+    return () => { alive = false; };
+  }, [badgesReady, moonSignedIn, today, zone, userId, applyBadges, setMoon, fromServer]);
+
+  const hourKey = Math.floor(now.getTime() / 3_600_000);
+  const skyWin = useMemo(() => skyWindow(new Date(hourKey * 3_600_000), zone), [hourKey, zone]);
+  const unexplored = BADGE_GROUPS.filter(g => !(g.badges as readonly BadgeId[]).some(id => badges.earned[id])).map(g => g.id as string);
+  const hasIntention = intentions.some(i => i.status === 'active');
+  const skyTask = moon.tasksOpen
+    ? { window: skyWin, task: pickTask(skyWin, moon, { unexplored, hasIntention }), done: moon.taskWindow === skyWin.key }
+    : null;
+  const skyTaskRef = useRef(skyTask);
+  useEffect(() => { skyTaskRef.current = skyTask; });
+
+  /** Something was done that may be the current Sky Task. */
+  const noteTask = useCallback((task: SkyTask) => {
+    const current = skyTaskRef.current;
+    if (!current || current.done || current.task !== task) return;
+    const lit = () => showToast(stringsRef.current.moon.starLit);
+    if (moonSignedIn) {
+      void account.moonTask(task, current.window.key, zone)
+        .then(r => { setMoon(fromServer(r.state)); lit(); })
+        .catch(() => undefined);
+    } else {
+      const next = recordTask(moonRef.current, task, current.window.key, sunSignOn(localDay(new Date(), zone), zone));
+      if (next !== moonRef.current) { setMoon(next); lit(); }
+    }
+  }, [moonSignedIn, zone, setMoon, fromServer, showToast]);
+
+  const markStageShown = useCallback(() => {
+    const m = moonRef.current;
+    const shown = stageIndex(m.nights);
+    if (m.shown !== shown) setMoon({ ...m, shown });
+  }, [setMoon]);
+
   const recordTarotDraw = useCallback((cardIds: string[]) => {
     applyBadges(s => recordDraw(s, cardIds, new Date()));
   }, [applyBadges]);
 
   const noteActivity = useCallback((a: BadgeActivity) => {
     const at = new Date();
+    if (a.kind === 'article') noteTask('article');
+    if (a.kind === 'stars' && a.section === 'transits') noteTask('transits');
+    if (a.kind === 'cycles') noteTask('cycles');
+    if (a.kind === 'revisit' && (at.getTime() - Date.parse(a.savedAt)) / 86_400_000 >= 7) noteTask('revisit');
     applyBadges(s => {
       switch (a.kind) {
         case 'stars': return recordStarsSection(s, a.section, at);
@@ -585,7 +669,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         case 'revisit': return recordRevisit(s, a.savedAt, at);
       }
     });
-  }, [applyBadges]);
+  }, [applyBadges, noteTask]);
 
   const redeemCode = useCallback(async (code: string): Promise<RedeemResult> => {
     if (!supabase || !userId) return { status: 'signed_out' };
@@ -632,12 +716,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     showToast(stringsRef.current.common.savedToJournal);
     const kind = account.entryKind(type);
     if (kind) applyBadges(s => recordEntry(s, kind, new Date()));
+    if (kind === 'tarot') noteTask('tarot_journal');
     if (userId) {
       void account.addJournalEntry(entry).then(remote => {
         setJournal(prev => { const next = prev.map(e => (e.id === entry.id ? { ...remote, id: entry.id } : e)); void save(KEYS.journal, next); return next; });
       }).catch(() => undefined);
     }
-  }, [showToast, userId, applyBadges]);
+  }, [showToast, userId, applyBadges, noteTask]);
 
   const deleteJournal = useCallback((id: number) => {
     const target = journalRef.current.find(e => e.id === id);
@@ -690,9 +775,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setIntentions(prev => [created, ...prev]);
       void tap();
       showToast(stringsRef.current.intentions.saved);
+      noteTask('intention_set');
       return created;
     } catch (e) { failed(e); return null; }
-  }, [needsSignIn, userId, setIntentions, showToast, failed]);
+  }, [needsSignIn, userId, setIntentions, showToast, failed, noteTask]);
 
   const changeIntention = useCallback(async (id: string, patch: intentionsApi.IntentionPatch, action: Action): Promise<boolean> => {
     const current = intentionsRef.current.find(i => i.id === id);
@@ -720,9 +806,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...i, ...saved,
         history: quiet ? i.history : [...i.history, { action, at, detail: {} }],
       } : i)));
+      if (action === 'reviewed') noteTask('intention_review');
       return true;
     } catch (e) { return failed(e); }
-  }, [userId, setIntentions, failed]);
+  }, [userId, setIntentions, failed, noteTask]);
 
   const deleteIntention = useCallback(async (id: string): Promise<boolean> => {
     try {
@@ -780,9 +867,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setIntentions(prev => prev.map(i => (i.id === intentionId ? { ...i, links: [...i.links, link] } : i)));
       void tap();
       showToast(stringsRef.current.intentions.reflectionSaved);
+      noteTask('intention_review');
       return true;
     } catch (e) { return failed(e); }
-  }, [needsSignIn, userId, setIntentions, showToast, failed]);
+  }, [needsSignIn, userId, setIntentions, showToast, failed, noteTask]);
 
   const refreshMembership = useCallback(async () => {
     if (userId) setMembership(await account.loadMembership().catch(() => null));
@@ -862,6 +950,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setProfileState(null); setJournal([]); setLocalPremium(false); setMembership(null);
     setCharts([]); setViewingId(null); setReport(null); setUiState(INITIAL_UI); setReadyFor(null);
     badgesRef.current = EMPTY_BADGES; setBadges(EMPTY_BADGES);
+    moonRef.current = EMPTY_MOON; setMoonState(EMPTY_MOON); setMoonNotice(null);
     intentionsRef.current = []; setIntentionsState([]); setIntentionSheet(null);
     const home: Route = { tab: 'home' };
     replaceRoute(home); setRoute(home);
@@ -885,6 +974,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setProfileState(null); setJournal([]); setLocalPremium(false); setNotifState(DEFAULT_NOTIF); setGuestState(false);
     setUiState(INITIAL_UI); setReport(null); setMembership(null); setCharts([]); setViewingId(null);
     badgesRef.current = EMPTY_BADGES; setBadges(EMPTY_BADGES);
+    moonRef.current = EMPTY_MOON; setMoonState(EMPTY_MOON); setMoonNotice(null);
     intentionsRef.current = []; setIntentionsState([]); setIntentionSheet(null);
     const home: Route = { tab: 'home' };
     replaceRoute(home); setRoute(home);
@@ -899,7 +989,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value: AppValue = {
     loaded, locale, content, setLocale, theme, setTheme, passwordPrompt, closePasswordPrompt: () => setPasswordPrompt(false), profile, journal, premium, notif, notifIssue, route, tab, starsTab, numTab, accountTab, paywall, signInOpen, toast, ui, report, now, charts, viewing, chartProfile, derived, derivedError, sky: skyNow, ownSign: derived?.chart.sun.signIdx ?? skyNow.sun.signIdx, guest, setGuest,
     account: { available: supabase !== null, email: session?.user.email ?? null, name: account.displayName(session?.user ?? null), membership, syncing, signedIn: session !== null, ready: session !== null && readyFor === session.user.id },
-    badges,
+    badges, moon, moonNotice, dismissMoonNotice: () => setMoonNotice(null), skyTask, markStageShown,
     go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, showToast,
     openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),

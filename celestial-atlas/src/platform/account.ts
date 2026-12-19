@@ -3,6 +3,7 @@
 import type { Profile } from '../engine/atlas';
 import type { EvidenceMap } from '../engine/records';
 import type { JournalEntry } from '../state/journal';
+import { normalizeMoon, type MoonState, type SkyTask } from '../state/moon';
 import { BADGE_IDS, normalizeBadges, normalizeEvent, type BadgeId, type BadgeState, type EventBadge } from '../state/badges';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
@@ -471,6 +472,31 @@ export async function redeemBadgeCode(code: string): Promise<{ status: RedeemSta
   const event = r.event ? normalizeEvent(r.event) : null;
   if ((status === 'earned' || status === 'already') && !event) throw new AccountError('REDEEM_FAILED', 'Unexpected reply.');
   return { status, event };
+}
+
+/* ---------- Your Moon ---------- */
+
+export interface MoonReply { state: MoonState; lost: number; lit: number | null; wheel: boolean }
+
+function moonReply(data: unknown, code: string): MoonReply {
+  const r = (data ?? {}) as Record<string, unknown>;
+  if (typeof r.status === 'string') throw new AccountError(r.status === 'signed_out' ? 'SIGNED_OUT' : code, r.status);
+  const lit = Number.isInteger(r.lit) && (r.lit as number) >= 0 && (r.lit as number) < 12 ? (r.lit as number) : null;
+  return { state: normalizeMoon(r), lost: Number.isInteger(r.lost) ? Math.max(r.lost as number, 0) : 0, lit, wheel: r.wheel === true };
+}
+
+/** Credit tonight on the account's Moon. The server takes the date from its own clock in `zone`. */
+export async function moonCheckIn(zone: string): Promise<MoonReply> {
+  const { data, error } = await client().rpc('atlas_moon_checkin', { p_zone: zone.slice(0, 64) });
+  if (error) throw new AccountError('MOON_FAILED', error.message);
+  return moonReply(data, 'MOON_FAILED');
+}
+
+/** Record a Sky Task done in `window` ("YYYY-MM-DD:q"). */
+export async function moonTask(task: SkyTask, window: string, zone: string): Promise<MoonReply> {
+  const { data, error } = await client().rpc('atlas_moon_task', { p_task: task, p_window: window, p_zone: zone.slice(0, 64) });
+  if (error) throw new AccountError('MOON_FAILED', error.message);
+  return moonReply(data, 'MOON_TASK_REFUSED');
 }
 
 const VALID_KINDS = BADGE_KINDS;
