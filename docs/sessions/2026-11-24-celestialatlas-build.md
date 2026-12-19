@@ -857,6 +857,33 @@ hashes would remove that allowance. The `UPDATE/` folder holds design
 reference files with `innerHTML` and `new Function`; they are not part of
 the website or app build.
 
+## Desktop dashboard (built 2026-12-19)
+
+PR 163 (security fixes, squash 480e55e) and PR 161 (squash 99b832e) are
+deployed.
+
+Owner decisions: the dashboard uses the app's own look; it is for signed-in
+members with a birth profile in a web browser at least 1200px wide
+(`celestial-atlas/src/ui/useDesktop.ts`). The installed app, guests and
+narrower windows keep the phone layout. Atlas+ panels show their usual
+upgrade prompt to free members. Design canvas: Today (dark and light), Stars,
+Journal and Energy boards; the owner chose "chart as centrepiece", more
+desktop screens, a light version and filling the empty space.
+
+Built: a left menu (`ui/DesktopNav.tsx`) in place of the tab bar, with the
+five main screens, Energy, the Account sections, the Atlas Report and
+Settings; and a three-column Today (`screens/DesktopToday.tsx`) with the
+day's horoscope, card of the day, numbers, the natal chart wheel, the sky
+positions, Your Moon, intentions, the recent journal and the report. Today
+and the dashboard share `screens/todayModel.ts`; the Birth Chart tab and the
+dashboard share `NatalWheel`. Browser test: `e2e/desktop.mjs`.
+
+Not built from the design: a list of transits to the natal chart, and
+transit marks on the wheel. The app has no transit-to-natal aspect
+calculation, and adding one is a calculation change that needs
+production-engine golden fixtures. Stars, Journal and Energy open in the
+new shell at desktop width with their phone layouts; their desktop boards
+are not built yet.
 ## Reading variety (2026-12-19)
 
 Owner report: generic horoscopes (no account) repeated across signs, the full

@@ -172,6 +172,29 @@ export function chartBodies(chart: Chart, premium: boolean): (BodyPlacement | Pl
   return [chart.sun, ...moon, ...(premium ? chart.planets : [])];
 }
 
+/** The member's natal chart wheel with its note; the Birth Chart tab and the desktop dashboard both show it. */
+export function NatalWheel() {
+  const app = useApp();
+  const s = useStrings().stars;
+  const c = useContent();
+  const { chart } = app.derived!;
+  const timeKnown = chart.record.timeKnown;
+  const bodies = chartBodies(chart, app.premium);
+  const aspects = chartAspects(chart, bodies);
+  const wheelBodies: WheelBody[] = bodies.map(b => ({
+    key: b.key, name: b.name, glyph: b.glyph, lon: b.lon, evidenceId: b.evidenceId,
+    deg: b.key === 'moon' && !timeKnown ? null : b.deg,
+  }));
+  const wheel = buildWheel(chart, wheelBodies, aspects, c.signs.map(x => x.name));
+  const wheelLabel = fill(s.wheelLabel, { list: [...bodies.map(b => fill(s.placementIn, { body: b.name, sign: b.sign.name })), ...(chart.rising ? [fill(s.placementIn, { body: s.ascendant, sign: chart.rising.sign.name })] : [])].join(', ') });
+  return (
+    <div className="stack" style={{ gap: 12, alignItems: 'center' }}>
+      <ChartWheel wheel={wheel} label={wheelLabel} />
+      <p className="note" style={{ textAlign: 'center', maxWidth: 420, lineHeight: 1.5 }}>{chart.rising ? s.wheelNote : s.wheelNoteNoTime}</p>
+    </div>
+  );
+}
+
 function BirthChartTab() {
   const app = useApp();
   const strings = useStrings();
@@ -181,11 +204,6 @@ function BirthChartTab() {
   const timeKnown = chart.record.timeKnown;
   const bodies = chartBodies(chart, premium);
   const aspects = chartAspects(chart, bodies);
-  const wheelBodies: WheelBody[] = bodies.map(b => ({
-    key: b.key, name: b.name, glyph: b.glyph, lon: b.lon, evidenceId: b.evidenceId,
-    deg: b.key === 'moon' && !timeKnown ? null : b.deg,
-  }));
-  const wheel = buildWheel(chart, wheelBodies, aspects, c.signs.map(x => x.name));
 
   const balSrc = [...bodies, ...(chart.rising ? [chart.rising] : [])];
   const bal = (key: 'element' | 'modality', vals: string[]) => vals.map(v => {
@@ -203,7 +221,6 @@ function BirthChartTab() {
     note: a!.key === 'mc' ? s.mcNote : s.ascNote, ev: a!.evidenceId,
   }));
   const rows = [chart.sun, chart.moon, ...(chart.rising ? [chart.rising] : []), ...(premium ? chart.planets : [])];
-  const wheelLabel = fill(s.wheelLabel, { list: [...bodies.map(b => fill(s.placementIn, { body: b.name, sign: b.sign.name })), ...(chart.rising ? [fill(s.placementIn, { body: s.ascendant, sign: chart.rising.sign.name })] : [])].join(', ') });
 
   return (
     <div className="stack" style={{ gap: 16 }}>
@@ -211,10 +228,7 @@ function BirthChartTab() {
       <Section icon={planetOutline} title={s.chart}>
         <IonCard>
           <IonCardContent className="grid-auto" style={{ gap: 24, alignItems: 'start' }}>
-            <div className="stack" style={{ gap: 12, alignItems: 'center' }}>
-              <ChartWheel wheel={wheel} label={wheelLabel} />
-              <p className="note" style={{ textAlign: 'center', maxWidth: 420, lineHeight: 1.5 }}>{chart.rising ? s.wheelNote : s.wheelNoteNoTime}</p>
-            </div>
+            <NatalWheel />
             {angleRows.length > 0 && (
               <IonList lines="full">
                 {angleRows.map(a => (
