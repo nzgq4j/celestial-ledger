@@ -124,7 +124,6 @@ export function DesktopNav({ onReport }: { onReport: () => void }) {
       {list(yours)}
       <div className={css.navFoot}>
         {list([accountItem('settings', settingsOutline, s.profile.settings)])}
-        <p className={css.navNote}>{s.credits.disclaimer}</p>
       </div>
     </nav>
   );

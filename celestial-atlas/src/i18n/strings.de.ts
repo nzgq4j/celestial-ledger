@@ -829,7 +829,6 @@ export const de: Strings = {
   credits: {
     title: 'Quellenangaben',
     intro: 'Celestial Atlas beruht auf Daten, Schriften und Open-Source-Software vieler Menschen und Projekte. Vielen Dank an alle. Jedes davon ist hier mit seiner Lizenz aufgeführt.',
-    disclaimer: 'Zur Selbstreflexion und Unterhaltung – kein Ersatz für professionelle Beratung.',
     places: 'Orte',
     geonames: 'Die Suche nach dem Geburtsort nutzt Städtedaten von GeoNames, lizenziert unter Creative Commons Attribution 4.0. Wir haben die Daten auf Name, Region, Land, Koordinaten, Zeitzone und Einwohnerzahl jedes Ortes reduziert.',
     geonamesLink: 'Website von GeoNames',
