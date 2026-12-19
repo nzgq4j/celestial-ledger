@@ -702,6 +702,14 @@ Reading Room is second again, per the owner decision.
   Atlas+ only, with no end date. The code itself is added in production with
   `private.atlas_add_badge_code(event, code, null, null, 50, true)` and is
   not stored in this repository.
+- Production (2026-12-19, with the owner's approval): before the change there
+  was one event (`launch_night`, one code, two awards) and no
+  `requires_plus` column. The migration was applied as version
+  `20261219050000` (same as the repository file), then the code was added
+  (50 uses, Atlas+ only, no window). Read-back: the event is violet with the
+  sparkles icon, the code has `requires_plus` true, 50 maximum uses and 0 used,
+  and `redeem_badge_code` includes the `plus_required` check. The app with the
+  new message was deployed first (PR 152).
 
 ## Open items
 
