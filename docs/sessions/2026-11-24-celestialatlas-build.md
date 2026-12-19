@@ -682,7 +682,9 @@ Reading Room is second again, per the owner decision.
 - Website: the home page has a Product Hunt section (`#product-hunt` in
   `celestial-atlas/prerender.ts`) with the launch date, a link to
   `https://www.producthunt.com/posts/celestial-atlas-astrology-and-tarot` and
-  `celestial-atlas/site/product-hunt-today.webp`. Its text is written for the
+  `celestial-atlas/site/product-hunt-today.webp`. It also shows Product Hunt's
+  launch badge (the owner's embed code: an image from `api.producthunt.com`);
+  `next.config.ts` allows that host in `img-src` for the home page only. Its text is written for the
   days before launch: after 22 December, change it to past tense or remove it.
 
 ## Open items

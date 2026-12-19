@@ -28,6 +28,7 @@ describe('static public pages', () => {
     expect(html).toContain('Tuesday, December 22, 2026, at 12:01 AM Pacific time');
     expect(html).toContain('href="https://www.producthunt.com/posts/celestial-atlas-astrology-and-tarot"');
     expect(html).toContain('src="/site/product-hunt-today.webp"');
+    expect(html).toContain('src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1370676&amp;theme=light&amp;t=1797656914507"');
   });
   it('writes the full privacy policy as a standalone page', () => {
     const html = privacyHtml();
