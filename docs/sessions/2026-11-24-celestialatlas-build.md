@@ -664,6 +664,27 @@ GeoNames CC BY 4.0 attribution remains in the app's Credits screen.
 More page (2026-12-19): the five-item segment is now one Section selector;
 Reading Room is second again, per the owner decision.
 
+## Product Hunt launch (booked 2026-12-18)
+
+- Launch "Celestial Atlas: Astrology and Tarot" (Product Hunt launch ID 1370676) is scheduled for Tuesday 22 December 2026 at 12:01 AM Pacific.
+  It was prepared and booked through the Product Hunt MCP server, with the
+  owner approving each saved edit and the booking.
+- Saved on the launch: solo maker (the owner's account, which is also the
+  hunter); topics Spirituality, Lifestyle and Android (Product Hunt has no
+  Astrology topic); the Google Play listing as an extra link; pricing "Free
+  options"; six gallery images; a first comment. No shoutouts and no
+  program entries. No contest was open on that day.
+- Gallery images: 1270x760 at 2x, built by
+  `docs/store/product-hunt/gallery.mjs` from the raw Play Store captures
+  (`docs/store/google-play/tools/capture.mjs`). Order: Today, Energy
+  Calendar, Intentions, Birth chart, Tarot, The Atlas Report. Captions follow
+  the Play listing wording; Atlas+ features are labelled as such.
+- Website: the home page has a Product Hunt section (`#product-hunt` in
+  `celestial-atlas/prerender.ts`) with the launch date, a link to
+  `https://www.producthunt.com/posts/celestial-atlas-astrology-and-tarot` and
+  `celestial-atlas/site/product-hunt-today.webp`. Its text is written for the
+  days before launch: after 22 December, change it to past tense or remove it.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

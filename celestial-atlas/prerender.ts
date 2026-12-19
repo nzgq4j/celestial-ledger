@@ -95,6 +95,11 @@ section.block{padding:88px 0 0}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 @media (max-width:980px){.facts{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.feat,.feat.flip{grid-template-columns:1fr;gap:28px;padding-top:56px}.feat.flip .shot{order:0}.shot{width:min(300px,100%)}.facts{grid-template-columns:1fr}}
+.launch{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center;border:1px solid rgb(255 181 71/.5);border-radius:28px;padding:36px;background:linear-gradient(135deg,rgb(139 108 255/.24),rgb(255 181 71/.1)),var(--card);box-shadow:var(--shadow)}
+.launch h2{font-size:clamp(32px,4.4vw,44px);line-height:1.08;margin:12px 0 14px}.launch p{margin:0 0 14px}
+.launch .label{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-bright);margin:0}
+.launch img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}
+@media (max-width:760px){.launch{grid-template-columns:1fr;gap:24px;padding:24px}}
 .doc{max-width:760px;padding:56px 24px 0;margin:0 auto}
 .doc h1{font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0 0 12px}
 .doc h2{font-size:28px;line-height:1.2;margin:40px 0 8px}
@@ -236,6 +241,8 @@ const mini = (n: number, title: string, text: string) =>
   `<div class="mini"><span class="num">${String(n).padStart(2, '0')}</span><h3>${title}</h3><p>${text}</p></div>`;
 
 /** The home page: what Celestial Atlas is, readable without signing in. */
+const PRODUCT_HUNT = 'https://www.producthunt.com/posts/celestial-atlas-astrology-and-tarot';
+
 export function homeHtml(): string {
   const inside = [
     ['An energy calendar', 'Themes for the day, week, month and year from numerology and from Western and Eastern tradition, for reflection.'],
@@ -268,6 +275,19 @@ ${card(ICONS.today, 'Today', 'Your horoscope and card of the day, with numerolog
 ${card(ICONS.stars, 'Stars', 'Horoscopes for all twelve signs, the Moon phase, and your astrology chart calculated on your device.')}
 ${card(ICONS.numbers, 'Numbers', 'Your numerology profile from your name and date of birth, with what each number traditionally means.')}
 ${card(ICONS.tarot, 'Tarot', 'Five illustrated decks of 78 cards. Draw one card or a full spread and read each meaning.')}
+</section>
+
+<section id="product-hunt" class="block" aria-labelledby="product-hunt-h">
+<div class="launch">
+<div>
+<p class="label">Product Hunt</p>
+<h2 id="product-hunt-h">Launching on Product Hunt</h2>
+<p>Celestial Atlas launches on Product Hunt on Tuesday, December 22, 2026, at 12:01 AM Pacific time. If you use the app, we would welcome your feedback and questions on the launch page.</p>
+<div class="actions"><a class="btn btn-gold" href="${PRODUCT_HUNT}">Celestial Atlas on Product Hunt</a></div>
+<p class="note">The launch page opens on launch day.</p>
+</div>
+<img src="/site/product-hunt-today.webp" width="1270" height="760" loading="lazy" alt="The Celestial Atlas Product Hunt gallery image: the Today screen beside the caption Your day in three traditions." />
+</div>
 </section>
 
 <section class="block">
