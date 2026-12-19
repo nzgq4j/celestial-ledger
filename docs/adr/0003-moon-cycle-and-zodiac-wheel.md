@@ -211,7 +211,7 @@ badges.
   signed in, the account's Moon (credited only by the server) is the one
   shown, so a device copy cannot raise the server's record.
 - Storage: a new table `public.atlas_moon` (migration
-  `20261219090000_atlas_moon_cycle.sql`, additive only) with `nights`,
+  `20261219084426_atlas_moon_cycle.sql`, additive only) with `nights`,
   `last_day`, `full_until`, `wheel_signs`, `wheel_rounds`, `sky_stars`,
   `task_window`, `tasks_done` and `tasks_open`. Members can select their own
   row and have no insert or update rights; only the two functions write it.
