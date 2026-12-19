@@ -74,18 +74,21 @@ await page.getByRole('button', { name: 'Continue' }).click();
 await page.locator('ion-searchbar input').fill('Avignon');
 await page.locator('ion-item[button]').filter({ hasText: 'Avignon' }).first().click();
 await page.getByRole('button', { name: 'Create my atlas' }).click();
-await page.getByText(/Good (morning|afternoon|evening), Test\./).waitFor();
+// Onboarding ends on the Sun sign horoscope.
+await page.locator('#atlas-tabbar').waitFor();
 
 const tabbar = page.locator('#atlas-tabbar');
 await check('the menu bar says More', () => tabbar.getByText('More', { exact: true }).waitFor({ timeout: 3000 }));
 await tabbar.getByText('More', { exact: true }).click();
 
 await check('Reading Room is second in the More menu', async () => {
-  await page.locator('ion-segment-button').filter({ hasText: 'Reading Room' }).waitFor({ timeout: 4000 });
-  const labels = await page.locator('ion-segment ion-segment-button').allInnerTexts();
+  const more = page.locator('nav[aria-label="Account sections"] ion-select');
+  await more.waitFor({ timeout: 4000 });
+  const labels = await more.locator('ion-select-option').allTextContents();
   if (labels[1]?.trim() !== 'Reading Room') throw new Error(labels.join(' | '));
 });
-await page.locator('ion-segment-button').filter({ hasText: 'Reading Room' }).click();
+await page.locator('nav[aria-label="Account sections"] ion-select').click();
+await page.locator('ion-action-sheet button').filter({ hasText: 'Reading Room' }).first().click();
 await check('address is /m/profile/reading', async () => { await page.waitForURL(/\/m\/profile\/reading$/); });
 await check('articles listed by category', async () => {
   await page.getByRole('heading', { name: 'Astronomical and computational foundations' }).waitFor({ timeout: 4000 });
