@@ -43,8 +43,8 @@ const nextConfig: NextConfig = {
       process.env.SUPABASE_PUBLISHABLE_KEY ??
       "",
   },
-  // The website has two parts. The public pages (home, support, privacy,
-  // terms and the Reading Room) are static HTML written by celestial-atlas/prerender.ts and load no
+  // The website has two parts. The public pages (home, support, intentions,
+  // privacy, terms and the Reading Room) are static HTML written by celestial-atlas/prerender.ts and load no
   // app code. The Celestial Atlas app (built from celestial-atlas/ into
   // public/ by `npm run build`) lives under /m and routes on the client.
   rewrites: async () => ({
@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
     afterFiles: [
       { source: "/", destination: "/home.html" },
       { source: "/support", destination: "/support.html" },
+      { source: "/intentions", destination: "/intentions.html" },
       { source: "/privacy", destination: "/privacy.html" },
       { source: "/terms", destination: "/terms.html" },
       { source: "/deck", destination: "/deck.html" },
