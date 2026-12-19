@@ -126,6 +126,41 @@ describe("BlueDeck views", () => {
     expect(r.replyRefs).toEqual({ root, parent: { uri: r.uri, cid: CID_A } });
   });
 
+  it("shows only web addresses from link cards and text links", () => {
+    const card = (uri: string) =>
+      postOf(
+        view({
+          embed: {
+            $type: "app.bsky.embed.external#view",
+            external: { uri, title: "t", description: "d" },
+          },
+        }),
+      )!.embed?.external?.uri;
+    expect(card("https://example.com/a")).toBe("https://example.com/a");
+    expect(card("javascript:alert(document.cookie)")).toBe("");
+    expect(card("data:text/html,<script>1</script>")).toBe("");
+    const text = "see here";
+    const p = postOf(
+      view({
+        record: {
+          text,
+          facets: [
+            {
+              index: { byteStart: 4, byteEnd: 8 },
+              features: [
+                {
+                  $type: "app.bsky.richtext.facet#link",
+                  uri: "javascript:alert(1)",
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    )!;
+    expect(p.segments.some((x) => x.link)).toBe(false);
+  });
+
   it("applies the viewing account's moderation", () => {
     expect(
       postOf(

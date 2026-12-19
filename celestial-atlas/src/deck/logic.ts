@@ -195,3 +195,13 @@ export function scheduleText(p: OutboxPost): string {
   try { there = at.toLocaleString(undefined, { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' }); } catch { there = at.toISOString(); }
   return `${there} (${zone}) · ${at.toISOString().slice(11, 16)} UTC`;
 }
+
+/**
+ * A link target from Bluesky content, or undefined when it is not a web address. Post content is
+ * written by anyone, and React 18 does not block "javascript:" links, so every outside link in a
+ * post goes through this.
+ */
+export function webHref(u: string | null | undefined): string | undefined {
+  if (!u || !/^https?:\/\//i.test(u)) return undefined;
+  try { const p = new URL(u); return p.protocol === 'https:' || p.protocol === 'http:' ? p.href : undefined; } catch { return undefined; }
+}

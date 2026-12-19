@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { outbox, removePost, resend, sendNow, unschedule } from './api';
 import type { ColumnControls } from './ColumnView';
 import { useDeck } from './context';
-import { columnTitle, outboxError, scheduleText } from './logic';
+import { columnTitle, outboxError, scheduleText, webHref } from './logic';
 import { AccountTag } from './PostCard';
 import type { ColumnDef, OutboxPost, OutboxStatus } from './types';
 
@@ -124,7 +124,7 @@ export function OutboxColumn({ def, controls }: { def: ColumnDef; controls: Colu
                       </>
                     )}
                     {p.status === 'published' && p.post_url && (
-                      <a className="bd-btn bd-btn-small" href={p.post_url} target="_blank" rel="noopener noreferrer">View on Bluesky</a>
+                      <a className="bd-btn bd-btn-small" href={webHref(p.post_url)} target="_blank" rel="noopener noreferrer">View on Bluesky</a>
                     )}
                     {(p.status === 'draft' || p.status === 'needs_attention' || p.status === 'published') && (
                       <button type="button" className="bd-btn bd-btn-small bd-danger" disabled={!!busy}

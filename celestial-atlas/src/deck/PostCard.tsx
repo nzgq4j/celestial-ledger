@@ -2,7 +2,7 @@
 // link card, quoted post, warnings, and the actions, made as the account shown beside them.
 import { useState } from 'react';
 import { useDeck } from './context';
-import { ago, newColumn } from './logic';
+import { ago, newColumn, webHref } from './logic';
 import type { Account, Actor, DeckPost, Segment } from './types';
 
 export function Avatar({ actor, size = 36 }: { actor: { avatar: string | null; handle: string }; size?: number }) {
@@ -25,7 +25,7 @@ function Text({ segments, account }: { segments: Segment[]; account: string }) {
   return (
     <p className="bd-text">
       {segments.map((s, i) =>
-        s.link ? <a key={i} href={s.link} target="_blank" rel="noopener noreferrer">{s.text}</a>
+        webHref(s.link) ? <a key={i} href={webHref(s.link)} target="_blank" rel="noopener noreferrer">{s.text}</a>
         : s.mention ? <button key={i} type="button" className="bd-inline" onClick={e => deck.openProfile(account, s.mention!, e.currentTarget)}>{s.text}</button>
         : s.tag ? <button key={i} type="button" className="bd-inline" title={`Add a search column for #${s.tag}`}
             onClick={() => deck.addColumn(newColumn('search', account, { query: `#${s.tag}` }))}>{s.text}</button>
@@ -98,7 +98,7 @@ export function PostCard({ post, account, repostBy, replyTo, compact = false }: 
         <div className="bd-post-body">
           <header className="bd-post-head">
             <Name actor={post.author} account={account} />
-            <a className="bd-time" href={post.url} target="_blank" rel="noopener noreferrer" title={new Date(post.createdAt).toLocaleString()}>{ago(post.createdAt)}</a>
+            <a className="bd-time" href={webHref(post.url)} target="_blank" rel="noopener noreferrer" title={new Date(post.createdAt).toLocaleString()}>{ago(post.createdAt)}</a>
           </header>
           {!shown ? (
             <div className="bd-warn">
@@ -111,7 +111,7 @@ export function PostCard({ post, account, repostBy, replyTo, compact = false }: 
               {e?.images && e.images.length > 0 && (
                 <div className={`bd-images bd-images-${Math.min(e.images.length, 4)}`}>
                   {e.images.map((im, i) => (
-                    <a key={i} href={im.full} target="_blank" rel="noopener noreferrer" title={im.alt || 'Image without description'}>
+                    <a key={i} href={webHref(im.full)} target="_blank" rel="noopener noreferrer" title={im.alt || 'Image without description'}>
                       <img src={im.thumb} alt={im.alt} loading="lazy" referrerPolicy="no-referrer" />
                       {im.alt && <span className="bd-alt-badge" aria-hidden="true">ALT</span>}
                     </a>
@@ -119,13 +119,13 @@ export function PostCard({ post, account, repostBy, replyTo, compact = false }: 
                 </div>
               )}
               {e?.video && (
-                <a className="bd-video" href={post.url} target="_blank" rel="noopener noreferrer">
+                <a className="bd-video" href={webHref(post.url)} target="_blank" rel="noopener noreferrer">
                   {e.video.thumb && <img src={e.video.thumb} alt={e.video.alt} loading="lazy" referrerPolicy="no-referrer" />}
                   <span>▶ Play on Bluesky</span>
                 </a>
               )}
-              {e?.external && (
-                <a className="bd-card" href={e.external.uri} target="_blank" rel="noopener noreferrer">
+              {e?.external && webHref(e.external.uri) && (
+                <a className="bd-card" href={webHref(e.external.uri)} target="_blank" rel="noopener noreferrer">
                   {e.external.thumb && <img src={e.external.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" />}
                   <span><strong>{e.external.title || e.external.uri}</strong><small>{e.external.description}</small></span>
                 </a>
@@ -154,7 +154,7 @@ export function PostCard({ post, account, repostBy, replyTo, compact = false }: 
               <button type="button" className="bd-act" aria-haspopup="menu" aria-expanded={menu} aria-label="More actions" onClick={() => setMenu(m => !m)}>•••</button>
               {menu && (
                 <span className="bd-menu" role="menu" onKeyDown={ev => { if (ev.key === 'Escape') { ev.stopPropagation(); setMenu(false); } }}>
-                  <a role="menuitem" href={post.url} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)}>Open on Bluesky</a>
+                  <a role="menuitem" href={webHref(post.url)} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)}>Open on Bluesky</a>
                   <button role="menuitem" type="button" onClick={() => { void navigator.clipboard?.writeText(post.url); setMenu(false); deck.notify('Link copied.'); }}>Copy link</button>
                   {own
                     ? <button role="menuitem" type="button" className="bd-danger" disabled={deck.writesPaused} onClick={remove}>Delete post…</button>
