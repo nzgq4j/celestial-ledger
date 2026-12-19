@@ -29,7 +29,7 @@ export const LIMITS = { title: 30, short: 80, full: 4000 };
 export const SCREENSHOTS = [
   "phone-01-today.png",
   "phone-02-energy.png",
-  "phone-03-horoscope.png",
+  "phone-03-intentions.png",
   "phone-04-chart.png",
   "phone-05-numbers.png",
   "phone-06-tarot.png",
