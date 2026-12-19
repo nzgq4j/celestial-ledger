@@ -455,8 +455,8 @@ export async function loadBadges(): Promise<BadgeState> {
   });
 }
 
-export type RedeemStatus = 'earned' | 'already' | 'invalid' | 'expired' | 'used_up' | 'plus_required' | 'too_many';
-const REDEEM_STATUSES: RedeemStatus[] = ['earned', 'already', 'invalid', 'expired', 'used_up', 'plus_required', 'too_many'];
+export type RedeemStatus = 'earned' | 'already' | 'invalid' | 'expired' | 'used_up' | 'plus_required' | 'payment_pending' | 'too_many';
+const REDEEM_STATUSES: RedeemStatus[] = ['earned', 'already', 'invalid', 'expired', 'used_up', 'plus_required', 'payment_pending', 'too_many'];
 
 /** Redeem a special-event code. The server checks it; the app never holds the list of codes. */
 export async function redeemBadgeCode(code: string): Promise<{ status: RedeemStatus; event: EventBadge | null }> {

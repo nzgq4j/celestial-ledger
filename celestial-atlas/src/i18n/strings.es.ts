@@ -638,6 +638,7 @@ export const es: Strings = {
     codeUsedUp: 'Ese código ya se ha canjeado por completo.',
     codeTooMany: 'Demasiados intentos. Espera una hora e inténtalo de nuevo.',
     codePlusRequired: 'Ese código es para miembros de Atlas+.',
+    codePaymentPending: 'Ese código funciona cuando termina tu prueba gratuita de Atlas+ y se procesa tu pago.',
     codeFailed: 'No se ha podido comprobar el código. Revisa tu conexión e inténtalo de nuevo.',
     share: 'Compartir',
     shareEyebrow: 'Insignia obtenida',
