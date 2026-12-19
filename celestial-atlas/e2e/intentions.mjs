@@ -130,11 +130,10 @@ await page.evaluate(u => {
   }));
 }, user);
 
-// 1. Today with no intentions: a restrained entry point.
+// 1. Today with no intentions: no section, only the quiet button on readings.
 await page.goto(`${BASE}today`);
-await expect('Today shows the intentions section', page.getByRole('heading', { name: 'Your Intentions' }));
-await expect('empty Today invites an intention', page.getByText(/set an intention for the days ahead/));
-await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Your Intentions' }) }).scrollIntoViewIfNeeded();
+await page.getByText('Full horoscope').first().waitFor();
+checks.push((await page.getByRole('heading', { name: 'Your Intentions' }).count()) === 0 ? 'ok: no intentions section until one is set' : 'FAILED: empty intentions section shown');
 await axe('today-empty'); await shot('I1-today-empty');
 
 // 2. Set one from today's horoscope: the origin and suggested themes come with it.
@@ -161,16 +160,22 @@ checks.push(db.journal.some(j => j.entry_type === 'reflection') && db.links.some
 checks.push(JSON.stringify(db.intentions[0]?.origin ?? {}).includes('Say plainly') ? 'FAILED: statement copied into origin' : 'ok: origin holds a reference only');
 
 // 3. Today now shows it, with elapsed time and possibly a suggested connection.
-await expect('Today lists the intention', page.getByRole('heading', { name: 'Say plainly what I need' }));
+const strip = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Your Intentions' }) });
+await expect('Today lists the intention', strip.getByRole('button', { name: /^Say plainly what I need/ }));
+const order = await page.evaluate(() => {
+  const h = [...document.querySelectorAll('h1,h2,h3')].map(e => e.textContent ?? '');
+  return { strip: h.findIndex(t => t.includes('Your Intentions')), card: h.findIndex(t => t.includes('Card of the Day')) };
+});
+checks.push(order.card >= 0 && order.strip > order.card ? 'ok: intentions sit below the readings' : `FAILED: order ${JSON.stringify(order)}`);
 await expect('elapsed time shown', page.getByText(/Day 1 of \d+/));
 const suggestion = page.getByText(/shares .* with “Say plainly what I need”/);
 if (await suggestion.count()) {
   checks.push('ok: a connection is suggested with its reason');
-  await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Your Intentions' }) }).getByRole('button', { name: 'Not now' }).click();
+  await strip.getByRole('button', { name: 'Not now' }).click();
   await page.waitForTimeout(600);
   checks.push(db.links.some(l => l.state === 'dismissed') ? 'ok: dismissed suggestion recorded' : 'FAILED: dismiss');
 } else checks.push('ok: no shared theme today, so no suggestion');
-await page.getByRole('heading', { name: 'Your Intentions' }).scrollIntoViewIfNeeded();
+await strip.scrollIntoViewIfNeeded();
 await axe('today-active'); await shot('I3-today-active');
 
 // 3b. On readings: the connected intention stands out, and one quiet button sets or connects.
@@ -193,7 +198,7 @@ await page.keyboard.press('Escape');
 await page.waitForTimeout(600);
 
 // 4. Look after it: pause, resume, reflect, continue.
-await page.getByRole('heading', { name: 'Say plainly what I need' }).click();
+await strip.getByRole('button', { name: /^Say plainly what I need/ }).click();
 const detail = page.locator('ion-modal.energy-sheet').filter({ has: page.getByRole('heading', { name: 'Say plainly what I need', level: 2 }) }).last();
 await expect('detail sheet opens', detail.getByText('Timeline'));
 await expect('one row of actions', detail.getByRole('button', { name: 'More actions' }));

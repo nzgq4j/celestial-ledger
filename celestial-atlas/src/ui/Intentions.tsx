@@ -5,7 +5,7 @@
 import { IonButton, IonCard, IonCardContent, IonIcon, IonToggle, useIonActionSheet, useIonAlert } from '@ionic/react';
 import {
   addCircleOutline, addOutline, checkmarkCircleOutline, checkmarkDoneOutline, createOutline, ellipsisHorizontal, flag, flagOutline,
-  leafOutline, linkOutline, pauseOutline, refreshOutline, sparklesOutline, trashOutline,
+  leafOutline, linkOutline, pauseOutline, refreshOutline, trashOutline,
 } from 'ionicons/icons';
 import { useMemo, useState, type ReactNode } from 'react';
 import { fill, useContent, useStrings, type Strings } from '../i18n';
@@ -16,7 +16,6 @@ import {
 } from '../state/intentions';
 import { useApp } from '../state/store';
 import { BottomSheet, SheetSection } from './BottomSheet';
-import { Section } from './SectionHead';
 import { sectionCss as sc } from './sectionCss';
 import { refLabel } from './intentionLabels';
 import css from './Intentions.module.css';
@@ -445,65 +444,66 @@ export function IntentionActions({ reading }: { reading: ReadingRef }) {
 
 /* ---------- Today ---------- */
 
-/** One suggested connection: why it was suggested, and save or dismiss. */
-function ConnectionCard({ intention, candidate, shared }: { intention: Intention; candidate: Candidate; shared: Theme[] }) {
+/** One suggested connection, as a single line: why it was suggested, then save or dismiss. */
+function ConnectionLine({ intention, candidate, shared }: { intention: Intention; candidate: Candidate; shared: Theme[] }) {
   const app = useApp();
   const strings = useStrings();
   const c = useContent();
   const s = strings.intentions;
   const why = fill(s.connection, { source: refLabel(candidate.ref, c, strings), themes: themeList(shared, s), statement: intention.statement });
   return (
-    <div className={css.connection}>
-      <span className={css.label}>{s.connectionTitle}</span>
-      <p>{why}</p>
-      <div className={css.actions}>
-        <IonButton size="small" className={sc.cta} onClick={() => void app.linkReading(intention.id, candidate.ref, shared, 'saved')}>{s.saveConnection}</IonButton>
-        <IonButton size="small" fill="clear" color="medium" onClick={() => void app.linkReading(intention.id, candidate.ref, shared, 'dismissed')}>{s.dismiss}</IonButton>
+    <div className={css.stripConnection}>
+      <IonIcon aria-hidden="true" icon={linkOutline} className={css.stripConnectionIcon} />
+      <p><span className="sr-only">{s.connectionTitle}: </span>{why}</p>
+      <div className={css.eventActions}>
+        <button type="button" className={css.textButton} onClick={() => void app.linkReading(intention.id, candidate.ref, shared, 'saved')}>{s.saveConnection}</button>
+        <button type="button" className={`${css.textButton} ${css.textMuted}`} onClick={() => void app.linkReading(intention.id, candidate.ref, shared, 'dismissed')}>{s.dismiss}</button>
       </div>
     </div>
   );
 }
 
-/** The compact Today section: active intentions, today's suggested connection for each, and review dates. */
+/**
+ * A quiet strip on Today, below the day's readings: each active intention on one line with its
+ * elapsed time, and at most one suggested connection. Nothing shows until an intention is set;
+ * readings and More › Intentions are where one is set.
+ */
 export function IntentionsToday({ candidates }: { candidates: Candidate[] }) {
   const app = useApp();
   const s = useStrings().intentions;
   const today = todayIso(app.now);
-  const active = app.intentions.filter(i => i.status === 'active').slice(0, 3);
-  if (active.length === 0) {
-    return (
-      <Section icon={sparklesOutline} tone="teal" title={s.todayTitle}>
-        <IonCard>
-          <IonCardContent className="stack" style={{ gap: 10 }}>
-            <p className={sc.text} style={{ margin: 0 }}>{s.todayEmpty}</p>
-            <IonButton fill="outline" onClick={() => app.openIntention({ mode: 'new', origin: null })}>
-              <IonIcon aria-hidden="true" slot="start" icon={addCircleOutline} />{s.set}
-            </IonButton>
-          </IonCardContent>
-        </IonCard>
-      </Section>
-    );
-  }
+  const all = app.intentions.filter(i => i.status === 'active');
+  const active = all.slice(0, 3);
+  if (active.length === 0) return null;
+  // One suggestion at most on Today: the intention and reading sharing the most themes.
+  const best = active
+    .flatMap(i => candidates.map(cand => ({ i, m: connectionsFor([i], cand)[0] })))
+    .filter(x => x.m)
+    .sort((a, b) => b.m!.shared.length - a.m!.shared.length)[0];
   return (
-    <Section icon={sparklesOutline} tone="teal" title={s.todayTitle}
-      action={<IonButton fill="clear" size="small" onClick={() => app.openIntention({ mode: 'new', origin: null })}>{s.set}</IonButton>}>
-      <div className="stack" style={{ gap: 10 }}>
-        {active.map(i => {
-          // At most one suggestion per intention, the one sharing the most themes.
-          const best = candidates.map(cand => connectionsFor([i], cand)[0]).filter(Boolean).sort((a, b) => b.shared.length - a.shared.length)[0];
-          return (
-            <div key={i.id} className="stack" style={{ gap: 8 }}>
-              <button type="button" className={css.item} onClick={() => app.openIntention({ mode: 'view', id: i.id })}>
-                <h3 className={css.itemTitle}>{i.statement}</h3>
-                {reviewDue(i, today) && <span className={`${css.tag} ${css.tagAmber}`} style={{ alignSelf: 'flex-start' }}>{s.reviewDue}</span>}
-                <Progress i={i} today={today} s={s} />
-              </button>
-              {best && <ConnectionCard intention={i} candidate={best.candidate} shared={best.shared} />}
-            </div>
-          );
-        })}
+    <section className={css.strip} aria-labelledby="today-intentions">
+      <div className={css.stripHead}>
+        <h2 id="today-intentions" className={css.label} style={{ margin: 0 }}>{s.todayTitle}</h2>
+        {all.length > active.length && (
+          <button type="button" className={`${css.textButton} ${css.textMuted}`} onClick={() => { app.setAccountTab('intentions'); app.go('profile'); }}>
+            {fill(s.moreCount, { n: all.length - active.length })}
+          </button>
+        )}
       </div>
-    </Section>
+      {active.map(i => {
+        const pos = cyclePosition(i, today);
+        return (
+          <button key={i.id} type="button" className={css.stripItem} onClick={() => app.openIntention({ mode: 'view', id: i.id })}>
+            <span className={css.stripTitle}>{i.statement}</span>
+            <span className={css.stripMeta}>
+              {reviewDue(i, today) ? s.reviewDue : pos ? fill(s.dayOf, pos) : s.durations.open}
+            </span>
+            {pos && <span className={css.stripBar} aria-hidden="true"><span style={{ width: `${Math.round((pos.day / pos.total) * 100)}%` }} /></span>}
+          </button>
+        );
+      })}
+      {best && <ConnectionLine intention={best.i} candidate={best.m!.candidate} shared={best.m!.shared} />}
+    </section>
   );
 }
 

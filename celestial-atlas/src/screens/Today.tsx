@@ -84,7 +84,6 @@ export function Today() {
       </nav>
 
       {sec === 'all' && <TraditionCards />}
-      {sec === 'all' && !app.viewing && <IntentionsToday candidates={candidates} />}
       {show('energy') && <EnergyCalendar />}
 
       <div className={sec === 'all' ? 'grid-auto' : 'stack'} style={sec === 'all' ? undefined : { gap: 18, maxWidth: 760 }}>
@@ -126,6 +125,8 @@ export function Today() {
         </Section>
         )}
       </div>
+
+      {sec === 'all' && !app.viewing && <IntentionsToday candidates={candidates} />}
 
       {sec === 'all' && (
       <Section icon={documentTextOutline} tone="violet" title={app.premium ? t.reportKicker : t.reportLocked}>

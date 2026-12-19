@@ -248,6 +248,7 @@ export const en = {
     connectHeader: 'Connect this reading to',
     emptyTitle: 'No Intentions Yet',
     emptyCopy: 'An intention is a short statement of what you want to give your attention to for a while. Set one from any reading, or start here.',
+    moreCount: '+{n} more',
     todayEmpty: 'If you like, set an intention for the days ahead and see which readings connect with it.',
     signIn: 'Sign in to keep intentions in your account.',
     saved: 'Intention set',

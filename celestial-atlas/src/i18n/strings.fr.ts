@@ -244,6 +244,7 @@ export const fr: Strings = {
     connectHeader: 'Relier cette lecture à',
     emptyTitle: 'Aucune intention pour l’instant',
     emptyCopy: 'Une intention est une courte phrase sur ce à quoi vous voulez prêter attention pendant un temps. Posez-en une depuis n’importe quelle lecture, ou commencez ici.',
+    moreCount: '+{n} de plus',
     todayEmpty: 'Si vous le souhaitez, posez une intention pour les jours à venir et voyez quelles lectures s’y rattachent.',
     signIn: 'Connectez-vous pour conserver vos intentions dans votre compte.',
     saved: 'Intention posée',
