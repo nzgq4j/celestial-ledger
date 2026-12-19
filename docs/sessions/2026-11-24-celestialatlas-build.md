@@ -945,35 +945,43 @@ language, so that drawing the same or a similar line becomes very unlikely.
 
 Upgrading on the website (desktop, iPhone, any browser) stopped at
 "Atlas+ is not available yet." because the active price row had no Stripe
-price ID. The owner chose the Polar Lights Stripe account (shown to customers
-as Crucible Insight) for Celestial Atlas.
+price ID.
 
-- Stripe, live mode, Polar Lights account: product "Celestial Atlas Atlas+"
-  (`prod_Vq60OExdiLPI0J`), price USD 6.99 per year
-  (`price_1UoPoFPwzJbSNp9RA7hDgw3G`, lookup key
-  `celestial_atlas_premium_year`). The 3-day trial comes from the database
-  row, not the price.
+- First attempt (superseded): the Stripe connector then reached only the
+  Polar Lights account, so a product (`prod_Vq60OExdiLPI0J`) and a USD 6.99
+  yearly price (`price_1UoPoFPwzJbSNp9RA7hDgw3G`) were created there and set
+  on the row. The website's `STRIPE_SECRET_KEY` does not belong to that
+  account, so checkout would still have failed. Both are unused; the owner
+  should archive them in the Polar Lights dashboard (the connector can no
+  longer see that account).
+- The owner then connected the "Celestial Atlas" Stripe account
+  (`acct_1TcRgvLq4GnupuQQ`). It is the website's account: both customers in
+  `billing_customers` exist there with `application: celestial_atlas`
+  metadata, and it has a live webhook to
+  `https://www.celestialatlas.app/api/stripe/webhook` that includes all nine
+  events the route handles. No key or webhook change is needed.
+- Stripe, live mode, Celestial Atlas account, with owner approval: product
+  "Celestial Atlas Atlas+" (`prod_Vq6E3e9fs8HQzI`), price USD 6.99 per year
+  (`price_1UoQ1oLq4GnupuQQAfsZHFYQ`, lookup key
+  `celestial_atlas_premium_year`, metadata catalog version 2, plan key
+  premium). The 3-day trial comes from the database row, not the price.
 - Production database, with owner approval: `commerce_plan_prices` row
-  `252952b0-119d-4b72-8fe3-c18d6432e0b6` (premium, yearly, 699 USD, active,
-  catalog version 2). Before: `stripe_price_id` null. Dry run in a rolled-back
-  transaction, then applied; read back with the new price ID.
-- Still blocking checkout: the website's `STRIPE_SECRET_KEY` belongs to a
-  different Stripe account. The two Stripe customers the site created in
-  August 2026 do not exist in Polar Lights. The owner must replace the key in
-  Vercel with the Polar Lights live secret key. After that: create a webhook
-  to `https://www.celestialatlas.app/api/stripe/webhook` for the nine events
-  the route handles, set `STRIPE_WEBHOOK_SECRET` to its signing secret,
-  redeploy, and test the upgrade. Polar Lights currently has webhooks only for
-  sisma.io and polarlights.io.
-- The two existing `billing_customers` rows point at customers in the old
-  account; they will need recreating once the key changes.
+  `252952b0-119d-4b72-8fe3-c18d6432e0b6` (premium, yearly, 699 USD, trial 3,
+  active, catalog version 2). Before: `stripe_price_id` null (first change at
+  15:45 UTC), then `price_1UoPoFPwzJbSNp9RA7hDgw3G`. Each change was dry-run
+  in a rolled-back transaction, applied with a guard on the previous value,
+  and read back. After: `price_1UoQ1oLq4GnupuQQAfsZHFYQ`, `updated_at`
+  2026-12-19 15:58:51 UTC. The two inactive catalog-version-1 rows are
+  unchanged.
+- The checkout route is `force-dynamic` and reads the row on every request,
+  so no deploy is needed. A signed-in upgrade has not yet been tested end to
+  end from this session (it needs a member sign-in).
 
 ## Open items
 
-1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
-   Stripe account, then set its ID on the inactive `commerce_plan_prices`
-   row and activate it. The Stripe connector previously reached a different
-   account (Polar Lights), so this was not done.
+1. **Stripe:** the Atlas+ USD 6.99/year price is set (see "Atlas+ web
+   checkout" above). Still open: a signed-in test upgrade on the website,
+   and archiving the unused Polar Lights product and price.
    - Then run `scripts/migrate-atlas-subscribers.mjs`: a dry run first, then
      `--apply` with approval. Steps: `docs/operations/atlas-app-launch.md`.
 2. **Google Play Billing (live in internal testing, purchase not yet
