@@ -72,8 +72,9 @@ export function Tarot() {
   const lockedNow = !premium && ((deckId !== null && deckId !== FREE_DECK) || (spreadId !== null && spreadId !== FREE_SPREAD));
   const view: Screen = lockedNow ? 'deck' : screen;
 
-  const save = () => {
-    if (!spread) return;
+  /** The journal entry for the current draw. */
+  const entry = () => {
+    if (!spread) return null;
     const rec = recordDraw(drawn, CARDS.length, null, SPREADS.find(r => r.id === spread.id)!.positions);
     const blocks: JournalBlock[] = [
       { heading: s.whatItMeans, level: 2, text: '' },
@@ -84,9 +85,9 @@ export function Tarot() {
       { heading: s.together, level: 2, text: '' },
       ...synthesizeSections(drawn, spread.id, synthesis).map(x => ({ heading: x.head, level: 3 as const, text: x.text })),
     ];
-    const body = composeJournal(blocks);
-    app.addJournal('Tarot', `${spread.name} · ${deck.name}`, body, { recordIds: [rec.record.id], evidence: rec.evidence });
+    return { title: `${spread.name} · ${deck.name}`, body: composeJournal(blocks), refs: { recordIds: [rec.record.id], evidence: rec.evidence } };
   };
+  const journalEntry = view === 'result' ? entry() : null;
 
   const head = (eyebrow: string, title: string, lead?: string) => (
     <div className={css.pageHead}>
@@ -216,7 +217,7 @@ export function Tarot() {
             <IonButton expand="block" onClick={() => selectSpread(spread.id)}>
               <IonIcon aria-hidden="true" slot="start" icon={shuffleOutline} />{s.drawAgain}
             </IonButton>
-            <SaveToJournalButton onClick={save} />
+            {journalEntry && <SaveToJournalButton type="Tarot" {...journalEntry} />}
           </div>
           {!app.viewing && deckId && (
             <IntentionActions reading={{ kind: 'tarot', cards: drawn.map(d => ({ id: d.card.id, reversed: d.reversed })), spread: spread.id, deck: deckId, date: todayIso(app.now) }} />

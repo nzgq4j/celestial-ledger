@@ -4,7 +4,7 @@
 // person or predicts whether an intention will be fulfilled.
 import { IonButton, IonCard, IonCardContent, IonIcon, IonToggle, useIonActionSheet, useIonAlert } from '@ionic/react';
 import {
-  addCircleOutline, addOutline, checkmarkCircleOutline, checkmarkDoneOutline, createOutline, ellipsisHorizontal, flag, flagOutline,
+  addCircleOutline, addOutline, checkmarkCircleOutline, chevronForward, checkmarkDoneOutline, createOutline, ellipsisHorizontal, flag, flagOutline,
   leafOutline, linkOutline, pauseOutline, refreshOutline, trashOutline,
 } from 'ionicons/icons';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -19,6 +19,8 @@ import { BottomSheet, SheetSection } from './BottomSheet';
 import { sectionCss as sc } from './sectionCss';
 import { Section } from './SectionHead';
 import { refLabel } from './intentionLabels';
+import { LinkDetailSheet } from './intentionDetails';
+import { linkSummary } from './intentionSummary';
 import css from './Intentions.module.css';
 
 type S = Strings['intentions'];
@@ -264,7 +266,12 @@ function Timeline({ i }: { i: Intention }) {
   const s = strings.intentions;
   const items = timeline(i, todayIso(app.now));
   const entry = (id: string | null) => (id ? app.journal.find(e => e.remoteId === id || String(e.id) === id) : undefined);
+  const [openLink, setOpenLink] = useState<string | null>(null);
+  const openJournal = (id: number) => { setOpenLink(null); app.closeIntention(); app.setUi({ openEntry: id }); app.setAccountTab('journal'); app.go('profile'); };
+  const shown = i.links.find(l => l.id === openLink) ?? null;
+  const shownEntry = shown?.kind === 'journal' ? entry(shown.journalEntryId) : undefined;
   return (
+    <>
     <ol className={css.timeline}>
       {items.map((t, n) => {
         if (t.kind === 'history') {
@@ -278,18 +285,20 @@ function Timeline({ i }: { i: Intention }) {
           );
         }
         if (t.kind === 'link') {
-          const journalEntry = t.link.kind === 'journal' ? entry(t.link.journalEntryId) : undefined;
-          const body = journalEntry?.body.trim();
+          const link = t.link;
+          const journalEntry = link.kind === 'journal' ? entry(link.journalEntryId) : undefined;
+          const summary = linkSummary(link, c, strings, journalEntry);
           return (
-            <li key={n} className={`${css.event} ${css.eventLink}`}>
-              <span className={css.eventTitle}>{t.link.kind === 'journal' ? s.linkKinds.journal : refLabel(t.link.ref, c, strings)}</span>
-              <span className={css.meta}>{shortDate(t.at, c.locale)}{t.link.themes.length ? ` · ${themeList(t.link.themes, s)}` : ''}</span>
-              {t.link.kind === 'journal' && (body
-                ? <p className={css.eventBody}>{body.length > 280 ? `${body.slice(0, 280)}…` : body}</p>
-                : !journalEntry && <p className={css.eventBody}>{s.deletedEntry}</p>)}
+            <li key={n} className={`${css.event} ${css.eventLink}`} data-link-kind={link.kind}>
+              <span className={css.eventTitle}>{link.kind === 'journal' ? s.linkKinds.journal : refLabel(link.ref, c, strings)}</span>
+              <span className={css.meta}>{shortDate(t.at, c.locale)}{link.themes.length ? ` · ${themeList(link.themes, s)}` : ''}</span>
+              {summary && <p className={css.eventBody} data-link-summary>{summary}</p>}
               <div className={css.eventActions}>
-                {journalEntry && <button type="button" className={css.textButton} onClick={() => { app.closeIntention(); app.setUi({ openEntry: journalEntry.id }); app.setAccountTab('journal'); app.go('profile'); }}>{s.openJournal}</button>}
-                <button type="button" className={`${css.textButton} ${css.textMuted}`} onClick={() => void app.unlinkReading(i.id, t.link.id)}>{s.remove}</button>
+                <button type="button" className={`${css.textButton} ${css.textViolet}`} onClick={() => setOpenLink(link.id)} aria-haspopup="dialog">
+                  {s.details}<IonIcon icon={chevronForward} aria-hidden="true" />
+                </button>
+                {journalEntry && <button type="button" className={css.textButton} onClick={() => openJournal(journalEntry.id)}>{s.openJournal}</button>}
+                <button type="button" className={`${css.textButton} ${css.textMuted}`} onClick={() => void app.unlinkReading(i.id, link.id)}>{s.remove}</button>
               </div>
             </li>
           );
@@ -302,6 +311,10 @@ function Timeline({ i }: { i: Intention }) {
         );
       })}
     </ol>
+    <LinkDetailSheet link={shown} entry={shownEntry} open={shown !== null} onClose={() => setOpenLink(null)}
+      dateLabel={shown ? shortDate(shown.createdAt, c.locale) : ''} themes={shown ? themeList(shown.themes, s) : ''}
+      onOpenJournal={shownEntry ? () => openJournal(shownEntry.id) : undefined} />
+    </>
   );
 }
 
