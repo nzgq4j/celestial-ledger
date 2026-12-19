@@ -260,3 +260,31 @@ ion-segment.pill-segment ion-segment-button::part(indicator-background) { border
 .pageHead > .eyebrow, .screen > .eyebrow, div.eyebrow:first-child {
   background: var(--accent-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700;
 }
+
+/* Menus (action sheets) with grouped, iconed actions: a title, the actions, then Cancel on its own. */
+ion-action-sheet.atlas-menu {
+  --background: var(--panel-solid);
+  --button-background-activated: rgb(var(--violet-rgb) / 0.2);
+  --button-background-focused: rgb(var(--violet-rgb) / 0.2);
+  --button-color: var(--ink);
+}
+ion-action-sheet.atlas-menu .action-sheet-group:first-child { border-radius: 20px 20px 0 0; padding-bottom: 4px; }
+ion-action-sheet.atlas-menu .action-sheet-title {
+  font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--ink);
+  padding: 22px 22px 12px; text-align: left; border-bottom: 1px solid var(--hairline-soft);
+}
+ion-action-sheet.atlas-menu-kicker .action-sheet-title {
+  font-family: var(--font-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gold); padding: 20px 22px 12px;
+}
+ion-action-sheet.atlas-menu .menu-item { min-height: 54px; font-size: 16px; font-weight: 500; color: var(--ink-soft); padding-inline: 22px; }
+ion-action-sheet.atlas-menu .menu-item .action-sheet-icon { font-size: 21px; margin-inline-end: 16px; color: var(--gold); }
+ion-action-sheet.atlas-menu .menu-break { border-top: 1px solid var(--hairline-soft); }
+ion-action-sheet.atlas-menu .menu-connect { color: var(--ink); font-weight: 600; }
+ion-action-sheet.atlas-menu .menu-connect .action-sheet-icon { color: rgb(var(--teal-rgb)); }
+ion-action-sheet.atlas-menu .menu-new { color: var(--gold); font-weight: 700; }
+ion-action-sheet.atlas-menu .action-sheet-destructive,
+ion-action-sheet.atlas-menu .action-sheet-destructive .action-sheet-icon { color: var(--danger); }
+ion-action-sheet.atlas-menu .action-sheet-group-cancel { margin-top: 8px; border-radius: 20px; }
+ion-action-sheet.atlas-menu .menu-cancel { min-height: 54px; font-weight: 700; color: var(--muted); }
+ion-action-sheet.atlas-menu .menu-cancel .action-sheet-button-inner { justify-content: center; }

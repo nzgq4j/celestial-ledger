@@ -79,7 +79,7 @@
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .toolbar ion-button { margin: 0; flex: 0 1 auto; min-width: 0; }
-.moreButton { margin-left: auto !important; --color: var(--ink-soft); }
+.moreButton { margin-left: auto !important; --padding-start: 14px; --padding-end: 14px; }
 .eventActions { display: flex; gap: 18px; margin-top: 2px; }
 .textButton {
   font: inherit; font-size: 14px; font-weight: 700; padding: 6px 0; min-height: 32px; background: none; border: 0;
@@ -87,3 +87,28 @@
 }
 .textButton:focus-visible { outline: 2px solid rgb(var(--violet-rgb) / 0.7); outline-offset: 2px; border-radius: 4px; }
 .textMuted { color: var(--muted); font-weight: 600; }
+
+/* Today: a quiet strip below the readings. */
+.strip {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 14px 10px; border-radius: var(--radius-lg);
+  background: rgb(var(--surface-rgb) / 0.55); border: 1px solid var(--hairline-soft);
+}
+.stripHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
+.stripItem {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 12px; row-gap: 6px; width: 100%;
+  padding: 10px 0; font: inherit; text-align: left; cursor: pointer; background: none; border: 0; color: var(--ink);
+  border-top: 1px solid var(--hairline-soft);
+}
+.stripItem:first-of-type { border-top: 0; }
+.stripItem:focus-visible { outline: 2px solid rgb(var(--violet-rgb) / 0.7); outline-offset: 2px; border-radius: 8px; }
+.stripTitle { font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stripMeta { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.stripBar { grid-column: 1 / -1; height: 3px; border-radius: 999px; background: rgb(var(--violet-rgb) / 0.16); overflow: hidden; }
+.stripBar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #d946ef); }
+.stripConnection {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: start; padding: 10px 0 2px;
+  border-top: 1px solid var(--hairline-soft);
+}
+.stripConnection p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+.stripConnection .eventActions { grid-column: 2; }
+.stripConnectionIcon { font-size: 16px; margin-top: 2px; color: rgb(var(--teal-rgb)); }

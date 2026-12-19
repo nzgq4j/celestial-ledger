@@ -244,6 +244,7 @@ export const de: Strings = {
     connectHeader: 'Diese Deutung verbinden mit',
     emptyTitle: 'Noch keine Absichten',
     emptyCopy: 'Eine Absicht ist ein kurzer Satz darüber, worauf du eine Zeit lang achten möchtest. Setze sie bei einer beliebigen Deutung oder beginne hier.',
+    moreCount: '+{n} weitere',
     todayEmpty: 'Wenn du möchtest, setze eine Absicht für die kommenden Tage und sieh, welche Deutungen dazu passen.',
     signIn: 'Melde dich an, um Absichten in deinem Konto zu behalten.',
     saved: 'Absicht gesetzt',
