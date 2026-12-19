@@ -479,7 +479,7 @@ export const es: Strings = {
       'El Calendario de energía por semana, mes y año',
       'El Informe Atlas: carta natal, números y tarot en una sola lectura sobre la vida y el amor',
       'Todas las barajas y tiradas de tarot, con 10 tiradas al día',
-      'Hasta 200 intenciones',
+      'Varias intenciones a la vez',
     ],
     yearly: 'Anual',
     note: '{days} días gratis; después, facturación anual',
