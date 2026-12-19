@@ -189,7 +189,7 @@ export type IntentionSheet =
 
 export type RedeemResult =
   | { status: 'earned' | 'already'; event: EventBadge }
-  | { status: 'invalid' | 'expired' | 'used_up' | 'too_many' | 'signed_out' | 'failed' };
+  | { status: 'invalid' | 'expired' | 'used_up' | 'plus_required' | 'too_many' | 'signed_out' | 'failed' };
 
 const Ctx = createContext<AppValue | null>(null);
 

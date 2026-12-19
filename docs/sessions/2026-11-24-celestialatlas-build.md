@@ -687,6 +687,22 @@ Reading Room is second again, per the owner decision.
   `next.config.ts` allows that host in `img-src` for the home page only. Its text is written for the
   days before launch: after 22 December, change it to past tense or remove it.
 
+## Launch Supporter badge (Atlas+ code, 2026-12-19)
+
+- Special-event codes can now be limited to Atlas+ members:
+  `public.atlas_badge_codes.requires_plus` (migration
+  `atlas_badge_codes_plus`). `redeem_badge_code` returns the new status
+  `plus_required` to members whose `atlas_membership()` plan is not
+  `premium` (any Atlas+ member counts: paying, trial, grace period,
+  complimentary, administrator). That reply is not counted as a failed try and
+  uses nothing. The app shows "That code is for Atlas+ members." in four
+  languages.
+- Owner decisions: the event `launch_supporter_2026` is named "Launch
+  Supporter" (violet shield, sparkles icon) and its code is limited to 50 uses,
+  Atlas+ only, with no end date. The code itself is added in production with
+  `private.atlas_add_badge_code(event, code, null, null, 50, true)` and is
+  not stored in this repository.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

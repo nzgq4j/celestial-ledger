@@ -637,6 +637,7 @@ export const de: Strings = {
     codeExpired: 'Dieser Code ist derzeit nicht aktiv.',
     codeUsedUp: 'Dieser Code wurde bereits vollständig eingelöst.',
     codeTooMany: 'Zu viele Versuche. Bitte warte eine Stunde und versuche es dann noch einmal.',
+    codePlusRequired: 'Dieser Code ist für Atlas+-Mitglieder.',
     codeFailed: 'Der Code konnte nicht geprüft werden. Prüfe deine Verbindung und versuche es noch einmal.',
     share: 'Teilen',
     shareEyebrow: 'Abzeichen erhalten',
