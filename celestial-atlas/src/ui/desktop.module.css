@@ -90,11 +90,6 @@
   margin-top: auto;
   padding-top: 12px;
 }
-  margin: 10px 12px 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted);
-}
 
 /* ---------- Today dashboard ---------- */
 .head {
