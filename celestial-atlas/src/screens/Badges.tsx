@@ -122,7 +122,7 @@ export function Badges() {
               if (r.status === 'earned') app.showToast(fill(s.codeEarned, { name: eventText(r.event.names, app.locale) }));
               else if (r.status === 'already') app.showToast(fill(s.codeAlready, { name: eventText(r.event.names, app.locale) }));
               else if (r.status === 'signed_out') app.showToast(s.signInForCode);
-              else app.showToast({ invalid: s.codeInvalid, expired: s.codeExpired, used_up: s.codeUsedUp, too_many: s.codeTooMany, failed: s.codeFailed }[r.status]);
+              else app.showToast({ invalid: s.codeInvalid, expired: s.codeExpired, used_up: s.codeUsedUp, plus_required: s.codePlusRequired, too_many: s.codeTooMany, failed: s.codeFailed }[r.status]);
             });
             return true;
           },

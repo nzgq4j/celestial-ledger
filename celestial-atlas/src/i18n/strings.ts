@@ -641,6 +641,7 @@ export const en = {
     codeExpired: 'That code isn\'t active right now.',
     codeUsedUp: 'That code has already been fully claimed.',
     codeTooMany: 'Too many tries. Please wait an hour and try again.',
+    codePlusRequired: 'That code is for Atlas+ members.',
     codeFailed: 'The code couldn\'t be checked. Check your connection and try again.',
     share: 'Share',
     shareEyebrow: 'Badge earned',

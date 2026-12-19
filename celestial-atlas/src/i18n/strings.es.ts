@@ -637,6 +637,7 @@ export const es: Strings = {
     codeExpired: 'Ese código no está activo en este momento.',
     codeUsedUp: 'Ese código ya se ha canjeado por completo.',
     codeTooMany: 'Demasiados intentos. Espera una hora e inténtalo de nuevo.',
+    codePlusRequired: 'Ese código es para miembros de Atlas+.',
     codeFailed: 'No se ha podido comprobar el código. Revisa tu conexión e inténtalo de nuevo.',
     share: 'Compartir',
     shareEyebrow: 'Insignia obtenida',
