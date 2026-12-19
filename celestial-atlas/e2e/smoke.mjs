@@ -63,7 +63,18 @@ await phaseSheet.getByText(/thin edge of light returns/).waitFor({ timeout: 5000
 await axe('moon-phase-sheet'); await shot('04a-moon-phase');
 await phaseSheet.getByRole('button', { name: 'Close' }).click();
 await phaseSheet.waitFor({ state: 'hidden' });
-await page.locator('[data-moon-today="1"]').getByText('Night 1 of 28 · First Light').waitFor();
+// Today: the Your Moon section sits just above Your intentions, with the phase (the level) in its card.
+const moonSection = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Your Moon', exact: true }) });
+await moonSection.locator('[data-moon-today="1"][data-stage="firstLight"]').getByText('First Light', { exact: true }).waitFor();
+await moonSection.getByText('Night 1 of 28', { exact: true }).waitFor();
+const order = await page.evaluate(() =>
+  [...document.querySelectorAll('.ion-page:not(.ion-page-hidden) section h2')].map(h => h.textContent));
+const moonAt = order.indexOf('Your Moon');
+// No intention exists yet here, so the next section is the Atlas Report; with one, it is Your Intentions.
+if (moonAt < 0 || moonAt < order.indexOf('Card of the Day') || !/^(Your Intentions|The Atlas Report)/.test(order[moonAt + 1] ?? ''))
+  throw new Error(`Your Moon is not just above Your Intentions on Today: ${order.join(' | ')}`);
+console.log('today sections', order.join(' | '));
+await moonSection.scrollIntoViewIfNeeded(); await shot('04b-today-moon');
 await axe('today'); await shot('04-today');
 
 // The tab bar marks the current screen: after onboarding, after an in-app link, and after Back.

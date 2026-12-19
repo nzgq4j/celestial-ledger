@@ -767,6 +767,10 @@ answers the gamification concepts in the owner-supplied EDUCBA article.
   for `redeem_badge_code`.
 - Not built: evening reminder, Moon share cards, first-view choice, Personal
   Day line in passages.
+- Today layout (owner request, 2026-12-19): the Moon is its own section,
+  headed "Your Moon", placed just above Your Intentions (after Card of the
+  Day). Its card shows the phase as the level (for example "First Light")
+  with "Night n of 28" beneath it.
 
 ## Open items
 
