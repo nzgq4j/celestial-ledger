@@ -357,7 +357,7 @@ function Detail({ i }: { i: Intention }) {
 
       {allowed.length > 0 ? (
         <div className={css.toolbar}>
-          <IonButton size="small" className={sc.cta} onClick={() => setMode('reflect')}>{s.reflect}</IonButton>
+          <IonButton size="small" className={`${sc.cta} ${css.reflectButton}`} onClick={() => setMode('reflect')}>{s.reflect}</IonButton>
           {allowed.includes('resumed') && <IonButton size="small" fill="outline" onClick={() => change('resumed')}>{s.actions.resume}</IonButton>}
           <IonButton size="small" fill="outline" className={css.moreButton} onClick={more} aria-label={s.actions.more} aria-haspopup="menu">
             <IonIcon slot="icon-only" aria-hidden="true" icon={ellipsisHorizontal} />

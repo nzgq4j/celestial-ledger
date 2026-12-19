@@ -1,4 +1,4 @@
-import { IonButton, IonIcon, IonLabel, IonSegment, IonSegmentButton } from '@ionic/react';
+import { IonButton, IonIcon, IonSelect, IonSelectOption } from '@ionic/react';
 import { chevronForward, settingsOutline } from 'ionicons/icons';
 import { fill, useStrings } from '../i18n';
 import { billing } from '../platform/billing';
@@ -11,7 +11,7 @@ import { ReadingRoom } from './ReadingRoom';
 import { AccountSettings } from './Profile';
 import css from './screens.module.css';
 
-/** The More tab: who is signed in and the plan, then Journal, Intentions, Reading Room, Charts and Badges. Settings opens from the gear. */
+/** The More tab: who is signed in and the plan, then one Section selector (Journal, Reading Room, Intentions, Charts, Badges). Settings opens from the gear. */
 export function Account() {
   const app = useApp();
   const strings = useStrings();
@@ -53,13 +53,18 @@ export function Account() {
         <span className={css.planAction}>{planAction}<IonIcon aria-hidden="true" icon={chevronForward} /></span>
       </button>
 
-      <IonSegment mode="ios" className={`pill-segment ${css.accountSegment}`} value={settings ? undefined : app.accountTab} aria-label={s.sections} onIonChange={e => app.setAccountTab(e.detail.value as AccountTab)}>
-        <IonSegmentButton value="journal"><IonLabel>{strings.journal.title}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="intentions"><IonLabel>{strings.intentions.section}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="reading"><IonLabel>{strings.reading.section}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="charts"><IonLabel>{strings.charts.section}</IonLabel></IonSegmentButton>
-        <IonSegmentButton value="badges"><IonLabel>{strings.badges.section}</IonLabel></IonSegmentButton>
-      </IonSegment>
+      <nav className={css.selectors} style={{ margin: 0 }} aria-label={s.sections}>
+        <IonSelect className={css.selector} label={strings.stars.sectionLabel} labelPlacement="stacked" interface="action-sheet"
+          interfaceOptions={{ cssClass: 'atlas-menu atlas-menu-kicker', header: strings.stars.sectionLabel }}
+          value={settings ? undefined : app.accountTab} placeholder={s.settings}
+          onIonChange={e => { if (e.detail.value) app.setAccountTab(e.detail.value as AccountTab); }}>
+          <IonSelectOption value="journal">{strings.journal.title}</IonSelectOption>
+          <IonSelectOption value="reading">{strings.reading.section}</IonSelectOption>
+          <IonSelectOption value="intentions">{strings.intentions.section}</IonSelectOption>
+          <IonSelectOption value="charts">{strings.charts.section}</IonSelectOption>
+          <IonSelectOption value="badges">{strings.badges.section}</IonSelectOption>
+        </IonSelect>
+      </nav>
 
       {app.accountTab === 'journal' ? <Journal /> : app.accountTab === 'intentions' ? <IntentionsPanel /> : app.accountTab === 'reading' ? <ReadingRoom /> : app.accountTab === 'charts' ? <Charts /> : app.accountTab === 'badges' ? <Badges /> : (
         <section className="stack" style={{ gap: 12 }} aria-label={s.settings}>

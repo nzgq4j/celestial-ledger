@@ -79,6 +79,7 @@ const tab = name => page.locator('ion-tab-bar').getByRole('tab', { name });
 const section = async name => {
   await page.locator('ion-select:visible').filter({ hasText: 'Section' }).first().click();
   await page.locator('ion-action-sheet button').filter({ hasText: name }).first().click();
+  await page.locator('ion-action-sheet').waitFor({ state: 'detached' }).catch(() => {});
   await page.waitForTimeout(300);
 };
 // Today: the three tradition tiles open bottom sheets.
@@ -238,7 +239,7 @@ await axe('report'); await shot('12-report');
 await page.getByRole('button', { name: 'Save report to journal' }).click();
 
 await tab('More').click();
-await seg('Journal').click();
+await section('Journal');
 await expectTab('profile');
 await page.locator('ion-accordion').filter({ hasText: 'Atlas Report' }).first().locator('ion-item').click();
 await axe('journal'); await shot('13-journal');
@@ -257,7 +258,7 @@ for (const h of ['What It Means', 'Reading It Together', 'Bringing it together']
 await shot('13b-journal-tarot');
 
 // Badges section: earned badges marked "Earned", the rest with progress or "Not yet earned".
-await seg('Badges').click();
+await section('Badges');
 if (!page.url().endsWith('/m/profile/badges')) throw new Error(`badges address: ${page.url()}`);
 for (const id of ['first_light', 'daily_draw', 'first_entry']) {
   if ((await page.locator(`[data-badge="${id}"]`).getAttribute('data-earned')) !== 'true') throw new Error(`badge not earned: ${id}`);
@@ -319,7 +320,7 @@ await axe('account-settings'); await shot('14-account-settings');
 {
   const g = await gear().boundingBox(), vw = page.viewportSize().width;
   if (!g || g.x + g.width < vw - 60 || g.y > 140) throw new Error(`settings gear position: ${JSON.stringify(g)}`);
-  if (await page.locator('ion-segment-button').filter({ hasText: 'Settings' }).count()) throw new Error('Settings still in the menu');
+  if (await page.locator('ion-select-option').filter({ hasText: /^Settings$/ }).count()) throw new Error('Settings still in the menu');
 }
 
 // Credits: linked from the Legal group at the bottom of Settings; one page with every attribution.
@@ -338,16 +339,16 @@ await page.locator('details summary').filter({ hasText: /^zlib$/ }).click();
 await page.getByText('Jean-loup Gailly', { exact: false }).first().waitFor({ timeout: 5000 });
 await axe('credits-open'); await shot('14c-credits-notices');
 await page.getByRole('button', { name: 'Back' }).click();
-await page.getByRole('heading', { name: 'Settings' }).waitFor({ timeout: 5000 });
+await page.getByRole('region', { name: 'Settings' }).waitFor({ timeout: 5000 });
 
 // Light theme: switch in Settings, then check the main screens for contrast and layout.
 await seg('Light').click();
 await page.waitForFunction(() => document.documentElement.classList.contains('theme-light'));
 await page.waitForTimeout(400);
 await axe('light-settings'); await shot('L1-light-settings');
-await seg('Journal').click();
+await section('Journal');
 await axe('light-journal'); await shot('L2-light-journal');
-await seg('Badges').click();
+await section('Badges');
 await axe('light-badges'); await shot('L2b-light-badges');
 await tab('Today').click();
 await axe('light-today'); await shot('L3-light-today');
