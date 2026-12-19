@@ -941,6 +941,37 @@ language, so that drawing the same or a similar line becomes very unlikely.
   20 distinct texts per compatibility kind, and that pairings of one kind use
   different texts.
 
+## Support centre in the app (built 2026-12-19)
+
+Owner request: a full, workflow-led support section with screenshots, process
+walkthroughs, a series on building intentions, an FAQ and a searchable knowledge
+base, linked from Settings as "Support". Owner instruction: do not caveat
+capabilities anywhere in it (describe what the app does; no limitation disclaimers).
+
+- Where: More › gear (Settings) › Help › Support, at `/m/support`; one guide or
+  article at `/m/support/<slug>`. Readable without an account (it is in the
+  `legal` set in `App.tsx`).
+- Code: `celestial-atlas/src/screens/Support.tsx` (hub, article view),
+  `src/support/` (types, search, topics in `content.ts`, guides and articles in
+  `articles.ts`, questions in `faqs.ts`), router tab `support`.
+- Content: English only, bundled with the app. 15 topics; guides with numbered
+  steps and screenshots; knowledge-base articles; about 60 questions. Every label
+  and behaviour was checked against the code and `src/i18n/strings.ts`. The
+  hub's headings and chrome are translated in all four languages, with a note
+  that the guides are in English.
+- Search: client-side over titles, keywords, summaries, bodies and questions;
+  every word must match (prefix match from three letters).
+- Screenshots: `celestial-atlas/public/help/*.webp` (served at `/help/`), made by
+  `celestial-atlas/scripts/support-shots.mjs` against the demo build
+  (`npm run build`, then `npx vite preview --port 4173`) with the fictional
+  sample profile used for the store screenshots. The script swaps the demo
+  build's "Cancel trial" and "Demo only" wording for the production wording
+  ("Manage", "Cancel anytime.") before each capture.
+- Contact on the Support page: the same address as the website's support page.
+- Tests: `src/support/support.test.ts` checks search, unique slugs and ids, that
+  every link and related slug resolves, that every screenshot exists with alt
+  text, and that the text has no dashes and no banned words.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
