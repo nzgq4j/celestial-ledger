@@ -716,6 +716,14 @@ Reading Room is second again, per the owner decision.
   `past_due` gets `payment_pending` ("That code works once your Atlas+ free
   trial has ended and your payment has gone through.", four languages). Like
   `plus_required`, that reply is not a failed try and uses nothing.
+  Applied in production on 2026-12-19 after the app (PR 155) was deployed;
+  production recorded version `20261219073805`, and the repository file was
+  renamed to match. Read-back: `redeem_badge_code` includes the
+  `payment_pending` check; the code still has 50 maximum uses and 0 used.
+- The owner's administrator account (the one `site_admin` in
+  `public.admin_roles`) was given the Launch Supporter badge directly in
+  `public.atlas_event_awards` on 2026-12-19, at the owner's request. It did
+  not use one of the code's 50 uses.
 
 ## Open items
 
