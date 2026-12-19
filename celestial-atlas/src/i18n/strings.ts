@@ -483,7 +483,7 @@ export const en = {
       'The Energy Calendar by week, month and year',
       'The Atlas Report: chart, numbers and tarot in one life & love reading',
       'Every tarot deck and spread, with 10 draws a day',
-      'Up to 200 intentions',
+      'Multiple intentions at once',
     ],
     yearly: 'Yearly',
     note: '{days} days free, then billed annually',
