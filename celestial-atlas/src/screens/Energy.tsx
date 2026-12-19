@@ -14,7 +14,10 @@ import { BottomSheet, SheetSection } from '../ui/BottomSheet';
 import { MoonDisc } from '../ui/components';
 import css from './energy.module.css';
 import { dayMarks } from '../state/intentions';
-import { IntentionActions } from '../ui/Intentions';
+import { IntentionActions, IntentionDayRows } from '../ui/Intentions';
+
+/** A lower-case phrase such as "direct, fast-moving energy" as a sentence. */
+const sentence = (t: string) => `${t.charAt(0).toLocaleUpperCase()}${t.slice(1)}${/[.!?]$/.test(t) ? '' : '.'}`;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
@@ -31,11 +34,11 @@ function useBirth(): Birth | null {
   return useMemo(() => birthOf(date), [date]);
 }
 
-/** Keyword chips from a "a · b · c" list. */
+/** Keyword chips from a "a · b · c" or "a, b, c" list. */
 function Chips({ list }: { list: string }) {
   return (
     <div className={css.chips}>
-      {list.split('·').map(k => k.trim()).filter(Boolean).map(k => <span key={k} className={css.chip}>{k}</span>)}
+      {list.split(/[·,]/).map(k => k.trim()).filter(Boolean).map(k => <span key={k} className={css.chip}>{k.charAt(0).toLocaleUpperCase() + k.slice(1)}</span>)}
     </div>
   );
 }
@@ -54,12 +57,7 @@ function IntentionMarks({ date }: { date: string }) {
   if (!marks.length) return null;
   return (
     <SheetSection accent="teal" label={s.section}>
-      {marks.map(m => (
-        <p key={`${m.intention.id}${m.what}`}>
-          <strong>{s.calendar[m.what]}:</strong>{' '}
-          <IonButton fill="clear" size="small" className="link-button" onClick={() => app.openIntention({ mode: 'view', id: m.intention.id })}>{m.intention.statement}</IonButton>
-        </p>
-      ))}
+      <IntentionDayRows marks={marks} />
     </SheetSection>
   );
 }
@@ -72,32 +70,64 @@ function DayReading({ d }: { d: DayEnergy }) {
   const app = useApp();
   const ea = c.eastern;
   const num = c.num[d.number];
-  const sign = c.signs[d.moon.signIdx].name;
+  const moonSign = c.signs[d.moon.signIdx];
+  const sunSign = c.signs[d.sunSignIdx];
+  const animal = ea.animals[d.pillar.animal];
   const el = ea.elements[d.pillar.element];
+  const phase = c.phases[d.moon.phaseIdx][0];
   const birthAnimal = app.chartProfile ? ea.animals[easternYear(app.chartProfile.date).animal].name : '';
   return (
     <>
-      <SheetSection accent="amber" label={d.personal ? e.personalDay : e.universalDay} title={`${d.number} · ${num.title}`}>
-        <p>{c.personalDay[d.number]}</p>
+      <SheetSection accent="amber" label={d.personal ? e.personalDay : e.universalDay} title={num.title}
+        visual={<span className={css.sheetNumber}>{d.number}</span>}>
+        <p className={css.lead}>{c.personalDay[d.number]}</p>
         <Chips list={num.keywords} />
       </SheetSection>
-      <SheetSection accent="violet" label={e.western} title={fill(e.phaseIn, { phase: c.phases[d.moon.phaseIdx][0], sign })}>
-        <p>{c.phases[d.moon.phaseIdx][1]}</p>
-        {d.lunation && (d.lunation.phaseIdx !== d.moon.phaseIdx || d.lunation.signIdx !== d.moon.signIdx) && <p><strong>{fill(e.phaseIn, { phase: c.phases[d.lunation.phaseIdx][0], sign: c.signs[d.lunation.signIdx].name })}</strong></p>}
-        <p>{fill(e.season, { sign: c.signs[d.sunSignIdx].name })}</p>
+
+      <SheetSection accent="violet" label={e.western} title={fill(e.phaseIn, { phase, sign: moonSign.name })}
+        visual={(
+          <span className={css.sheetMoonWrap}>
+            <span className={css.sheetMoon}><MoonDisc size={60} illum={d.moon.illum} waxing={d.moon.waxing} label="" /></span>
+            <span className={css.sheetMoonPct}>{new Intl.NumberFormat(c.locale, { style: 'percent' }).format(d.moon.illum)}</span>
+          </span>
+        )}>
+        <p className="sr-only">{fill(s.stars.illuminated, { percent: Math.round(d.moon.illum * 100), sign: moonSign.name })}</p>
+        <p className={css.lead}>{c.phases[d.moon.phaseIdx][1]}</p>
+        {d.lunation && (d.lunation.phaseIdx !== d.moon.phaseIdx || d.lunation.signIdx !== d.moon.signIdx) && (
+          <p className={css.lunation}>{fill(e.phaseIn, { phase: c.phases[d.lunation.phaseIdx][0], sign: c.signs[d.lunation.signIdx].name })}</p>
+        )}
+        <div className={css.facet}>
+          <div className={css.facetHead}><span className={css.facetGlyph} aria-hidden="true">{SIGNS[d.moon.signIdx].glyph}</span>{fill(e.moonIn, { sign: moonSign.name })}</div>
+          <p>{sentence(moonSign.style)}</p>
+          <Chips list={moonSign.keywords} />
+        </div>
+        <div className={css.facet}>
+          <div className={css.facetHead}><span className={css.facetGlyph} aria-hidden="true">{SIGNS[d.sunSignIdx].glyph}</span>{fill(e.season, { sign: sunSign.name })}</div>
+          <p>{sentence(sunSign.style)}</p>
+        </div>
         {d.lunation && !app.viewing && (
           <IntentionActions reading={{ kind: 'lunation', phase: d.lunation.phaseIdx as 0 | 2 | 4 | 6, sign: d.lunation.signIdx, date: d.date }} />
         )}
       </SheetSection>
+
       <IntentionMarks date={d.date} />
-      <SheetSection accent="teal" label={e.eastern} title={fill(e.dayOf, { animal: ea.animals[d.pillar.animal].name })}>
+
+      <SheetSection accent="teal" label={e.eastern} title={fill(e.dayOf, { animal: animal.name })}
+        visual={<Han animal={d.pillar.animal} />}>
         <p className={css.pillar}>
           <span lang="zh-Hant">{fill(e.pillar, { stem: STEMS_HAN[d.pillar.stem], branch: BRANCHES_HAN[d.pillar.branch], element: el.name, yinyang: d.pillar.yang ? ea.yang : ea.yin })}</span>
         </p>
-        <p>{ea.animals[d.pillar.animal].trait}</p>
-        <p>{el.name}: {el.theme}.</p>
+        <p className={css.lead}>{animal.trait}</p>
+        <Chips list={animal.keywords} />
+        <div className={css.facet}>
+          <div className={css.facetHead}>{el.name}</div>
+          <p>{sentence(el.theme)}</p>
+        </div>
         {d.relation && (
-          <p><strong>{fill(e.withYours, { label: ea.relations[d.relation].label, animal: birthAnimal })}.</strong> {ea.relations[d.relation].text}</p>
+          <div className={css.facet}>
+            <div className={css.facetHead}>{fill(e.withYours, { label: ea.relations[d.relation].label, animal: birthAnimal })}</div>
+            <p>{ea.relations[d.relation].text}</p>
+          </div>
         )}
       </SheetSection>
     </>

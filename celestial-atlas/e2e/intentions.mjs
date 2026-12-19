@@ -180,6 +180,21 @@ if (await suggestion.count()) {
 await strip.scrollIntoViewIfNeeded();
 await axe('today-active'); await shot('I3-today-active');
 
+// 3a. The Energy Calendar's day reading lists the intention set today, in the same rows as Today.
+// A tall window lets the half-height sheet show the whole reading in one screenshot.
+await page.setViewportSize({ width: 412, height: 2600 });
+await page.locator('section[aria-label="Energy Calendar"]').getByRole('button', { name: 'Open full reading' }).first().click();
+const daySheet = page.locator('ion-modal.energy-sheet.show-modal').last();
+const mark = daySheet.locator('[data-intention-mark="start"]');
+await expect('day reading lists the intention as a row', mark.filter({ hasText: 'Say plainly what I need' }).filter({ hasText: 'Intention set' }));
+await mark.first().scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+await axe('energy-day-intentions'); await shot('I3a-energy-day-intentions');
+await page.setViewportSize({ width: 412, height: 892 });
+await mark.first().click();
+await expect('the row opens the intention', page.locator('ion-modal.energy-sheet').getByText('Timeline'));
+await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+
 // 3b. On readings: the connected intention stands out, and one quiet button sets or connects.
 const chip = horoscopeCard.getByRole('button', { name: 'Connected to: Say plainly what I need' });
 await expect('horoscope shows its connected intention', chip);

@@ -17,5 +17,8 @@
 .teal { background: rgb(var(--teal-rgb) / 0.09); border-color: rgb(var(--teal-rgb) / 0.35); }
 .sectionLabel { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .sectionTitle { font-family: var(--font-display); font-size: 23px; font-weight: 600; margin: 0; color: var(--ink); line-height: 1.15; }
+.sectionHead { display: flex; align-items: center; gap: 16px; margin-bottom: 4px; }
+.sectionVisual { flex: none; display: grid; place-items: center; }
+.sectionHeadText { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .section p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
 .closeIcon { margin: -6px -10px 0 0; flex: none; --padding-start: 8px; --padding-end: 8px; font-size: 22px; }

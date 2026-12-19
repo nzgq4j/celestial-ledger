@@ -35,11 +35,25 @@ export function BottomSheet({ open, onClose, kicker, title, children, full = fal
 }
 
 /** One titled section inside a sheet. */
-export function SheetSection({ label, title, children, accent }: { label: string; title?: string; children?: ReactNode; accent?: 'amber' | 'violet' | 'teal' }) {
-  return (
-    <section className={`${css.section} ${accent ? css[accent] : ''}`}>
+export function SheetSection({ label, title, children, accent, visual }: {
+  label: string; title?: ReactNode; children?: ReactNode; accent?: 'amber' | 'violet' | 'teal';
+  /** A picture shown beside the label and title, such as a number, the Moon or a glyph. */
+  visual?: ReactNode;
+}) {
+  const head = (
+    <>
       <div className={css.sectionLabel}>{label}</div>
       {title && <h3 className={css.sectionTitle}>{title}</h3>}
+    </>
+  );
+  return (
+    <section className={`${css.section} ${accent ? css[accent] : ''}`}>
+      {visual ? (
+        <div className={css.sectionHead}>
+          <div className={css.sectionVisual} aria-hidden="true">{visual}</div>
+          <div className={css.sectionHeadText}>{head}</div>
+        </div>
+      ) : head}
       {children}
     </section>
   );
