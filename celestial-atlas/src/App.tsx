@@ -49,6 +49,8 @@ const Credits = lazy(() => import('./screens/Credits').then(m => ({ default: m.C
 // Bluesky posting: administrators only, so it loads only when opened.
 // The Reading Room's article screen loads only when an article is opened.
 const ReadingArticle = lazy(() => import('./screens/ReadingArticle').then(m => ({ default: m.ReadingArticle })));
+// Support (guides, questions and the knowledge base) loads only when opened.
+const Support = lazy(() => import('./screens/Support').then(m => ({ default: m.Support })));
 const BlueskyAdmin = lazy(() => import('./screens/BlueskyAdmin').then(m => ({ default: m.BlueskyAdmin })));
 
 export function App() {
@@ -69,8 +71,8 @@ export function App() {
     return () => clearTimeout(t);
   }, []);
 
-  // Legal pages, credits and Reading Room articles (free, public content) are reachable without an account.
-  const legal = app.tab === 'privacy' || app.tab === 'terms' || app.tab === 'credits' || app.tab === 'reading';
+  // Legal pages, credits, Reading Room articles and Support (free, public content) are reachable without an account.
+  const legal = app.tab === 'privacy' || app.tab === 'terms' || app.tab === 'credits' || app.tab === 'reading' || app.tab === 'support';
   // With accounts, nothing personal opens without one: sign in first, then the account's data loads.
   const needsAccount = app.account.available && !app.account.signedIn;
   const accountLoading = app.account.signedIn && !app.account.ready && !app.profile;
@@ -137,6 +139,7 @@ function Shell() {
     if (app.tab === 'privacy' || app.tab === 'terms') return <Legal kind={app.tab} />;
     if (app.tab === 'credits') return <Suspense fallback={null}><Credits /></Suspense>;
     if (app.tab === 'reading') return <Suspense fallback={null}><ReadingArticle /></Suspense>;
+    if (app.tab === 'support') return <Suspense fallback={null}><Support /></Suspense>;
     if (app.tab === 'bluesky') return <Suspense fallback={null}><BlueskyAdmin /></Suspense>;
     if (app.tab === 'profile' || app.tab === 'journal') return <Account />;
     // Looking around without a chart: the screens that need one say so.

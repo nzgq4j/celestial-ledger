@@ -3,7 +3,7 @@ import {
   IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonText, IonToggle, useIonAlert,
 } from '@ionic/react';
 import {
-  contrastOutline, documentTextOutline, languageOutline, logInOutline, logOutOutline, mailOutline, megaphoneOutline,
+  contrastOutline, documentTextOutline, helpBuoyOutline, languageOutline, logInOutline, logOutOutline, mailOutline, megaphoneOutline,
   notificationsOutline, optionsOutline, personCircleOutline, personOutline, refreshOutline, ribbonOutline, shieldCheckmarkOutline, timeOutline, trashOutline,
 } from 'ionicons/icons';
 import { SectionHead, type Tone } from '../ui/SectionHead';
@@ -220,6 +220,18 @@ export function AccountSettings() {
             </div>
           </IonAccordion>
         </IonAccordionGroup>
+      ))}
+
+      {section(s.help, helpBuoyOutline, 'teal', (
+        <IonList lines="full" className={css.menuList}>
+          <IonItem button detail lines="none" onClick={() => app.go('support')}>
+            <IonIcon aria-hidden="true" slot="start" icon={helpBuoyOutline} className={css.menuIcon} />
+            <IonLabel className="ion-text-wrap">
+              <h3>{s.support}</h3>
+              <p>{s.supportCopy}</p>
+            </IonLabel>
+          </IonItem>
+        </IonList>
       ))}
 
       {section(s.legal, documentTextOutline, 'violet', (
