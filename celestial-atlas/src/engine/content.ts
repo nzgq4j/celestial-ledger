@@ -22,7 +22,8 @@ export interface SignText {
   shadow: string;
 }
 
-export interface BandText { band: string; body: string }
+/** A band name and the bodies one pairing of that band can read; each pairing keeps one body. */
+export interface BandText { band: string; body: string[] }
 
 export interface Content {
   /** BCP 47 tag used for dates, e.g. "en-US". */
@@ -86,8 +87,8 @@ export interface Content {
       support: BandText;
       /** {a} {b} (elements) */
       tense: BandText;
-      /** One sentence for each pair of modalities. */
-      modality: { Cardinal: string; Fixed: string; Mutable: string; CardinalFixed: string; CardinalMutable: string; FixedMutable: string };
+      /** Sentences for each pair of modalities; each pairing keeps one. */
+      modality: { Cardinal: string[]; Fixed: string[]; Mutable: string[]; CardinalFixed: string[]; CardinalMutable: string[]; FixedMutable: string[] };
       /** {a} {aKeywords} {b} {bKeywords} {aLove} */
       tail: string;
     };

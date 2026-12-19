@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contentFor } from '../i18n';
-import { horoscope, numCompat, signCompat, type Period } from './atlas';
+import { fill } from '../i18n/strings';
+import { SIGNS, horoscope, numCompat, signCompat, type Period } from './atlas';
 
 const LOCALES = ['en', 'es', 'fr', 'de'] as const;
 const PERIODS: Period[] = ['daily', 'weekly', 'monthly'];
@@ -12,8 +13,48 @@ describe.each(LOCALES)('reading variety (%s)', locale => {
   const c = contentFor(locale);
 
   it('has enough lines for every sign to get its own', () => {
-    for (const pool of [c.horoscope.love, c.horoscope.work, c.horoscope.well, c.horoscope.focus, c.horoscope.reflect]) expect(pool.length).toBeGreaterThanOrEqual(12);
+    for (const pool of [c.horoscope.focus, c.horoscope.reflect]) expect(pool.length).toBeGreaterThanOrEqual(12);
     for (const pool of Object.values(c.horoscope.open)) expect(pool.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('holds 240 distinct love, work and wellbeing lines', () => {
+    for (const pool of [c.horoscope.love, c.horoscope.work, c.horoscope.well]) {
+      expect(pool.length).toBe(240);
+      expect(new Set(pool).size).toBe(240);
+    }
+  });
+
+  it('holds 20 distinct compatibility texts for every kind of pairing', () => {
+    const t = c.compat;
+    const pools = [...(['mirror', 'opposite', 'same', 'support', 'tense'] as const).map(k => t.sign[k].body), ...Object.values(t.sign.modality), ...(['mirror', 'natural', 'complementary', 'growth'] as const).map(k => t.num[k].body)];
+    expect(pools).toHaveLength(15);
+    for (const pool of pools) {
+      expect(pool).toHaveLength(20);
+      expect(new Set(pool).size).toBe(20);
+    }
+  });
+
+  it('gives pairings of one kind different texts', () => {
+    // Which of the 20 bodies a pairing reads, found by the text it starts with.
+    const used = new Map<string, Set<number>>(), count = new Map<string, number>();
+    const note = (kind: string, idx: number) => { (used.get(kind) ?? used.set(kind, new Set()).get(kind)!).add(idx); count.set(kind, (count.get(kind) ?? 0) + 1); };
+    for (const a of signs) for (const b of signs.filter(x => x >= a)) {
+      const text = signCompat(a, b, c).text, ea = c.elements[SIGNS[a].element], eb = c.elements[SIGNS[b].element];
+      const names = { sa: c.signs[a].name, sb: c.signs[b].name, element: ea, a: ea, b: eb };
+      for (const kind of ['mirror', 'opposite', 'same', 'support', 'tense'] as const) {
+        const idx = c.compat.sign[kind].body.findIndex(t => text.startsWith(fill(t, names)));
+        if (idx >= 0) note(`sign-${kind}`, idx);
+      }
+    }
+    for (const a of LIFE_PATHS) for (const b of LIFE_PATHS.filter(x => x >= a)) {
+      const text = numCompat(a, b, c).text;
+      for (const kind of ['mirror', 'natural', 'complementary', 'growth'] as const) {
+        const idx = c.compat.num[kind].body.findIndex(t => text.startsWith(fill(t, { a, b })));
+        if (idx >= 0) note(`num-${kind}`, idx);
+      }
+    }
+    expect(used.size).toBe(9);
+    for (const [kind, set] of used) expect(set.size).toBe(Math.min(count.get(kind)!, 20));
   });
 
   it.each(PERIODS)('gives the twelve signs different %s horoscopes', period => {
