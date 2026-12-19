@@ -3,7 +3,10 @@
 // themes only; the member decides whether to save or dismiss each one. Nothing here scores a
 // person or predicts whether an intention will be fulfilled.
 import { IonButton, IonCard, IonCardContent, IonIcon, IonToggle, useIonActionSheet, useIonAlert } from '@ionic/react';
-import { addCircleOutline, addOutline, ellipsisHorizontal, flag, flagOutline, sparklesOutline } from 'ionicons/icons';
+import {
+  addCircleOutline, addOutline, checkmarkCircleOutline, checkmarkDoneOutline, createOutline, ellipsisHorizontal, flag, flagOutline,
+  leafOutline, linkOutline, pauseOutline, refreshOutline, sparklesOutline, trashOutline,
+} from 'ionicons/icons';
 import { useMemo, useState, type ReactNode } from 'react';
 import { fill, useContent, useStrings, type Strings } from '../i18n';
 import {
@@ -324,16 +327,20 @@ function Detail({ i }: { i: Intention }) {
   const open = i.status === 'active' || i.status === 'paused';
   const change = (action: Action) => void app.changeIntention(i.id, {}, action);
   const deleteButton = { text: s.actions.delete, role: 'destructive', handler: () => ask(s.confirmDelete, s.actions.delete, () => void app.deleteIntention(i.id), true) };
-  // Less frequent steps sit in one menu, so the sheet shows a single row of buttons.
+  // Everything but Reflect (and Resume) sits in one menu, grouped: change it, then close it, then delete.
+  const item = (text: string, icon: string, handler: () => void, cssClass = 'menu-item') => ({ text, icon, handler, cssClass });
   const more = () => void sheet({
     header: i.statement,
+    cssClass: 'atlas-menu',
     buttons: [
-      ...(allowed.includes('reviewed') && reviewDue(i, today) ? [{ text: s.actions.review, handler: () => change('reviewed') }] : []),
-      ...(allowed.includes('paused') ? [{ text: s.actions.pause, handler: () => change('paused') }] : []),
-      ...(allowed.includes('completed') ? [{ text: s.actions.complete, handler: () => ask(s.confirmComplete, s.actions.complete, () => change('completed')) }] : []),
-      ...(allowed.includes('released') ? [{ text: s.actions.release, handler: () => ask(s.confirmRelease, s.actions.release, () => change('released')) }] : []),
-      deleteButton,
-      { text: s.cancel, role: 'cancel' },
+      ...(allowed.includes('edited') ? [item(s.actions.edit, createOutline, () => setMode('edit'))] : []),
+      ...(allowed.includes('continued') ? [item(s.actions.continue, refreshOutline, () => setMode('continue'))] : []),
+      ...(allowed.includes('reviewed') && reviewDue(i, today) ? [item(s.actions.review, checkmarkDoneOutline, () => change('reviewed'))] : []),
+      ...(allowed.includes('paused') ? [item(s.actions.pause, pauseOutline, () => change('paused'))] : []),
+      ...(allowed.includes('completed') ? [item(s.actions.complete, checkmarkCircleOutline, () => ask(s.confirmComplete, s.actions.complete, () => change('completed')), 'menu-item menu-break')] : []),
+      ...(allowed.includes('released') ? [item(s.actions.release, leafOutline, () => ask(s.confirmRelease, s.actions.release, () => change('released')), allowed.includes('completed') ? 'menu-item' : 'menu-item menu-break')] : []),
+      { ...deleteButton, icon: trashOutline, cssClass: 'menu-item menu-break' },
+      { text: s.cancel, role: 'cancel', cssClass: 'menu-cancel' },
     ],
   });
   return (
@@ -351,11 +358,8 @@ function Detail({ i }: { i: Intention }) {
       {allowed.length > 0 ? (
         <div className={css.toolbar}>
           <IonButton size="small" className={sc.cta} onClick={() => setMode('reflect')}>{s.reflect}</IonButton>
-          {allowed.includes('resumed')
-            ? <IonButton size="small" fill="outline" onClick={() => change('resumed')}>{s.actions.resume}</IonButton>
-            : allowed.includes('edited') && <IonButton size="small" fill="outline" onClick={() => setMode('edit')}>{s.actions.edit}</IonButton>}
-          {allowed.includes('continued') && <IonButton size="small" fill="outline" onClick={() => setMode('continue')}>{s.actions.continue}</IonButton>}
-          <IonButton size="small" fill="clear" className={css.moreButton} onClick={more} aria-label={s.actions.more}>
+          {allowed.includes('resumed') && <IonButton size="small" fill="outline" onClick={() => change('resumed')}>{s.actions.resume}</IonButton>}
+          <IonButton size="small" fill="outline" className={css.moreButton} onClick={more} aria-label={s.actions.more} aria-haspopup="menu">
             <IonIcon slot="icon-only" aria-hidden="true" icon={ellipsisHorizontal} />
           </IonButton>
         </div>
@@ -410,10 +414,15 @@ export function IntentionActions({ reading }: { reading: ReadingRef }) {
     if (!open.length) return setNew();
     void sheet({
       header: s.connectHeader,
+      cssClass: 'atlas-menu atlas-menu-kicker',
       buttons: [
-        ...open.map(i => ({ text: fill(s.connectTo, { statement: i.statement }), handler: () => void app.linkReading(i.id, reading, refThemes(reading).slice(0, 5), 'saved') })),
-        { text: s.set, handler: setNew },
-        { text: s.cancel, role: 'cancel' },
+        ...open.map(i => ({
+          text: i.statement, icon: linkOutline, cssClass: 'menu-item menu-connect',
+          htmlAttributes: { 'aria-label': fill(s.connectTo, { statement: i.statement }) },
+          handler: () => void app.linkReading(i.id, reading, refThemes(reading).slice(0, 5), 'saved'),
+        })),
+        { text: s.set, icon: addCircleOutline, cssClass: 'menu-item menu-new menu-break', handler: setNew },
+        { text: s.cancel, role: 'cancel', cssClass: 'menu-cancel' },
       ],
     });
   };
