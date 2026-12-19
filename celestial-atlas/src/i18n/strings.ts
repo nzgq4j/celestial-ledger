@@ -642,6 +642,7 @@ export const en = {
     codeUsedUp: 'That code has already been fully claimed.',
     codeTooMany: 'Too many tries. Please wait an hour and try again.',
     codePlusRequired: 'That code is for Atlas+ members.',
+    codePaymentPending: 'That code works once your Atlas+ free trial has ended and your payment has gone through.',
     codeFailed: 'The code couldn\'t be checked. Check your connection and try again.',
     share: 'Share',
     shareEyebrow: 'Badge earned',

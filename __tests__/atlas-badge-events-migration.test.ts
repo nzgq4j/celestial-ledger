@@ -182,10 +182,25 @@ describe("Celestial Atlas special-event badges migration", () => {
     expect(uses.rows[0].uses).toBe(0);
     expect((await redeem(erin, "OPEN-CODE")).status).toBe("earned");
 
-    // Paying and trial Atlas+ members can redeem; the use limit still applies.
+    // A paying Atlas+ member can redeem; the use limit still applies.
     const earned = await redeem(dave, "PLUS-ONLY");
     expect(earned.status).toBe("earned");
     expect(earned.event?.id).toBe("launch_supporter_2026");
+    // A trial member waits until the trial ends and the payment goes through.
+    expect((await redeem(frank, "PLUS-ONLY")).status).toBe("payment_pending");
+    await db.query(
+      "update public.account_subscriptions set status = 'past_due', grace_ends_at = now() + interval '2 days' where user_id = $1",
+      [frank],
+    );
+    expect((await redeem(frank, "PLUS-ONLY")).status).toBe("payment_pending");
+    const unused = await db.query<{ uses: number }>(
+      "select uses from public.atlas_badge_codes where code_hash = private.atlas_badge_code_hash('PLUSONLY')",
+    );
+    expect(unused.rows[0].uses).toBe(1);
+    await db.query(
+      "update public.account_subscriptions set status = 'active', current_period_end = now() + interval '1 year' where user_id = $1",
+      [frank],
+    );
     expect((await redeem(frank, "PLUS-ONLY")).status).toBe("earned");
     expect((await redeem(dave, "PLUS-ONLY")).status).toBe("already");
     await db.exec(

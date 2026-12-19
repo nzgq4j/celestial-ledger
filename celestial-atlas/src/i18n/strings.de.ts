@@ -638,6 +638,7 @@ export const de: Strings = {
     codeUsedUp: 'Dieser Code wurde bereits vollständig eingelöst.',
     codeTooMany: 'Zu viele Versuche. Bitte warte eine Stunde und versuche es dann noch einmal.',
     codePlusRequired: 'Dieser Code ist für Atlas+-Mitglieder.',
+    codePaymentPending: 'Dieser Code funktioniert, sobald dein kostenloser Atlas+-Testzeitraum beendet und deine Zahlung erfolgt ist.',
     codeFailed: 'Der Code konnte nicht geprüft werden. Prüfe deine Verbindung und versuche es noch einmal.',
     share: 'Teilen',
     shareEyebrow: 'Abzeichen erhalten',

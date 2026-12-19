@@ -710,6 +710,12 @@ Reading Room is second again, per the owner decision.
   sparkles icon, the code has `requires_plus` true, 50 maximum uses and 0 used,
   and `redeem_badge_code` includes the `plus_required` check. The app with the
   new message was deployed first (PR 152).
+- Owner decision (2026-12-19, later): the code can be redeemed only after the
+  3-day free trial, once Atlas+ is paid. Migration `atlas_badge_codes_paid`
+  replaces `redeem_badge_code`: a member whose subscription is `trialing` or
+  `past_due` gets `payment_pending` ("That code works once your Atlas+ free
+  trial has ended and your payment has gone through.", four languages). Like
+  `plus_required`, that reply is not a failed try and uses nothing.
 
 ## Open items
 
