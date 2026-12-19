@@ -658,7 +658,6 @@ export const en = {
     levelNext: 'Explore {n} more groups to reach {level}.',
     levelNextOne: 'Explore one more group to reach {level}.',
     levelDone: 'Every group explored.',
-    levelNote: 'Your level grows as you explore different parts of the app, not with how often you open it. It never goes down.',
     constellation: 'Your constellation: {n} of {total} badges lit',
     recapTitle: 'Your Year in the Atlas',
     recapIntro: 'Since your first visit on {date}. Only you can see this.',

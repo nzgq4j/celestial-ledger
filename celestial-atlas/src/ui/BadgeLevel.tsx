@@ -64,7 +64,7 @@ export function Constellation({ state, label }: { state: BadgeState; label: stri
 }
 
 export interface LevelStrings {
-  levelTitle: string; levelGroups: string; levelNext: string; levelNextOne: string; levelDone: string; levelNote: string;
+  levelTitle: string; levelGroups: string; levelNext: string; levelNextOne: string; levelDone: string;
   constellation: string; levels: Record<string, string>;
 }
 
@@ -96,7 +96,6 @@ export function LevelCard({ state, s }: { state: BadgeState; s: LevelStrings }) 
         {nextName === null ? s.levelDone : fill(need === 1 ? s.levelNextOne : s.levelNext, { n: need, level: nextName })}
       </p>
       <Constellation state={state} label={fill(s.constellation, { n: lit, total: BADGE_IDS.length })} />
-      <p className={css.note}>{s.levelNote}</p>
     </div>
   );
 }

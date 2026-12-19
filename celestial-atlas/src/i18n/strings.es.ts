@@ -654,7 +654,6 @@ export const es: Strings = {
     levelNext: 'Explora {n} grupos más para llegar a {level}.',
     levelNextOne: 'Explora un grupo más para llegar a {level}.',
     levelDone: 'Has explorado todos los grupos.',
-    levelNote: 'Tu nivel crece a medida que exploras distintas partes de la app, no según cuántas veces la abras. Nunca baja.',
     constellation: 'Tu constelación: {n} de {total} insignias encendidas',
     recapTitle: 'Tu año en el Atlas',
     recapIntro: 'Desde tu primera visita el {date}. Solo tú puedes verlo.',

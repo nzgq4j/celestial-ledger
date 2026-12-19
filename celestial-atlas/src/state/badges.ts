@@ -405,7 +405,7 @@ export interface Level {
   next: number | null;
 }
 
-/** The member's level: it depends on how many groups they have explored, never on daily use, and never goes down. */
+/** The member's level: how many badge groups have at least one badge. */
 export function levelOf(state: BadgeState): Level {
   const groups = BADGE_GROUPS.filter(g => (g.badges as readonly BadgeId[]).some(id => state.earned[id])).length;
   let index = 0;
