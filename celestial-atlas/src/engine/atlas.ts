@@ -601,7 +601,8 @@ const lowerFirstIn = (c: Content, t: string): string => (c.lowercaseInline ? t.c
 const lowerIn = (c: Content, t: string): string => (c.lowercaseInline ? t.toLowerCase() : t);
 const keywordList = (c: Content, k: string): string => lowerIn(c, k).replace(/ · /g, ', ');
 
-export function horoscope(signIdx: number, period: Period, date: Date = new Date(), moonIdx = 0, c: Content = EN): Horoscope {
+/** moonIdx is the Moon's sign when the reading is viewed; null leaves out the daily Moon sentence. */
+export function horoscope(signIdx: number, period: Period, date: Date = new Date(), moonIdx: number | null = 0, c: Content = EN): Horoscope {
   const s = signIn(signIdx, c), h = c.horoscope;
   const startOfWeek = new Date(date); startOfWeek.setDate(date.getDate() - ((date.getDay()+6)%7));
   const key = period === 'daily' ? date.toDateString() : period === 'weekly' ? startOfWeek.toDateString() : `${date.getFullYear()}-${date.getMonth()}`;
@@ -610,7 +611,7 @@ export function horoscope(signIdx: number, period: Period, date: Date = new Date
     : period === 'weekly' ? fill(h.weekOf, { date: startOfWeek.toLocaleDateString(c.locale, { month:'long', day:'numeric' }) })
     : date.toLocaleDateString(c.locale, { month:'long', year:'numeric' });
   let overview = fill(h.overview, { open: pick(r, h.open[s.element]), sign: s.name, style: s.style });
-  if (period === 'daily') overview += ' ' + fill(h.moonRel[elemRel(s.element, SIGNS[moonIdx].element)], { moon: c.signs[moonIdx].name });
+  if (period === 'daily' && moonIdx !== null) overview += ' ' + fill(h.moonRel[elemRel(s.element, SIGNS[moonIdx].element)], { moon: c.signs[moonIdx].name });
   if (period !== 'daily') overview += fill(h.trap, { shadow: lowerFirstIn(c, s.shadow) });
   let extra: string | null = null;
   if (period === 'weekly') extra = fill(h.bestDay, { day: pick(r, h.days) });

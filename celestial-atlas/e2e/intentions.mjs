@@ -107,9 +107,17 @@ await page.route('https://auth.test/**', async route => {
     if (req.method() === 'GET') return json(db.journal);
     if (req.method() === 'POST') {
       const b = req.postDataJSON();
-      const row = { id: randomUUID(), entry_type: b.entry_type, title: b.title, body: b.body, record_ids: b.record_ids, evidence: b.evidence, created_at: now() };
+      const row = { id: randomUUID(), entry_type: b.entry_type, title: b.title, body: b.body, record_ids: b.record_ids, evidence: b.evidence, note: b.note ?? null, created_at: now() };
       db.journal.unshift(row);
       return json(row, 201);
+    }
+    if (req.method() === 'PATCH') {
+      // The migration lets members change only the note.
+      const b = req.postDataJSON();
+      if (Object.keys(b).some(k => k !== 'note')) return fail('permission denied');
+      const row = db.journal.find(j => j.id === idOf());
+      if (row) row.note = b.note;
+      return route.fulfill({ status: 204, body: '' });
     }
   }
   if (path.startsWith('/rest/v1/')) return json(single ? null : []);
@@ -213,7 +221,7 @@ await page.locator('ion-action-sheet').getByRole('button', { name: 'Pause' }).cl
 await expect('paused', detail.getByText('Paused').first());
 await detail.getByRole('button', { name: 'Resume' }).click();
 await expect('resumed', detail.getByText('Resumed'));
-await detail.getByRole('button', { name: 'Reflect' }).click();
+await detail.getByRole('button', { name: 'Reflect', exact: true }).click();
 await detail.locator('textarea').fill('It came easily at work and less so at home.');
 await detail.getByRole('button', { name: 'Save reflection' }).click();
 await expect('reflection saved', page.getByText('Reflection saved to your journal'));
@@ -226,12 +234,65 @@ await expect('continued in timeline', detail.getByText('Continued'));
 const actions = db.history.map(h => h.action).join(',');
 checks.push(actions === 'created,paused,resumed,continued' ? `ok: history ${actions}` : `FAILED: history ${actions}`);
 await axe('sheet-detail'); await shot('I4-detail');
+
+// 4b. Timeline additions: a short summary, and a pop-up card with the details.
+const horoLink = detail.locator('[data-link-kind="horoscope"]');
+await expect('timeline addition has a summary', horoLink.locator('[data-link-summary]'));
+const summaryText = (await horoLink.locator('[data-link-summary]').first().textContent()) ?? '';
+checks.push(summaryText.length > 10 && summaryText.length <= 160 ? 'ok: summary is one short line' : `FAILED: summary "${summaryText}"`);
+await horoLink.getByRole('button', { name: 'Details' }).click();
+const linkSheet = page.locator('[data-link-detail="horoscope"]');
+await expect('horoscope detail card opens', linkSheet);
+await expect('detail card shows the reading sections', linkSheet.getByText('Work & money'));
+await page.waitForTimeout(700);
+await axe('link-detail-horoscope'); await shot('I4b-link-detail-horoscope');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(600);
+await detail.locator('[data-link-kind="card_of_day"]').getByRole('button', { name: 'Details' }).click();
+const codSheet = page.locator('[data-link-detail="card_of_day"]');
+await expect('card of the day detail shows the card', codSheet.locator('[role="img"]'));
+await page.waitForTimeout(700);
+await axe('link-detail-card'); await shot('I4c-link-detail-card');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(600);
+await detail.locator('[data-link-kind="journal"]').first().getByRole('button', { name: 'Details' }).click();
+await expect('reflection detail shows the entry', page.locator('[data-link-detail="journal"]').getByRole('button', { name: 'Open in journal' }));
+await page.keyboard.press('Escape');
+await page.waitForTimeout(600);
 await page.keyboard.press('Escape');
 await page.waitForTimeout(600);
 
 // 5. Journal: reflections carry their own type and can be connected.
 await page.goto(`${BASE}profile`);
 await expect('journal lists the reflection type', page.getByText(/Reflection ·/));
+
+// 5a. Save to journal becomes Saved to journal, which opens the saved entry.
+await page.goto(`${BASE}today`);
+const codCard = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Card of the Day' }) }).first();
+await codCard.getByRole('button', { name: 'Save to journal' }).click();
+const savedButton = codCard.locator('[data-journal-saved]');
+await expect('button changes to Saved to journal', savedButton);
+await page.waitForTimeout(800);
+await codCard.scrollIntoViewIfNeeded(); await shot('I5a-saved-to-journal');
+await savedButton.click();
+await expect('saved button opens the journal', page.getByRole('button', { name: 'Add a note' }));
+await page.waitForTimeout(800);
+
+// 5b. A note on the entry: add, edit, remove.
+const entryId = db.journal.find(j => j.entry_type === 'card_of_day')?.id;
+const openEntry = page.locator('ion-accordion.accordion-expanded, ion-accordion[class*="expanded"]').first();
+await openEntry.getByRole('button', { name: 'Add a note' }).click();
+await openEntry.locator('[data-note-editor] textarea').fill('The card reminded me to ask for help early.');
+await openEntry.getByRole('button', { name: 'Save note' }).click();
+await expect('note shows on the entry', openEntry.locator('[data-note]').getByText('ask for help early'));
+await page.waitForTimeout(700);
+checks.push(db.journal.find(j => j.id === entryId)?.note === 'The card reminded me to ask for help early.' ? 'ok: note stored on the account' : 'FAILED: note not stored');
+await axe('journal-note'); await shot('I5b-journal-note');
+await openEntry.getByRole('button', { name: 'Edit note' }).click();
+await openEntry.getByRole('button', { name: 'Remove note' }).click();
+await expect('note removed', openEntry.getByRole('button', { name: 'Add a note' }));
+await page.waitForTimeout(700);
+checks.push(db.journal.find(j => j.id === entryId)?.note === null ? 'ok: note removed on the account' : 'FAILED: note not removed');
 
 // 6. More › Intentions: list with the timeline behind each.
 await page.goto(`${BASE}profile/intentions`);
@@ -248,7 +309,7 @@ await page.locator('ion-action-sheet').getByRole('button', { name: 'Release' }).
 await page.locator('ion-alert').getByRole('button', { name: 'Release' }).click();
 await page.waitForTimeout(800);
 checks.push(db.intentions[0]?.status === 'released' && db.intentions[0]?.closed_at ? 'ok: released and closed' : 'FAILED: release');
-checks.push((await d2.getByRole('button', { name: 'More actions' }).count()) === 0 && (await d2.getByRole('button', { name: 'Reflect' }).count()) === 0 ? 'ok: no actions after release' : 'FAILED: actions still offered');
+checks.push((await d2.getByRole('button', { name: 'More actions' }).count()) === 0 && (await d2.getByRole('button', { name: 'Reflect', exact: true }).count()) === 0 ? 'ok: no actions after release' : 'FAILED: actions still offered');
 await expect('delete still offered after release', d2.getByRole('button', { name: 'Delete' }));
 await shot('I6-released');
 await page.keyboard.press('Escape');

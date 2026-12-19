@@ -772,6 +772,42 @@ answers the gamification concepts in the owner-supplied EDUCBA article.
   Day). Its card shows the phase as the level (for example "First Light")
   with "Night n of 28" beneath it.
 
+## Saved to journal, journal notes, intention timeline cards (2026-12-19)
+
+Owner request: "Change Save to Journal to a saved to journal button that
+points to the saved journal entry. In journal entries add a note capability
+for each. In the intention timeline view add a short summary of the addition
+and a pop up card with the details of each component a user adds to their
+intention".
+
+- Saved to journal (`celestial-atlas/src/ui/SaveToJournalButton.tsx`): every
+  Save to journal button (Today card of the day, Stars horoscope and
+  compatibility, Numbers, Tarot, Atlas Report) becomes "Saved to journal"
+  once the same reading (type, title and body) is in the journal for that
+  local day (`findSaved` in `state/journal.ts`). It opens that entry in the
+  Journal, which scrolls to it.
+- Journal notes: each entry has an optional note (1 to 2,000 characters),
+  added, edited or removed in place (`JournalNote` in `screens/Journal.tsx`).
+  Signed in, the note is kept in the account through
+  `supabase/migrations/20261219100000_atlas_journal_notes.sql`: an additive
+  `note` column on `public.atlas_journal_entries`, a column-level UPDATE
+  grant on `note` only, and an owner-only update policy for unexpired
+  entries. Dry run: `__tests__/atlas-journal-notes-migration.test.ts`
+  (6 tests). Order: the app selects `note`, so the migration must be
+  applied before the web deploy.
+- Intention timeline: each addition shows a one-line summary
+  (`ui/intentionSummary.ts`) and a Details button that opens a card
+  (`ui/intentionDetails.tsx`) with the full reading, rebuilt from the saved
+  reference with the app's own content: horoscope sections, number meaning,
+  card art and meaning, each tarot card by position, Moon phase guidance,
+  placements, or the journal entry with its note. A daily horoscope is shown
+  without the Moon sentence, because that depends on the Moon at viewing time
+  (`horoscope(..., moonIdx: null)`).
+- Checks: `e2e/intentions.mjs` now covers the timeline summary and cards,
+  Saved to journal, and adding and removing a note (stubbed journal PATCH
+  accepts only `note`).
+- Status: PR open, not deployed; migration not applied to production.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
@@ -1076,4 +1112,6 @@ answers the gamification concepts in the owner-supplied EDUCBA article.
     administrator and its absence for a member (`CARD_PNG` may point to a card image).
   - `celestial-atlas/e2e/intentions.mjs`: same stub build, with in-memory
     intention tables; sets, reflects, pauses, continues and releases an
-    intention, with axe checks, and checks sign-out clears device data.
+    intention, with axe checks, and checks sign-out clears device data. It
+    also opens the timeline detail cards, uses Saved to journal and adds and
+    removes a journal note.

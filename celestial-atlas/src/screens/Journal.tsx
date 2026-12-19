@@ -1,5 +1,6 @@
-import { IonAccordion, IonAccordionGroup, IonButton, IonCard, IonCardContent, IonIcon, IonItem, IonLabel, useIonAlert } from '@ionic/react';
-import { bookmarksOutline, cloudDoneOutline, phonePortraitOutline } from 'ionicons/icons';
+import { IonAccordion, IonAccordionGroup, IonButton, IonCard, IonCardContent, IonIcon, IonItem, IonLabel, IonTextarea, useIonAlert } from '@ionic/react';
+import { useEffect, useState } from 'react';
+import { bookmarksOutline, cloudDoneOutline, createOutline, phonePortraitOutline } from 'ionicons/icons';
 import { SectionHead } from '../ui/SectionHead';
 import { sectionCss as sc } from '../ui/sectionCss';
 import { fill, useStrings } from '../i18n';
@@ -7,6 +8,7 @@ import { useApp } from '../state/store';
 import css from './screens.module.css';
 import { parseJournal } from '../state/journalFormat';
 import { IntentionActions } from '../ui/Intentions';
+import { NOTE_MAX, type JournalEntry } from '../state/journal';
 
 /** Journal section of the Account page. */
 export function Journal() {
@@ -24,6 +26,14 @@ export function Journal() {
       { text: s.delete, role: 'destructive', handler: () => app.deleteJournal(id) },
     ],
   });
+
+  // An entry opened from elsewhere (Saved to journal, an intention) is scrolled into view.
+  const openEntry = app.ui.openEntry;
+  useEffect(() => {
+    if (openEntry == null) return;
+    const t = setTimeout(() => document.querySelector(`[data-entry="${openEntry}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+    return () => clearTimeout(t);
+  }, [openEntry]);
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -51,7 +61,7 @@ export function Journal() {
           if (open) app.noteActivity({ kind: 'revisit', savedAt: open.date });
         }}>
           {journal.map(e => (
-            <IonAccordion key={e.id} value={String(e.id)}>
+            <IonAccordion key={e.id} value={String(e.id)} data-entry={e.id}>
               <IonItem slot="header" lines="full">
                 <IonLabel className="ion-text-wrap">
                   <div className="eyebrow" style={{ letterSpacing: '0.14em', marginBottom: 4 }}>
@@ -65,6 +75,7 @@ export function Journal() {
               </IonItem>
               <div slot="content" className={css.journalBody}>
                 <JournalBody body={e.body} />
+                <JournalNote entry={e} />
                 {(!app.account.available || signedIn) && (
                   <IntentionActions reading={{ kind: 'journal', entryId: e.remoteId ?? String(e.id), type: e.type, date: e.date.slice(0, 10) }} />
                 )}
@@ -90,6 +101,48 @@ function JournalBody({ body }: { body: string }) {
           {b.text && <p className="body">{b.text}</p>}
         </section>
       ))}
+    </div>
+  );
+}
+
+/** The member's own note on an entry: shown under the reading, added or edited in place. */
+function JournalNote({ entry }: { entry: JournalEntry }) {
+  const app = useApp();
+  const s = useStrings().journal;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const note = entry.note ?? null;
+  const start = () => { setDraft(note ?? ''); setEditing(true); };
+  const commit = async (text: string) => { setBusy(true); await app.setJournalNote(entry.id, text); setBusy(false); setEditing(false); };
+
+  if (editing) {
+    return (
+      <div className={css.journalNote} data-note-editor>
+        <div className={css.journalNoteLabel}>{s.note}</div>
+        <IonTextarea value={draft} onIonInput={ev => setDraft(String(ev.detail.value ?? ''))} autoGrow rows={3}
+          maxlength={NOTE_MAX} counter counterFormatter={(n, max) => fill(s.noteCount, { n, max })}
+          placeholder={s.notePlaceholder} aria-label={s.note} fill="outline" className={css.journalNoteInput} />
+        <div className={css.journalNoteActions}>
+          <IonButton size="small" disabled={busy || !draft.trim()} onClick={() => void commit(draft)}>{s.saveNote}</IonButton>
+          <IonButton size="small" fill="clear" disabled={busy} onClick={() => setEditing(false)}>{s.cancelNote}</IonButton>
+          {note && <IonButton size="small" fill="clear" color="danger" disabled={busy} onClick={() => void commit('')}>{s.removeNote}</IonButton>}
+        </div>
+      </div>
+    );
+  }
+  if (!note) {
+    return (
+      <IonButton fill="outline" size="small" className={css.journalNoteAdd} onClick={start}>
+        <IonIcon aria-hidden="true" slot="start" icon={createOutline} />{s.addNote}
+      </IonButton>
+    );
+  }
+  return (
+    <div className={css.journalNote} data-note>
+      <div className={css.journalNoteLabel}>{s.note}</div>
+      <p className={css.journalNoteText}>{note}</p>
+      <button type="button" className={css.journalNoteEdit} onClick={start}>{s.editNote}</button>
     </div>
   );
 }

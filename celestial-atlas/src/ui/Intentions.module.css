@@ -112,3 +112,22 @@
 .stripConnection p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
 .stripConnection .eventActions { grid-column: 2; }
 .stripConnectionIcon { font-size: 16px; margin-top: 2px; color: rgb(var(--teal-rgb)); }
+
+/* Timeline additions open a detail card. */
+.textViolet { display: inline-flex; align-items: center; gap: 2px; color: var(--violet-bright); }
+
+.detailStack { display: flex; flex-direction: column; gap: 14px; }
+.detailBlock { display: flex; flex-direction: column; gap: 4px; }
+.detailBlock :global(.body) { margin: 0; }
+.detailLabel { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-bright); }
+.detailTitle { font-weight: 700; font-size: 17px; color: var(--ink); }
+.detailMuted { font-weight: 500; color: var(--ink-soft); font-size: 14px; }
+.detailHero { display: flex; align-items: center; gap: 14px; }
+.detailNumber {
+  flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 26px; font-weight: 700; color: var(--ink); background: rgb(var(--gold-rgb) / 0.18); border: 1px solid rgb(var(--gold-rgb) / 0.5);
+}
+.detailCard { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+.detailCard :global(.body) { margin: 4px 0 0; }
+.detailChips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.detailChips li { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--bg-chip); color: var(--ink); }

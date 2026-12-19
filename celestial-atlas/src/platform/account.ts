@@ -373,20 +373,20 @@ const TYPE_LABELS = Object.fromEntries(Object.entries(ENTRY_TYPES).map(([k, v]) 
 
 interface JournalRow {
   id: string; entry_type: string; title: string; body: string;
-  record_ids: string[]; evidence: EvidenceMap; created_at: string;
+  record_ids: string[]; evidence: EvidenceMap; created_at: string; note?: string | null;
 }
 
 export function rowToEntry(row: JournalRow): JournalEntry {
   return {
     id: Date.parse(row.created_at), remoteId: row.id, type: TYPE_LABELS[row.entry_type] ?? row.entry_type,
     title: row.title, body: row.body, date: row.created_at,
-    recordIds: row.record_ids, evidence: row.evidence,
+    recordIds: row.record_ids, evidence: row.evidence, note: row.note ?? null,
   };
 }
 
 export async function loadJournal(): Promise<JournalEntry[]> {
   const { data, error } = await client().from('atlas_journal_entries')
-    .select('id,entry_type,title,body,record_ids,evidence,created_at')
+    .select('id,entry_type,title,body,record_ids,evidence,created_at,note')
     .order('created_at', { ascending: false }).limit(2000);
   if (error) throw new AccountError('JOURNAL_LOAD_FAILED', error.message);
   return (data as JournalRow[]).map(rowToEntry);
@@ -403,9 +403,16 @@ export async function addJournalEntry(e: JournalEntry): Promise<JournalEntry> {
     body: e.body.slice(0, 20000),
     record_ids: (e.recordIds ?? []).slice(0, 10),
     evidence: e.evidence ?? {},
-  }).select('id,entry_type,title,body,record_ids,evidence,created_at').single();
+    note: e.note ? e.note.slice(0, 2000) : null,
+  }).select('id,entry_type,title,body,record_ids,evidence,created_at,note').single();
   if (error) throw new AccountError('JOURNAL_SAVE_FAILED', error.message);
   return rowToEntry(data as JournalRow);
+}
+
+/** Sets or clears the member's note on a synced entry. The saved reading itself cannot change. */
+export async function setJournalNote(remoteId: string, note: string | null): Promise<void> {
+  const { error } = await client().from('atlas_journal_entries').update({ note }).eq('id', remoteId);
+  if (error) throw new AccountError('JOURNAL_NOTE_FAILED', error.message);
 }
 
 export async function deleteJournalEntry(remoteId: string): Promise<void> {

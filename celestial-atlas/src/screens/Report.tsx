@@ -1,4 +1,4 @@
-import { IonButton, IonCard, IonCardContent } from '@ionic/react';
+import { IonCard, IonCardContent } from '@ionic/react';
 import { albumsOutline, documentTextOutline } from 'ionicons/icons';
 import { PageTitle, Section, SectionHead, type Tone } from '../ui/SectionHead';
 import { sectionCss as sc } from '../ui/sectionCss';
@@ -9,6 +9,7 @@ import { useApp } from '../state/store';
 import { CalcDetails, CardFace, ROMAN, deckArt } from '../ui/components';
 import { cardsIn } from '../engine/localize';
 import { composeJournal } from '../state/journalFormat';
+import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 
 export function ReportScreen() {
   const app = useApp();
@@ -23,18 +24,15 @@ export function ReportScreen() {
     rising: chart.rising ? fill(s.rising, { sign: chart.rising.sign.name }) : '',
   });
 
-  const saveReport = () => app.addJournal(
-    'Atlas Report', fill(s.journalTitle, { date: now.toLocaleDateString(c.locale, { month: 'short', day: 'numeric' }) }),
-    composeJournal([
-      ...rep.sections.map(x => ({ heading: x.h, level: 2 as const, text: x.body })),
-      { heading: s.cardsTitle, level: 2, text: '' },
-      ...rep.cards.map(k => ({
-        heading: `${k.position} — ${k.name} (${k.orientation === 'Reversed' ? strings.common.reversed : strings.common.upright})`,
-        level: 3 as const, text: k.meaning,
-      })),
-    ]),
-    { recordIds: rep.recordIds, evidence: rep.evidence },
-  );
+  const reportTitle = fill(s.journalTitle, { date: now.toLocaleDateString(c.locale, { month: 'short', day: 'numeric' }) });
+  const reportBody = composeJournal([
+    ...rep.sections.map(x => ({ heading: x.h, level: 2 as const, text: x.body })),
+    { heading: s.cardsTitle, level: 2, text: '' },
+    ...rep.cards.map(k => ({
+      heading: `${k.position} — ${k.name} (${k.orientation === 'Reversed' ? strings.common.reversed : strings.common.upright})`,
+      level: 3 as const, text: k.meaning,
+    })),
+  ]);
 
   return (
     <div className="screen fade-up" style={{ gap: 22, maxWidth: 780 }}>
@@ -77,7 +75,7 @@ export function ReportScreen() {
           );
         })}
       </div>
-      <IonButton expand="block" onClick={saveReport}>{s.save}</IonButton>
+      <SaveToJournalButton primary type="Atlas Report" title={reportTitle} body={reportBody} refs={{ recordIds: rep.recordIds, evidence: rep.evidence }} label={s.save} />
       <CalcDetails records={rep.records} evidence={Object.values(rep.evidence)} summary={strings.common.howCalculated}>
         <p className="note" style={{ margin: '4px 0 0' }}>{s.calcNote}</p>
       </CalcDetails>
