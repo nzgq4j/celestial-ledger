@@ -1,5 +1,5 @@
 import { IonButton, IonIcon, IonSegment, IonSegmentButton, IonLabel } from '@ionic/react';
-import { calendarOutline, chevronBack, chevronForward } from 'ionicons/icons';
+import { calendarOutline, chevronBack, chevronForward, lockClosedOutline } from 'ionicons/icons';
 import { SectionHead } from '../ui/SectionHead';
 import { useMemo, useState, type ReactNode } from 'react';
 import { SIGNS } from '../engine/atlas';
@@ -349,7 +349,8 @@ export function EnergyCalendar() {
   const fmt = useFmt();
   const birth = useBirth();
   const today = isoDate(app.now);
-  const [scope, setScope] = useState<EnergyScope>('day');
+  const [chosenScope, setScope] = useState<EnergyScope>('day');
+  const scope: EnergyScope = app.premium ? chosenScope : 'day';
   const [sel, setSel] = useState(today);
   const [sheet, setSheet] = useState<string | null>(null);
   const day = useMemo(() => dayEnergy(sel, birth), [sel, birth]);
@@ -371,8 +372,18 @@ export function EnergyCalendar() {
     <section className={css.calendar} aria-label={e.title}>
       <SectionHead icon={calendarOutline} title={e.title}
         action={sel !== today ? <IonButton fill="clear" size="small" onClick={() => setSel(today)}>{e.today}</IonButton> : undefined} />
-      <IonSegment mode="ios" className={`pill-segment ${css.scopes}`} value={scope} onIonChange={ev => setScope(ev.detail.value as EnergyScope)} aria-label={e.title}>
-        {(['day', 'week', 'month', 'year'] as const).map(k => <IonSegmentButton key={k} value={k}><IonLabel>{e[k]}</IonLabel></IonSegmentButton>)}
+      <IonSegment mode="ios" className={`pill-segment ${css.scopes}`} value={scope} aria-label={e.title}
+        onIonChange={ev => {
+          const k = ev.detail.value as EnergyScope;
+          // Week, month and year are part of Atlas+; the day view is open to everyone.
+          if (k !== 'day' && !app.premium) { ev.target.value = scope; app.openPaywall(); return; }
+          setScope(k);
+        }}>
+        {(['day', 'week', 'month', 'year'] as const).map(k => (
+          <IonSegmentButton key={k} value={k} aria-label={k !== 'day' && !app.premium ? `${e[k]} · Atlas+` : undefined}>
+            <IonLabel>{e[k]}{k !== 'day' && !app.premium && <IonIcon aria-hidden="true" icon={lockClosedOutline} className={css.scopeLock} />}</IonLabel>
+          </IonSegmentButton>
+        ))}
       </IonSegment>
       <div className={css.nav}>
         <IonButton fill="clear" size="small" aria-label={e.previous} onClick={() => shift(-1)}><IonIcon slot="icon-only" icon={chevronBack} aria-hidden="true" /></IonButton>

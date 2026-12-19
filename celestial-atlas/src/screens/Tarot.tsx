@@ -18,6 +18,7 @@ import { composeJournal, type JournalBlock } from '../state/journalFormat';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import { IntentionActions } from '../ui/Intentions';
 import { todayIso } from '../state/intentions';
+import type { DrawCheck } from '../state/tarotLimit';
 import { ShareSection } from '../ui/ShareSection';
 import { tarotShareUrl } from '../ui/sharePageUrl';
 import { renderTarotCard } from '../ui/tarotCard';
@@ -52,18 +53,37 @@ export function Tarot() {
   // (deck previews, the shuffle and the card faces).
   const deckVars = { '--t-panel': deck.panel, '--t-accent': deck.accent } as CSSProperties;
 
+  // Each draw is claimed first: free, one in 12 hours; Atlas+, ten in 24 hours.
+  const [limit, setLimit] = useState<DrawCheck | null>(null);
+  const claiming = useRef(false);
   const selectSpread = (id: string) => {
     if (spreadLocked(id)) { app.openPaywall(); return; }
+    if (claiming.current) return;
     const sp = SPREADS_IN.find(r => r.id === id)!;
-    setSpreadId(id); setDrawn([]); setScreen('draw');
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      const cards = drawSpread(CARDS, sp.positions);
-      setDrawn(cards); setScreen('result'); void tap();
-      app.recordTarotDraw(cards.map(d => d.card.id));
-    }, SHUFFLE_MS);
+    claiming.current = true;
+    void app.claimTarotDraw().then(claim => {
+      claiming.current = false;
+      if (!claim.ok) { setLimit(claim); return; }
+      setLimit(null);
+      setSpreadId(id); setDrawn([]); setScreen('draw');
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        const cards = drawSpread(CARDS, sp.positions);
+        setDrawn(cards); setScreen('result'); void tap();
+        app.recordTarotDraw(cards.map(d => d.card.id));
+      }, SHUFFLE_MS);
+    });
   };
-  const restart = () => { clearTimeout(timer.current); setScreen('deck'); setDeckId(null); setSpreadId(null); setDrawn([]); };
+  const when = (at: number | null) => at === null ? '' : new Intl.DateTimeFormat(app.locale, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(at);
+  const limitNotice = limit && (
+    <IonCard className={t.limit} role="status">
+      <IonCardContent className="stack" style={{ gap: 10 }}>
+        <p className="body" style={{ margin: 0 }}>{fill(premium ? s.limitPlus : s.limitFree, { when: when(limit.nextAt) })}</p>
+        {!premium && <IonButton size="small" onClick={app.openPaywall}>{strings.stars.seeAtlasPlus}</IonButton>}
+      </IonCardContent>
+    </IonCard>
+  );
+  const restart = () => { clearTimeout(timer.current); setLimit(null); setScreen('deck'); setDeckId(null); setSpreadId(null); setDrawn([]); };
   const chooseDeck = (id: string) => {
     if (deckLocked(id)) { app.openPaywall(); return; }
     setDeckId(id); setScreen('reading');
@@ -144,6 +164,7 @@ export function Tarot() {
       {view === 'reading' && (
         <>
           {head(fill(s.deckSelected, { name: deck.name }), s.depthTitle, s.depthLead)}
+          {limitNotice}
           <IonCard>
             <IonList lines="full">
               {SPREADS_IN.map(r => (
@@ -213,6 +234,7 @@ export function Tarot() {
             </IonCardContent>
           </IonCard>
           </Section>
+          {limitNotice}
           <div className={t.actions}>
             <IonButton expand="block" onClick={() => selectSpread(spread.id)}>
               <IonIcon aria-hidden="true" slot="start" icon={shuffleOutline} />{s.drawAgain}

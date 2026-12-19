@@ -53,7 +53,7 @@ export function Stars() {
             value={app.ui.period} selectedText={{ daily: s.daily, weekly: s.weekly, monthly: s.monthly }[app.ui.period]}
             onIonChange={e => app.setUi({ period: e.detail.value as Period })}>
             <IonSelectOption value="daily">{s.daily}</IonSelectOption>
-            <IonSelectOption value="weekly">{s.weekly}</IonSelectOption>
+            <IonSelectOption value="weekly">{app.premium ? s.weekly : s.weeklyPlus}</IonSelectOption>
             <IonSelectOption value="monthly">{app.premium ? s.monthly : s.monthlyPlus}</IonSelectOption>
           </IonSelect>
           <IonSelect className={css.selector} label={s.sign} labelPlacement="stacked" interface="action-sheet"
@@ -90,7 +90,8 @@ function HoroscopeTab() {
   const sky = app.sky;
   const sign = app.ui.horoSign ?? app.ownSign;
   const period = app.ui.period;
-  const locked = period === 'monthly' && !app.premium;
+  // Weekly and monthly forecasts are part of Atlas+.
+  const locked = period !== 'daily' && !app.premium;
   const h = horoscope(sign, period, app.now, sky.moon.signIdx, c);
   // The share card keeps the short lines; the full horoscope adds each sign's own notes.
   const areas = [{ label: s.love, text: h.love }, { label: s.workMoney, text: h.work }, { label: s.wellbeing, text: h.well }];
@@ -106,8 +107,8 @@ function HoroscopeTab() {
       {locked ? (
         <IonCard className={css.lock}>
           <IonCardContent>
-            <h2 className={css.lockTitle}>{s.monthlyLockedTitle}</h2>
-            <p className="body" style={{ margin: '0 auto 18px', maxWidth: 440 }}>{s.monthlyLockedCopy}</p>
+            <h2 className={css.lockTitle}>{period === 'weekly' ? s.weeklyLockedTitle : s.monthlyLockedTitle}</h2>
+            <p className="body" style={{ margin: '0 auto 18px', maxWidth: 440 }}>{period === 'weekly' ? s.weeklyLockedCopy : s.monthlyLockedCopy}</p>
             <IonButton onClick={app.openPaywall}>{s.seeAtlasPlus}</IonButton>
           </IonCardContent>
         </IonCard>

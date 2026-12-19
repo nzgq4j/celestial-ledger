@@ -38,6 +38,7 @@ export type BadgeActivity =
   | { kind: 'article'; pillar: number }
   | { kind: 'revisit'; savedAt: string };
 import { canGoBack, initHistory, parsePath, pushRoute, replaceRoute, sameRoute, type Route, type TabId } from './router';
+import { checkDraw, recentDraws, type DrawCheck } from './tarotLimit';
 
 export type { TabId } from './router';
 export type StarsTab = 'horoscope' | 'chart' | 'transits' | 'compat';
@@ -177,6 +178,8 @@ interface AppValue {
   deleteChart: (id: string) => Promise<void>;
   /** A tarot reading was drawn (card ids such as "major-0"), for the tarot badges. */
   recordTarotDraw: (cardIds: string[]) => void;
+  /** Claim one tarot draw under the plan's limit (free: 1 in 12 hours; Atlas+: 10 in 24 hours). */
+  claimTarotDraw: () => Promise<DrawCheck>;
   /** Something counted toward a badge: a Stars section, a core number, the cycles, an article read, a journal entry reopened. */
   noteActivity: (a: BadgeActivity) => void;
   /** Redeem a special-event code; the badge is added when the server accepts it. */
@@ -626,7 +629,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const unexplored = BADGE_GROUPS.filter(g => !(g.badges as readonly BadgeId[]).some(id => badges.earned[id])).map(g => g.id as string);
   const hasIntention = intentions.some(i => i.status === 'active');
   const skyTask = moon.tasksOpen
-    ? { window: skyWin, task: pickTask(skyWin, moon, { unexplored, hasIntention }), done: moon.taskWindow === skyWin.key }
+    ? { window: skyWin, task: pickTask(skyWin, moon, { unexplored, hasIntention, canSetIntention: premium || intentions.length === 0 }), done: moon.taskWindow === skyWin.key }
     : null;
   const skyTaskRef = useRef(skyTask);
   useEffect(() => { skyTaskRef.current = skyTask; });
@@ -651,6 +654,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const shown = stageIndex(m.nights);
     if (m.shown !== shown) setMoon({ ...m, shown });
   }, [setMoon]);
+
+  // Tarot draw limits: the account's server count when signed in, this device's count otherwise
+  // (and if the server cannot be reached). Only the times of draws are kept.
+  const tarotTimes = useRef<number[]>([]);
+  useEffect(() => {
+    void load<unknown>(KEYS.tarotDraws, []).then(t => { tarotTimes.current = Array.isArray(t) ? recentDraws(t.filter((x): x is number => typeof x === 'number'), Date.now()) : []; });
+  }, []);
+  const claimTarotDraw = useCallback(async (): Promise<DrawCheck> => {
+    const now = Date.now();
+    let result: DrawCheck;
+    if (userId) {
+      try { result = await account.claimTarotDraw(); }
+      catch { result = checkDraw(tarotTimes.current, now, premium); }
+    } else result = checkDraw(tarotTimes.current, now, premium);
+    if (result.ok) {
+      tarotTimes.current = [...recentDraws(tarotTimes.current, now), now];
+      void save(KEYS.tarotDraws, tarotTimes.current);
+    }
+    return result;
+  }, [userId, premium]);
 
   const recordTarotDraw = useCallback((cardIds: string[]) => {
     applyBadges(s => recordDraw(s, cardIds, new Date()));
@@ -756,19 +779,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return false;
   }, [userId, showToast]);
 
+  // A free account keeps one intention, of any status; Atlas+ keeps up to 200.
+  const overFreeLimit = useCallback((): boolean => {
+    if (premium || intentionsRef.current.length === 0) return false;
+    showToast(stringsRef.current.intentions.freeLimit); setPaywall(true);
+    return true;
+  }, [premium, showToast]);
+
   const openIntention = useCallback((sheet: IntentionSheet) => {
-    if (sheet.mode === 'new' && needsSignIn()) return;
+    if (sheet.mode === 'new' && (needsSignIn() || overFreeLimit())) return;
     setIntentionSheet(sheet);
-  }, [needsSignIn]);
+  }, [needsSignIn, overFreeLimit]);
 
   const failed = useCallback((e: unknown) => {
     const code = e instanceof account.AccountError ? e.code : '';
+    if (code === 'INTENTION_FREE_LIMIT') { showToast(stringsRef.current.intentions.freeLimit); setPaywall(true); return false; }
     showToast(code === 'INTENTION_LIMIT' ? stringsRef.current.intentions.limit : stringsRef.current.intentions.saveFailed);
     return false;
   }, [showToast]);
 
   const createIntention = useCallback(async (d: IntentionDraft): Promise<Intention | null> => {
-    if (needsSignIn()) return null;
+    if (needsSignIn() || overFreeLimit()) return null;
     const startsOn = todayIso(new Date());
     try {
       let created: Intention;
@@ -795,7 +826,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       noteTask('intention_set');
       return created;
     } catch (e) { failed(e); return null; }
-  }, [needsSignIn, userId, setIntentions, showToast, failed, noteTask]);
+  }, [needsSignIn, overFreeLimit, userId, setIntentions, showToast, failed, noteTask]);
 
   const changeIntention = useCallback(async (id: string, patch: intentionsApi.IntentionPatch, action: Action): Promise<boolean> => {
     const current = intentionsRef.current.find(i => i.id === id);
@@ -1010,7 +1041,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     go, setStarsTab, setNumTab, setAccountTab, back, setUi, setProfile, addJournal, deleteJournal, setJournalNote, showToast,
     openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
     openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false),
-    startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw, noteActivity, redeemCode,
+    startTrial, manageMembership, restorePurchases, setNotif, openReport, signOut, resetAll, viewChart, saveChart, deleteChart, recordTarotDraw, claimTarotDraw, noteActivity, redeemCode,
     intentions, intentionSheet, openIntention, closeIntention: () => setIntentionSheet(null),
     createIntention, changeIntention, deleteIntention, linkReading, unlinkReading, addReflection,
   };

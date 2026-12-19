@@ -20,6 +20,8 @@ export const KEYS = {
   guest: 'atlas_guest',
   /** Device copy of the account's personal intentions. */
   intentions: 'atlas_intentions',
+  /** Times of recent tarot draws on this device, for the draw limits (no cards). */
+  tarotDraws: 'atlas_tarot_draws',
 } as const;
 
 export async function load<T>(key: string, fallback: T): Promise<T> {
