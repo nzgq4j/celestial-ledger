@@ -268,7 +268,7 @@ export const es: Strings = {
     reflectionSaved: 'Reflexión guardada en tu diario',
     saveFailed: 'No se pudo guardar. Inténtalo de nuevo.',
     limit: 'Tu cuenta ya tiene todas las intenciones que puede guardar. Elimina una cerrada para añadir otra.',
-    freeLimit: 'Una cuenta gratuita guarda una intención. Elimínala para crear otra, o guarda hasta 200 con Atlas+.',
+    freeLimit: 'Una cuenta gratuita guarda una intención. Elimínala para crear otra, o guarda varias intenciones con Atlas+.',
     newTitle: 'Fijar una intención',
     kicker: 'Intención',
     statement: 'Tu intención',
