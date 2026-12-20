@@ -181,7 +181,7 @@ are free" and "no new paywall" in the tables above.
 - A member whose Atlas+ ends keeps every intention they have and cannot set
   a new one while they hold one or more.
 - Enforced in the database by `private.atlas_intention_before()`
-  (migration `20261219180000_atlas_free_limits.sql`, error
+  (migration `20261220100926_atlas_free_limits.sql`, error
   `INTENTION_FREE_LIMIT`) and in the app (`store.tsx` `overFreeLimit`,
   which opens Atlas+). The Sky Task to set an intention is not offered to a
   free member who already holds one.

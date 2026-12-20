@@ -972,7 +972,7 @@ capabilities anywhere in it (describe what the app does; no limitation disclaime
   every link and related slug resolves, that every screenshot exists with alt
   text, and that the text has no dashes and no banned words.
 
-## Free and Atlas+ limits (built 2026-12-19, migration not yet applied)
+## Free and Atlas+ limits (built 2026-12-19, live 2026-12-20)
 
 Owner request: weekly horoscopes, the Energy Calendar's week, month and year
 views, more than one intention and more tarot draws become Atlas+. Owner
@@ -999,12 +999,26 @@ in a rolling 12 hours; enforced on the server and in the app.
 - Copy: paywall list (4 languages), Support guides and FAQs, website
   pricing, intentions page and support answers, Google Play listing
   (4 languages; within the 4,000-character limit), `docs/intentions/README.md`.
-- Migration: `supabase/migrations/20261219180000_atlas_free_limits.sql`, tests
-  in `__tests__/atlas-free-limits-migration.test.ts`. NOT applied to
-  production: it needs the owner's approval, then the before state, a
-  rolled-back dry run, the apply, a read-back and an entry here. Until it is
-  applied, intention limits are enforced by the app only and signed-in tarot
-  draws are counted on the device.
+- Migration: `supabase/migrations/20261220100926_atlas_free_limits.sql`
+  (renamed to the version production recorded), tests in
+  `__tests__/atlas-free-limits-migration.test.ts`. Applied to production on
+  2026-12-20 with the owner's approval:
+  - Before: `private.atlas_intention_before()` md5
+    `1e763fa151c2a4c1e6b255df85ce28c4` (the body in
+    `20261218165230_atlas_intentions.sql`); no `atlas_tarot_draws` table and no
+    `atlas_claim_tarot_draw()` function; 2 intentions, one member holding more
+    than one (kept).
+  - Dry run in a rolled-back transaction: table, function and trigger rule
+    present; afterwards production was unchanged (same md5, no table).
+  - Read-back after the apply: the trigger has `INTENTION_FREE_LIMIT`; RLS on
+    `atlas_tarot_draws` with the select-own policy only; `authenticated` cannot
+    insert; `anon` cannot select or execute; `authenticated` can execute the
+    claim function; 2 intentions kept. The security advisor lists the claim
+    function as callable by signed-in members, as intended (same as the Moon
+    functions).
+  - Forward recovery: in the migration's header comment.
+- Paywall and member-facing copy say "multiple intentions" with no number
+  (owner request, 2026-12-20); the database limit of 200 is unchanged.
 
 ## Open items
 
