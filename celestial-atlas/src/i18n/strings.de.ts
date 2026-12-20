@@ -479,7 +479,7 @@ export const de: Strings = {
       'Der Energiekalender nach Woche, Monat und Jahr',
       'Der Atlas-Bericht: Horoskop, Zahlen und Tarot in einer Deutung für Leben und Liebe',
       'Alle Tarot-Decks und Legungen, mit 10 Ziehungen am Tag',
-      'Bis zu 200 Absichten',
+      'Mehrere Absichten zugleich',
     ],
     yearly: 'Jährlich',
     note: '{days} Tage kostenlos, danach jährliche Abrechnung',
