@@ -272,7 +272,7 @@ export const en = {
     reflectionSaved: 'Reflection saved to your journal',
     saveFailed: 'That could not be saved. Please try again.',
     limit: 'Your account holds as many intentions as it can. Delete one you have closed to add another.',
-    freeLimit: 'A free account keeps one intention. Delete it to set another, or keep up to 200 with Atlas+.',
+    freeLimit: 'A free account keeps one intention. Delete it to set another, or keep multiple intentions with Atlas+.',
     newTitle: 'Set an Intention',
     kicker: 'Intention',
     statement: 'Your intention',

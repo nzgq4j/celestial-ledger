@@ -268,7 +268,7 @@ export const de: Strings = {
     reflectionSaved: 'Reflexion im Tagebuch gespeichert',
     saveFailed: 'Das konnte nicht gespeichert werden. Bitte versuche es erneut.',
     limit: 'Dein Konto enthält bereits so viele Absichten, wie es behalten kann. Lösche eine abgeschlossene, um eine neue hinzuzufügen.',
-    freeLimit: 'Ein kostenloses Konto behält eine Absicht. Lösche sie, um eine neue zu setzen, oder behalte bis zu 200 mit Atlas+.',
+    freeLimit: 'Ein kostenloses Konto behält eine Absicht. Lösche sie, um eine neue zu setzen, oder behalte mehrere Absichten mit Atlas+.',
     newTitle: 'Absicht setzen',
     kicker: 'Absicht',
     statement: 'Deine Absicht',

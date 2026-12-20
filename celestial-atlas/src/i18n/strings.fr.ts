@@ -268,7 +268,7 @@ export const fr: Strings = {
     reflectionSaved: 'Réflexion enregistrée dans votre journal',
     saveFailed: 'L’enregistrement a échoué. Veuillez réessayer.',
     limit: 'Votre compte contient déjà toutes les intentions qu’il peut garder. Supprimez-en une terminée pour en ajouter une autre.',
-    freeLimit: 'Un compte gratuit garde une intention. Supprimez-la pour en fixer une autre, ou gardez-en jusqu’à 200 avec Atlas+.',
+    freeLimit: 'Un compte gratuit garde une intention. Supprimez-la pour en fixer une autre, ou gardez-en plusieurs avec Atlas+.',
     newTitle: 'Poser une intention',
     kicker: 'Intention',
     statement: 'Votre intention',

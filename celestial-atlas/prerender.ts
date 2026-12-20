@@ -314,7 +314,7 @@ ${inside.map(([t, d], i) => mini(i + 1, t, d)).join('\n')}
 <p class="label">Atlas+</p>
 <p class="price">US$6.99 <small>/ year</small></p>
 <p class="sub">About US$0.58 a month, with a 3-day free trial. Cancel any time.</p>
-<ul class="ticks"><li>Everything in Free, plus</li><li>Your full chart, from Mercury to Pluto</li><li>Weekly and monthly forecasts for every sign, with key dates</li><li>The energy calendar by week, month and year</li><li>The Atlas Report: chart, numbers and tarot in one reading</li><li>Every tarot deck and spread, with 10 draws a day</li><li>Up to 200 intentions</li><li>Up to 8 saved charts for family and friends</li></ul>
+<ul class="ticks"><li>Everything in Free, plus</li><li>Your full chart, from Mercury to Pluto</li><li>Weekly and monthly forecasts for every sign, with key dates</li><li>The energy calendar by week, month and year</li><li>The Atlas Report: chart, numbers and tarot in one reading</li><li>Every tarot deck and spread, with 10 draws a day</li><li>Multiple intentions at once</li><li>Up to 8 saved charts for family and friends</li></ul>
 <a class="btn btn-gold" href="/m/profile">Start 3-day free trial</a>
 </div>
 </div>
@@ -345,7 +345,7 @@ export function intentionsHtml(): string {
 <span class="pill">Intentions</span>
 <h1>Intentions</h1>
 <p class="tagline">A short statement of what you want to give your attention to for a while.</p>
-<p class="lead">Set an intention from any reading, or on its own, and choose how long it runs. Celestial Atlas shows it on Today, points out readings that share its themes, and keeps a timeline of your reflections. Every account holds one intention, and Atlas+ holds up to 200.</p>
+<p class="lead">Set an intention from any reading, or on its own, and choose how long it runs. Celestial Atlas shows it on Today, points out readings that share its themes, and keeps a timeline of your reflections. Every account holds one intention, and Atlas+ holds multiple intentions at once.</p>
 <div class="actions"><a class="btn btn-gold" href="${APP}">Open the app</a><a class="btn btn-line" href="#how">How it works</a></div>
 </div>
 ${shotFig('intentions-today', 'The Your Intentions section on Today, showing the intention “Say plainly what I need” on day 1 of 31 and a suggested connection with the First Quarter Moon in Aries.', 'Today shows each active intention and how far into its period you are.', true)}
@@ -409,7 +409,7 @@ ${shotFig('intentions-actions', 'The intention menu with Edit, Continue and Paus
 <div class="section-head"><h2>Good to know</h2><p>How intentions fit with the rest of Celestial Atlas.</p></div>
 <div class="facts">
 <div class="mini"><h3>A space for reflection</h3><p>Readings are symbolic. Nothing in Celestial Atlas predicts, scores or judges whether an intention is fulfilled.</p></div>
-<div class="mini"><h3>One with every account</h3><p>Every account holds one intention, and Atlas+ holds up to 200. Sign in with Google or email to keep them in your account, on every device you use.</p></div>
+<div class="mini"><h3>One with every account</h3><p>Every account holds one intention, and Atlas+ holds multiple intentions at once. Sign in with Google or email to keep them in your account, on every device you use.</p></div>
 <div class="mini"><h3>Private to you</h3><p>Only you can see your intentions. They stay until you delete them, and they are deleted with your account. Reflections follow the journal’s one-year expiry.</p></div>
 </div>
 <p class="note">More about your data is in our <a href="/privacy">privacy policy</a>. Questions are answered on the <a href="/support">support</a> page.</p>
@@ -457,7 +457,7 @@ ${qa('How do I share a reading or a badge?', `Choose the share icon on a horosco
 ${qa('A shared link opened in my browser instead of the app.', `Make sure the Celestial Atlas app from Google Play is installed and up to date. On Android, open Settings › Apps › Celestial Atlas › Open by default and check that links to www.celestialatlas.app are allowed.`)}
 
 <h2 id="billing">Billing and Atlas+</h2>
-${qa('What does Atlas+ include?', `Weekly forecasts, and monthly forecasts with key dates, for every sign; your full birth chart from Mercury to Pluto; the energy calendar by week, month and year; the Atlas Report, your chart, numbers and tarot in one reading on life and love; every tarot deck and spread, with 10 draws in any 24 hours; up to 200 intentions; and up to 8 saved charts.`)}
+${qa('What does Atlas+ include?', `Weekly forecasts, and monthly forecasts with key dates, for every sign; your full birth chart from Mercury to Pluto; the energy calendar by week, month and year; the Atlas Report, your chart, numbers and tarot in one reading on life and love; every tarot deck and spread, with 10 draws in any 24 hours; multiple intentions at once; and up to 8 saved charts.`)}
 ${qa('How much does it cost?', `Atlas+ costs US$6.99 a year, with a 3-day free trial. It renews automatically each year until you cancel. Google Play may show the price in your local currency.`)}
 ${qa('Will I be charged for the free trial?', `No. If you cancel before the 3-day trial ends, you are not charged.`)}
 ${qa('How do I cancel?', `Cancel through the same place you subscribed. In the app, choose the Current plan card at the top of the More page, then Manage; it opens the right place for your subscription:</p>
