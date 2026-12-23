@@ -1020,6 +1020,18 @@ in a rolling 12 hours; enforced on the server and in the app.
 - Paywall and member-facing copy say "multiple intentions" with no number
   (owner request, 2026-12-20); the database limit of 200 is unchanged.
 
+## 2027 Personal Year campaign (Stage 0, 2026-12-23)
+
+A staged brief for a "Discover Your 2027 Personal Year" campaign: Stage 0
+(plan, no code), then calculator and share cards, public pages and SEO, app
+integration and reflection, a marketing package, and verification. Each stage
+is one PR and waits for the owner's approval. The plan is
+`docs/campaigns/personal-year/plan.md`. Findings that shape the work: the
+engine reduces Personal Year, Month and Day to 1 to 9 (2027 is a 2 Universal
+Year, no master-number pages); the app has no analytics; the Energy Calendar
+has no address of its own; App Links do not cover `/numerology`; the only
+Personal Year text is one line per number. Six decisions are open in the plan.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
