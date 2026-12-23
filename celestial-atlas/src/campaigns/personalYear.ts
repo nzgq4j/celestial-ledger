@@ -1,0 +1,75 @@
+// The Personal Year campaign: everything that changes from one year to the next. The website's
+// static pages (prerender.ts), the share cards (app/api/og/personal-year) and, from Stage 3, the
+// app's promotions read this file. Rollover: docs/campaigns/personal-year/plan.md (Stage 5 adds
+// rollover.md). A page is indexed and linked only when it is marked published here.
+import { universalYear } from '../engine/cycles.ts';
+
+export type PersonalYearNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export const PERSONAL_YEAR_NUMBERS: readonly PersonalYearNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+export interface PersonalYearCampaign {
+  year: number;
+  /** Calculated from the year with the app's reduction, never typed in. */
+  universalYear: number;
+  /** utm_campaign on share links and the Play referrer. */
+  campaignTag: string;
+  published: {
+    calculator: boolean;
+    landing: boolean;
+    numbers: Record<PersonalYearNumber, boolean>;
+    monthly: boolean;
+    reflection: boolean;
+  };
+  /** YYYY-MM-DD, set when the owner approves publication. */
+  publishedOn: string | null;
+  /** When the app and the home page promote the campaign (inclusive dates). */
+  promotion: { start: string; end: string; featured: boolean };
+  previous: number | null;
+  next: number | null;
+  /** True once the nine Personal Year pages are on the site (Stage 2). Until then share links open the calculator. */
+  numberPages: boolean;
+}
+
+const none: Record<PersonalYearNumber, boolean> = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false };
+
+export const CAMPAIGN_2027: PersonalYearCampaign = {
+  year: 2027,
+  universalYear: universalYear(2027),
+  campaignTag: 'personal_year_2027',
+  published: { calculator: false, landing: false, numbers: { ...none }, monthly: false, reflection: false },
+  publishedOn: null,
+  promotion: { start: '2026-12-26', end: '2027-03-31', featured: true },
+  previous: 2026,
+  next: 2028,
+  numberPages: false,
+};
+
+/** Every campaign, newest first. The first is the current one. */
+export const CAMPAIGNS: readonly PersonalYearCampaign[] = [CAMPAIGN_2027];
+export const CURRENT_CAMPAIGN = CAMPAIGNS[0];
+
+export const SITE = 'https://www.celestialatlas.app';
+
+/** The public page a Personal Year links to. It holds the number only: never a birth date. */
+export const personalYearPath = (c: PersonalYearCampaign, n: PersonalYearNumber) => `/numerology/${c.year}/personal-year-${n}`;
+
+export const CALCULATOR_PATH = '/personal-year-calculator';
+
+/** A share link: the number's public page (the calculator until those pages exist) plus campaign tags. The canonical address drops the query. */
+export const shareUrl = (c: PersonalYearCampaign, n: PersonalYearNumber) =>
+  `${SITE}${c.numberPages ? personalYearPath(c, n) : CALCULATOR_PATH}?utm_source=share&utm_medium=referral&utm_campaign=${c.campaignTag}`;
+
+export const CARD_FORMATS = {
+  square: { w: 1080, h: 1080, label: 'Square (1080 × 1080)' },
+  portrait: { w: 1080, h: 1350, label: 'Portrait (1080 × 1350)' },
+  story: { w: 1080, h: 1920, label: 'Story (1080 × 1920)' },
+  pinterest: { w: 1000, h: 1500, label: 'Pinterest (1000 × 1500)' },
+  landscape: { w: 1200, h: 630, label: 'Link preview (1200 × 630)' },
+} as const;
+export type CardFormat = keyof typeof CARD_FORMATS;
+
+/** The share card image for a number: the number, the year and the format only. */
+export const cardPath = (c: PersonalYearCampaign, n: PersonalYearNumber, format: CardFormat) =>
+  `/api/og/personal-year?year=${c.year}&n=${n}&format=${format}`;
+
+export const isPersonalYearNumber = (n: number): n is PersonalYearNumber => Number.isInteger(n) && n >= 1 && n <= 9;

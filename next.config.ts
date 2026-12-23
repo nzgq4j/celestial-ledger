@@ -55,6 +55,11 @@ const nextConfig: NextConfig = {
       { source: "/intentions", destination: "/intentions.html" },
       { source: "/privacy", destination: "/privacy.html" },
       { source: "/terms", destination: "/terms.html" },
+      // The Personal Year campaign (celestial-atlas/personal-year-pages.ts).
+      {
+        source: "/personal-year-calculator",
+        destination: "/personal-year-calculator.html",
+      },
       { source: "/deck", destination: "/deck.html" },
       // The Reading Room: an index page and one static page per article. Its
       // JSON (read by the app) and images are served as files.

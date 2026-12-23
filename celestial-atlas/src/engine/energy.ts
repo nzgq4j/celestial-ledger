@@ -4,7 +4,7 @@
 // the screens from the content packs. Themes are symbolic and for reflection.
 import { dayPillar, easternYear, relation, solarMonth, type EasternYear, type Pillar, type Relation, type SolarMonth } from './eastern';
 import { longitude, moonElongation, nextMoonPhase } from './ephemeris';
-import { reduce } from './atlas';
+import { personalDay, personalMonth, personalYear, universalYear } from './cycles';
 
 export type EnergyScope = 'day' | 'week' | 'month' | 'year';
 /** New Moon, First Quarter, Full Moon, Last Quarter: their index in the eight phases. */
@@ -22,12 +22,12 @@ export function cycles(date: string, birthDate: string | null): { year: number; 
   let yr: number;
   if (birthDate) {
     const [, bm, bd] = birthDate.split('-').map(Number);
-    yr = reduce(reduce(bm, false) + reduce(bd, false) + reduce(y, false), false);
+    yr = personalYear(bm, bd, y);
   } else {
-    yr = reduce(y, false);
+    yr = universalYear(y);
   }
-  const mo = reduce(yr + m, false);
-  return { year: yr, month: mo, day: reduce(mo + d, false), personal: birthDate !== null };
+  const mo = personalMonth(yr, m);
+  return { year: yr, month: mo, day: personalDay(mo, d), personal: birthDate !== null };
 }
 
 export interface DayEnergy {

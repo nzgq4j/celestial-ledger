@@ -44,14 +44,4 @@ export const EASTERN_EN: EasternText = {
   yin: 'Yin',
 };
 
-export const PERSONAL_MONTH_EN: Record<number, string> = {
-  1: 'A month for beginnings: a good time to start what you have been planning.',
-  2: 'A month for patience and partnership: let things develop at their own pace.',
-  3: 'A month for expression: share ideas, connect and make something.',
-  4: 'A month for structure: organize, plan and do the steady work.',
-  5: 'A month for change: try something new and stay flexible.',
-  6: 'A month for home and care: give time to the people close to you.',
-  7: 'A month for reflection: study, rest and think things through.',
-  8: 'A month for ambition: work, money and decisions come into focus.',
-  9: 'A month for completion: finish, tidy up and let go of what is done.',
-};
+export { PERSONAL_MONTH_EN } from './cycleText';
