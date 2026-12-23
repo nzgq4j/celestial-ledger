@@ -1,8 +1,9 @@
-# Discover Your 2027 Personal Year: Stage 0 plan
+# Discover Your 2027 Personal Year: plan
 
-Status: awaiting owner approval (2026-12-23). No code has been written for the
-campaign. This plan confirms the repository facts the staged brief relies on,
-proposes the page addresses, and sets out the decisions needed before Stage 1.
+Status: Stage 0 approved by the owner on 2026-12-23, with all six recommended
+decisions (section 4). Stage 1 is built (section 6). This plan confirms the
+repository facts the staged brief relies on, the page addresses and the
+decisions that govern the later stages.
 
 ## 1. Repository facts, confirmed
 
@@ -103,9 +104,13 @@ Unpublished pages are built with `noindex`, left out of the sitemap and
 `robots`, and not linked from the site, so the owner can review them at their
 address. Publishing a page is a one-line change to this file.
 
-## 4. Decisions needed before Stage 1
+## 4. Decisions (approved 2026-12-23)
 
-Each has a recommendation.
+The owner approved the recommended option for each of the six decisions:
+1A first-party aggregate counter (Stage 3, with a migration under the
+production procedure); 2 app strings in four languages, public pages in English
+first; 3 the free result as listed; 4 code-drawn linework cards; 5 rewrite the
+Personal Year lines in Stage 1; 6 the evergreen explainer as Reading Room CA-024.
 
 1. **Measurement.**
    - (A, recommended) A first-party aggregate counter: one small API route that
@@ -166,3 +171,36 @@ built quickly. Indexing then waits on approval of the page text: each of the
 nine pages is a separate piece of writing to review. The landing page and the
 calculator page can be approved and published first, with the nine pages
 following one by one.
+
+## 6. Stage 1 (built 2026-12-23)
+
+- **One calculation module.** `celestial-atlas/src/engine/cycles.ts` holds
+  `reduce` and the Personal Year, Month and Day. `atlas.ts` (Numbers, Today,
+  reports) and `energy.ts` (the Energy Calendar) now import it, and a test
+  checks every day of 2027 against the earlier formula. The English cycle text
+  moved to `src/engine/cycleText.ts` (no imports) so the static pages can use it.
+- **Personal Year text rewritten** in English, Spanish, French and German
+  (decision 5). It appears on Today, Numbers, the Energy Calendar, the report
+  and shared numbers cards. The prototype parity test now allows only this
+  sentence to differ.
+- **Campaign configuration:** `src/campaigns/personalYear.ts`. Card text:
+  `src/campaigns/personalYearContent.ts` (title, three themes and one line per
+  number, share texts and image descriptions).
+- **Share cards:** `/api/og/personal-year?year=2027&n=1..9&format=square|portrait|story|pinterest|landscape`,
+  plus a general card without `n` for pages about no single number. Nine motifs
+  drawn as SVG linework in `lib/personal-year-card.ts`. The request holds the
+  year, number and format only.
+- **Calculator page:** `/personal-year-calculator`, written by
+  `celestial-atlas/personal-year-pages.ts`, with `noindex` and no links to it
+  until `published.calculator` is set. The calculator script is the `pycalc`
+  build entry (`src/campaigns/calculator.ts`), compiled from `cycles.ts`. It
+  asks for birth month and day only, keeps them in the page, fills them from a
+  birth date the web app saved on the same device (read only), and shows the
+  result, the nine-year cycle, twelve Personal Months, the working and sharing
+  (Web Share API, then the Android app's ShareCard plugin, then text; PNG
+  download; copy link).
+- **Share links** open the calculator until the nine Personal Year pages exist
+  (`numberPages` in the configuration, set in Stage 2).
+- **Not verified:** sharing through the Android app's plugin from this page (it
+  needs a device), and prefill inside the Android app, where the profile is in
+  Android storage rather than the browser's.

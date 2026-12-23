@@ -54,7 +54,9 @@ describe.skipIf(!hasLegacy)('parity with the prototype engine', () => {
     for (const key of Object.keys(lib.PLANETS)) expect(atlas.PLANETS[key as atlas.BodyKey]).toEqual(lib.PLANETS[key]);
     expect(atlas.NUM).toEqual(lib.NUM);
     expect(atlas.NUM_TYPES).toEqual(lib.NUM_TYPES);
-    expect(atlas.PERSONAL_YEAR).toEqual(lib.PERSONAL_YEAR);
+    // Since 2026-12-23 the Personal Year text deliberately differs from the prototype: it was rewritten in
+    // reflective language for the Personal Year campaign (docs/campaigns/personal-year/plan.md, decision 5).
+    expect(Object.keys(atlas.PERSONAL_YEAR)).toEqual(Object.keys(lib.PERSONAL_YEAR));
     expect(atlas.PERSONAL_DAY).toEqual(lib.PERSONAL_DAY);
     expect(TAROT_CARDS).toEqual(cards);
   });
@@ -109,7 +111,11 @@ describe.skipIf(!hasLegacy)('parity with the prototype engine', () => {
       const ch = atlas.chart(p), nums = atlas.numbers(p, now);
       const ours = atlas.report(p, ch, nums, sk, TAROT_CARDS, now);
       const theirs = lib.report(p, ch, nums, sk, cards);
-      expect(ours.sections.map(({ h, body }) => ({ h, body }))).toEqual(theirs.sections);
+      // The only wording difference allowed is the rewritten Personal Year sentence (see above).
+      const py = nums.personalYear as number;
+      const swap = (body: string) => body.split(lib.PERSONAL_YEAR[py]).join(atlas.PERSONAL_YEAR[py]);
+      expect(ours.sections.map(({ h, body }) => ({ h, body })))
+        .toEqual(theirs.sections.map(({ h, body }: { h: string; body: string }) => ({ h, body: swap(body) })));
       expect(ours.cards.map(({ position, name, orientation, meaning }) => ({ position, name, orientation, meaning }))).toEqual(theirs.cards);
     }
   });

@@ -10,6 +10,8 @@
 //   intentions.html served at /intentions  what intentions are and how they work, with screenshots
 //   privacy.html served at /privacy  the full privacy policy
 //   terms.html   served at /terms    the terms of use, from the app's strings
+//   personal-year-calculator.html  served at /personal-year-calculator  the Personal Year campaign
+//                (personal-year-pages.ts); these pages load one small script, the calculator
 // The app itself lives under /m and opens at /m/today. Web builds only; the
 // Android build is unchanged.
 import fs from 'node:fs';
@@ -18,6 +20,7 @@ import type { Plugin } from 'vite';
 import { en } from './src/i18n/strings.ts';
 import { PILLARS, READING_ROOM_PATH, articlePath, authorRole, pillarById, tagSlug, type ArticleCard } from './src/reading/catalog.ts';
 import { SITE, buildReadingRoom, cardOf, readPackages, type Published } from './reading-room.ts';
+import { personalYearPages } from './personal-year-pages.ts';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -863,6 +866,7 @@ export function prerender(): Plugin {
   let root = '';
   let outDir = '';
   let enabled = true;
+  let calculatorScript = '';
   return {
     name: 'celestial-public-pages',
     apply: 'build',
@@ -870,6 +874,11 @@ export function prerender(): Plugin {
       root = config.root;
       outDir = path.resolve(config.root, config.build.outDir);
       enabled = config.mode !== 'android';
+    },
+    // The compiled Personal Year calculator's file name (the "pycalc" entry in vite.config.ts).
+    generateBundle(_options, bundle) {
+      for (const chunk of Object.values(bundle))
+        if (chunk.type === 'chunk' && chunk.isEntry && chunk.name === 'pycalc') calculatorScript = `/${chunk.fileName}`;
     },
     // Written after the bundle: Vite drops HTML files emitted as assets.
     closeBundle() {
@@ -881,6 +890,8 @@ export function prerender(): Plugin {
       fs.writeFileSync(path.join(outDir, 'privacy.html'), privacyHtml());
       fs.writeFileSync(path.join(outDir, 'terms.html'), legalHtml('terms'));
       writeReadingRoom(path.resolve(root, '..', 'editorial', 'articles'), outDir);
+      if (!calculatorScript) throw new Error('Personal Year calculator script not found in the bundle');
+      for (const p of personalYearPages(page, calculatorScript)) fs.writeFileSync(path.join(outDir, p.file), p.html);
     },
   };
 }

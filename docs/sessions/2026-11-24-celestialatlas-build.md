@@ -1030,7 +1030,16 @@ is one PR and waits for the owner's approval. The plan is
 engine reduces Personal Year, Month and Day to 1 to 9 (2027 is a 2 Universal
 Year, no master-number pages); the app has no analytics; the Energy Calendar
 has no address of its own; App Links do not cover `/numerology`; the only
-Personal Year text is one line per number. Six decisions are open in the plan.
+Personal Year text is one line per number. The owner approved all six
+recommended decisions on 2026-12-23.
+
+Stage 1 (built 2026-12-23, plan section 6): one shared cycles module
+(`engine/cycles.ts`) used by the app and by the public calculator; Personal
+Year text rewritten in reflective language in four languages (it shows on
+Today, Numbers, the Energy Calendar, reports and numbers share cards); share
+cards in five sizes with nine motifs at `/api/og/personal-year`; the calculator
+page at `/personal-year-calculator`, unpublished (`noindex`, not linked).
+Share links point to the calculator until Stage 2 builds the number pages.
 
 ## Open items
 

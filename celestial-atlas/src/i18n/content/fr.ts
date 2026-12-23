@@ -396,15 +396,15 @@ export const FR: Content = {
     }
   },
   "personalYear": {
-    "1": "Une année de commencement. Lancez, postulez, démarrez : ce que vous entamez maintenant donne le ton des neuf années suivantes.",
-    "2": "Une année de patience. Les relations et les partenariats se développent ; les résultats arrivent plus lentement. Coopérez.",
-    "3": "Une année sociale et créative. Acceptez les invitations et montrez votre travail.",
-    "4": "Une année de construction. Travail soutenu, budgets, habitudes de santé. Les fondations posées maintenant pourront porter leurs fruits plus tard.",
-    "5": "Une année de changement. Voyages, déménagements, nouvelles rencontres. Restez souple et ouvert à l'imprévu.",
-    "6": "Une année du foyer et des responsabilités. La famille, les engagements et le soin des autres passent au premier plan.",
-    "7": "Une année de réflexion. Étudiez, reposez-vous, prenez du recul. Ne forcez pas les grands changements extérieurs.",
-    "8": "Une année de pouvoir. La carrière et l'argent bougent. Demandez ce que vous valez.",
-    "9": "Une année d'achèvement. Terminez, lâchez prise, faites le tri. Faites de la place pour le nouveau départ de l'an prochain."
+    "1": "Une année associée aux commencements. Ce peut être un bon moment pour lancer ce que vous préparez depuis un moment et pour remarquer quelle direction vous ressemble.",
+    "2": "Une année associée à la patience et à la coopération. Les relations et le travail partagé peuvent demander plus d'attention, et certaines choses peuvent mettre plus de temps à mûrir.",
+    "3": "Une année associée à l'expression. Les invitations, les conversations et le travail créatif peuvent être de bons endroits où porter votre attention.",
+    "4": "Une année associée à la construction. Les routines, les projets et l'effort régulier peuvent sembler particulièrement utiles, et les fondations posées maintenant peuvent soutenir la suite.",
+    "5": "Une année associée au changement. De nouveaux lieux, de nouvelles personnes ou de nouvelles habitudes peuvent apparaître, et rester souple peut vous aider à les accueillir.",
+    "6": "Une année associée au foyer et aux responsabilités. La famille, les engagements et le soin que vous donnez et recevez peuvent prendre une place plus centrale.",
+    "7": "Une année associée à la réflexion. Étudier, se reposer et prendre du recul peut être enrichissant, et il peut être utile de laisser les décisions prendre leur temps.",
+    "8": "Une année associée à l'ambition et aux ressources. Le travail, l'argent et l'idée que vous vous faites de votre propre valeur peuvent être des thèmes à considérer.",
+    "9": "Une année associée à l'achèvement. Terminer, lâcher prise et faire le tri peut faire de la place au nouveau cycle qui commence l'an prochain."
   },
   "personalDay": {
     "1": "Lancez quelque chose. Envoyez l'e-mail, passez l'appel, faites le premier pas.",

@@ -2,6 +2,8 @@
 // Ported from the prototype's atlas.js. Reading logic and copy are unchanged. Positions now
 // come from astronomy-engine, birth times are resolved with IANA time zones, Uranus,
 // Neptune and Pluto are included, and every calculated fact carries an evidence ID.
+import { personalDay, personalMonth, personalYear, reduce } from './cycles';
+import { PERSONAL_YEAR } from './cycleText';
 import { DateTime } from 'luxon';
 import citiesMeta from '../data/cities-meta.json';
 import {
@@ -487,8 +489,8 @@ export function sky(at: Date = new Date()): Sky {
 }
 
 /* ---------- Numerology ---------- */
-const digits = (n: number): number => String(n).split('').reduce((s,d) => s + +d, 0);
-export const reduce = (n: number, master = true): number => { while (n > 9 && !(master && (n===11||n===22||n===33))) n = digits(n); return n; };
+// Reduction and the cycles live in engine/cycles.ts, shared with the public Personal Year calculator.
+export { reduce };
 const letterVal = (ch: string): number => ('abcdefghijklmnopqrstuvwxyz'.indexOf(ch) % 9) + 1;
 const clean = (s: string | null | undefined): string => (s||'').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
 const sumLetters = (s: string, f: (ch: string) => boolean): number => clean(s).split('').filter(f).reduce((t,ch) => t + letterVal(ch), 0);
@@ -502,9 +504,9 @@ export function lifePathOf(date: string): number {
 /** The prototype's numerology, without records. */
 export function numbersCore(p: Pick<Profile, 'name' | 'date'>, today: Date = new Date()): NumbersCore {
   const [, m, d] = p.date.split('-').map(Number);
-  const py = reduce(reduce(m,false) + reduce(d,false) + reduce(today.getFullYear(),false), false);
-  const pm = reduce(py + today.getMonth() + 1, false);
-  const pd = reduce(pm + today.getDate(), false);
+  const py = personalYear(m, d, today.getFullYear());
+  const pm = personalMonth(py, today.getMonth() + 1);
+  const pd = personalDay(pm, today.getDate());
   return {
     lifePath: lifePathOf(p.date),
     expression: reduce(sumLetters(p.name, () => true)),
@@ -551,17 +553,7 @@ export const NUM_TYPES: NumberType[] = [
   { key:'personality', label:'Personality', frame:'The first impression you give. Calculated from the consonants in your name.' },
   { key:'birthday', label:'Birthday', frame:'A specific gift that comes easily to you. Calculated from the day you were born.' },
 ];
-export const PERSONAL_YEAR: Record<number, string> = {
-  1:'A starting year. Launch, apply, begin — what you start now sets the tone for the next nine years.',
-  2:'A patience year. Relationships and partnerships grow; results come slower. Cooperate.',
-  3:'A social, creative year. Say yes to invitations and share your work publicly.',
-  4:'A building year. Hard work, budgets, health routines. Foundations laid now pay off later.',
-  5:'A change year. Travel, moves, new people. Stay flexible and say yes to the unexpected.',
-  6:'A home and responsibility year. Family, commitments, and care take center stage.',
-  7:"A reflective year. Study, rest, and rethink. Don't force big outward moves.",
-  8:"A power year. Career and money move. Ask for what you're worth.",
-  9:"A completion year. Finish, release, clear out. Make room for next year's fresh start.",
-};
+export { PERSONAL_YEAR };
 export const PERSONAL_DAY: Record<number, string> = {
   1:'Start something. Send the email, make the call, take the first step.',
   2:'Listen more than you talk. Small kindnesses go far.',
