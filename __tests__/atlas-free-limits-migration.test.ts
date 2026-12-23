@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-// Dry run of the free and Atlas+ limits migration (20261219180000_atlas_free_limits):
+// Dry run of the free and Atlas+ limits migration (20261220100926_atlas_free_limits):
 // every migration in order, in an in-process PostgreSQL with stand-ins for Supabase's
 // auth and storage schemas, exercised as the `authenticated` role.
 
