@@ -1082,6 +1082,12 @@ already in `campaign_event_counts` for 2026-12-24 (one `calculator_result`,
 one `play_click`) are test requests made while the counter was checked;
 removing them needs the owner's approval.
 
+Stage 5 (2026-12-24, plan section 10): final checks, `rollover.md` and
+`final-report.md`. The browser pass found sideways scrolling at 320 pixels on
+the calculator result, fixed in the campaign pages' stylesheet. Open item:
+the build writes only the current campaign's pages, so before 2028 becomes
+current it must write every campaign's pages (needs approval).
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

@@ -52,12 +52,15 @@ export const PY_STYLE = `<style>
 .py-themes{color:var(--muted);margin:6px 0 0;letter-spacing:.04em}
 .py-lead{font-size:18px;color:var(--body);margin:20px 0 8px}
 .py-statement{font:500 italic 24px/1.3 var(--display);color:var(--ink);margin:0 0 24px}
-.py-cycle{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.py-cycle{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .py-cycle li{border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .py-cycle li[aria-current]{border-color:var(--gold);background:rgb(255 181 71/.08)}
 .py-cycle-year{font-size:13px;color:var(--muted)}
 .py-cycle-num{font:800 30px/1.1 var(--ui);color:var(--ink)}
-.py-cycle-title{font-size:13px;color:var(--body)}
+.py-cycle-title{font-size:13px;color:var(--body);overflow-wrap:anywhere}
+.py .btn{white-space:normal;text-align:center;line-height:1.25;max-width:100%}
+@media (min-width:375px) and (max-width:429px){.py-cycle li{padding:12px 8px}.py-cycle-title{font-size:11px}}
+@media (max-width:374px){.py-cycle{grid-template-columns:1fr;gap:8px}.py-cycle li{flex-direction:row;align-items:center;gap:12px;text-align:left;padding:10px 14px}.py-cycle-num{font-size:24px;min-width:1.2em;text-align:center}}
 .py-months{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .py-months li{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
 .py-month-name{font-weight:600;color:var(--ink)}

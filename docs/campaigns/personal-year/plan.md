@@ -310,3 +310,17 @@ and the main Google Play listing and Play Console settings are unchanged.
 - **Gates before use:** the campaign pages must be published first; each item
   needs approval; the translations need native review; app links for
   first-time visitors are untested.
+
+## 10. Stage 5 (2026-12-24)
+
+- **Final checks:** the full check suite, a browser pass at eight widths with
+  axe, and a Lighthouse lab run on the landing page and Personal Year 7. The
+  results are in `final-report.md`.
+- **Fix:** at 320 pixels the result scrolled sideways (the Google Play button
+  could not wrap, and long words in the nine-year cycle did not fit three
+  columns). The campaign pages' stylesheet now lets buttons wrap, stacks the
+  cycle below 375 pixels and uses 11-pixel titles from 375 to 429 pixels.
+- **Rollover guide:** `rollover.md`. It found one gap: the build writes pages
+  for the current campaign only, so a code change is needed before 2028
+  becomes current, or the 2027 pages would stop being built.
+- **Final report:** `final-report.md`, with the open items for the owner.
