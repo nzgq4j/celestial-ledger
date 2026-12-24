@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Year 2 in 2027: Meaning and Themes | Celestial Atlas"
 description: "Personal Year 2 in 2027 meets a Universal Year 2. Read what numerology links with cooperation, patience and sensitivity, month by month."
 heading: "Personal Year 2 in 2027: Connection and Patience"

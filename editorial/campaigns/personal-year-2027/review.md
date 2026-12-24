@@ -1,7 +1,9 @@
 # Personal Year 2027 pages: editorial review
 
-Every page below is built at its address as a draft: `noindex`, a draft notice
-at the top, no sitemap entry, and no links to it from published pages.
+All fourteen pages were published on 2026-12-24 at the owner's request
+("Publish the 2027 campaign pages"). Before that, every page was built at its
+address as a draft: `noindex`, a draft notice at the top, no sitemap entry,
+and no links to it from published pages.
 `{Unverified}` marks are highlighted on the draft pages. To publish a page,
 the owner approves its text, each mark on it is resolved (confirmed from a
 source that has been read, or the sentence is removed or qualified), its
@@ -15,22 +17,22 @@ them.
 
 ## Pages
 
-| Page                               | File                             | Words | Status           | Marks |
-| ---------------------------------- | -------------------------------- | ----: | ---------------- | ----: |
-| `/numerology`                      | `numerology.md`                  |   213 | drafted          |     0 |
-| `/numerology/2027`                 | `landing.md`                     | 1,131 | drafted          |     0 |
-| `/numerology/2027/personal-year-1` | `personal-year-1.md`             | 1,700 | drafted          |     0 |
-| `/numerology/2027/personal-year-2` | `personal-year-2.md`             | 1,681 | drafted          |     0 |
-| `/numerology/2027/personal-year-3` | `personal-year-3.md`             | 1,717 | drafted          |     0 |
-| `/numerology/2027/personal-year-4` | `personal-year-4.md`             | 1,898 | drafted          |     0 |
-| `/numerology/2027/personal-year-5` | `personal-year-5.md`             | 1,837 | drafted          |     0 |
-| `/numerology/2027/personal-year-6` | `personal-year-6.md`             | 1,877 | drafted          |     0 |
-| `/numerology/2027/personal-year-7` | `personal-year-7.md`             | 1,702 | drafted          |     0 |
-| `/numerology/2027/personal-year-8` | `personal-year-8.md`             | 1,708 | drafted          |     0 |
-| `/numerology/2027/personal-year-9` | `personal-year-9.md`             | 1,700 | drafted          |     0 |
-| `/numerology/2027/monthly-guide`   | `monthly-guide.md`               |   837 | drafted          |     0 |
-| `/numerology/2027/reflection`      | `reflection.md`                  |   812 | drafted          |     0 |
-| `/personal-year-calculator`        | text in `personal-year-pages.ts` |       | built in Stage 1 |     0 |
+| Page                               | File                             | Words | Status    | Marks |
+| ---------------------------------- | -------------------------------- | ----: | --------- | ----: |
+| `/numerology`                      | `numerology.md`                  |   213 | published |     0 |
+| `/numerology/2027`                 | `landing.md`                     | 1,131 | published |     0 |
+| `/numerology/2027/personal-year-1` | `personal-year-1.md`             | 1,700 | published |     0 |
+| `/numerology/2027/personal-year-2` | `personal-year-2.md`             | 1,681 | published |     0 |
+| `/numerology/2027/personal-year-3` | `personal-year-3.md`             | 1,717 | published |     0 |
+| `/numerology/2027/personal-year-4` | `personal-year-4.md`             | 1,898 | published |     0 |
+| `/numerology/2027/personal-year-5` | `personal-year-5.md`             | 1,837 | published |     0 |
+| `/numerology/2027/personal-year-6` | `personal-year-6.md`             | 1,877 | published |     0 |
+| `/numerology/2027/personal-year-7` | `personal-year-7.md`             | 1,702 | published |     0 |
+| `/numerology/2027/personal-year-8` | `personal-year-8.md`             | 1,708 | published |     0 |
+| `/numerology/2027/personal-year-9` | `personal-year-9.md`             | 1,700 | published |     0 |
+| `/numerology/2027/monthly-guide`   | `monthly-guide.md`               |   837 | published |     0 |
+| `/numerology/2027/reflection`      | `reflection.md`                  |   812 | published |     0 |
+| `/personal-year-calculator`        | text in `personal-year-pages.ts` |       | published |     0 |
 
 Word counts are the page body, headings included.
 

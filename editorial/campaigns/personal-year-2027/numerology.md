@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Numerology at Celestial Atlas | Personal Year, Life Path and More"
 description: "Numerology at Celestial Atlas: calculate your 2027 Personal Year, read about the nine-year cycle and see how the app works out your numbers."
 heading: "Numerology"

@@ -10,9 +10,9 @@ describe('Personal Year campaign', () => {
     expect(CAMPAIGN_2027.universalYear).toBe(2);
   });
 
-  it('keeps every page unpublished until the owner approves it', () => {
+  it('publishes the 2027 pages on the date the owner approved them', () => {
     const p = CAMPAIGN_2027.published;
-    expect([p.calculator, p.landing, p.monthly, p.reflection, ...Object.values(p.numbers)].every((x) => x === false)).toBe(true);
+    expect([p.hub, p.calculator, p.landing, p.monthly, p.reflection, ...Object.values(p.numbers)].every((x) => x === '2026-12-24')).toBe(true);
   });
 
   it('builds share links and card addresses from the number only', () => {
@@ -22,9 +22,9 @@ describe('Personal Year campaign', () => {
       for (const f of Object.keys(CARD_FORMATS) as (keyof typeof CARD_FORMATS)[])
         expect(cardPath(CAMPAIGN_2027, n, f)).toBe(`/api/og/personal-year?year=2027&n=${n}&format=${f}`);
     }
-    // Until the nine pages exist, links open the calculator.
-    expect(shareUrl(CAMPAIGN_2027, 7)).toContain('/personal-year-calculator?');
-    expect(shareUrl({ ...CAMPAIGN_2027, numberPages: true }, 7)).toContain(personalYearPath(CAMPAIGN_2027, 7) + '?');
+    // With the nine pages published, links open the number's page; without them, the calculator.
+    expect(shareUrl(CAMPAIGN_2027, 7)).toContain(personalYearPath(CAMPAIGN_2027, 7) + '?');
+    expect(shareUrl({ ...CAMPAIGN_2027, numberPages: false }, 7)).toContain('/personal-year-calculator?');
   });
 
   it('has card content for all nine numbers, within card limits and the writing rules', () => {

@@ -9,10 +9,10 @@ stage is in `plan.md` (sections 6 to 10) and in the session record.
   - the calculator, the share cards, the app card with its reflection and
     Energy Calendar link (December 26 to March 31);
   - the aggregate counter.
-- **Built, waiting for approval:** every campaign web page is a draft, built
-  with `noindex`, a draft notice, no sitemap entry and no links from other
-  pages. Each page is published by setting its date in the configuration
-  (`celestial-atlas/src/campaigns/personalYear.ts`).
+- **Published 2026-12-24:** all fourteen campaign web pages, indexed, in
+  the sitemap and linked from the site footer. Share links open the number
+  pages. The home page block follows the promotion dates and appears with
+  the first deploy on or after 2026-12-26.
 - **Drafts only:** the marketing package (store listing, social, video,
   email, Reading Room article). Nothing has been posted, sent or bought.
 
@@ -70,7 +70,7 @@ this report, the `2027/` marketing package, and the session record.
 
 ## Addresses and their search purpose
 
-All are built today as drafts (`noindex`, not in the sitemap).
+All were published on 2026-12-24, except the planned redirect.
 
 | Address                                    | Search purpose                                                                      |
 | ------------------------------------------ | ----------------------------------------------------------------------------------- |
@@ -168,9 +168,10 @@ publication.
 
 ## What still needs the owner or an external account
 
-1. **Publish the pages.** Approve each page and set its date in the
-   configuration. Set `numberPages: true` when the nine number pages are
-   published, so share links go to them. Publishing is a deploy.
+1. **Publish the pages.** Done (2026-12-24, owner request): all fourteen
+   pages carry the date 2026-12-24 in the configuration, each page text is
+   marked `published`, and `numberPages` is `true`, so share links go to the
+   number pages.
 2. **Search Console.** After publication, submit the sitemap and request
    indexing for the landing page. This needs the owner's Search Console
    account.

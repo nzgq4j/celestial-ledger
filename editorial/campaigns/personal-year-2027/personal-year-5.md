@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Year 5 in 2027: Meaning and Themes | Celestial Atlas"
 description: "What a Personal Year 5 can mean in 2027: exploration, adaptability and freedom set within a Universal Year 2, with your Personal Months and reflection prompts."
 heading: "Personal Year 5 in 2027: Change and Discovery"

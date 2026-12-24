@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Year 6 in 2027: Meaning and Themes | Celestial Atlas"
 description: "Personal Year 6 in 2027 explained: themes of home, care and relationships in a Universal Year 2, plus your Personal Months and questions for reflection."
 heading: "Personal Year 6 in 2027: Care and Responsibility"

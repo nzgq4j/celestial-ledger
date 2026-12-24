@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Year 3 in 2027: Meaning and Themes | Celestial Atlas"
 description: "What does Personal Year 3 mean in 2027? Explore its numerology themes of creativity, communication and enjoyment, with your Personal Months."
 heading: "Personal Year 3 in 2027: Expression and Joy"

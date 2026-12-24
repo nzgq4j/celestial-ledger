@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Year 8 in 2027: Meaning and Themes | Celestial Atlas"
 description: "Personal Year 8 in 2027: themes of leadership, resources and accountability, how they meet the Universal Year 2, and a month-by-month view of your year."
 heading: "Personal Year 8 in 2027: Achievement and Resources"

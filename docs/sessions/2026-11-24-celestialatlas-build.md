@@ -1106,6 +1106,16 @@ counts"): deleted the two test rows from `public.campaign_event_counts`.
 - Read-back: 0 rows. The table, the `count_campaign_event` function and
   row-level security are unchanged.
 
+Publication, 2026-12-24 (owner request "Publish the 2027 campaign pages"):
+all fourteen pages (hub, calculator, landing page, nine number pages, monthly
+guide, reflection page) dated 2026-12-24 in `CAMPAIGN_2027.published`; each
+page text's `status` set to `published`; `numberPages: true`, so share links
+open the number pages. The pages are now indexed, linked and in the sitemap.
+The home page block follows its own dates: it appears in the first deploy on
+or after 2026-12-26 (the build date decides) and the app card from
+2026-12-26 in the member's local time. Tests that assumed drafts now build an
+explicit draft copy; a new test checks the live configuration.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

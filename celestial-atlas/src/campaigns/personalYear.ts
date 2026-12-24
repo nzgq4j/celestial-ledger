@@ -39,17 +39,19 @@ export interface PersonalYearCampaign {
   numberPages: boolean;
 }
 
-const none: Record<PersonalYearNumber, Published> = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false };
-
 export const CAMPAIGN_2027: PersonalYearCampaign = {
   year: 2027,
   universalYear: universalYear(2027),
   campaignTag: 'personal_year_2027',
-  published: { hub: false, calculator: false, landing: false, numbers: { ...none }, monthly: false, reflection: false },
+  // Published 2026-12-24 (owner request "Publish the 2027 campaign pages").
+  published: {
+    hub: '2026-12-24', calculator: '2026-12-24', landing: '2026-12-24', monthly: '2026-12-24', reflection: '2026-12-24',
+    numbers: { 1: '2026-12-24', 2: '2026-12-24', 3: '2026-12-24', 4: '2026-12-24', 5: '2026-12-24', 6: '2026-12-24', 7: '2026-12-24', 8: '2026-12-24', 9: '2026-12-24' },
+  },
   promotion: { start: '2026-12-26', end: '2027-03-31', featured: true },
   previous: 2026,
   next: 2028,
-  numberPages: false,
+  numberPages: true,
 };
 
 /** Every campaign, newest first. The first is the current one. */
