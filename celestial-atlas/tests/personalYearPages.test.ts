@@ -1,34 +1,177 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { personalYearPages } from '../personal-year-pages';
-import { CAMPAIGN_2027 } from '../src/campaigns/personalYear';
+import { contentDirFor, faqOf, personalYearPages, readContent, type PersonalYearPage } from '../personal-year-pages';
+import { CAMPAIGN_2027, PERSONAL_YEAR_NUMBERS, type PersonalYearCampaign } from '../src/campaigns/personalYear';
 
 const page = (title: string, description: string, body: string, head = '') =>
   `<html><head><title>${title}</title><meta name="description" content="${description}">${head}</head><body>${body}</body></html>`;
 
+const build = (campaign: PersonalYearCampaign = CAMPAIGN_2027) => personalYearPages(page, '/assets/pycalc-test.js', { campaign });
+const pages = build();
+const byPath = (list: PersonalYearPage[], p: string) => list.find((x) => x.path === p)!;
+const ldOf = (html: string) => {
+  const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
+  return JSON.parse(m![1]) as { '@graph': Record<string, unknown>[] };
+};
+const types = (html: string) => ldOf(html)['@graph'].map((n) => n['@type']);
+const dir = contentDirFor(2027);
+
+/** The 2027 campaign with every page published on one date. */
+const allPublished: PersonalYearCampaign = {
+  ...CAMPAIGN_2027,
+  published: {
+    hub: '2026-12-26', calculator: '2026-12-26', landing: '2026-12-26', monthly: '2026-12-26', reflection: '2026-12-26',
+    numbers: Object.fromEntries(PERSONAL_YEAR_NUMBERS.map((n) => [n, '2026-12-26'])) as PersonalYearCampaign['published']['numbers'],
+  },
+};
+
 describe('Personal Year campaign pages', () => {
-  it('writes the calculator page, not indexed while unpublished', () => {
-    const [calc] = personalYearPages(page, '/assets/pycalc-test.js');
-    expect(calc.path).toBe('/personal-year-calculator');
-    expect(calc.published).toBe(false);
-    expect(calc.html).toContain('<meta name="robots" content="noindex, nofollow" />');
-    expect(calc.html).toContain('<link rel="canonical" href="https://www.celestialatlas.app/personal-year-calculator" />');
-    expect(calc.html).toContain('<script type="module" src="/assets/pycalc-test.js"></script>');
-    expect(calc.html).toContain('data-py-calculator');
-    // the year choice and the general preview card; no number of anyone's
-    expect(calc.html).toMatch(/<select id="py-year"[^>]*><option value="2026">2026<\/option><option value="2027" selected>/);
-    expect(calc.html).toContain('/api/og/personal-year?year=2027&amp;format=landscape');
+  it('writes fourteen pages at their addresses', () => {
+    expect(pages.map((p) => p.path)).toEqual([
+      '/numerology', '/numerology/2027',
+      ...PERSONAL_YEAR_NUMBERS.map((n) => `/numerology/2027/personal-year-${n}`),
+      '/numerology/2027/monthly-guide', '/numerology/2027/reflection', '/personal-year-calculator',
+    ]);
+    expect(new Set(pages.map((p) => p.file)).size).toBe(14);
   });
 
-  it('drops noindex once the calculator is marked published', () => {
-    const [calc] = personalYearPages(page, '/a.js', { ...CAMPAIGN_2027, published: { ...CAMPAIGN_2027.published, calculator: true } });
-    expect(calc.html).not.toContain('noindex');
+  it('gives every page a unique title and description within search limits', () => {
+    expect(new Set(pages.map((p) => p.title)).size).toBe(pages.length);
+    expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
+    for (const p of pages) {
+      expect(p.title.length, p.path).toBeLessThanOrEqual(70);
+      expect(p.description.length, p.path).toBeGreaterThanOrEqual(110);
+      expect(p.description.length, p.path).toBeLessThanOrEqual(165);
+    }
   });
 
-  it('asks only for birth month and day, with labels', () => {
-    const [calc] = personalYearPages(page, '/a.js');
-    expect(calc.html).toContain('<label class="py-label" for="py-month">Birth month</label>');
-    expect(calc.html).toContain('<label class="py-label" for="py-day">Birth day</label>');
-    expect(calc.html).not.toMatch(/name="(name|email|birthyear|time)"/);
-    expect(calc.html).not.toMatch(/—/);
+  it('builds drafts with noindex, a draft notice and no dates', () => {
+    for (const p of pages) {
+      expect(p.published).toBe(false);
+      expect(p.lastModified).toBeNull();
+      expect(p.html, p.path).toContain('<meta name="robots" content="noindex, nofollow" />');
+      expect(p.html).toContain('class="py-draft"');
+      expect(JSON.stringify(ldOf(p.html))).not.toContain('datePublished');
+    }
+  });
+
+  it('indexes, dates and stops marking a page once it is published', () => {
+    for (const p of build(allPublished)) {
+      expect(p.html, p.path).not.toContain('noindex');
+      expect(p.html).not.toContain('class="py-draft"');
+      expect(p.lastModified).toBe('2026-12-26');
+      const page = ldOf(p.html)['@graph'].find((n) => n['@type'] === 'WebPage')!;
+      expect(page.datePublished).toBe('2026-12-26');
+    }
+  });
+
+  it('uses one absolute canonical address without query parameters', () => {
+    for (const p of pages) {
+      const canon = [...p.html.matchAll(/<link rel="canonical" href="([^"]+)" \/>/g)].map((m) => m[1]);
+      expect(canon).toEqual([`https://www.celestialatlas.app${p.path}`]);
+    }
+  });
+
+  it('has one h1, breadcrumbs and valid structured data that matches the page', () => {
+    for (const p of pages) {
+      expect(p.html.match(/<h1>/g), p.path).toHaveLength(1);
+      expect(p.html).toContain('<nav class="py-crumbs" aria-label="Breadcrumb">');
+      const graph = ldOf(p.html)['@graph'];
+      expect(types(p.html)).toEqual(expect.arrayContaining(['Organization', 'WebPage', 'BreadcrumbList']));
+      const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList')!.itemListElement as { item: string }[];
+      expect(crumbs[crumbs.length - 1].item).toBe(`https://www.celestialatlas.app${p.path}`);
+      // FAQ structured data only when the questions are on the page, each one visible.
+      const faq = graph.find((n) => n['@type'] === 'FAQPage') as { mainEntity: { name: string }[] } | undefined;
+      if (faq) for (const q of faq.mainEntity) expect(p.html).toContain(q.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;'));
+      // No ratings, reviews, prices or people the page does not show.
+      expect(JSON.stringify(graph)).not.toMatch(/"(aggregateRating|review|price|Person)"/);
+    }
+    expect(types(byPath(pages, '/numerology/2027/personal-year-7').html)).toEqual(expect.arrayContaining(['Article', 'FAQPage', 'WebApplication']));
+  });
+
+  it('shares each number page with its own card and the others with the general card', () => {
+    for (const n of PERSONAL_YEAR_NUMBERS)
+      expect(byPath(pages, `/numerology/2027/personal-year-${n}`).html).toContain(`/api/og/personal-year?year=2027&amp;n=${n}&amp;format=landscape`);
+    expect(byPath(pages, '/numerology/2027').html).toContain('/api/og/personal-year?year=2027&amp;format=landscape');
+  });
+
+  it('puts the live parts in place: calculator, months, cycle, table, worksheet', () => {
+    for (const p of pages) expect((p.html.match(/data-py-calculator/g) ?? []).length, p.path).toBeLessThanOrEqual(1);
+    const seven = byPath(pages, '/numerology/2027/personal-year-7').html;
+    expect(seven).toContain('data-py-calculator');
+    expect(seven).toMatch(/January 2027<\/span><span class="py-month-num" aria-label="Personal Month 8">8</);
+    expect(seven).toContain('rel="prev">‹ Personal Year 6');
+    expect(seven).toContain('rel="next">Personal Year 8');
+    expect(byPath(pages, '/numerology/2027/monthly-guide').html).toContain('<th scope="row"><a href="/numerology/2027/personal-year-9">Personal Year 9</a></th><td>1</td>');
+    expect(byPath(pages, '/numerology/2027/reflection').html).toContain('data-py-print');
+    expect(byPath(pages, '/numerology/2027').html.match(/class="py-year-num"/g)).toHaveLength(9);
+  });
+
+  it('links only to pages that exist, and a published page only to published ones', () => {
+    const known = new Set([...pages.map((p) => p.path), '/', '/m/today', '/m/numbers', '/reading-room', '/support', '/intentions', '/privacy', '/terms']);
+    for (const p of pages)
+      for (const [, href] of p.html.matchAll(/<a href="(\/[^"#?]*)/g)) expect(known.has(href), `${p.path} links to ${href}`).toBe(true);
+    // Publish only the landing page: it keeps its links to the hub-free parts that are published, and none to drafts.
+    const one = build({ ...CAMPAIGN_2027, published: { ...CAMPAIGN_2027.published, landing: '2026-12-26' } });
+    const landing = byPath(one, '/numerology/2027').html;
+    expect(landing).not.toMatch(/<a href="\/numerology\/2027\/personal-year-\d"/);
+    expect(landing).not.toContain('<a href="/numerology/2027/monthly-guide"');
+    expect(landing).toContain('Personal Year 7: Reflection and Discovery');
+    // A draft still links to everything, for review.
+    expect(byPath(pages, '/numerology/2027').html).toContain('<a href="/numerology/2027/personal-year-7"');
+  });
+
+  it('asks only for birth month and day, and holds no personal data', () => {
+    for (const p of pages) {
+      expect(p.html).not.toMatch(/name="(name|email|birthyear|birth-year|time)"/);
+      expect(p.html).not.toMatch(/localStorage|sessionStorage|document\.cookie/);
+    }
+    const calc = byPath(pages, '/personal-year-calculator').html;
+    expect(calc).toMatch(/<select id="py-year"[^>]*><option value="2026">2026<\/option><option value="2027" selected>/);
+    expect(calc).toContain('<script type="module" src="/assets/pycalc-test.js"></script>');
+  });
+});
+
+describe('Personal Year page texts', () => {
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'WRITING-BRIEF.md' && f !== 'review.md');
+  const texts = files.map((f) => ({ f, ...readContent(path.join(dir, f)) }));
+
+  it('follows the writing rules', () => {
+    for (const { f, meta, body } of texts) {
+      const all = `${meta.title}\n${meta.description}\n${meta.heading}\n${meta.lead}\n${body}`;
+      expect(all, f).not.toMatch(/[\u2014\u2013]/);
+      expect(all, f).not.toMatch(/\byou will\b|\bdestin(y|ed)\b|\bfated?\b|\bguarantee|the universe (is|wants)|paradox/i);
+      expect(all, f).not.toMatch(/\b(delve|tapestry|realm|unlock|harness|embark)\b/i);
+      expect(['drafted', 'approved', 'published'], f).toContain(meta.status);
+    }
+  });
+
+  it('gives each number page the brief\'s sections, a few questions and a substantial text', () => {
+    for (const n of PERSONAL_YEAR_NUMBERS) {
+      const t = texts.find((x) => x.f === `personal-year-${n}.md`)!;
+      expect(t.meta.heading).toMatch(new RegExp(`^Personal Year ${n} in 2027: `));
+      expect(t.body.match(/^## /gm)!.length, t.f).toBeGreaterThanOrEqual(13);
+      expect(faqOf(t.body).length, t.f).toBeGreaterThanOrEqual(3);
+      const words = t.body.split(/\s+/).filter((w) => /[A-Za-z]/.test(w)).length;
+      expect(words, t.f).toBeGreaterThanOrEqual(1200);
+      expect(words, t.f).toBeLessThanOrEqual(2100);
+    }
+  });
+
+  it('keeps the number pages distinct from one another', () => {
+    const sentences = new Map<string, string>();
+    for (const n of PERSONAL_YEAR_NUMBERS) {
+      const body = texts.find((x) => x.f === `personal-year-${n}.md`)!.body;
+      for (const s of body.split(/(?<=[.?!])\s+/).map((x) => x.trim()).filter((x) => x.split(' ').length >= 12)) {
+        const other = sentences.get(s);
+        expect(other, `"${s}" appears in personal-year-${n}.md and ${other}`).toBeUndefined();
+        sentences.set(s, `personal-year-${n}.md`);
+      }
+    }
+  });
+
+  it('allows no {Unverified} mark on a published page', () => {
+    for (const p of pages.filter((x) => x.published)) expect(p.html, p.path).not.toContain('{Unverified}');
   });
 });

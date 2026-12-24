@@ -3,7 +3,7 @@
 // approved. The longer interpretation is the app's own Personal Year text (engine/atlas.ts
 // PERSONAL_YEAR and the content packs), so the app and the campaign say the same thing.
 // Symbolic themes for reflection, not forecasts.
-import type { PersonalYearNumber } from './personalYear';
+import type { PersonalYearNumber } from './personalYear.ts';
 
 export interface PersonalYearCard {
   title: string;
