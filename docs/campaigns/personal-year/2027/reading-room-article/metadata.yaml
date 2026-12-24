@@ -1,0 +1,71 @@
+id: null # assigned by the owner on approval (outside CA-001 to CA-050; CA-024 is the planned evergreen explainer)
+pillar: "Time, cycles and change"
+status: drafted
+title: "How Celestial Atlas Calculates Your 2027 Personal Year"
+subtitle: "The arithmetic behind a yearly number, why 2027 counts as a 2, and how to use the result for reflection"
+slug: "how-we-calculate-your-2027-personal-year"
+author:
+  name: "David Daniel"
+  title: "Lead Researcher"
+  affiliation: "Celestial Atlas"
+  url: null
+seo:
+  title: "How We Calculate Your 2027 Personal Year | Celestial Atlas"
+  description: "How Celestial Atlas calculates a 2027 Personal Year from your birth month and day, why 2027 is a 2 Universal Year, and how to use the result."
+  primary_search_phrase: "how to calculate personal year 2027"
+  supporting_search_phrases:
+    - "2027 universal year"
+    - "personal year calculation"
+    - "personal month numerology"
+  search_intent: "Informational"
+  keyword_validation_status: pending
+  canonical_url: "https://www.celestialatlas.app/reading-room/how-we-calculate-your-2027-personal-year"
+excerpt: "Everyone born on the same month and day shares a Personal Year. This article shows exactly how Celestial Atlas calculates the number, why it treats 2027 as a 2, and how to use the result as a prompt for reflection."
+topics:
+  - Numerology
+  - Personal Year
+  - Methodology
+  - "2027"
+publication:
+  date_published: null
+  date_modified: null
+  website_url: null
+  medium_url: null
+  primary_platform: "celestialatlas.app"
+image:
+  status: proposed
+  concept: "The 2027 campaign link preview: 2027 in gold numerals inside a gold circle with a nine-pointed star, on the midnight ground."
+  intended_master_filename: null
+  intended_social_filename: null
+  feature_url: null
+  social_url: "https://www.celestialatlas.app/api/og/personal-year?year=2027&format=landscape"
+  structured_data_images: []
+  alt_text: "Celestial Atlas link preview on a dark indigo starfield. On the left, 2027 in large gold numerals inside a gold circle drawn with a nine-pointed star. On the right: Celestial Atlas, Numerology 2027, Discover Your 2027 Personal Year, Free numerology calculator, Find the theme numerology associates with your year ahead, celestialatlas.app."
+  caption: null
+  credit: "Illustration: Celestial Atlas"
+  provenance: "Drawn in code by app/api/og/personal-year (next/og). Decorative; it shows no one's result."
+social:
+  og_title: "How we calculate your 2027 Personal Year"
+  og_description: "Birth month, birth day and the calendar year, each reduced to one digit. Why 2027 is a 2, and how to use the result."
+  og_image: "https://www.celestialatlas.app/api/og/personal-year?year=2027&format=landscape"
+  og_image_alt: "Celestial Atlas link preview: Discover Your 2027 Personal Year."
+  card_type: "summary_large_image"
+engagement:
+  primary_cta: "Find your 2027 Personal Year with only your birth month and day."
+  related_article_ids: []
+  newsletter_subject: "How we calculate your 2027 Personal Year"
+  newsletter_preheader: "The arithmetic, the 2 Universal Year and how to use the result."
+  discussion_prompt: "Does your 2027 Personal Year theme suggest a question you had not asked yourself?"
+links:
+  calculator:
+    kind: app
+    meta: "Celestial Atlas · Website"
+    title: "Personal Year calculator"
+    summary: "Needs only your birth month and day. It runs in the page, so nothing is saved or sent."
+    url: "/personal-year-calculator"
+  numbers:
+    kind: app
+    meta: "Celestial Atlas · Numbers"
+    title: "Your Personal Year, Month and Day"
+    summary: "The Numbers screen shows today's Personal Year, Personal Month and Personal Day."
+    url: "/m/numbers/cycles"

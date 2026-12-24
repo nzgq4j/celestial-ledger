@@ -280,3 +280,33 @@ day, event;` (service role or the SQL editor). A visitor whose birth date is sav
   not an audited figure.
 - **Not verified:** the card and the sheet inside the Android app (they need
   a device), and the Play referrer arriving in Play Console reports.
+
+## 9. Stage 4 (drafted 2026-12-24, files only)
+
+The marketing package is in `docs/campaigns/personal-year/2027/` (index:
+its `README.md`). Nothing was published, posted, sent, scheduled or bought,
+and the main Google Play listing and Play Console settings are unchanged.
+
+- **Google Play custom store listing** (`store-listing.md`): name, short and
+  full description in English, Spanish, French and German, a facts table
+  tracing each feature to code, six screenshots captured from the real app
+  (`store-listing/`, made by `tools/capture.mjs` and `tools/compose.mjs`) and
+  a feature graphic concept.
+- **Social** (`social.md`): nine posts each for Bluesky, Threads and
+  Instagram, nine Pinterest pins and five announcements, each with its tagged
+  link, share card image and size, and alt text. **Video**
+  (`videos.md`): three vertical scripts using real screens. **Email**
+  (`emails.md`): three drafts; sending needs a consented list, an unsubscribe
+  link and a sender, none of which exists.
+- **Reading Room article** (`reading-room-article/`, status `drafted`): "How
+  Celestial Atlas Calculates Your 2027 Personal Year", with its evidence
+  register and review. It gets an id and moves to `editorial/articles/` on
+  approval.
+- **Measurement** (`measurement.md`): each counter event, what it can and
+  cannot show, the read queries, Google Play and Stripe. The website records
+  no `utm_` tags; only the Play referrer reaches a report.
+- **Checker:** `tools/check-copy.mjs` checks platform limits, item counts,
+  dashes, banned words and campaign tags; it passes.
+- **Gates before use:** the campaign pages must be published first; each item
+  needs approval; the translations need native review; app links for
+  first-time visitors are untested.
