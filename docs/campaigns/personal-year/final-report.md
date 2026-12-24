@@ -168,9 +168,10 @@ publication.
 
 ## What still needs the owner or an external account
 
-1. **Publish the pages.** Approve each page and set its date in the
-   configuration. Set `numberPages: true` when the nine number pages are
-   published, so share links go to them. Publishing is a deploy.
+1. **Publish the pages.** Done (2026-12-24, owner request): all fourteen
+   pages carry the date 2026-12-24 in the configuration, each page text is
+   marked `published`, and `numberPages` is `true`, so share links go to the
+   number pages.
 2. **Search Console.** After publication, submit the sitemap and request
    indexing for the landing page. This needs the owner's Search Console
    account.

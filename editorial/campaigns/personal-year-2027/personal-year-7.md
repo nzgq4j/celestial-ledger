@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Year 7 in 2027: Meaning and Themes | Celestial Atlas"
 description: "What Personal Year 7 means in 2027: themes of reflection, study and rest, how it meets the Universal Year 2, and a guide to your twelve Personal Months."
 heading: "Personal Year 7 in 2027: Reflection and Discovery"

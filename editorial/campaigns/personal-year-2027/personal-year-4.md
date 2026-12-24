@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Year 4 in 2027: Meaning and Themes | Celestial Atlas"
 description: "Explore Personal Year 4 in 2027: its themes of structure, discipline and stability, how the 2 Universal Year shapes it, and your monthly numerology cycle."
 heading: "Personal Year 4 in 2027: Steady Foundations"

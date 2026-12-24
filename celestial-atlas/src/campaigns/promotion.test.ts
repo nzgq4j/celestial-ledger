@@ -19,9 +19,9 @@ describe('Personal Year promotion', () => {
   });
 
   it('links to a number page only once it is published', () => {
-    expect(publishedNumberPath(CAMPAIGN_2027, 5)).toBeNull();
-    const c = { ...CAMPAIGN_2027, published: { ...CAMPAIGN_2027.published, numbers: { ...CAMPAIGN_2027.published.numbers, 5: '2027-01-02' } } };
-    expect(publishedNumberPath(c, 5)).toBe('/numerology/2027/personal-year-5');
+    const draft = { ...CAMPAIGN_2027, published: { ...CAMPAIGN_2027.published, numbers: { ...CAMPAIGN_2027.published.numbers, 5: false as const } } };
+    expect(publishedNumberPath(draft, 5)).toBeNull();
+    expect(publishedNumberPath(CAMPAIGN_2027, 5)).toBe('/numerology/2027/personal-year-5');
   });
 
   it('reads an Energy Calendar month from a link and refuses anything else', () => {

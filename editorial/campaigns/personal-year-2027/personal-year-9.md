@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Year 9 in 2027: Meaning and Themes | Celestial Atlas"
 description: "Explore Personal Year 9 in 2027, the close of a nine-year cycle: themes of release, integration and renewal, set within a Universal Year of partnership."
 heading: "Personal Year 9 in 2027: Completion and Release"

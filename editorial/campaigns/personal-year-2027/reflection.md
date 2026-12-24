@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "My 2027 Personal Reflection: Numerology Worksheet | Celestial Atlas"
 description: "A free printable worksheet for 2027: reflection prompts in eight areas of life, plus prompts for each Personal Year from 1 to 9. No account needed."
 heading: "My 2027 Personal Reflection"

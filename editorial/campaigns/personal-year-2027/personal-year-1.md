@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Year 1 in 2027: Meaning and Themes | Celestial Atlas"
 description: "Explore Personal Year 1 in 2027: how numerology links it with beginnings, initiative and independence, and how your twelve Personal Months fall."
 heading: "Personal Year 1 in 2027: New Beginnings"

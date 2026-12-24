@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Personal Months in 2027: How to Calculate Yours | Celestial Atlas"
 description: "Find your twelve Personal Months for 2027. Learn how a Personal Month is calculated from your Personal Year, and how the two cycles fit together."
 heading: "Personal Months in 2027"

@@ -8,7 +8,13 @@ const page = (title: string, description: string, body: string, head = '') =>
   `<html><head><title>${title}</title><meta name="description" content="${description}">${head}</head><body>${body}</body></html>`;
 
 const build = (campaign: PersonalYearCampaign = CAMPAIGN_2027) => personalYearPages(page, '/assets/pycalc-test.js', { campaign });
-const pages = build();
+const noNumbers = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false } as const;
+/** The 2027 campaign with every page still a draft, as it was before publication. */
+const drafts: PersonalYearCampaign = {
+  ...CAMPAIGN_2027, numberPages: false,
+  published: { hub: false, calculator: false, landing: false, monthly: false, reflection: false, numbers: { ...noNumbers } },
+};
+const pages = build(drafts);
 const byPath = (list: PersonalYearPage[], p: string) => list.find((x) => x.path === p)!;
 const ldOf = (html: string) => {
   const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
@@ -113,7 +119,7 @@ describe('Personal Year campaign pages', () => {
     for (const p of pages)
       for (const [, href] of p.html.matchAll(/<a href="(\/[^"#?]*)/g)) expect(known.has(href), `${p.path} links to ${href}`).toBe(true);
     // Publish only the landing page: it keeps its links to the hub-free parts that are published, and none to drafts.
-    const one = build({ ...CAMPAIGN_2027, published: { ...CAMPAIGN_2027.published, landing: '2026-12-26' } });
+    const one = build({ ...drafts, published: { ...drafts.published, landing: '2026-12-26' } });
     const landing = byPath(one, '/numerology/2027').html;
     expect(landing).not.toMatch(/<a href="\/numerology\/2027\/personal-year-\d"/);
     expect(landing).not.toContain('<a href="/numerology/2027/monthly-guide"');
@@ -179,7 +185,7 @@ describe('Personal Year page texts', () => {
 describe('home page campaign block', () => {
   const published = { ...CAMPAIGN_2027, published: { ...CAMPAIGN_2027.published, landing: '2026-12-28' } };
   it('stays off until the landing page is published', () => {
-    expect(campaignHomeBlock(CAMPAIGN_2027, new Date('2027-01-05T12:00:00Z'))).toBe('');
+    expect(campaignHomeBlock(drafts, new Date('2027-01-05T12:00:00Z'))).toBe('');
   });
   it('shows during the promotion days only, linking to the landing page', () => {
     expect(campaignHomeBlock(published, new Date('2026-12-25T12:00:00Z'))).toBe('');
@@ -188,6 +194,23 @@ describe('home page campaign block', () => {
     expect(html).toContain('href="/numerology/2027"');
     expect(html).toContain('Discover your 2027 Personal Year');
     expect(html).not.toMatch(/\u2014|will (?:bring|happen)|destin/i);
+  });
+});
+
+describe('The live 2027 configuration', () => {
+  it('publishes all fourteen pages, indexed and dated, with share links to the number pages', () => {
+    const live = build(CAMPAIGN_2027);
+    expect(live).toHaveLength(14);
+    for (const p of live) {
+      expect(p.published, p.path).toBe('2026-12-24');
+      expect(p.html, p.path).not.toContain('noindex');
+      expect(p.html, p.path).not.toContain('class="py-draft"');
+      expect(p.html, p.path).not.toContain('{Unverified}');
+    }
+    expect(CAMPAIGN_2027.numberPages).toBe(true);
+    // Every page's own text is marked published too.
+    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.md') && !/^(WRITING-BRIEF|review)\.md$/.test(f)))
+      expect(readContent(path.join(dir, f)).meta.status, f).toBe('published');
   });
 });
 
@@ -207,8 +230,9 @@ describe('Every year\'s pages (rollover)', () => {
   it('writes the same fourteen pages as before while there is one campaign', () => {
     expect(CAMPAIGNS).toHaveLength(1);
     const all = allPersonalYearPages(page, script);
-    expect(all.map((p) => p.path)).toEqual(pages.map((p) => p.path));
-    expect(all.map((p) => p.html)).toEqual(pages.map((p) => p.html));
+    const single = build(CAMPAIGN_2027);
+    expect(all.map((p) => p.path)).toEqual(single.map((p) => p.path));
+    expect(all.map((p) => p.html)).toEqual(single.map((p) => p.html));
   });
 
   it('keeps the earlier year online when a new year becomes current', () => {

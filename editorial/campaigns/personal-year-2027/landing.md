@@ -1,5 +1,5 @@
 ---
-status: drafted
+status: published
 title: "Discover Your 2027 Personal Year | Free Numerology Calculator"
 description: "Calculate your 2027 Personal Year for free. Explore your numerology themes, monthly cycles and reflection prompts with Celestial Atlas."
 heading: "Discover Your 2027 Personal Year"
