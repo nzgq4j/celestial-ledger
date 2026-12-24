@@ -190,10 +190,9 @@ publication.
    first-time visitor before using it.
 7. **Reading Room article.** Approve the text, assign an id and move it to
    `editorial/articles/`.
-8. **Build every year's pages.** Before 2028 is made the current campaign, the
-   build must write the pages of every campaign, not only the current one
-   (see `rollover.md`). This needs a small code change with the owner's
-   approval.
+8. **Build every year's pages.** Done after Stage 5 (2026-12-24): the build
+   now writes the pages of every campaign, so the 2027 pages stay online when
+   2028 becomes current (see `rollover.md`).
 9. **Test counts.** The 2026-12-24 counter rows hold two test requests (one
    `calculator_result`, one `play_click`). Removing them is a production data
    change and needs approval.

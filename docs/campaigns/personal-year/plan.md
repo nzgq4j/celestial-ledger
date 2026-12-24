@@ -324,3 +324,14 @@ and the main Google Play listing and Play Console settings are unchanged.
   for the current campaign only, so a code change is needed before 2028
   becomes current, or the 2027 pages would stop being built.
 - **Final report:** `final-report.md`, with the open items for the owner.
+
+## 11. Every year's pages (2026-12-24, after Stage 5)
+
+The gap found in Stage 5 is closed. `allPersonalYearPages` builds the year
+pages of every campaign in `CAMPAIGNS`, and the hub and calculator once from
+the current campaign, with its published state. Links are checked against
+every year's pages. The build stops on a repeated year or a repeated output
+file. With one campaign, the output is identical to before: the fourteen
+pages and the sitemap list were compared byte for byte. Tests cover a
+hypothetical 2028 campaign: 26 pages, the 2027 pages keep their dates and
+canonical addresses, and the hub and calculator follow the current year.
