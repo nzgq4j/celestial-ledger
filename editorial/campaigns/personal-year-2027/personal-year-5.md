@@ -109,6 +109,6 @@ Not in Celestial Atlas. The app keeps 11, 22 and 33 as master numbers only for t
 
 ### Does my Personal Year 5 begin on my birthday?
 
-In Celestial Atlas, the Personal Year follows the calendar year, from January 1 to December 31. A Personal Year 5 in 2027 covers the whole calendar year, whatever your birth date. Some practitioners start the Personal Year on the birthday instead {Unverified}, but the app uses the calendar year for your Personal Year, Month and Day.
+In Celestial Atlas, the Personal Year follows the calendar year, from January 1 to December 31. A Personal Year 5 in 2027 covers the whole calendar year, whatever your birth date. The app uses the calendar year for your Personal Year, Month and Day.
 
 {{cycle}}

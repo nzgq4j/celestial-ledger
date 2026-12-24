@@ -109,7 +109,7 @@ A Personal Year 8 is traditionally associated with ambition, leadership and achi
 
 ### When does a Personal Year 8 begin and end?
 
-Celestial Atlas follows the calendar year, so a Personal Year 8 in 2027 runs from January 1 to December 31, and your Personal Month changes on the first of each month. Some practitioners start the Personal Year on the birthday instead {Unverified}. The [2027 overview](/numerology/2027) explains the whole cycle.
+Celestial Atlas follows the calendar year, so a Personal Year 8 in 2027 runs from January 1 to December 31, and your Personal Month changes on the first of each month. The [2027 overview](/numerology/2027) explains the whole cycle.
 
 ### What makes September notable in a Personal Year 8?
 

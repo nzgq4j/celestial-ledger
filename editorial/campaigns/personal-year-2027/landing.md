@@ -10,7 +10,7 @@ lead: "Every year brings a different theme within the nine-year cycle of numerol
 
 ## The 2027 Universal Year is 2
 
-Numerology gives each calendar year a number of its own, called the Universal Year. It is the same for everyone. For 2027 the digits add up to 11 (2 + 0 + 2 + 7), and 11 reduces to 2 (1 + 1). Some numerologists keep the 11 visible and write the year as "11/2" {Unverified}. Celestial Atlas reduces every annual number to a single digit, so in the app and on these pages the 2027 Universal Year is 2.
+Numerology gives each calendar year a number of its own, called the Universal Year. It is the same for everyone. For 2027 the digits add up to 11 (2 + 0 + 2 + 7), and 11 reduces to 2 (1 + 1). Celestial Atlas reduces every annual number to a single digit, so in the app and on these pages the 2027 Universal Year is 2.
 
 The number 2 is traditionally associated with cooperation, patience and partnership. As a background theme for a whole year, it suggests questions about how people work together, how they listen, and what grows when it is given time. Your Personal Year then adds a theme that belongs to you. The two can sit comfortably together, or they can pull in different directions, and the pages for each number below look at how they relate.
 
@@ -35,7 +35,7 @@ Celestial Atlas uses one method, the same in the app and on this page:
 3. Reduce the calendar year to one digit. 2027 becomes 2 + 0 + 2 + 7 = 11, then 2.
 4. Add the three results and reduce the total to one digit. 2 + 2 + 2 = 6, so someone born on November 29 has a Personal Year 6 in 2027.
 
-Your birth year plays no part, because the Personal Year describes the calendar year you are living through. Annual numbers in Celestial Atlas are always reduced to 1 to 9, including totals of 11 and 22. The app keeps 11, 22 and 33 as master numbers only for the Life Path and the numbers drawn from your name. Other numerology traditions handle these steps differently {Unverified}, which is one reason two calculators can disagree.
+Your birth year plays no part, because the Personal Year describes the calendar year you are living through. Annual numbers in Celestial Atlas are always reduced to 1 to 9, including totals of 11 and 22. The app keeps 11, 22 and 33 as master numbers only for the Life Path and the numbers drawn from your name.
 
 ## Reflection prompts for 2027
 
@@ -64,11 +64,11 @@ Your 2027 Personal Year comes from your birth month and day together with the ye
 
 ### When does a Personal Year begin?
 
-Celestial Atlas follows the calendar year, so your 2027 Personal Year runs from January 1 to December 31, 2027. Some practitioners start the Personal Year on the birthday instead {Unverified}. If you use that convention, the number for the months before your birthday would be your 2026 number.
+Celestial Atlas follows the calendar year, so your 2027 Personal Year runs from January 1 to December 31, 2027.
 
 ### Can my Personal Year be 11 or 22?
 
-Not in Celestial Atlas. The app reduces every annual number, including the Personal Year, Personal Month and Personal Day, to a number from 1 to 9. It keeps 11, 22 and 33 as master numbers only for the Life Path and the numbers from your name. Other traditions sometimes keep master numbers for the Personal Year as well.
+Not in Celestial Atlas. The app reduces every annual number, including the Personal Year, Personal Month and Personal Day, to a number from 1 to 9. It keeps 11, 22 and 33 as master numbers only for the Life Path and the numbers from your name.
 
 ### Is my Personal Year a prediction?
 

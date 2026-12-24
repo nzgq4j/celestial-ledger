@@ -18,15 +18,15 @@ them.
 | Page                               | File                             | Words | Status           | Marks |
 | ---------------------------------- | -------------------------------- | ----: | ---------------- | ----: |
 | `/numerology`                      | `numerology.md`                  |   213 | drafted          |     0 |
-| `/numerology/2027`                 | `landing.md`                     | 1,131 | drafted          |     3 |
-| `/numerology/2027/personal-year-1` | `personal-year-1.md`             | 1,700 | drafted          |     1 |
-| `/numerology/2027/personal-year-2` | `personal-year-2.md`             | 1,681 | drafted          |     1 |
+| `/numerology/2027`                 | `landing.md`                     | 1,131 | drafted          |     0 |
+| `/numerology/2027/personal-year-1` | `personal-year-1.md`             | 1,700 | drafted          |     0 |
+| `/numerology/2027/personal-year-2` | `personal-year-2.md`             | 1,681 | drafted          |     0 |
 | `/numerology/2027/personal-year-3` | `personal-year-3.md`             | 1,717 | drafted          |     0 |
-| `/numerology/2027/personal-year-4` | `personal-year-4.md`             | 1,898 | drafted          |     2 |
-| `/numerology/2027/personal-year-5` | `personal-year-5.md`             | 1,837 | drafted          |     1 |
-| `/numerology/2027/personal-year-6` | `personal-year-6.md`             | 1,877 | drafted          |     2 |
-| `/numerology/2027/personal-year-7` | `personal-year-7.md`             | 1,702 | drafted          |     1 |
-| `/numerology/2027/personal-year-8` | `personal-year-8.md`             | 1,708 | drafted          |     1 |
+| `/numerology/2027/personal-year-4` | `personal-year-4.md`             | 1,898 | drafted          |     0 |
+| `/numerology/2027/personal-year-5` | `personal-year-5.md`             | 1,837 | drafted          |     0 |
+| `/numerology/2027/personal-year-6` | `personal-year-6.md`             | 1,877 | drafted          |     0 |
+| `/numerology/2027/personal-year-7` | `personal-year-7.md`             | 1,702 | drafted          |     0 |
+| `/numerology/2027/personal-year-8` | `personal-year-8.md`             | 1,708 | drafted          |     0 |
 | `/numerology/2027/personal-year-9` | `personal-year-9.md`             | 1,700 | drafted          |     0 |
 | `/numerology/2027/monthly-guide`   | `monthly-guide.md`               |   837 | drafted          |     0 |
 | `/numerology/2027/reflection`      | `reflection.md`                  |   812 | drafted          |     0 |
@@ -34,26 +34,17 @@ them.
 
 Word counts are the page body, headings included.
 
-## The marks
+## The marks (resolved 2026-12-24)
 
-Four different claims are marked. None has been checked against a
-source.
-
-1. **"11/2".** Some numerologists keep the 11 visible and write 2027 as an
-   "11/2" year. Landing page, and pages 2, 4, 6 and 7. To confirm: a
-   published numerology reference that writes years this way. Without one,
-   remove the sentence; the pages still explain that 2 + 0 + 2 + 7 = 11 and
-   that Celestial Atlas reduces it to 2.
-2. **Birthday start.** Some practitioners start the Personal Year on the
-   birthday rather than January 1. Landing page FAQ, and pages 1, 4, 5 and 8.
-   To confirm: a published reference describing that convention. Without one,
-   remove the sentence.
-3. **Other traditions differ.** The landing page's method section says other
-   traditions handle the steps differently. Same treatment.
-4. **The 6 and beauty.** Page 6, "Work and creative expression": the 6 is
-   often associated with beauty and comfort in everyday surroundings. This
-   goes beyond the app's own wording for the 6 (home, responsibility, care).
-   Confirm from a source or delete.
+The owner decided to remove every `{Unverified}` sentence. All eleven marks,
+covering four claims, were removed: "11/2" years (landing page, pages 2, 4,
+6 and 7), starting the Personal Year on the birthday (landing page, pages 1,
+4, 5 and 8), other traditions doing the steps differently (landing page) and
+the 6 and beauty (page 6). Two unmarked sentences making the same kind of
+claim went too: the landing page FAQ line on other traditions and master
+numbers, and a line in the calculator's working ("Some traditions keep 11
+and 22 as master numbers"). Where a following sentence depended on a removed
+one, it was reworded. No page now carries a mark.
 
 ## Points for the owner's reading
 

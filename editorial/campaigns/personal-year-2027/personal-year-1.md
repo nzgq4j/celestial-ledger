@@ -85,7 +85,7 @@ Because 2027 is already a Universal Year 2, you have an early chance to practice
 
 Celestial Atlas uses your birth month and day with the calendar year. Each is reduced to one digit by adding its digits, the three results are added, and the total is reduced to one digit. Annual numbers always fall between 1 and 9 in the app; master numbers such as 11 are kept only for the Life Path and the name numbers.
 
-For a birthday of March 5, the month is 3 and the day is 5. The year 2027 gives 2 + 0 + 2 + 7 = 11, which reduces to 2. Adding 3 + 5 + 2 gives 10, and 1 + 0 gives 1: a Personal Year 1. Celestial Atlas runs the Personal Year from January 1 to December 31. Some practitioners begin it on the birthday instead {Unverified}.
+For a birthday of March 5, the month is 3 and the day is 5. The year 2027 gives 2 + 0 + 2 + 7 = 11, which reduces to 2. Adding 3 + 5 + 2 gives 10, and 1 + 0 gives 1: a Personal Year 1. Celestial Atlas runs the Personal Year from January 1 to December 31.
 
 You can check your own number below. The calculator asks only for your birth month and day, and nothing is saved or sent.
 

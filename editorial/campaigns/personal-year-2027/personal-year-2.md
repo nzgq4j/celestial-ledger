@@ -22,7 +22,7 @@ Sensitivity completes the picture. The 2 is associated with attentiveness to ton
 
 ## How the 2027 Universal Year relates to Personal Year 2
 
-Celestial Atlas calculates the 2027 Universal Year by adding 2 + 0 + 2 + 7 to reach 11 and reducing that to 2. Some numerologists prefer to keep the 11 visible and write the year as "11/2" {Unverified}. The app uses 2, the number associated with cooperation, patience and partnership.
+Celestial Atlas calculates the 2027 Universal Year by adding 2 + 0 + 2 + 7 to reach 11 and reducing that to 2. The app uses 2, the number associated with cooperation, patience and partnership.
 
 For a Personal Year 2, this produces a doubling. The collective emphasis and your individual one share the same character, so the qualities of the 2 may feel especially present. There is little friction between what the calendar seems to favor and what your own cycle invites, which can feel supportive. It can also mean the 2's tendencies, good and less helpful alike, have more room to show themselves. Overaccommodating others, for instance, may be easier to notice in 2027 than in a year where the numbers pulled in different directions.
 

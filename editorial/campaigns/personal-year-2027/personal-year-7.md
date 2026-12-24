@@ -22,7 +22,7 @@ Rest belongs on the list too, and the app's wording names it directly. A 7 year 
 
 ## How the 2027 Universal Year relates to Personal Year 7
 
-For 2027, Celestial Atlas adds 2 + 0 + 2 + 7 to reach 11 and reduces that to 2. Some writers on numerology show both steps and call 2027 an "11/2" year {Unverified}. Celestial Atlas uses 2, because it keeps master numbers for the Life Path and the name numbers only.
+For 2027, Celestial Atlas adds 2 + 0 + 2 + 7 to reach 11 and reduces that to 2. Celestial Atlas uses 2, because it keeps master numbers for the Life Path and the name numbers only.
 
 The 2 is associated with cooperation, patience and partnership. Your 7 leans inward while the year around you leans toward other people. The 7 asks for time alone with a question, and the 2 asks for patience with the people who share your days. Both value slowness and listening. A friend who wants to talk through a decision can become an occasion for the careful thought a 7 year already invites.
 

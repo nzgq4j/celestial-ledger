@@ -67,12 +67,8 @@ Answer paragraphs...
   Personal Year, Month or Day. So there is no Personal Year 11 or 22 in
   Celestial Atlas.
 - **The 2027 Universal Year:** 2 + 0 + 2 + 7 = 11, reduced to 2. Celestial
-  Atlas uses 2. Some numerologists keep 11 visible and write the year as
-  "11/2"; you may say that, marked `{Unverified}` (no source has been read
-  for it).
+  Atlas uses 2.
 - **The Personal Year follows the calendar year**, January 1 to December 31.
-  Some practitioners start it on the birthday instead; you may mention that,
-  marked `{Unverified}`.
 - **Personal Month** = Personal Year + calendar month number (1 to 12),
   reduced to one digit. **Personal Day** = Personal Month + day of the month,
   reduced. Both are in the app (Today, Numbers, Energy Calendar).
@@ -158,9 +154,11 @@ The controlling guide is `docs/editorial/methodology-article-writing-guide.md`
 - No fear: challenges are framed as things worth considering, never as
   dangers or warnings.
 - No invented anecdotes, statistics, testimonials, studies, credentials or
-  history. Any claim about the history or the conventions of numerology
-  beyond the facts above is marked `{Unverified}` right after the claim. Keep
-  such claims rare.
+  history. Make no claims about the history of numerology or about what other
+  numerologists or traditions do (owner decision, 2026-12-24: such sentences
+  were removed from the 2027 pages). If a claim of that kind is ever needed,
+  mark it `{Unverified}` right after the claim; it cannot be published until
+  a source that has been read confirms it.
 - Each page is a distinct piece of writing. Do not reuse paragraphs or
   sentence frames across numbers.
 
