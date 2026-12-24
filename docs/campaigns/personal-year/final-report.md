@@ -9,10 +9,10 @@ stage is in `plan.md` (sections 6 to 10) and in the session record.
   - the calculator, the share cards, the app card with its reflection and
     Energy Calendar link (December 26 to March 31);
   - the aggregate counter.
-- **Built, waiting for approval:** every campaign web page is a draft, built
-  with `noindex`, a draft notice, no sitemap entry and no links from other
-  pages. Each page is published by setting its date in the configuration
-  (`celestial-atlas/src/campaigns/personalYear.ts`).
+- **Published 2026-12-24:** all fourteen campaign web pages, indexed, in
+  the sitemap and linked from the site footer. Share links open the number
+  pages. The home page block follows the promotion dates and appears with
+  the first deploy on or after 2026-12-26.
 - **Drafts only:** the marketing package (store listing, social, video,
   email, Reading Room article). Nothing has been posted, sent or bought.
 
@@ -70,7 +70,7 @@ this report, the `2027/` marketing package, and the session record.
 
 ## Addresses and their search purpose
 
-All are built today as drafts (`noindex`, not in the sitemap).
+All were published on 2026-12-24, except the planned redirect.
 
 | Address                                    | Search purpose                                                                      |
 | ------------------------------------------ | ----------------------------------------------------------------------------------- |
