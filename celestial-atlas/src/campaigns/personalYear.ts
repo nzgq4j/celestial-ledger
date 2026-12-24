@@ -4,6 +4,9 @@
 // rollover.md). A page is indexed and linked only when it is marked published here.
 import { universalYear } from '../engine/cycles.ts';
 
+/** A publication date (YYYY-MM-DD), or false for a draft. */
+export type Published = string | false;
+
 export type PersonalYearNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export const PERSONAL_YEAR_NUMBERS: readonly PersonalYearNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -13,31 +16,35 @@ export interface PersonalYearCampaign {
   universalYear: number;
   /** utm_campaign on share links and the Play referrer. */
   campaignTag: string;
+  /**
+   * Each page's publication date (YYYY-MM-DD), set when the owner approves its text; false while it
+   * is a draft. A draft is built with noindex, left out of the sitemap and not linked from published
+   * pages. The date is the page's datePublished in its structured data.
+   */
   published: {
-    calculator: boolean;
-    landing: boolean;
-    numbers: Record<PersonalYearNumber, boolean>;
-    monthly: boolean;
-    reflection: boolean;
+    /** /numerology, the small numerology hub. */
+    hub: Published;
+    calculator: Published;
+    landing: Published;
+    numbers: Record<PersonalYearNumber, Published>;
+    monthly: Published;
+    reflection: Published;
   };
-  /** YYYY-MM-DD, set when the owner approves publication. */
-  publishedOn: string | null;
   /** When the app and the home page promote the campaign (inclusive dates). */
   promotion: { start: string; end: string; featured: boolean };
   previous: number | null;
   next: number | null;
-  /** True once the nine Personal Year pages are on the site (Stage 2). Until then share links open the calculator. */
+  /** True once the nine Personal Year pages are published. Until then share links open the calculator. */
   numberPages: boolean;
 }
 
-const none: Record<PersonalYearNumber, boolean> = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false };
+const none: Record<PersonalYearNumber, Published> = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false, 9: false };
 
 export const CAMPAIGN_2027: PersonalYearCampaign = {
   year: 2027,
   universalYear: universalYear(2027),
   campaignTag: 'personal_year_2027',
-  published: { calculator: false, landing: false, numbers: { ...none }, monthly: false, reflection: false },
-  publishedOn: null,
+  published: { hub: false, calculator: false, landing: false, numbers: { ...none }, monthly: false, reflection: false },
   promotion: { start: '2026-12-26', end: '2027-03-31', featured: true },
   previous: 2026,
   next: 2028,
@@ -54,6 +61,10 @@ export const SITE = 'https://www.celestialatlas.app';
 export const personalYearPath = (c: PersonalYearCampaign, n: PersonalYearNumber) => `/numerology/${c.year}/personal-year-${n}`;
 
 export const CALCULATOR_PATH = '/personal-year-calculator';
+export const HUB_PATH = '/numerology';
+export const landingPath = (c: PersonalYearCampaign) => `/numerology/${c.year}`;
+export const monthlyPath = (c: PersonalYearCampaign) => `/numerology/${c.year}/monthly-guide`;
+export const reflectionPath = (c: PersonalYearCampaign) => `/numerology/${c.year}/reflection`;
 
 /** A share link: the number's public page (the calculator until those pages exist) plus campaign tags. The canonical address drops the query. */
 export const shareUrl = (c: PersonalYearCampaign, n: PersonalYearNumber) =>

@@ -60,6 +60,15 @@ const nextConfig: NextConfig = {
         source: "/personal-year-calculator",
         destination: "/personal-year-calculator.html",
       },
+      { source: "/numerology", destination: "/numerology.html" },
+      {
+        source: "/numerology/:year(\\d{4})",
+        destination: "/numerology/:year.html",
+      },
+      {
+        source: "/numerology/:year(\\d{4})/:slug([a-z0-9-]+)",
+        destination: "/numerology/:year/:slug.html",
+      },
       { source: "/deck", destination: "/deck.html" },
       // The Reading Room: an index page and one static page per article. Its
       // JSON (read by the app) and images are served as files.

@@ -1041,6 +1041,12 @@ cards in five sizes with nine motifs at `/api/og/personal-year`; the calculator
 page at `/personal-year-calculator`, unpublished (`noindex`, not linked).
 Share links point to the calculator until Stage 2 builds the number pages.
 
+Stage 2 (built 2026-12-24, plan section 7): fourteen campaign pages built from
+Markdown in `editorial/campaigns/personal-year-2027/`, all drafts (`noindex`,
+not in the sitemap, not linked). Each page is published by setting its date
+in `published` in `src/campaigns/personalYear.ts` after the owner approves its
+text and its `{Unverified}` marks are resolved (`review.md`).
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

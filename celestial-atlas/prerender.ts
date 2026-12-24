@@ -21,6 +21,7 @@ import { en } from './src/i18n/strings.ts';
 import { PILLARS, READING_ROOM_PATH, articlePath, authorRole, pillarById, tagSlug, type ArticleCard } from './src/reading/catalog.ts';
 import { SITE, buildReadingRoom, cardOf, readPackages, type Published } from './reading-room.ts';
 import { personalYearPages } from './personal-year-pages.ts';
+import { CURRENT_CAMPAIGN, landingPath } from './src/campaigns/personalYear.ts';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -179,7 +180,7 @@ const LANGUAGES = [
 const APP = '/m/today';
 
 const FOOTER_LINKS = `<nav aria-label="Site">
-<a href="/">Home</a><a href="${APP}">Open the app</a><a href="/intentions">Intentions</a><a href="${READING_ROOM_PATH}">Reading Room</a><a href="/support">Support</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/support#contact">Contact</a>
+<a href="/">Home</a><a href="${APP}">Open the app</a><a href="/intentions">Intentions</a><a href="${READING_ROOM_PATH}">Reading Room</a>${CURRENT_CAMPAIGN.published.landing ? `<a href="${landingPath(CURRENT_CAMPAIGN)}">${CURRENT_CAMPAIGN.year} Personal Year</a>` : ''}<a href="/support">Support</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/support#contact">Contact</a>
 </nav>`;
 
 /**
@@ -825,7 +826,7 @@ ${v.html.includes('class="xref"') ? XREF_SCRIPT : ''}`,
 }
 
 /** Writes the Reading Room pages, the app's JSON and the article images into the build. */
-export function writeReadingRoom(articlesDir: string, outDir: string): void {
+export function writeReadingRoom(articlesDir: string, outDir: string): Map<string, string> {
   const { articles, errors } = buildReadingRoom(readPackages(articlesDir));
   if (errors.length) throw new Error(`Reading Room: fix these before building:\n- ${errors.join('\n- ')}`);
   const room = path.join(outDir, 'reading-room');
@@ -843,6 +844,8 @@ export function writeReadingRoom(articlesDir: string, outDir: string): void {
     }
     if (a.pending.length) console.log(`Reading Room: ${a.view.id} links to ${a.pending.join(', ')}, not published yet (plain text for now).`);
   }
+  // Published articles by roadmap ID, so other pages can link to them.
+  return new Map(articles.map(a => [a.view.id, articlePath(a.view.slug)]));
 }
 
 const FONTS: Record<string, string> = {
@@ -889,9 +892,17 @@ export function prerender(): Plugin {
       fs.writeFileSync(path.join(outDir, 'intentions.html'), intentionsHtml());
       fs.writeFileSync(path.join(outDir, 'privacy.html'), privacyHtml());
       fs.writeFileSync(path.join(outDir, 'terms.html'), legalHtml('terms'));
-      writeReadingRoom(path.resolve(root, '..', 'editorial', 'articles'), outDir);
+      const articles = writeReadingRoom(path.resolve(root, '..', 'editorial', 'articles'), outDir);
       if (!calculatorScript) throw new Error('Personal Year calculator script not found in the bundle');
-      for (const p of personalYearPages(page, calculatorScript)) fs.writeFileSync(path.join(outDir, p.file), p.html);
+      const campaign = personalYearPages(page, calculatorScript, { resolve: id => articles.get(id) ?? null });
+      for (const p of campaign) {
+        fs.mkdirSync(path.dirname(path.join(outDir, p.file)), { recursive: true });
+        fs.writeFileSync(path.join(outDir, p.file), p.html);
+      }
+      // The sitemap (app/sitemap.ts) lists the published campaign pages from this file.
+      fs.writeFileSync(path.join(outDir, 'campaign-pages.json'), JSON.stringify({
+        pages: campaign.filter(p => p.published).map(p => ({ path: p.path, lastModified: p.lastModified })),
+      }));
     },
   };
 }

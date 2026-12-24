@@ -33,6 +33,26 @@ function readingRoom(): ReadingRoomCard[] {
   }
 }
 
+interface CampaignPage {
+  path: string;
+  lastModified: string | null;
+}
+
+/** Published campaign pages (Personal Year), from the list the app build writes into public/. */
+function campaignPages(): CampaignPage[] {
+  try {
+    const file = path.join(process.cwd(), "public", "campaign-pages.json");
+    const data = JSON.parse(fs.readFileSync(file, "utf8")) as {
+      pages?: CampaignPage[];
+    };
+    return (data.pages ?? []).filter((p) =>
+      /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(p.path),
+    );
+  } catch {
+    return [];
+  }
+}
+
 /** Public pages and public app screens. Private screens (profile, journal, report) are left out. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
@@ -67,5 +87,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
     changeFrequency: "monthly" as const,
   }));
-  return [...pages, ...articles];
+  const campaign = campaignPages().map((p) => ({
+    url: `${base}${p.path}`,
+    ...(p.lastModified ? { lastModified: p.lastModified } : {}),
+    priority: 0.6,
+    changeFrequency: "monthly" as const,
+  }));
+  return [...pages, ...articles, ...campaign];
 }

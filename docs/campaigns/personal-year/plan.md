@@ -1,7 +1,7 @@
 # Discover Your 2027 Personal Year: plan
 
 Status: Stage 0 approved by the owner on 2026-12-23, with all six recommended
-decisions (section 4). Stage 1 is built (section 6). This plan confirms the
+decisions (section 4). Stage 1 is live (section 6). Stage 2 is built as drafts (section 7). This plan confirms the
 repository facts the staged brief relies on, the page addresses and the
 decisions that govern the later stages.
 
@@ -204,3 +204,31 @@ following one by one.
 - **Not verified:** sharing through the Android app's plugin from this page (it
   needs a device), and prefill inside the Android app, where the profile is in
   Android storage rather than the browser's.
+
+## 7. Stage 2 (built 2026-12-24, drafts)
+
+- **Page texts** are Markdown files in `editorial/campaigns/personal-year-2027/`,
+  one per page, written to `WRITING-BRIEF.md` there. `review.md` lists the
+  pages, their `{Unverified}` marks and what would resolve each one.
+- **Pages:** `/numerology` (hub), `/numerology/2027` (landing),
+  `/numerology/2027/personal-year-1` to `-9`, `/numerology/2027/monthly-guide`,
+  `/numerology/2027/reflection`, and the Stage 1 calculator, all written by
+  `celestial-atlas/personal-year-pages.ts`. Placeholders in the texts become
+  the calculator, the twelve months, the nine-year navigation, the month
+  table and the print button.
+- **Publishing** is per page: `published` in `src/campaigns/personalYear.ts`
+  holds each page's publication date, or `false` for a draft. A draft has
+  `noindex`, a draft notice and no sitemap entry, and published pages drop
+  their links to it. The sitemap reads `public/campaign-pages.json`, which
+  the build writes from the same flags. The footer links to the landing page
+  once it is published. Set `numberPages: true` when the nine number pages
+  are published, so share links point to them.
+- **SEO:** unique titles and descriptions, an absolute canonical address
+  without query parameters, Open Graph and Twitter tags with the page's
+  share card, visible breadcrumbs, and JSON-LD (Organization, WebPage,
+  BreadcrumbList, Article on content pages, WebApplication where the
+  calculator is, FAQPage where questions are on the page). Dates appear only
+  once a page is published.
+- **Not in this stage:** the home page block, the app's Numbers and Today
+  links and journal saving (Stage 3); the `/numerology/personal-year`
+  redirect waits for Reading Room CA-024.

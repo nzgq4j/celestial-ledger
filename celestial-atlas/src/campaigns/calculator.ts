@@ -198,7 +198,7 @@ function renderResult(out: HTMLElement, data: PageData, month: number, day: numb
       h('li', {}, `Birth day: ${chain(steps.day.value)}`),
       h('li', {}, `Calendar year: ${chain(steps.year.value)}`),
       h('li', {}, `Add them: ${steps.month.reduced} + ${steps.day.reduced} + ${steps.year.reduced} = ${chain(steps.total)}`)),
-    h('p', {}, `Celestial Atlas reduces each annual number to a single digit from 1 to 9. Some traditions keep 11 and 22 as master numbers; Celestial Atlas reduces them too, so ${year} is a ${steps.year.reduced} Universal Year here. Your Personal Year runs with the calendar year, from 1 January to 31 December. Each Personal Month adds the month's number (January is 1) to your Personal Year, reduced the same way.`));
+    h('p', {}, `Celestial Atlas reduces each annual number to a single digit from 1 to 9. Some traditions keep 11 and 22 as master numbers; Celestial Atlas reduces them too, so ${year} is a ${steps.year.reduced} Universal Year here. Your Personal Year runs with the calendar year, from January 1 to December 31. Each Personal Month adds the month's number (January is 1) to your Personal Year, reduced the same way.`));
 
   out.replaceChildren(
     h('div', { class: 'py-headline' },
@@ -295,7 +295,11 @@ export function resultNumbers(month: number, day: number, year: number) {
 }
 
 if (typeof document !== 'undefined') {
-  const start = () => document.querySelectorAll<HTMLElement>('[data-py-calculator]').forEach(mount);
+  const start = () => {
+    document.querySelectorAll<HTMLElement>('[data-py-calculator]').forEach(mount);
+    // The reflection page's worksheet: the browser's print window (print styles in personal-year-pages.ts).
+    document.querySelectorAll<HTMLButtonElement>('[data-py-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 }
