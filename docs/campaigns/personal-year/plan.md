@@ -269,10 +269,12 @@ following one by one.
 - **Measurement (decision 1A):** `src/campaigns/measure.ts` lists the events;
   `POST /api/campaign/count` accepts `{campaign, event}` only, from the same
   site, and adds 1 to that UTC day's row. Nothing about the person is sent or
-  stored. Migration `supabase/migrations/20261224025129_campaign_event_counts.sql`
-  (one new table and one function, service role only) is **not applied**: it
-  needs the owner's approval under the production procedure. Until then the
-  route answers 204 and counts nothing. A visitor whose birth date is saved
+  stored. Migration `supabase/migrations/20261224035210_campaign_event_counts.sql`
+  (one new table and one function, service role only) was applied to
+  production on 2026-12-24 with the owner's approval; counting started then.
+  To read the counts: `select day, event, count from
+public.campaign_event_counts where campaign = 'personal_year_2027' order by
+day, event;` (service role or the SQL editor). A visitor whose birth date is saved
   on the device gets a result on load, which counts as a result shown. The
   counts can be inflated by anyone who scripts requests; they are a guide,
   not an audited figure.

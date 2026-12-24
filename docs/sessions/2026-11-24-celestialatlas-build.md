@@ -1053,8 +1053,25 @@ and Numbers during the promotion days, with a reflection sheet that saves to
 the journal and a link that opens the Energy Calendar at January (also
 `/m/today?energy=YYYY-MM`). The website calculator ends with a Google Play and
 web app panel, and the home page gets a campaign block once the landing page
-is published. The aggregate counter route is live in code, but its migration
-(`campaign_event_counts`) is not applied: it waits for owner approval.
+is published. The aggregate counter (`POST /api/campaign/count`) went live
+with PR 176.
+
+Production change, 2026-12-24 (owner approved): migration
+`20261224035210_campaign_event_counts` (the repository file was renamed to
+the version production recorded).
+
+- Before: no `campaign_event_counts` table or `count_campaign_event`
+  function; 56 public tables; latest migration `20261220100926`.
+- Dry run: the full migration plus two counts inside one transaction, then
+  rolled back. The count was 2; the browser roles had no access; nothing was
+  left behind.
+- Read-back:
+  - columns `day, campaign, event, count`; row-level security on;
+  - `anon` and `authenticated` cannot read the table or run the function, and
+    the service role can run it;
+  - 57 public tables.
+- A live request to the route was then counted (one `calculator_result` row).
+- The security advisor raised nothing about the new objects.
 
 ## Open items
 
