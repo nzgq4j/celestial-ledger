@@ -33,6 +33,11 @@ export function countEvent(campaign: string, event: CampaignEvent): void {
 }
 
 const PLAY = 'https://play.google.com/store/apps/details?id=com.celestialatlas.app';
-/** The Google Play listing with an install referrer naming the campaign and where the link was. */
-export const playUrl = (campaign: string, medium: string) =>
-  `${PLAY}&referrer=${encodeURIComponent(`utm_source=website&utm_medium=${medium}&utm_campaign=${campaign}`)}`;
+/** A Play custom store listing parameter: lowercase letters, digits, . - _ ~ (Play's rule). */
+export const isPlayListing = (v: string) => /^[a-z0-9._~-]{1,100}$/.test(v);
+/**
+ * The Google Play listing with an install referrer naming the campaign and where the link was, and
+ * optionally a custom store listing (`listing`), which Play ignores until that listing is approved.
+ */
+export const playUrl = (campaign: string, medium: string, listing: string | null = null) =>
+  `${PLAY}${listing && isPlayListing(listing) ? `&listing=${listing}` : ''}&referrer=${encodeURIComponent(`utm_source=website&utm_medium=${medium}&utm_campaign=${campaign}`)}`;

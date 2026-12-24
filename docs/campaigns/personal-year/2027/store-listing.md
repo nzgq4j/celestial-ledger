@@ -12,9 +12,15 @@ and the Play listing workflow does not read this file.
 - Run it only during the promotion (December 26, 2026 to March 31, 2027). The
   text describes the Personal Year card, which the app shows only on those
   dates (`promotion` in `celestial-atlas/src/campaigns/personalYear.ts`).
-- If Play Console gives the custom listing its own address, use that address
-  in place of the plain Play link in the campaign links (see `social.md`),
-  keeping the `referrer` value.
+- In Play Console (Grow users › Store presence › Store listings › Create
+  store listing), choose the audience "Unique URL" with the parameter
+  `personal-year-2027`. Its address is
+  `https://play.google.com/store/apps/details?id=com.celestialatlas.app&listing=personal-year-2027`.
+- The website's campaign Play button already adds `listing=personal-year-2027`
+  during the promotion dates (`playListing` in `personalYear.ts`, `playUrl` in
+  `measure.ts`), keeping the `referrer` value. On 2026-12-24 that address
+  showed the main listing, because the custom listing did not exist yet. For
+  posts with a Play link, use the same address.
 - The Spanish, French and German text needs a native-speaker review before it
   is used, as the app's translations do.
 

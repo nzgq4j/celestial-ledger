@@ -89,6 +89,7 @@ export const CAMPAIGN_2028: PersonalYearCampaign = {
   previous: 2027,
   next: 2029,
   numberPages: false,
+  playListing: null, // or a new Play custom listing, e.g. "personal-year-2028"
 };
 ```
 
@@ -96,6 +97,9 @@ export const CAMPAIGN_2028: PersonalYearCampaign = {
   (`/personal-year-calculator`) take their published state from the current
   campaign. Carry the 2027 dates over, or those pages turn back into drafts
   when 2028 becomes current.
+- **`playListing`.** The Google Play custom store listing parameter. Campaign
+  Play links add it during the promotion dates only. Leave it `null` unless a
+  2028 custom listing has been created in Play Console.
 - **`previous` and `next`** are recorded for reference; no code reads them
   today.
 - Add a test for the new campaign, like the 2027 tests in

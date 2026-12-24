@@ -1116,6 +1116,16 @@ or after 2026-12-26 (the build date decides) and the app card from
 2026-12-26 in the member's local time. Tests that assumed drafts now build an
 explicit draft copy; a new test checks the live configuration.
 
+Play custom listing link, 2026-12-24 (owner request "Update the Play links"):
+`CAMPAIGN_2027.playListing = 'personal-year-2027'`. The calculator's Google
+Play button (calculator, landing and number pages) adds
+`&listing=personal-year-2027` during the promotion dates only, keeping the
+install referrer. The site's general Play links (home page, Support) still
+open the main listing. Checked on 2026-12-24: Play serves the main listing for
+that parameter until the owner's custom listing is approved. A one-time
+scheduled task (2026-12-26 00:30 UTC) redeploys production so the home page
+block appears.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

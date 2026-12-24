@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CAMPAIGN_EVENTS, countEvent, isCampaignEvent, isCampaignTag, playUrl } from './measure';
+import { CAMPAIGN_EVENTS, countEvent, isCampaignEvent, isCampaignTag, isPlayListing, playUrl } from './measure';
+import { listingFor } from './calculator';
+import { CAMPAIGN_2027 } from './personalYear';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -30,5 +32,25 @@ describe('campaign measurement', () => {
     const u = new URL(playUrl('personal_year_2027', 'calculator'));
     expect(u.searchParams.get('id')).toBe('com.celestialatlas.app');
     expect(u.searchParams.get('referrer')).toBe('utm_source=website&utm_medium=calculator&utm_campaign=personal_year_2027');
+  });
+
+  it('opens the campaign\'s Play custom listing during the promotion only', () => {
+    expect(CAMPAIGN_2027.playListing).toBe('personal-year-2027');
+    expect(isPlayListing(CAMPAIGN_2027.playListing!)).toBe(true);
+    const u = new URL(playUrl('personal_year_2027', 'calculator', 'personal-year-2027'));
+    expect(u.searchParams.get('id')).toBe('com.celestialatlas.app');
+    expect(u.searchParams.get('listing')).toBe('personal-year-2027');
+    expect(u.searchParams.get('referrer')).toBe('utm_source=website&utm_medium=calculator&utm_campaign=personal_year_2027');
+    // Without a listing, or with one Play would refuse, the link is the main listing.
+    expect(new URL(playUrl('personal_year_2027', 'calculator')).searchParams.has('listing')).toBe(false);
+    for (const bad of ['Personal-Year', 'a b', 'a&b=c', '', 'x/y']) {
+      expect(isPlayListing(bad)).toBe(false);
+      expect(new URL(playUrl('personal_year_2027', 'calculator', bad)).searchParams.has('listing')).toBe(false);
+    }
+    // The promotion runs from December 26 to March 31, in local time.
+    expect(listingFor(2027, new Date(2026, 11, 25, 12))).toBeNull();
+    expect(listingFor(2027, new Date(2026, 11, 26, 12))).toBe('personal-year-2027');
+    expect(listingFor(2027, new Date(2027, 2, 31, 12))).toBe('personal-year-2027');
+    expect(listingFor(2027, new Date(2027, 3, 1, 12))).toBeNull();
   });
 });
