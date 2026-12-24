@@ -38,9 +38,9 @@ group by event
 order by event;
 ```
 
-The 2026-12-24 row holds two test requests made while the counter was being
-checked (one `calculator_result`, one `play_click`). Subtract them, or start
-reading from 2026-12-25.
+The two test requests made on 2026-12-24 while the counter was being checked
+were deleted on the same day with the owner's approval, so every row in the
+table is a real count.
 
 ## Each event
 

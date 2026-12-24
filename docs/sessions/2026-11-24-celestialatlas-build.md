@@ -1092,6 +1092,20 @@ Then fixed (owner request "Fix the build"): the build now writes every
 campaign's pages (`allPersonalYearPages`), the hub and calculator once from
 the current campaign; plan section 11. Output for 2027 alone is unchanged.
 
+Production data change, 2026-12-24 (owner approved, "Remove the two test
+counts"): deleted the two test rows from `public.campaign_event_counts`.
+
+- Before: two rows, both 2026-12-24 / `personal_year_2027`:
+  `calculator_result` 1 and `play_click` 1, both test requests from the
+  counter check; no other rows.
+- Dry run: the delete inside a block that then raised an error to roll back.
+  It reported 2 deleted and 0 remaining, and both rows were still present
+  afterwards.
+- Apply: the same delete, matching each row on day, campaign, event and a
+  count of exactly 1, set to abort unless exactly 2 rows matched. 2 deleted.
+- Read-back: 0 rows. The table, the `count_campaign_event` function and
+  row-level security are unchanged.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
