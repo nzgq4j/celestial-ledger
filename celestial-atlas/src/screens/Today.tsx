@@ -11,6 +11,7 @@ import { CardFace, deckArt } from '../ui/components';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import { NeedsChart } from '../ui/NeedsChart';
 import { EnergyCalendar, TraditionCards } from './Energy';
+import { PersonalYearCard } from '../ui/PersonalYearCard';
 import css from './screens.module.css';
 import tcss from './today.module.css';
 import { composeJournal } from '../state/journalFormat';
@@ -113,6 +114,7 @@ export function Today() {
         </IonSelect>
       </nav>
 
+      {sec === 'all' && <PersonalYearCard />}
       {sec === 'all' && <TraditionCards />}
       {show('energy') && <EnergyCalendar />}
 

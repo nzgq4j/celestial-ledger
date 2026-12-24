@@ -1975,6 +1975,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      count_campaign_event: {
+        Args: { p_campaign: string; p_event: string };
+        Returns: undefined;
+      };
       purge_atlas_push: {
         Args: Record<PropertyKey, never>;
         Returns: Json;

@@ -15,6 +15,7 @@ import { KEYS, deviceDataAllowed, load, removeAll, removePersonal, save } from '
 import { applyTheme, isThemePref, readThemePref, rememberThemePref, type ThemePref } from '../platform/theme';
 import { supabase } from '../platform/supabase';
 import { NOTE_MAX, type JournalEntry } from './journal';
+import { energyMonthParam } from '../campaigns/promotion';
 import { chooseProfile, mergeJournal } from './sync';
 import * as intentionsApi from '../platform/intentions';
 import {
@@ -60,13 +61,15 @@ export interface UiState {
   signB: number;
   openEntry: number | null;
   todaySection: TodaySection;
+  /** A month (YYYY-MM) the Energy Calendar should open at, from the campaign card or a ?energy= link; cleared once shown. */
+  energyFocus: string | null;
 }
 
 export type TodaySection = 'all' | 'energy' | 'horoscope' | 'card';
 
 const INITIAL_UI: UiState = {
   period: 'daily', horoSign: null, numSel: 'lifePath',
-  partnerName: '', partnerDate: '', signA: null, signB: 4, openEntry: null, todaySection: 'all',
+  partnerName: '', partnerDate: '', signA: null, signB: 4, openEntry: null, todaySection: 'all', energyFocus: null,
 };
 
 export interface Derived {
@@ -239,6 +242,19 @@ function useDerived(profile: Profile | null, now: Date, c: Content): { derived: 
 
 const currentRoute = (): Route => parsePath(window.location.pathname);
 
+/** The first UI state. A link such as /m/today?energy=2027-03 opens the Energy Calendar at that month; the query is then removed from the address. */
+function initialUi(): UiState {
+  if (typeof window === 'undefined') return INITIAL_UI;
+  const month = energyMonthParam(window.location.search);
+  if (!month) return INITIAL_UI;
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('energy');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  } catch { /* not in a browser */ }
+  return { ...INITIAL_UI, todaySection: 'energy', energyFocus: month };
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [profile, setProfileState] = useState<Profile | null>(null);
@@ -262,7 +278,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [guest, setGuestState] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [ui, setUiState] = useState<UiState>(INITIAL_UI);
+  const [ui, setUiState] = useState<UiState>(initialUi);
   const [report, setReport] = useState<Report | null>(null);
   const [charts, setCharts] = useState<account.SavedChart[]>([]);
   const [viewingId, setViewingId] = useState<string | null>(null);

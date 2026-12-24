@@ -67,6 +67,7 @@ export const PY_STYLE = `<style>
 .py-method summary{cursor:pointer;color:var(--ink);font-weight:600}
 .py-method ol{padding-left:20px}
 .py-share{border-top:1px solid var(--line);padding-top:8px}
+.py-app{border:1px solid var(--line);border-radius:16px;padding:6px 18px 18px;margin:24px 0}
 .py-figure{margin:12px 0 16px;max-width:420px}
 .py-card{width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
 .py-share select{max-width:320px;margin:6px 0 14px}
@@ -185,6 +186,19 @@ interface Spec {
 }
 
 /** The folder holding a campaign's page texts. */
+/**
+ * The home page's campaign block: shown once the landing page is published, during the promotion
+ * days (inclusive) as of the build date, so it drops off with the first deploy after the end date.
+ */
+export function campaignHomeBlock(c: PersonalYearCampaign, buildDate: Date = new Date()): string {
+  const today = buildDate.toISOString().slice(0, 10);
+  if (!c.published.landing || !c.promotion.featured || today < c.promotion.start || today > c.promotion.end) return '';
+  return `<section id="personal-year" class="block" aria-labelledby="personal-year-h">
+<div class="section-head"><h2 id="personal-year-h">Discover your ${c.year} Personal Year</h2><p>Numerology gives each calendar year a theme for reflection. Find yours from your birth month and day, with the twelve Personal Months and prompts for the year ahead. Free, with no account.</p></div>
+<div class="actions"><a class="btn btn-gold" href="${landingPath(c)}">Find my ${c.year} Personal Year</a></div>
+</section>`;
+}
+
 export const contentDirFor = (year: number) =>
   fileURLToPath(new URL(`../editorial/campaigns/personal-year-${year}/`, import.meta.url));
 
