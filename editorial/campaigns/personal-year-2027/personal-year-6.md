@@ -38,7 +38,7 @@ Care works best when it flows in more than one direction. If you are often the p
 
 At work, a 6 year can highlight the human side of what you do. You might pay more attention to how a team functions, to mentoring someone newer, or to whether the people you work with feel supported. Roles that involve service or care may feel especially meaningful, and in any role you could consider how your work affects others.
 
-Creatively, the 6 is often associated with beauty and comfort in everyday surroundings {Unverified}. That could show up as interest in arranging a room, cooking for others, making a gift by hand or creating something for a specific person. Work made for someone you care about can carry a particular satisfaction, and in a year with a Universal 2, shared creative projects may also appeal.
+Creatively, the home and care themes of a 6 year could show up as interest in arranging a room, cooking for others, making a gift by hand or creating something for a specific person. Work made for someone you care about can carry a particular satisfaction, and in a year with a Universal 2, shared creative projects may also appeal.
 
 ## Personal growth and reflection
 
@@ -106,7 +106,7 @@ Both numbers are associated with relationships. The 2027 Universal Year, which r
 
 ### Is 2027 an 11 year in numerology?
 
-The digits of 2027 add to 11. Celestial Atlas reduces that to 2 and uses 2 as the Universal Year. Some numerologists keep the 11 visible and write the year as "11/2" {Unverified}. In Celestial Atlas, master numbers such as 11 are kept only for the Life Path and name numbers, so Personal Years, Months and Days always fall between 1 and 9.
+The digits of 2027 add to 11. Celestial Atlas reduces that to 2 and uses 2 as the Universal Year. In Celestial Atlas, master numbers such as 11 are kept only for the Life Path and name numbers, so Personal Years, Months and Days always fall between 1 and 9.
 
 ### Where can I see my Personal Months as a Personal Year 6?
 

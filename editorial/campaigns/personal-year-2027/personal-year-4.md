@@ -28,7 +28,7 @@ The share card line for this number reads "A year to build what will hold." It i
 
 ## How the 2027 Universal Year relates to Personal Year 4
 
-Everyone shares the same Universal Year, calculated from the calendar year alone. For 2027 the digits add to 11, which Celestial Atlas reduces to 2. In some numerology writing the year appears as "11/2", with the 11 kept in view {Unverified}. Either way, the 2 is associated with cooperation, patience and partnership.
+Everyone shares the same Universal Year, calculated from the calendar year alone. For 2027 the digits add to 11, which Celestial Atlas reduces to 2. The 2 is associated with cooperation, patience and partnership.
 
 Set beside a Personal Year 4, the 2 has a practical bearing. Building is rarely a solo activity. A renovation depends on a household agreeing; a work system depends on colleagues using it. The Universal Year may draw your attention to the people your plans rely on, and to the pace that shared work tends to set. A schedule that looks efficient on paper can meet the slower rhythm of other people's lives. Leaving room for that slower rhythm in your planning could make what you build more durable.
 
@@ -106,7 +106,7 @@ Numerology traditionally associates the 4 with building, structure and steady ef
 
 ### Why does my Personal Year 4 start in January?
 
-Celestial Atlas follows the calendar year, so a Personal Year 4 in 2027 runs from January 1 to December 31. The calculation uses your birth month and day with the calendar year, and the result applies to the whole year. Some practitioners begin the Personal Year on the birthday instead {Unverified}. The app uses the calendar-year method consistently for your Personal Year, Month and Day.
+Celestial Atlas follows the calendar year, so a Personal Year 4 in 2027 runs from January 1 to December 31. The calculation uses your birth month and day with the calendar year, and the result applies to the whole year. The app uses the calendar-year method consistently for your Personal Year, Month and Day.
 
 ### What does the Universal Year 2 add to a Personal Year 4?
 

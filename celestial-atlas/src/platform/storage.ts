@@ -22,6 +22,8 @@ export const KEYS = {
   intentions: 'atlas_intentions',
   /** Times of recent tarot draws on this device, for the draw limits (no cards). */
   tarotDraws: 'atlas_tarot_draws',
+  /** Campaign years whose Personal Year card the person hid: a setting, not personal data. */
+  campaignHidden: 'atlas_campaign_hidden',
 } as const;
 
 export async function load<T>(key: string, fallback: T): Promise<T> {

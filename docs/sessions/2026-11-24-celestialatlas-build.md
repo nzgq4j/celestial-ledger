@@ -1047,6 +1047,15 @@ not in the sitemap, not linked). Each page is published by setting its date
 in `published` in `src/campaigns/personalYear.ts` after the owner approves its
 text and its `{Unverified}` marks are resolved (`review.md`).
 
+Stage 3 (built 2026-12-24, plan section 8): the owner had every `{Unverified}`
+sentence removed from the pages. The app shows a Personal Year card on Today
+and Numbers during the promotion days, with a reflection sheet that saves to
+the journal and a link that opens the Energy Calendar at January (also
+`/m/today?energy=YYYY-MM`). The website calculator ends with a Google Play and
+web app panel, and the home page gets a campaign block once the landing page
+is published. The aggregate counter route is live in code, but its migration
+(`campaign_event_counts`) is not applied: it waits for owner approval.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

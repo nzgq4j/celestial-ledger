@@ -9,6 +9,8 @@
 import { digitSum, personalMonth, personalYear, personalYearSteps, validBirthMonthDay } from '../engine/cycles';
 import { CAMPAIGNS, CARD_FORMATS, cardPath, isPersonalYearNumber, shareUrl, type CardFormat, type PersonalYearNumber } from './personalYear';
 import { PERSONAL_YEAR_CARDS, cardAlt, shareTexts } from './personalYearContent';
+import { countEvent, playUrl } from './measure';
+import { energyMonthHref } from './promotion';
 
 /** Text the page provides from the app's content packs (English). */
 interface PageData {
@@ -94,6 +96,7 @@ function sharePanel(year: number, n: PersonalYearNumber, status: HTMLElement): H
   const campaign = CAMPAIGNS.find((c) => c.year === year);
   if (!campaign) return h('p', { class: 'py-muted' }, `Share cards are available for ${CAMPAIGNS.map((c) => c.year).join(', ')}.`);
   const link = shareUrl(campaign, n);
+  const tag = campaign.campaignTag;
   const texts = shareTexts(year, n);
   let format: CardFormat = 'square';
   const img = h('img', { src: cardPath(campaign, n, format), alt: cardAlt(year, n), width: '1080', height: '1080', loading: 'lazy', class: 'py-card' }) as HTMLImageElement;
@@ -115,6 +118,7 @@ function sharePanel(year: number, n: PersonalYearNumber, status: HTMLElement): H
   const filename = () => `celestial-atlas-${year}-personal-year-${n}-${format}.png`;
 
   const shareBtn = h('button', { type: 'button', class: 'btn btn-gold' }, 'Share my Personal Year');
+  shareBtn.addEventListener('click', () => countEvent(tag, 'share_click'));
   shareBtn.addEventListener('click', async () => {
     try {
       const blob = await fetchCard();
@@ -139,6 +143,7 @@ function sharePanel(year: number, n: PersonalYearNumber, status: HTMLElement): H
     }
   });
   const downloadBtn = h('button', { type: 'button', class: 'btn btn-line' }, 'Download card (PNG)');
+  downloadBtn.addEventListener('click', () => countEvent(tag, 'download_click'));
   downloadBtn.addEventListener('click', async () => {
     try {
       const url = URL.createObjectURL(await fetchCard());
@@ -153,6 +158,7 @@ function sharePanel(year: number, n: PersonalYearNumber, status: HTMLElement): H
     }
   });
   const copyBtn = h('button', { type: 'button', class: 'btn btn-line' }, 'Copy link');
+  copyBtn.addEventListener('click', () => countEvent(tag, 'copy_click'));
   copyBtn.addEventListener('click', async () => say((await copy(link)) ? 'Link copied.' : 'The link could not be copied.'));
 
   return h('div', { class: 'py-share' },
@@ -164,6 +170,22 @@ function sharePanel(year: number, n: PersonalYearNumber, status: HTMLElement): H
     h('div', { class: 'actions' }, shareBtn, downloadBtn, copyBtn),
     h('p', { class: 'py-muted' }, `Suggested text: “${texts.general}”`),
   );
+}
+
+/** The campaign tag for a year the calculator offers; the current campaign's for the other years. */
+const tagFor = (year: number) => (CAMPAIGNS.find((c) => c.year === year) ?? CAMPAIGNS[0]).campaignTag;
+
+/** Where to keep the year: Google Play, or the web app's Energy Calendar at January. Not shown inside the Android app. */
+function appPanel(year: number, tag: string): HTMLElement | null {
+  if (nativeShareCard()) return null;
+  const play = h('a', { class: 'btn btn-gold', href: playUrl(tag, 'calculator'), rel: 'noopener' }, 'Get Celestial Atlas on Google Play');
+  const web = h('a', { class: 'btn btn-line', href: energyMonthHref(`${year}-01`) }, 'Open the web app');
+  play.addEventListener('click', () => countEvent(tag, 'play_click'));
+  web.addEventListener('click', () => countEvent(tag, 'webapp_click'));
+  return h('section', { class: 'py-app', 'aria-labelledby': 'py-app-heading' },
+    h('h3', { id: 'py-app-heading' }, `Keep ${year} with you`),
+    h('p', {}, 'Celestial Atlas is free on Android and in your browser. Add your birth date and the Numbers screen shows your Personal Year, Month and Day, and the Energy Calendar shows the numbers for each day. With a free account you can save reflections to a private journal.'),
+    h('div', { class: 'actions' }, play, web));
 }
 
 function renderResult(out: HTMLElement, data: PageData, month: number, day: number, year: number): void {
@@ -198,7 +220,7 @@ function renderResult(out: HTMLElement, data: PageData, month: number, day: numb
       h('li', {}, `Birth day: ${chain(steps.day.value)}`),
       h('li', {}, `Calendar year: ${chain(steps.year.value)}`),
       h('li', {}, `Add them: ${steps.month.reduced} + ${steps.day.reduced} + ${steps.year.reduced} = ${chain(steps.total)}`)),
-    h('p', {}, `Celestial Atlas reduces each annual number to a single digit from 1 to 9. Some traditions keep 11 and 22 as master numbers; Celestial Atlas reduces them too, so ${year} is a ${steps.year.reduced} Universal Year here. Your Personal Year runs with the calendar year, from January 1 to December 31. Each Personal Month adds the month's number (January is 1) to your Personal Year, reduced the same way.`));
+    h('p', {}, `Celestial Atlas reduces each annual number, including totals of 11 and 22, to a single digit from 1 to 9, so ${year} is a ${steps.year.reduced} Universal Year here. Your Personal Year runs with the calendar year, from January 1 to December 31. Each Personal Month adds the month's number (January is 1) to your Personal Year, reduced the same way.`));
 
   out.replaceChildren(
     h('div', { class: 'py-headline' },
@@ -216,10 +238,12 @@ function renderResult(out: HTMLElement, data: PageData, month: number, day: numb
     method,
     sharePanel(year, n, status),
     status,
+    ...[appPanel(year, tagFor(year))].filter((x): x is HTMLElement => x !== null),
     h('p', { class: 'py-muted' }, 'Numerology is a symbolic tradition. These themes are offered for reflection, not as predictions.'),
   );
   out.hidden = false;
   heading.focus();
+  countEvent(tagFor(year), 'calculator_result');
 }
 
 function mount(root: HTMLElement): void {

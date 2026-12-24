@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { contentDirFor, faqOf, personalYearPages, readContent, type PersonalYearPage } from '../personal-year-pages';
+import { campaignHomeBlock, contentDirFor, faqOf, personalYearPages, readContent, type PersonalYearPage } from '../personal-year-pages';
 import { CAMPAIGN_2027, PERSONAL_YEAR_NUMBERS, type PersonalYearCampaign } from '../src/campaigns/personalYear';
 
 const page = (title: string, description: string, body: string, head = '') =>
@@ -173,5 +173,20 @@ describe('Personal Year page texts', () => {
 
   it('allows no {Unverified} mark on a published page', () => {
     for (const p of pages.filter((x) => x.published)) expect(p.html, p.path).not.toContain('{Unverified}');
+  });
+});
+
+describe('home page campaign block', () => {
+  const published = { ...CAMPAIGN_2027, published: { ...CAMPAIGN_2027.published, landing: '2026-12-28' } };
+  it('stays off until the landing page is published', () => {
+    expect(campaignHomeBlock(CAMPAIGN_2027, new Date('2027-01-05T12:00:00Z'))).toBe('');
+  });
+  it('shows during the promotion days only, linking to the landing page', () => {
+    expect(campaignHomeBlock(published, new Date('2026-12-25T12:00:00Z'))).toBe('');
+    expect(campaignHomeBlock(published, new Date('2027-04-01T12:00:00Z'))).toBe('');
+    const html = campaignHomeBlock(published, new Date('2027-01-05T12:00:00Z'));
+    expect(html).toContain('href="/numerology/2027"');
+    expect(html).toContain('Discover your 2027 Personal Year');
+    expect(html).not.toMatch(/\u2014|will (?:bring|happen)|destin/i);
   });
 });

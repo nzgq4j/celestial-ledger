@@ -232,3 +232,49 @@ following one by one.
 - **Not in this stage:** the home page block, the app's Numbers and Today
   links and journal saving (Stage 3); the `/numerology/personal-year`
   redirect waits for Reading Room CA-024.
+
+## 8. Stage 3 (built 2026-12-24)
+
+- **Unverified sentences removed** (owner decision, 2026-12-24): every
+  `{Unverified}` sentence on the fourteen pages, plus two unmarked sentences
+  of the same kind (claims about other numerology conventions). The writing
+  brief now asks for no such claims. `review.md` records what was removed.
+- **App card** (`src/ui/PersonalYearCard.tsx`) on Today (phone and desktop)
+  and on Numbers › Cycles. It shows during the promotion days
+  (`promotion` in the configuration, inclusive, in the member's local time)
+  for a member with a birth date, on their own chart only (not while viewing
+  another saved chart). It gives the campaign year's Personal Year with the
+  app's own text, and can be hidden; the hidden year is a device setting
+  (`atlas_campaign_hidden`). The link to the number's website page appears
+  only once that page is published. Strings in English, Spanish, French and
+  German (`campaign` in the string files).
+- **Energy Calendar month link:** the card's "Open 2027 in the Energy
+  Calendar" and any `/m/today?energy=YYYY-MM` link open the calendar at that
+  month: the month view for Atlas+, the day view on the 1st otherwise (week,
+  month and year stay Atlas+). The query is removed from the address once
+  read.
+- **Reflection saving:** the card's "Write my 2027 reflection" opens a sheet
+  with one question from each of the reflection page's eight areas and the two
+  questions for the member's number (`src/campaigns/reflection.ts`). Answered
+  questions are saved as one `Reflection` journal entry, the type the journal
+  already accepts, so no database change was needed. A member can connect the
+  entry to an active intention (it then uses the existing reflection link).
+  Signed out, saving asks the person to sign in and keeps the answers in the
+  sheet.
+- **Website:** the calculator result now ends with an app panel (Google Play
+  link with an install referrer naming the campaign, and a web app link that
+  opens the Energy Calendar at January). It is not shown inside the Android
+  app. The home page gains a campaign block once the landing page is
+  published, during the promotion days as of the build date.
+- **Measurement (decision 1A):** `src/campaigns/measure.ts` lists the events;
+  `POST /api/campaign/count` accepts `{campaign, event}` only, from the same
+  site, and adds 1 to that UTC day's row. Nothing about the person is sent or
+  stored. Migration `supabase/migrations/20261224025129_campaign_event_counts.sql`
+  (one new table and one function, service role only) is **not applied**: it
+  needs the owner's approval under the production procedure. Until then the
+  route answers 204 and counts nothing. A visitor whose birth date is saved
+  on the device gets a result on load, which counts as a result shown. The
+  counts can be inflated by anyone who scripts requests; they are a guide,
+  not an audited figure.
+- **Not verified:** the card and the sheet inside the Android app (they need
+  a device), and the Play referrer arriving in Play Console reports.

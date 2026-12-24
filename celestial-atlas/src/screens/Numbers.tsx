@@ -14,6 +14,7 @@ import { CalcDetails, Meter } from '../ui/components';
 import { PickerField } from '../ui/PickerField';
 import { SaveToJournalButton } from '../ui/SaveToJournalButton';
 import { IntentionActions } from '../ui/Intentions';
+import { PersonalYearCard } from '../ui/PersonalYearCard';
 import { todayIso } from '../state/intentions';
 import css from './screens.module.css';
 import { composeJournal } from '../state/journalFormat';
@@ -135,6 +136,7 @@ export function Numbers() {
         </div>
       )}
 
+      {app.numTab === 'cycles' && <PersonalYearCard />}
       {app.numTab === 'cycles' && (
         <div className="grid-auto">
           {[

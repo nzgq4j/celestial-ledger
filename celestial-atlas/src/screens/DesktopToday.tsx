@@ -4,6 +4,7 @@ import { useContent, useStrings } from '../i18n';
 import { useApp } from '../state/store';
 import { IntentionsToday } from '../ui/Intentions';
 import { MoonToday } from '../ui/MoonCycle';
+import { PersonalYearCard } from '../ui/PersonalYearCard';
 import { PageTitle, Section } from '../ui/SectionHead';
 import css from '../ui/desktop.module.css';
 import { TraditionCards } from './Energy';
@@ -126,6 +127,7 @@ export function DesktopToday() {
         </div>
 
         <div className={css.col}>
+          <PersonalYearCard />
           <MoonToday />
           {!app.viewing && <IntentionsToday candidates={m.candidates} />}
           <Section icon={bookmarksOutline} tone="violet" title={s.journal.title}>

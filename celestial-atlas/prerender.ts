@@ -20,7 +20,7 @@ import type { Plugin } from 'vite';
 import { en } from './src/i18n/strings.ts';
 import { PILLARS, READING_ROOM_PATH, articlePath, authorRole, pillarById, tagSlug, type ArticleCard } from './src/reading/catalog.ts';
 import { SITE, buildReadingRoom, cardOf, readPackages, type Published } from './reading-room.ts';
-import { personalYearPages } from './personal-year-pages.ts';
+import { campaignHomeBlock, personalYearPages } from './personal-year-pages.ts';
 import { CURRENT_CAMPAIGN, landingPath } from './src/campaigns/personalYear.ts';
 
 const esc = (s: string) =>
@@ -282,7 +282,7 @@ ${card(ICONS.stars, 'Stars', 'Horoscopes for all twelve signs, the Moon phase, a
 ${card(ICONS.numbers, 'Numbers', 'Your numerology profile from your name and date of birth, with what each number traditionally means.')}
 ${card(ICONS.tarot, 'Tarot', 'Five illustrated decks of 78 cards. Draw one card or a full spread and read each meaning.')}
 </section>
-
+${campaignHomeBlock(CURRENT_CAMPAIGN)}
 <section id="product-hunt" class="block" aria-labelledby="product-hunt-h">
 <div class="launch">
 <div>

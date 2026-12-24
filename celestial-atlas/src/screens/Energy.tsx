@@ -1,7 +1,7 @@
 import { IonButton, IonIcon, IonSegment, IonSegmentButton, IonLabel } from '@ionic/react';
 import { calendarOutline, chevronBack, chevronForward, lockClosedOutline } from 'ionicons/icons';
 import { SectionHead } from '../ui/SectionHead';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SIGNS } from '../engine/atlas';
 import { ANIMAL_HAN, BRANCHES_HAN, STEMS_HAN, easternYear, type Animal, type Element5 } from '../engine/eastern';
 import {
@@ -355,6 +355,26 @@ export function EnergyCalendar() {
   const [sheet, setSheet] = useState<string | null>(null);
   const day = useMemo(() => dayEnergy(sel, birth), [sel, birth]);
   const sheetDay = useMemo(() => (sheet ? dayEnergy(sheet, birth) : null), [sheet, birth]);
+  const root = useRef<HTMLElement>(null);
+
+  // Asked to open at a month (campaign card, ?energy= link): the month view for Atlas+, otherwise
+  // the day view on the first of that month, since week, month and year are part of Atlas+.
+  // The month is applied while rendering (React's pattern for state that follows a prop); the
+  // effect then clears the request and scrolls the calendar into view.
+  const focus = app.ui.energyFocus;
+  const [applied, setApplied] = useState<string | null>(null);
+  if (focus && focus !== applied) {
+    setApplied(focus);
+    setSel(`${focus}-01`);
+    if (app.premium) setScope('month');
+  }
+  const { setUi } = app;
+  useEffect(() => {
+    if (!focus) return;
+    setUi({ energyFocus: null });
+    requestAnimationFrame(() => root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  }, [focus, setUi]);
+  if (!focus && applied) setApplied(null);
 
   const shift = (dir: 1 | -1) => {
     const d = parse(sel);
@@ -369,7 +389,7 @@ export function EnergyCalendar() {
       : scope === 'month' ? fmt(sel, { month: 'long', year: 'numeric' }) : sel.slice(0, 4);
 
   return (
-    <section className={css.calendar} aria-label={e.title}>
+    <section ref={root} className={css.calendar} aria-label={e.title}>
       <SectionHead icon={calendarOutline} title={e.title}
         action={sel !== today ? <IonButton fill="clear" size="small" onClick={() => setSel(today)}>{e.today}</IonButton> : undefined} />
       <IonSegment mode="ios" className={`pill-segment ${css.scopes}`} value={scope} aria-label={e.title}

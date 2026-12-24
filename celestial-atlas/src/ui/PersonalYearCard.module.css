@@ -1,0 +1,16 @@
+.card { border: 1px solid rgb(var(--gold-rgb) / 0.35); background: linear-gradient(160deg, rgb(var(--gold-rgb) / 0.10), rgb(var(--violet-rgb) / 0.08)); }
+.head { display: flex; gap: 16px; align-items: center; }
+.number {
+  flex: none; font-family: var(--font-ui); font-size: 56px; font-weight: 800; line-height: 1; min-width: 48px; text-align: center;
+  background: var(--accent-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* Doubled class: ion-card-content styles its own h3 more specifically than one class. */
+.title.title { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.2; margin: 0 0 4px; color: var(--ink); }
+.lead { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.actions { display: flex; flex-direction: column; gap: 4px; }
+.hide { align-self: flex-end; margin: 0; }
+.question { --padding-start: 0; --inner-padding-end: 0; }
+.field { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 6px 0; }
+.prompt { font-size: 15px; line-height: 1.4; color: var(--ink); }
+.area { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-top: 8px; }
+.error { margin: 0; color: var(--danger); font-size: 14px; }
