@@ -1073,6 +1073,15 @@ the version production recorded).
 - A live request to the route was then counted (one `calculator_result` row).
 - The security advisor raised nothing about the new objects.
 
+Stage 4 (drafted 2026-12-24, plan section 9): the marketing package is in
+`docs/campaigns/personal-year/2027/` as files only: a Google Play custom store
+listing in four languages with six real-screen screenshots, social posts,
+video scripts, email drafts, a Reading Room article (status `drafted`) and a
+measurement guide. Nothing was published, posted or sent. The two counts
+already in `campaign_event_counts` for 2026-12-24 (one `calculator_result`,
+one `play_click`) are test requests made while the counter was checked;
+removing them needs the owner's approval.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
