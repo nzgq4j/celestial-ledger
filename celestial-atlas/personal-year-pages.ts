@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { PERSONAL_MONTH_EN, PERSONAL_YEAR } from './src/engine/cycleText.ts';
 import { personalMonth } from './src/engine/cycles.ts';
 import {
-  CALCULATOR_PATH, CURRENT_CAMPAIGN, HUB_PATH, PERSONAL_YEAR_NUMBERS, SITE, cardPath, landingPath, monthlyPath, personalYearPath, reflectionPath,
+  CALCULATOR_PATH, CAMPAIGNS, CURRENT_CAMPAIGN, HUB_PATH, PERSONAL_YEAR_NUMBERS, SITE, cardPath, landingPath, monthlyPath, personalYearPath, reflectionPath,
   type PersonalYearCampaign, type PersonalYearNumber, type Published,
 } from './src/campaigns/personalYear.ts';
 import { PERSONAL_YEAR_CARDS, cardAlt } from './src/campaigns/personalYearContent.ts';
@@ -294,28 +294,78 @@ function jsonLd(data: unknown) {
   return `<script type="application/ld+json">${json(data)}</script>`;
 }
 
-/** Every campaign page to write. `script` is the compiled calculator's address. */
-export function personalYearPages(
-  page: PageFn,
-  script: string,
-  opts: { campaign?: PersonalYearCampaign; contentDir?: string; resolve?: (id: string) => string | null } = {},
-): PersonalYearPage[] {
-  const c = opts.campaign ?? CURRENT_CAMPAIGN;
-  const dir = opts.contentDir ?? contentDirFor(c.year);
-  const resolve = opts.resolve ?? (() => null);
+/**
+ * A campaign's pages: the hub, its landing page, nine number pages, monthly guide, reflection page and
+ * the calculator. The hub and the calculator belong to the site, not to one year: they take their
+ * text and published state from `current` (the current campaign).
+ */
+function specsFor(c: PersonalYearCampaign, current: PersonalYearCampaign): Spec[] {
   const p = c.published;
-  const specs: Spec[] = [
-    { kind: 'hub', path: HUB_PATH, file: 'numerology.html', source: 'numerology.md', published: p.hub, crumb: 'Numerology' },
+  return [
+    { kind: 'hub', path: HUB_PATH, file: 'numerology.html', source: 'numerology.md', published: current.published.hub, crumb: 'Numerology' },
     { kind: 'landing', path: landingPath(c), file: `numerology/${c.year}.html`, source: 'landing.md', published: p.landing, crumb: String(c.year) },
     ...PERSONAL_YEAR_NUMBERS.map((n): Spec => ({
       kind: 'number', n, path: personalYearPath(c, n), file: `numerology/${c.year}/personal-year-${n}.html`, source: `personal-year-${n}.md`, published: p.numbers[n], crumb: `Personal Year ${n}`,
     })),
     { kind: 'monthly', path: monthlyPath(c), file: `numerology/${c.year}/monthly-guide.html`, source: 'monthly-guide.md', published: p.monthly, crumb: 'Monthly guide' },
     { kind: 'reflection', path: reflectionPath(c), file: `numerology/${c.year}/reflection.html`, source: 'reflection.md', published: p.reflection, crumb: 'Reflection' },
-    { kind: 'calculator', path: CALCULATOR_PATH, file: 'personal-year-calculator.html', source: null, published: p.calculator, crumb: 'Personal Year Calculator' },
+    { kind: 'calculator', path: CALCULATOR_PATH, file: 'personal-year-calculator.html', source: null, published: current.published.calculator, crumb: 'Personal Year Calculator' },
   ];
-  const status = new Map(specs.map((s) => [s.path, s.published] as const));
-  const hub = specs[0], landing = specs[1];
+}
+
+const isShared = (s: Spec) => s.kind === 'hub' || s.kind === 'calculator';
+
+/**
+ * Every campaign page of every year, for the build. The first campaign in `campaigns` is the current
+ * one: it supplies the hub and the calculator, written once. Every year's own pages are written, so a
+ * year keeps its addresses after the next year becomes current. Links are checked against the pages
+ * of all years.
+ */
+export function allPersonalYearPages(
+  page: PageFn,
+  script: string,
+  opts: { campaigns?: readonly PersonalYearCampaign[]; contentDirFor?: (year: number) => string; resolve?: (id: string) => string | null } = {},
+): PersonalYearPage[] {
+  const campaigns = opts.campaigns ?? CAMPAIGNS;
+  if (!campaigns.length) return [];
+  if (new Set(campaigns.map((c) => c.year)).size !== campaigns.length) throw new Error('Two Personal Year campaigns share a year');
+  const current = campaigns[0];
+  const status = new Map<string, Published>();
+  for (const c of campaigns) for (const s of specsFor(c, current)) status.set(s.path, s.published);
+  const out = campaigns.flatMap((c) =>
+    personalYearPages(page, script, {
+      campaign: c, current, status, shared: c === current, resolve: opts.resolve,
+      contentDir: (opts.contentDirFor ?? contentDirFor)(c.year),
+    }),
+  );
+  const files = out.map((p) => p.file);
+  if (new Set(files).size !== files.length) throw new Error('Two Personal Year pages would be written to the same file');
+  return out;
+}
+
+/** One campaign's pages. `script` is the compiled calculator's address. The build uses allPersonalYearPages. */
+export function personalYearPages(
+  page: PageFn,
+  script: string,
+  opts: {
+    campaign?: PersonalYearCampaign;
+    /** The current campaign, which supplies the hub and calculator. Defaults to `campaign`. */
+    current?: PersonalYearCampaign;
+    /** Write the hub and the calculator (default true). Older years leave them to the current year. */
+    shared?: boolean;
+    /** Published state of every campaign page, for links. Defaults to this campaign's pages. */
+    status?: ReadonlyMap<string, Published>;
+    contentDir?: string;
+    resolve?: (id: string) => string | null;
+  } = {},
+): PersonalYearPage[] {
+  const c = opts.campaign ?? CURRENT_CAMPAIGN;
+  const dir = opts.contentDir ?? contentDirFor(c.year);
+  const resolve = opts.resolve ?? (() => null);
+  const allSpecs = specsFor(c, opts.current ?? c);
+  const specs = opts.shared === false ? allSpecs.filter((s) => !isShared(s)) : allSpecs;
+  const status = opts.status ?? new Map(allSpecs.map((s) => [s.path, s.published] as const));
+  const hub = allSpecs[0], landing = allSpecs[1];
 
   return specs.map((s): PersonalYearPage => {
     const content: { meta: Meta; body: string } =

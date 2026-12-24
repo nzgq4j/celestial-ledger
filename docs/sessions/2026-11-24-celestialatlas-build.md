@@ -1088,6 +1088,10 @@ the calculator result, fixed in the campaign pages' stylesheet. Open item:
 the build writes only the current campaign's pages, so before 2028 becomes
 current it must write every campaign's pages (needs approval).
 
+Then fixed (owner request "Fix the build"): the build now writes every
+campaign's pages (`allPersonalYearPages`), the hub and calculator once from
+the current campaign; plan section 11. Output for 2027 alone is unchanged.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

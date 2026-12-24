@@ -1,7 +1,8 @@
 // The Personal Year campaign: everything that changes from one year to the next. The website's
 // static pages (prerender.ts), the share cards (app/api/og/personal-year) and, from Stage 3, the
-// app's promotions read this file. Rollover: docs/campaigns/personal-year/plan.md (Stage 5 adds
-// rollover.md). A page is indexed and linked only when it is marked published here.
+// app's promotions read this file. Rollover: docs/campaigns/personal-year/rollover.md (the build
+// writes every campaign's pages; the first in CAMPAIGNS is current). A page is indexed and linked
+// only when it is marked published here.
 import { universalYear } from '../engine/cycles.ts';
 
 /** A publication date (YYYY-MM-DD), or false for a draft. */

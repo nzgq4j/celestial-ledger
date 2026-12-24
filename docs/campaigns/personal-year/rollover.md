@@ -29,21 +29,22 @@ These read the year from the campaign configuration, so they need no edits:
 - **Measurement.** The counter accepts any tag of the form
   `personal_year_YYYY`, and the Play referrer uses the campaign's tag.
 
-## Code change needed once, before the first new year goes live
+## How the build handles several years
 
-The build writes campaign pages for the **current campaign only**:
-`prerender.ts` calls `personalYearPages()` without a campaign, which defaults
-to `CURRENT_CAMPAIGN`. If 2028 became the current campaign today, the 2027
-pages would no longer be built, and their addresses would stop working.
+The build writes the pages of **every** campaign in `CAMPAIGNS`
+(`allPersonalYearPages` in `celestial-atlas/personal-year-pages.ts`, called
+from `prerender.ts`):
 
-The fix is small: build the year pages (landing, nine numbers, monthly guide,
-reflection) for every campaign in `CAMPAIGNS`, and the hub and calculator once,
-from the current campaign. The sitemap file `campaign-pages.json` would then
-list the published pages of every year. This needs the owner's approval, a
-test that both years' pages are written, and the usual checks. It is listed as
-an open item in `final-report.md`.
+- each year's landing page, nine number pages, monthly guide and reflection
+  page;
+- the hub (`/numerology`) and the calculator once, from the current campaign
+  (the first in the list), with its text and published state.
 
-Until that change is made, do not put a new campaign first in `CAMPAIGNS`.
+Links are checked against the pages of all years, so a published 2027 page
+links only to pages that are published. The build stops if two campaigns share
+a year or two pages would be written to the same file. The sitemap list
+(`campaign-pages.json`) holds the published pages of every year. Tests:
+`celestial-atlas/tests/personalYearPages.test.ts`, "Every year's pages".
 
 ## Steps for a new year (2028 as the example)
 
@@ -116,7 +117,7 @@ Making 2028 first switches all of these at once:
 - the calculator's default year;
 - the hub's text.
 
-Do this only after the code change above, so the 2027 pages stay online.
+The 2027 pages are still built, at the same addresses (see above).
 
 ### 4. Keep the 2027 pages online
 

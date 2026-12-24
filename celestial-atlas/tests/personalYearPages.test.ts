@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { campaignHomeBlock, contentDirFor, faqOf, personalYearPages, readContent, type PersonalYearPage } from '../personal-year-pages';
-import { CAMPAIGN_2027, PERSONAL_YEAR_NUMBERS, type PersonalYearCampaign } from '../src/campaigns/personalYear';
+import { allPersonalYearPages, campaignHomeBlock, contentDirFor, faqOf, personalYearPages, readContent, type PersonalYearPage } from '../personal-year-pages';
+import { CAMPAIGN_2027, CAMPAIGNS, PERSONAL_YEAR_NUMBERS, type PersonalYearCampaign } from '../src/campaigns/personalYear';
 
 const page = (title: string, description: string, body: string, head = '') =>
   `<html><head><title>${title}</title><meta name="description" content="${description}">${head}</head><body>${body}</body></html>`;
@@ -188,5 +188,64 @@ describe('home page campaign block', () => {
     expect(html).toContain('href="/numerology/2027"');
     expect(html).toContain('Discover your 2027 Personal Year');
     expect(html).not.toMatch(/\u2014|will (?:bring|happen)|destin/i);
+  });
+});
+
+describe('Every year\'s pages (rollover)', () => {
+  const script = '/assets/pycalc-test.js';
+  /** A hypothetical 2028 campaign; its pages are built from the 2027 texts, which is enough to check structure. */
+  const c2028: PersonalYearCampaign = {
+    ...CAMPAIGN_2027, year: 2028, universalYear: 3, campaignTag: 'personal_year_2028',
+    published: { ...CAMPAIGN_2027.published, hub: false, calculator: false },
+    promotion: { start: '2027-12-26', end: '2028-03-31', featured: true }, previous: 2027, next: 2029,
+  };
+  const from2027Texts = () => dir;
+  const yearPaths = (y: number) => [
+    `/numerology/${y}`, ...PERSONAL_YEAR_NUMBERS.map((n) => `/numerology/${y}/personal-year-${n}`), `/numerology/${y}/monthly-guide`, `/numerology/${y}/reflection`,
+  ];
+
+  it('writes the same fourteen pages as before while there is one campaign', () => {
+    expect(CAMPAIGNS).toHaveLength(1);
+    const all = allPersonalYearPages(page, script);
+    expect(all.map((p) => p.path)).toEqual(pages.map((p) => p.path));
+    expect(all.map((p) => p.html)).toEqual(pages.map((p) => p.html));
+  });
+
+  it('keeps the earlier year online when a new year becomes current', () => {
+    const all = allPersonalYearPages(page, script, { campaigns: [c2028, allPublished], contentDirFor: from2027Texts });
+    const paths = all.map((p) => p.path);
+    for (const p of [...yearPaths(2028), ...yearPaths(2027)]) expect(paths, p).toContain(p);
+    expect(paths.filter((p) => p === '/numerology')).toHaveLength(1);
+    expect(paths.filter((p) => p === '/personal-year-calculator')).toHaveLength(1);
+    expect(all).toHaveLength(26);
+    expect(new Set(all.map((p) => p.file)).size).toBe(26);
+    // The 2027 pages keep their publication dates and canonical addresses.
+    const py7 = byPath(all, '/numerology/2027/personal-year-7');
+    expect(py7.published).toBe('2026-12-26');
+    expect(py7.html).toContain('<link rel="canonical" href="https://www.celestialatlas.app/numerology/2027/personal-year-7"');
+    expect(py7.html).not.toContain('noindex');
+  });
+
+  it('takes the hub and calculator state from the current campaign', () => {
+    const all = allPersonalYearPages(page, script, { campaigns: [c2028, allPublished], contentDirFor: from2027Texts });
+    // 2027 published them, but 2028 (current) has not, so they are drafts.
+    for (const p of ['/numerology', '/personal-year-calculator']) {
+      const x = byPath(all, p);
+      expect(x.published, p).toBe(false);
+      expect(x.html, p).toContain('noindex');
+    }
+    // A published 2027 page then shows the hub in its breadcrumb as text, not as a link to a draft.
+    expect(byPath(all, '/numerology/2027/personal-year-7').html).not.toContain('href="/numerology"');
+    const live = allPersonalYearPages(page, script, {
+      campaigns: [{ ...c2028, published: { ...c2028.published, hub: '2027-12-26', calculator: '2027-12-26' } }, allPublished],
+      contentDirFor: from2027Texts,
+    });
+    expect(byPath(live, '/personal-year-calculator').published).toBe('2027-12-26');
+    expect(byPath(live, '/numerology').published).toBe('2027-12-26');
+    expect(byPath(live, '/numerology/2027/personal-year-7').html).toContain('href="/numerology"');
+  });
+
+  it('refuses two campaigns for the same year', () => {
+    expect(() => allPersonalYearPages(page, script, { campaigns: [CAMPAIGN_2027, allPublished] })).toThrow(/share a year/);
   });
 });

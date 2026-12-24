@@ -20,7 +20,7 @@ import type { Plugin } from 'vite';
 import { en } from './src/i18n/strings.ts';
 import { PILLARS, READING_ROOM_PATH, articlePath, authorRole, pillarById, tagSlug, type ArticleCard } from './src/reading/catalog.ts';
 import { SITE, buildReadingRoom, cardOf, readPackages, type Published } from './reading-room.ts';
-import { campaignHomeBlock, personalYearPages } from './personal-year-pages.ts';
+import { allPersonalYearPages, campaignHomeBlock } from './personal-year-pages.ts';
 import { CURRENT_CAMPAIGN, landingPath } from './src/campaigns/personalYear.ts';
 
 const esc = (s: string) =>
@@ -894,7 +894,8 @@ export function prerender(): Plugin {
       fs.writeFileSync(path.join(outDir, 'terms.html'), legalHtml('terms'));
       const articles = writeReadingRoom(path.resolve(root, '..', 'editorial', 'articles'), outDir);
       if (!calculatorScript) throw new Error('Personal Year calculator script not found in the bundle');
-      const campaign = personalYearPages(page, calculatorScript, { resolve: id => articles.get(id) ?? null });
+      // Every year's pages, so a year keeps its addresses after the next year becomes current (docs/campaigns/personal-year/rollover.md).
+      const campaign = allPersonalYearPages(page, calculatorScript, { resolve: id => articles.get(id) ?? null });
       for (const p of campaign) {
         fs.mkdirSync(path.dirname(path.join(outDir, p.file)), { recursive: true });
         fs.writeFileSync(path.join(outDir, p.file), p.html);
