@@ -16,7 +16,7 @@ Your daily Aries horoscope is free at celestialatlas.app
 
 ## The 2027 sky in the video
 
-Every date and placement on the slides is read from `sky-2027.json`, made with
+Every date and placement on the slides is read from `../../data/sky-2027.json`, made with
 the app's engine (`celestial-atlas/src/engine/ephemeris.ts`, astronomy-engine
 2.1.19, tropical zodiac, geocentric apparent ecliptic longitudes of date). The
 slides show dates in US Eastern time.
@@ -52,7 +52,7 @@ energetic electronic at about 128 BPM, about 9 dB under the voice.
 Needs ffmpeg and the app's dependencies (`npm ci` in `celestial-atlas`).
 
 ```bash
-npx -y tsx docs/social/tiktok/tools/sky-2027.ts > docs/social/tiktok/posts/aries-2027/sky-2027.json
+npx -y tsx docs/social/tiktok/tools/sky-2027.ts > docs/social/tiktok/data/sky-2027.json
 ```
 
 ```bash

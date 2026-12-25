@@ -1,5 +1,5 @@
 // TikTok slides for the Aries 2027 deep dive: eleven 1080 x 1920 slides.
-// Every date and placement is read from sky-2027.json (made by sky-2027.ts with the app's engine)
+// Every date and placement is read from data/sky-2027.json (made by sky-2027.ts with the app's engine)
 // and shown in US Eastern time; the script stops if an expected event is missing.
 // Usage: node docs/social/tiktok/tools/post-aries-2027.mjs [--fonts dir]
 import { createRequire } from "node:module";
@@ -16,7 +16,7 @@ const i = process.argv.indexOf("--fonts");
 const fontDir =
   i > 0 ? process.argv[i + 1] : path.join(APP, "node_modules/@fontsource");
 const SKY = JSON.parse(
-  fs.readFileSync(path.join(OUT, "sky-2027.json"), "utf8"),
+  fs.readFileSync(path.join(HERE, "../data/sky-2027.json"), "utf8"),
 );
 
 // ---- facts from the engine output -------------------------------------------------------
