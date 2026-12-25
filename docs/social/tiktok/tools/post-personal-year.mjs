@@ -120,7 +120,6 @@ const slides = [
     <div style="margin-top:48px;font-size:44px;color:#fff">Add them: <b>${m} + ${d} + ${y} = ${total}</b> → 1 + 0</div>
     <div style="margin-top:30px;font-weight:700;font-size:36px;letter-spacing:.2em;color:#b9a8ff">PERSONAL YEAR</div>
     <div class="grad" style="font-weight:900;font-size:260px;line-height:1">${py}</div>
-    <p class="serif" style="font-size:44px;line-height:1.3;margin:10px 0 0;color:#e8defc">2027 counts as a 2 year (11 reduced to 2),<br>so every result is 1 to 9.</p>
   </div>`,
     5,
   ),
@@ -131,7 +130,6 @@ const slides = [
     <h1 class="grad">Find yours</h1>
     <p class="serif" style="font-size:60px;line-height:1.25;margin:44px 0 0;color:#fff">Free calculator at<br>celestialatlas.app</p>
     <p style="font-size:36px;line-height:1.45;margin:56px 0 0;color:#cfc4ee">Your Personal Months and a reflection<br>to save in the Celestial Atlas app.</p>
-    <p class="serif" style="font-size:44px;line-height:1.3;margin:90px 0 0;color:#e8defc">A symbolic theme for reflection,<br>not a prediction.</p>
   </div>
   <div class="foot">Celestial Atlas: astrology, numerology and tarot<b>celestialatlas.app</b></div>`,
     9,
