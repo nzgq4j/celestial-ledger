@@ -1,7 +1,10 @@
 // TikTok video for the 2027 Personal Year campaign, made from the photo-post slides
 // (docs/social/tiktok/posts/personal-year-2027, built by post-personal-year.mjs).
-// Each slide gets a slow zoom; slides cross-fade. 1080 x 1920, 30 fps, H.264, no audio
-// (add a sound in TikTok). Output: docs/social/tiktok/posts/personal-year-2027/video.mp4
+// Each slide gets a slow zoom; slides cross-fade. 1080 x 1920, 30 fps, H.264.
+// With voiceover.mp3 in the post folder, each slide starts at its cue in the narration (CUES,
+// seconds, from the voiceover's word timings) and the audio is mixed in as AAC; the video ends
+// 1.3 s after the narration. Without it, the fixed timings in SHOTS are used and there is no audio.
+// Output: docs/social/tiktok/posts/personal-year-2027/video.mp4
 // Usage: node docs/social/tiktok/tools/video-personal-year.mjs   (needs ffmpeg)
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -24,6 +27,32 @@ const SHOTS = [
   ]),
   ["slide-12-find-yours.png", 4.5],
 ];
+// Slide start times in the narration: hook, "Take your birth month", "Every number" (card 1),
+// then each card at its theme ("Connection and Patience" ...), and "Find yours".
+const CUES = [
+  0, 2.85, 15.4, 18.6, 20.3, 22.1, 23.8, 25.4, 27.2, 28.8, 30.7, 32.95,
+];
+const VOICE = path.join(DIR, "voiceover.mp3");
+const voiced = fs.existsSync(VOICE);
+if (voiced) {
+  const voiceLen = Number(
+    execFileSync("ffprobe", [
+      "-v",
+      "error",
+      "-show_entries",
+      "format=duration",
+      "-of",
+      "csv=p=0",
+      VOICE,
+    ]).toString(),
+  );
+  const end = voiceLen + 1.3;
+  // Each shot lasts until the next cue plus the fade, so the fade into the next slide begins at its cue.
+  CUES.forEach((c, k) => {
+    const next = k + 1 < CUES.length;
+    SHOTS[k][1] = (next ? CUES[k + 1] : end) - c + (next ? FADE : 0);
+  });
+}
 for (const [f] of SHOTS)
   if (!fs.existsSync(path.join(DIR, f))) throw new Error(`missing ${f}`);
 
@@ -56,10 +85,14 @@ for (let i = 1; i < SHOTS.length; i++) {
   last = out;
 }
 args.push(
+  ...(voiced ? ["-i", VOICE] : []),
   "-filter_complex",
   parts.join(";"),
   "-map",
   `[${last}]`,
+  ...(voiced
+    ? ["-map", `${SHOTS.length}:a`, "-c:a", "aac", "-b:a", "160k"]
+    : []),
   "-r",
   String(FPS),
   "-c:v",
