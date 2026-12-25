@@ -23,8 +23,6 @@ Add your birth month, your birth day and 2027, each reduced to one digit, then r
 
 Swipe to see all nine themes, then find yours with the free calculator at celestialatlas.app
 
-A symbolic theme for reflection, not a prediction.
-
 #numerology #personalyear #2027 #newyear #astrology #selfreflection
 ```
 
