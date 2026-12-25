@@ -56,7 +56,7 @@ Find yours with the free calculator at celestialatlas dot app.
 
 `music.mp3` (40 s) is the instrumental background track, made with ElevenLabs
 Music (eleven_music_v2_5, instrumental). In the mix the voice is normalised to
-−15 LUFS and the music sits about 16 dB under it, dips slightly while the voice
+−15 LUFS and the music sits about 12 dB under it, dips slightly while the voice
 speaks, and fades out over the last 2 seconds.
 
 Rebuild with `node docs/social/tiktok/tools/video-personal-year.mjs` (needs
