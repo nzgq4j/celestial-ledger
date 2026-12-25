@@ -36,3 +36,12 @@ A symbolic theme for reflection, not a prediction.
 - The example birthday, July 28, is the campaign's fictional sample profile.
 - The calculator page is published (since December 24, 2026); the app's
   Personal Year card runs from December 26, 2026 to March 31, 2027.
+
+## Video version
+
+`video.mp4`: the same twelve slides as a 26.9-second video, 1080 × 1920,
+30 fps, H.264, with a slow zoom on each slide and cross-fades between them.
+Timing: hook 3.2 s, worked example 6.5 s, each of the nine cards 1.9 s,
+closing slide 4.5 s. It has no audio; add a sound in TikTok. Use the same
+caption. Rebuild with `node docs/social/tiktok/tools/video-personal-year.mjs`
+(needs ffmpeg) after the slides are built.
