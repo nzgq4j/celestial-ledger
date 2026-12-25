@@ -7,8 +7,11 @@ or posted. Rebuild the images with:
 node docs/social/tiktok/tools/make.mjs
 ```
 
-(It reads the fonts from `celestial-atlas/node_modules/@fontsource`; pass
-another `@fontsource` folder as the first argument if needed.)
+It reads the fonts from `celestial-atlas/node_modules/@fontsource`
+(`--fonts <dir>` for another folder). `--chart <file> --out <dir>` draws a
+calculated chart in the right tile instead of the plain wheel; the file format
+is described at the top of the script. Keep personal chart files and the
+images made from them out of the repository.
 
 ## Files
 
