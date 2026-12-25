@@ -32,6 +32,8 @@ out over the last 1.2 seconds.
 
 ## Rebuild
 
+Slide timing is in `timing.json` (one spoken line per slide).
+
 Needs ffmpeg and the app's dependencies (`npm ci` in `celestial-atlas`).
 
 ```bash
@@ -39,7 +41,7 @@ node docs/social/tiktok/tools/post-horoscopes-hype.mjs
 ```
 
 ```bash
-node docs/social/tiktok/tools/video-horoscopes-hype.mjs
+node docs/social/tiktok/tools/video-voiced-slides.mjs horoscopes-hype
 ```
 
 Sign names, glyphs, dates, keywords and constellation figures come from the

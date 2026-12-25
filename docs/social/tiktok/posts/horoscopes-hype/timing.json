@@ -1,0 +1,20 @@
+{
+  "tempo": 1.1,
+  "note": "Spoken lines in voiceover.mp3 (start, end in seconds, from ElevenLabs word timings), one per slide.",
+  "lines": [
+    ["slide-01-hook.png", 0.08, 2.16],
+    ["slide-02-aries.png", 2.64, 5.04],
+    ["slide-03-taurus.png", 5.52, 7.52],
+    ["slide-04-gemini.png", 8.0, 9.92],
+    ["slide-05-cancer.png", 10.4, 13.12],
+    ["slide-06-leo.png", 13.68, 16.08],
+    ["slide-07-virgo.png", 16.56, 18.4],
+    ["slide-08-libra.png", 18.96, 21.28],
+    ["slide-09-scorpio.png", 21.76, 24.24],
+    ["slide-10-sagittarius.png", 24.72, 27.28],
+    ["slide-11-capricorn.png", 27.68, 30.4],
+    ["slide-12-aquarius.png", 30.8, 33.52],
+    ["slide-13-pisces.png", 34.0, 36.48],
+    ["slide-14-free-daily.png", 36.95, 40.64]
+  ]
+}

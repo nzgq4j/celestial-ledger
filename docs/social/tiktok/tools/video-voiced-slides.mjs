@@ -1,47 +1,42 @@
-// Fast-paced TikTok horoscope video, made from the slides built by post-horoscopes-hype.mjs
-// (docs/social/tiktok/posts/horoscopes-hype), with voiceover.mp3 and music.mp3 from that folder.
+// Fast-paced TikTok video from a post folder's slides, voiceover.mp3, music.mp3 and timing.json
+// (tempo, and one spoken line [slide, start, end] per slide, from ElevenLabs' word timings).
 // The pauses between spoken lines are cut to PAUSE seconds and the voice is sped up by TEMPO
 // (pitch kept); each slide starts when its line starts. Slides zoom in and slide across.
-// 1080 x 1920, 30 fps, H.264 + AAC. Output: docs/social/tiktok/posts/horoscopes-hype/video.mp4
-// Usage: node docs/social/tiktok/tools/video-horoscopes-hype.mjs   (needs ffmpeg)
+// 1080 x 1920, 30 fps, H.264 + AAC. Output: <folder>/video.mp4
+// Usage: node docs/social/tiktok/tools/video-voiced-slides.mjs <post folder name>   (needs ffmpeg)
+//   e.g. horoscopes-hype, aries-2027
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
 
+const NAME = process.argv[2];
+if (!NAME) throw new Error("usage: video-voiced-slides.mjs <post folder name>");
 const DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../posts/horoscopes-hype",
+  "../posts",
+  NAME,
+);
+const TIMING = JSON.parse(
+  fs.readFileSync(path.join(DIR, "timing.json"), "utf8"),
 );
 const FPS = 30,
   XF = 0.2, // transition length
   PAUSE = 0.15, // kept between lines
-  TEMPO = 1.1,
+  TEMPO = TIMING.tempo,
   TAIL = 0.8; // after the last word
-// Spoken lines in voiceover.mp3 (start, end in seconds, from ElevenLabs' word timings), one per slide.
-const LINES = [
-  ["slide-01-hook.png", 0.08, 2.16],
-  ["slide-02-aries.png", 2.64, 5.04],
-  ["slide-03-taurus.png", 5.52, 7.52],
-  ["slide-04-gemini.png", 8.0, 9.92],
-  ["slide-05-cancer.png", 10.4, 13.12],
-  ["slide-06-leo.png", 13.68, 16.08],
-  ["slide-07-virgo.png", 16.56, 18.4],
-  ["slide-08-libra.png", 18.96, 21.28],
-  ["slide-09-scorpio.png", 21.76, 24.24],
-  ["slide-10-sagittarius.png", 24.72, 27.28],
-  ["slide-11-capricorn.png", 27.68, 30.4],
-  ["slide-12-aquarius.png", 30.8, 33.52],
-  ["slide-13-pisces.png", 34.0, 36.48],
-  ["slide-14-free-daily.png", 36.95, 40.64],
-];
+const LINES = TIMING.lines;
 for (const [f] of LINES)
   if (!fs.existsSync(path.join(DIR, f))) throw new Error(`missing ${f}`);
 
-// Each line keeps PAUSE/2 of air either side; the new start of line k is its cue.
-const seg = LINES.map(([, s, e]) => [
-  Math.max(0, s - PAUSE / 2),
-  e + PAUSE / 2,
+// Each line keeps up to PAUSE/2 of air either side, never past the midpoint to its neighbour;
+// the new start of line k is its cue.
+const seg = LINES.map(([, s, e], k) => [
+  Math.max(0, s - PAUSE / 2, k > 0 ? (LINES[k - 1][2] + s) / 2 : 0),
+  Math.min(
+    e + PAUSE / 2,
+    k + 1 < LINES.length ? (e + LINES[k + 1][1]) / 2 : Infinity,
+  ),
 ]);
 const cues = [];
 let acc = 0;
