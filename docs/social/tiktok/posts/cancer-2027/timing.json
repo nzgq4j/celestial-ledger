@@ -1,0 +1,17 @@
+{
+  "tempo": 1.1,
+  "note": "Spoken lines in voiceover.mp3 (start, end in seconds, from ElevenLabs word timings), one per slide.",
+  "lines": [
+    ["slide-01-hook.png", 0.08, 3.36],
+    ["slide-02-saturn-aries.png", 3.6, 8.08],
+    ["slide-03-jupiter-leo.png", 8.16, 12.64],
+    ["slide-04-cancer-season.png", 12.68, 17.36],
+    ["slide-05-venus-cancer.png", 17.44, 22.64],
+    ["slide-06-new-moon.png", 22.68, 27.28],
+    ["slide-07-lunar-eclipse.png", 27.32, 33.44],
+    ["slide-08-jupiter-virgo.png", 33.48, 38.92],
+    ["slide-09-eclipse.png", 39.12, 44.72],
+    ["slide-10-new-moon-capricorn.png", 44.76, 49.04],
+    ["slide-11-free-daily.png", 49.333, 53.44]
+  ]
+}
