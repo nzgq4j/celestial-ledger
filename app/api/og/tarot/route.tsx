@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import {
-  cardArtSvg,
+  cardArt,
   tarotCardContent,
   type TarotCardContent,
 } from "@/lib/tarot-card";
@@ -19,7 +19,6 @@ import {
 import {
   CARD_BACKGROUND,
   CARD_CACHE,
-  base64Svg,
   cardFonts,
   starField,
 } from "@/lib/og-card";
@@ -55,12 +54,12 @@ function cardRows(c: TarotCardContent, art: Art, width: number, maxW: number) {
       {Array.from({ length: rows }, (_, r) => (
         <div key={r} style={{ display: "flex", gap, justifyContent: "center" }}>
           {c.cards.slice(r * perRow, (r + 1) * perRow).map((card, i) => {
-            const svg = art[r * perRow + i];
-            return svg ? (
+            const src = art[r * perRow + i];
+            return src ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={card.id}
-                src={base64Svg(svg)}
+                src={src}
                 width={w}
                 height={h}
                 alt=""
@@ -277,7 +276,7 @@ export async function GET(request: Request): Promise<Response> {
   const tall = q.get("format") === "portrait";
   const [{ options, serif, sans }, art] = await Promise.all([
     cardFonts(),
-    Promise.all(content.cards.map((c) => cardArtSvg(content.deckId, c.id))),
+    Promise.all(content.cards.map((c) => cardArt(content.deckId, c.id))),
   ]);
   return new ImageResponse(
     tall

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-const { tarotCardContent, tarotImagePath, cardArtSvg } =
+const { tarotCardContent, tarotImagePath, cardArt } =
   await import("@/lib/tarot-card");
 const { GET: page } = await import("@/app/tarot/route");
 const { GET: image } = await import("@/app/api/og/tarot/route");
@@ -61,9 +61,14 @@ describe("tarot share links", () => {
   });
 
   it("reads the deck's art and nothing outside it", async () => {
-    expect(await cardArtSvg("cat", "major-0")).toContain("<svg");
-    expect(await cardArtSvg("..", "major-0")).toBeNull();
-    expect(await cardArtSvg("cat", "../x")).toBeNull();
+    expect(await cardArt("cat", "major-0")).toMatch(
+      /^data:image\/svg\+xml;base64,/,
+    );
+    expect(await cardArt("provencal", "major-0")).toMatch(
+      /^data:image\/jpeg;base64,/,
+    );
+    expect(await cardArt("..", "major-0")).toBeNull();
+    expect(await cardArt("cat", "../x")).toBeNull();
   });
 
   it("serves a page whose preview is the reading card, not indexed", async () => {

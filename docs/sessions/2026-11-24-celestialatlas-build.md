@@ -155,18 +155,30 @@ Design mode)
     mode, the card colour in dark mode), at the owner's request: no
     per-deck panel colour. A deck's `panel` colour is used there only when
     it has no back file. See `screen === 'deck'` in `src/screens/Tarot.tsx`.
-  - All generated art is vector SVG made in-house by scripts in
-    `celestial-atlas/scripts/` (no third-party art or plugins); output is
-    deterministic. Run each from `celestial-atlas/`:
+  - Except for Provençal (below), all generated art is vector SVG made
+    in-house by scripts in `celestial-atlas/scripts/` (no third-party art or
+    plugins); output is deterministic. Run each from `celestial-atlas/`:
     - `node scripts/traditional-deck/build.ts`: Traditional faces in
       `src/assets/cards/traditional/`. Classic woodcut style: cream card,
       numeral box, title banner, bold outlines, flat vintage colours.
       It reuses the horse, dog, lion, sphinx and crayfish from
       `scripts/comic-deck/lib.ts`, so changing those changes both decks.
-    - `node scripts/provencal-deck/build.ts`: Provençal faces in
-      `src/assets/cards/provencal/` and `provencal-back.svg`. Indienne-print
-      border, lavender, ochre, olive and terracotta, flat santon-style
-      figures.
+    - `node scripts/provencal-deck/build.ts`: Provençal, repainted
+      2026-12-25 at the owner's request (the flat SVG version is in git
+      history). 78 Post-Impressionist oil scenes and a back, painted with
+      ElevenLabs image generation; the masters are in
+      `scripts/provencal-deck/paintings/` (804 × 1332 WebP). The script lays
+      our own SVG frame over them (`frame.ts`, `emblems.ts`): indienne
+      border in one colour per suit, indigo for the majors; Roman numeral on
+      majors and pips, suit emblem on courts; no words, since the app has
+      four languages. Every pip card was counted by eye: recount after any
+      repaint, because the generator miscounts.
+      - Output: 600 × 960 WebP in `src/assets/cards/provencal/` and
+        `provencal-back.webp` (about 9 MB in all, up from 1.3 MB), plus
+        small JPEGs in `share-art/provencal/` for `/api/og/tarot`. next/og
+        drops WebP images without an error, so do not point it at them.
+      - The app finds a deck's art as `.svg` or `.webp` (`artAt` in
+        `src/ui/components.tsx`).
     - `node scripts/neon-deck/build.ts`: Neon Circuit faces (deck id
       `techno`) in `src/assets/cards/techno/`. Line art on near-black with a
       glow filter; figures wear light visors instead of faces. Suits: amber

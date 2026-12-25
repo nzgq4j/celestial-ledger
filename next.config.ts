@@ -25,9 +25,12 @@ const deckSecurityPolicy = policy(
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // The tarot share card reads the decks' card art (SVG) from the app's sources.
+  // The tarot share card reads the decks' card art from the app's folder.
   outputFileTracingIncludes: {
-    "/api/og/tarot": ["./celestial-atlas/src/assets/cards/**/*.svg"],
+    "/api/og/tarot": [
+      "./celestial-atlas/src/assets/cards/**/*.svg",
+      "./celestial-atlas/share-art/**/*.jpg",
+    ],
   },
   // Normalize Vercel Marketplace and local Supabase public variable names into
   // application-owned browser-safe aliases. Never map a secret here.

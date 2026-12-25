@@ -95,19 +95,22 @@ export function Meter({ value, label }: { value: number; label: string }) {
 
 export const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
 
-const FACES = import.meta.glob<string>('../assets/cards/*/*.svg', { eager: true, query: '?url', import: 'default' });
+const FACES = import.meta.glob<string>('../assets/cards/*/*.{svg,webp}', { eager: true, query: '?url', import: 'default' });
+/** The file's URL at a path given without its extension: drawn decks are SVG, painted decks are WebP. */
+const artAt = (files: Record<string, string>, path: string): string | null =>
+  files[`${path}.svg`] ?? files[`${path}.webp`] ?? null;
 /**
- * Generated full-deck art (all 78 cards), stored as assets/cards/{deckId}/{cardId}.svg by the
+ * Generated full-deck art (all 78 cards), stored as assets/cards/{deckId}/{cardId} by the
  * generators in scripts/ (traditional-deck, cat-deck, comic-deck, neon-deck, provencal-deck).
  */
 export function generatedArt(deckId: string, card: TarotCard): string | null {
-  return FACES[`../assets/cards/${deckId}/${card.id}.svg`] ?? null;
+  return artAt(FACES, `../assets/cards/${deckId}/${card.id}`);
 }
 
-const BACKS = import.meta.glob<string>('../assets/cards/*-back.svg', { eager: true, query: '?url', import: 'default' });
+const BACKS = import.meta.glob<string>('../assets/cards/*-back.{svg,webp}', { eager: true, query: '?url', import: 'default' });
 /** Card-back art for a deck, or null when the deck has none. */
 export function deckBack(deckId: string): string | null {
-  return BACKS[`../assets/cards/${deckId}-back.svg`] ?? null;
+  return artAt(BACKS, `../assets/cards/${deckId}-back`);
 }
 
 /** Card art for a deck, or null when the deck has no art for the card (the face is then drawn symbolically). */
