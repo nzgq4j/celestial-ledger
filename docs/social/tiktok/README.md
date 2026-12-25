@@ -25,17 +25,35 @@ images made from them out of the repository.
 
 ## Bio
 
-Recommended (76 characters):
+TikTok's bio editor allows 160 characters (seen in the app's Bio screen) and
+offers text styles; use **Classic**. Each option is two lines; the line break
+counts as one character.
 
-> Astrology, numerology and tarot for daily reflection, from your birth chart.
+Recommended (128 characters):
 
-Shorter option (69 characters):
+```text
+Astrology, numerology and tarot for daily reflection, calculated from your birth chart.
+On Google Play and at celestialatlas.app
+```
 
-> Your birth chart, numbers and tarot, as a daily space for reflection.
+Personal Year campaign (139 characters; use while the 2027 campaign runs,
+until March 31, 2027):
+
+```text
+Daily astrology, numerology and tarot, calculated from your birth chart, for reflection.
+Find your 2027 Personal Year at celestialatlas.app
+```
+
+Alternative (130 characters):
+
+```text
+Your birth chart, your numbers and a daily tarot card, in one quiet space for reflection.
+On Google Play and at celestialatlas.app
+```
 
 Website field: `celestialatlas.app`
 
-Both lines follow the product rules: astrology and numerology as reflection,
+All three follow the product rules: astrology and numerology as reflection,
 no prediction, no urgency.
 
 ## What was and was not verified
@@ -47,6 +65,5 @@ no prediction, no urgency.
   image across the top row of the profile, pinned in order. How the grid crops
   a 9:16 cover was not verified, so all content sits in the middle of each
   tile. Check the row on the live profile after pinning.
-- **Bio length:** TikTok's limit could not be confirmed from an official page
-  (the help pages did not load outside the app). Both bios are under 80
-  characters; check that the app accepts them.
+- **Bio length:** 160 characters, from the counter on TikTok's Bio screen
+  (December 2026).
