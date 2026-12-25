@@ -82,8 +82,11 @@ table is a real count.
   campaign attribution for links that carry `utm_` values in the referrer.
   Confirm in Play Console that `personal_year_2027` appears before relying on
   it; this was not checked here.
-- A custom store listing (see `store-listing.md`) has its own figures in Play
-  Console once it exists.
+- During the promotion (December 26 to March 31), the button also adds
+  `listing=personal-year-2027`, the custom store listing (see
+  `store-listing.md`). Play shows the main listing until that listing is
+  approved. The custom listing has its own figures in Play Console once it is
+  live.
 - A Play click is not an install, and an install is not an active member.
 
 ## Stripe and Google Play purchases

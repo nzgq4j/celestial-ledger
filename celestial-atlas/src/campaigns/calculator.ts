@@ -10,7 +10,7 @@ import { digitSum, personalMonth, personalYear, personalYearSteps, validBirthMon
 import { CAMPAIGNS, CARD_FORMATS, cardPath, isPersonalYearNumber, shareUrl, type CardFormat, type PersonalYearNumber } from './personalYear';
 import { PERSONAL_YEAR_CARDS, cardAlt, shareTexts } from './personalYearContent';
 import { countEvent, playUrl } from './measure';
-import { energyMonthHref } from './promotion';
+import { energyMonthHref, promotionActive } from './promotion';
 
 /** Text the page provides from the app's content packs (English). */
 interface PageData {
@@ -172,13 +172,20 @@ function sharePanel(year: number, n: PersonalYearNumber, status: HTMLElement): H
   );
 }
 
-/** The campaign tag for a year the calculator offers; the current campaign's for the other years. */
-const tagFor = (year: number) => (CAMPAIGNS.find((c) => c.year === year) ?? CAMPAIGNS[0]).campaignTag;
+/** The campaign for a year the calculator offers; the current campaign for the other years. */
+const campaignFor = (year: number) => CAMPAIGNS.find((c) => c.year === year) ?? CAMPAIGNS[0];
+const tagFor = (year: number) => campaignFor(year).campaignTag;
+
+/** The campaign's Play custom listing, only while its promotion runs (the listing describes the app card). */
+export const listingFor = (year: number, now: Date = new Date()) => {
+  const c = campaignFor(year);
+  return c.playListing && promotionActive(c, now) ? c.playListing : null;
+};
 
 /** Where to keep the year: Google Play, or the web app's Energy Calendar at January. Not shown inside the Android app. */
 function appPanel(year: number, tag: string): HTMLElement | null {
   if (nativeShareCard()) return null;
-  const play = h('a', { class: 'btn btn-gold', href: playUrl(tag, 'calculator'), rel: 'noopener' }, 'Get Celestial Atlas on Google Play');
+  const play = h('a', { class: 'btn btn-gold', href: playUrl(tag, 'calculator', listingFor(year)), rel: 'noopener' }, 'Get Celestial Atlas on Google Play');
   const web = h('a', { class: 'btn btn-line', href: energyMonthHref(`${year}-01`) }, 'Open the web app');
   play.addEventListener('click', () => countEvent(tag, 'play_click'));
   web.addEventListener('click', () => countEvent(tag, 'webapp_click'));

@@ -37,6 +37,13 @@ export interface PersonalYearCampaign {
   next: number | null;
   /** True once the nine Personal Year pages are published. Until then share links open the calculator. */
   numberPages: boolean;
+  /**
+   * The Google Play custom store listing's URL parameter (Play Console › Grow users › Store presence ›
+   * Store listings, audience "Unique URL"), or null for none. Campaign Play links add
+   * `&listing=<value>` during the promotion dates only. Play shows the main listing when no approved
+   * listing has this parameter. Allowed characters (Play): lowercase letters, digits, . - _ ~
+   */
+  playListing: string | null;
 }
 
 export const CAMPAIGN_2027: PersonalYearCampaign = {
@@ -52,6 +59,7 @@ export const CAMPAIGN_2027: PersonalYearCampaign = {
   previous: 2026,
   next: 2028,
   numberPages: true,
+  playListing: 'personal-year-2027',
 };
 
 /** Every campaign, newest first. The first is the current one. */
