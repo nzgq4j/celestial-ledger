@@ -7,11 +7,23 @@ is spoken.
 ## Caption
 
 ```text
-Aries, 2027 is YOUR year 🔥 Saturn and Neptune in your sign all year, Mars retrograde to start, a New Moon in Aries on April 6 and a Full Moon in Aries on October 15.
+Aries, 2027 is YOUR year 🔥♈ Here's your full year decoded, date by date:
 
-Your daily Aries horoscope is free at celestialatlas.app
+🪐 Saturn in Aries ALL YEAR: build something that lasts
+🌊 Neptune in Aries ALL YEAR: dream big and reinvent yourself
+♂️ Mars retrograde Jan 10 – Apr 1: slow start, strong finish
+🎂 Aries season Mar 20 – Apr 20: birthday energy!
+🌑 New Moon in Aries Apr 6: your fresh start, set that intention
+🦁 Jupiter in fellow fire sign Leo until Jul 26: fun, romance and creativity
+🌘 Total solar eclipse in Leo Aug 2: a big creative reset
+🔁 Saturn retrograde Aug 9 – Dec 23: review, refine, level up
+🌕 Full Moon in Aries Oct 15: celebrate everything you built
 
-#aries #aries2027 #horoscope #astrology #zodiac #ariesseason #astrologytiktok
+Which date are you circling first? Drop a 🔥 if you're an Aries and save this for the year ahead!
+
+Your daily Aries horoscope is FREE at celestialatlas.app
+
+#aries #aries2027 #ariesseason #ariestiktok #ariesgang #ariesbaby #horoscope #horoscope2027 #astrology #astrology2027 #zodiac #zodiacsigns #firesigns #saturninaries #newmoon #fullmoon #solareclipse #astrologytiktok #dailyhoroscope #fyp
 ```
 
 ## The 2027 sky in the video

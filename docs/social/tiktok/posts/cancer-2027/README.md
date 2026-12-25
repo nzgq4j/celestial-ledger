@@ -7,11 +7,23 @@ is spoken.
 ## Caption
 
 ```text
-Cancer, 2027 is your glow-up year 🌊 Saturn builds your career, Jupiter boosts your money zone until July 26, Venus in your sign July 2 to 27 and a New Moon in Cancer on July 3.
+Cancer, 2027 is your glow-up year 🌊♋ Here's your full year decoded, date by date:
 
-Your daily Cancer horoscope is free at celestialatlas.app
+🪐 Saturn in Aries builds your career zone ALL YEAR: time to level up
+💰 Jupiter in Leo lights up your money zone until Jul 26: money glow-up
+🎂 Cancer season Jun 21 – Jul 22: birthday season!
+💖 Venus in Cancer Jul 2 – Jul 27: main character glow
+🌑 New Moon in Cancer Jul 3: your fresh start, set that intention
+🌕 Lunar eclipse in Capricorn Jul 18, your relationship zone: relationship reset
+🍀 Jupiter moves into Virgo Jul 26, your communication zone: lucky connections
+🌘 Total solar eclipse in Leo Aug 2, your money zone: know your worth
+🌑 New Moon in Capricorn Dec 27: a fresh start in love
 
-#cancer #cancer2027 #horoscope #astrology #zodiac #cancerseason #astrologytiktok
+Your summer is STACKED, Cancer 🦀 Which date is going in your calendar first? Comment below and save this for 2027!
+
+Your daily Cancer horoscope is FREE at celestialatlas.app
+
+#cancer #cancer2027 #cancerseason #cancertiktok #cancergang #cancerbaby #horoscope #horoscope2027 #astrology #astrology2027 #zodiac #zodiacsigns #watersigns #moonchild #newmoon #lunareclipse #solareclipse #astrologytiktok #dailyhoroscope #fyp
 ```
 
 ## The 2027 sky in the video

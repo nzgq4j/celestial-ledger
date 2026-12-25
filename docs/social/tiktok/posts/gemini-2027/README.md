@@ -7,11 +7,23 @@ is spoken.
 ## Caption
 
 ```text
-Gemini, 2027 is YOUR year to shine ✨ Uranus in your sign all year, Mercury home May 8 to 28, a New Moon in Gemini on June 4 and a Full Moon in Gemini on December 13.
+Gemini, 2027 is YOUR year to shine ✨♊ Here's your full year decoded, date by date:
 
-Your daily Gemini horoscope is free at celestialatlas.app
+⚡ Uranus in Gemini ALL YEAR: expect the unexpected and reinvent yourself
+🪐 Saturn in Aries lights up your friendship zone ALL YEAR: build your dream team
+☿ Mercury, your ruler, races through Gemini May 8 – May 28: big brain season!
+🎂 Gemini season May 21 – Jun 21: birthday energy!
+🌑 New Moon in Gemini Jun 4: your fresh start, set that intention
+💖 Venus in Gemini Jun 8 – Jul 2: charm on max
+🔁 Mercury retrograde Jun 10 – Jul 4: pause, rethink, reconnect
+🌘 Total solar eclipse in Leo Aug 2, your communication zone: speak your truth
+🌕 Full Moon in Gemini Dec 13: celebrate how far you've come
 
-#gemini #gemini2027 #horoscope #astrology #zodiac #geminiseason #astrologytiktok
+Both of your twins are going to love this year 👯 Tag the Gemini in your life and save this for 2027!
+
+Your daily Gemini horoscope is FREE at celestialatlas.app
+
+#gemini #gemini2027 #geminiseason #geminitiktok #geminigang #geminibaby #horoscope #horoscope2027 #astrology #astrology2027 #zodiac #zodiacsigns #airsigns #mercuryretrograde #uranus #newmoon #fullmoon #astrologytiktok #dailyhoroscope #fyp
 ```
 
 ## The 2027 sky in the video

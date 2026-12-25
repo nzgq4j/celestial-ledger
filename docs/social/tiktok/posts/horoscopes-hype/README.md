@@ -7,11 +7,20 @@ its sign is spoken, with zooms and slide transitions.
 ## Caption
 
 ```text
-What's your sign? ✨ Aries to Pisces in 30 seconds!
+What's your sign? ✨ All 12 zodiac signs in 30 seconds, from bold Aries to dreamy Pisces! ♈♉♊♋♌♍♎♏♐♑♒♓
 
-Your daily horoscope is free at celestialatlas.app
+Watch for your sign and tell us in the comments: did we nail your vibe? 👀
 
-#horoscope #zodiac #astrology #zodiacsigns #dailyhoroscope #astrologytiktok
+🔥 Fire signs: Aries, Leo, Sagittarius
+🌿 Earth signs: Taurus, Virgo, Capricorn
+💨 Air signs: Gemini, Libra, Aquarius
+🌊 Water signs: Cancer, Scorpio, Pisces
+
+Tag your bestie, your crush and that one friend who blames everything on Mercury retrograde 😂
+
+Your daily horoscope is FREE every day at celestialatlas.app, with real planet positions behind every reading. Follow for a deep dive on your sign's 2027!
+
+#horoscope #zodiac #astrology #zodiacsigns #dailyhoroscope #astrologytiktok #zodiactiktok #whatsyoursign #starsigns #aries #taurus #gemini #cancer #leo #virgo #libra #scorpio #sagittarius #capricorn #aquarius #pisces #astrologymemes #fyp
 ```
 
 ## Voiceover

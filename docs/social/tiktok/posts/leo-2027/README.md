@@ -7,11 +7,23 @@ spoken.
 ## Caption
 
 ```text
-Leo, 2027 is your LUCKY year 🦁 Jupiter in your sign until July 26, Mars in Leo February 21 to May 14, Venus in Leo July 27 to August 20 and a total solar eclipse in your sign on August 2.
+Leo, 2027 is your LUCKY year 🦁♌ Here's your full year decoded, date by date:
 
-Your daily Leo horoscope is free at celestialatlas.app
+🍀 Jupiter in Leo until Jul 26: your lucky era starts now
+🌕 Full Moon in Leo Jan 22: shine from day one
+♂️ Mars charges through Leo Feb 21 – May 14: unstoppable energy
+🚀 Jupiter turns direct in your sign Apr 12: full speed ahead
+🎂 Leo season Jul 22 – Aug 23: birthday season!
+💖 Venus in Leo Jul 27 – Aug 20: irresistible
+🌘 Total solar eclipse in Leo Aug 2: your biggest reset of the year
+☿ Mercury in Leo Aug 2 – Aug 17: say it loud
+🌕 Lunar eclipse in Aquarius Aug 17, your relationship zone: love in the spotlight
 
-#leo #leo2027 #horoscope #astrology #zodiac #leoseason #astrologytiktok
+Lucky planet, eclipse in your sign AND a stacked birthday season? The spotlight is yours, Leo 👑 Drop a 🦁 if this is your year and save this for 2027!
+
+Your daily Leo horoscope is FREE at celestialatlas.app
+
+#leo #leo2027 #leoseason #leotiktok #leogang #leobaby #horoscope #horoscope2027 #astrology #astrology2027 #zodiac #zodiacsigns #firesigns #jupiter #solareclipse #lunareclipse #fullmoon #astrologytiktok #dailyhoroscope #fyp
 ```
 
 ## The 2027 sky in the video

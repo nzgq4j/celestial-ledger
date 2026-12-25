@@ -7,11 +7,23 @@ is spoken.
 ## Caption
 
 ```text
-Taurus, 2027 is the year you've been waiting for 🌿 Uranus is out of your sign, Venus has no retrograde, Venus comes home May 14 to June 8 and Jupiter moves into fellow earth sign Virgo on July 26.
+Taurus, 2027 is the year you've been waiting for 🌿♉ Here's your full year decoded, date by date:
 
-Your daily Taurus horoscope is free at celestialatlas.app
+⚡ Uranus is out of your sign and in Gemini ALL YEAR: calm after the storm
+💖 Venus, your ruler, has NO retrograde in 2027: love and money flow smoothly
+🎂 Taurus season Apr 20 – May 21: birthday season!
+🌑 New Moon in Taurus May 6: your fresh start, set that intention
+✨ Venus comes home to Taurus May 14 – Jun 8: total glow-up
+♂️ Mars in fellow earth sign Virgo May 14 – Jul 15: time to get it done
+🍀 Jupiter moves into Virgo Jul 26: luck in your element
+🌘 Total solar eclipse in Leo Aug 2: a fresh start at home
+🌕 Full Moon in Taurus Nov 13: harvest every win
 
-#taurus #taurus2027 #horoscope #astrology #zodiac #taurusseason #astrologytiktok
+After years of surprises, this is your steady, gorgeous era. Which month are you most excited for? Comment below and save this for 2027!
+
+Your daily Taurus horoscope is FREE at celestialatlas.app
+
+#taurus #taurus2027 #taurusseason #taurustiktok #taurusgang #taurusbaby #horoscope #horoscope2027 #astrology #astrology2027 #zodiac #zodiacsigns #earthsigns #venus #newmoon #fullmoon #solareclipse #astrologytiktok #dailyhoroscope #fyp
 ```
 
 ## The 2027 sky in the video
