@@ -37,8 +37,8 @@ Swipe to see all nine themes, then find yours with the free calculator at celest
 
 ## Video version
 
-`video.mp4`: the twelve slides as a 38.1-second video with voiceover,
-1080 × 1920, 30 fps, H.264 with AAC audio. Each slide has a slow zoom and
+`video.mp4`: the twelve slides as a 38.1-second video with voiceover and
+instrumental background music, 1080 × 1920, 30 fps, H.264 with AAC audio. Each slide has a slow zoom and
 cross-fades into the next at its cue in the narration. Use the same caption.
 
 `voiceover.mp3` (36.7 s) is the narration, made with ElevenLabs (voice
@@ -53,6 +53,11 @@ Every number has its own theme. New Beginnings. Connection and Patience. Express
 
 Find yours with the free calculator at celestialatlas dot app.
 ```
+
+`music.mp3` (40 s) is the instrumental background track, made with ElevenLabs
+Music (eleven_music_v2_5, instrumental). In the mix the voice is normalised to
+−15 LUFS and the music sits about 16 dB under it, dips slightly while the voice
+speaks, and fades out over the last 2 seconds.
 
 Rebuild with `node docs/social/tiktok/tools/video-personal-year.mjs` (needs
 ffmpeg) after the slides are built. The slide cues are in the script's `CUES`

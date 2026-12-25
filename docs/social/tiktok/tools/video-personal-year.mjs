@@ -4,6 +4,8 @@
 // With voiceover.mp3 in the post folder, each slide starts at its cue in the narration (CUES,
 // seconds, from the voiceover's word timings) and the audio is mixed in as AAC; the video ends
 // 1.3 s after the narration. Without it, the fixed timings in SHOTS are used and there is no audio.
+// With music.mp3 as well, the music plays under the voice: voice normalised to -15 LUFS, music to
+// -27 LUFS (about 16 dB under the voice once ducked), ducked a little more while the voice speaks, and faded out over the last 2 s.
 // Output: docs/social/tiktok/posts/personal-year-2027/video.mp4
 // Usage: node docs/social/tiktok/tools/video-personal-year.mjs   (needs ffmpeg)
 import { execFileSync } from "node:child_process";
@@ -34,6 +36,8 @@ const CUES = [
 ];
 const VOICE = path.join(DIR, "voiceover.mp3");
 const voiced = fs.existsSync(VOICE);
+const MUSIC = path.join(DIR, "music.mp3");
+const scored = voiced && fs.existsSync(MUSIC);
 if (voiced) {
   const voiceLen = Number(
     execFileSync("ffprobe", [
@@ -84,15 +88,30 @@ for (let i = 1; i < SHOTS.length; i++) {
   t += SHOTS[i][1] - FADE;
   last = out;
 }
+let audio = [];
+if (voiced) {
+  const v = SHOTS.length;
+  args.push("-i", VOICE);
+  if (scored) {
+    args.push("-i", MUSIC);
+    const m = v + 1;
+    const total = t.toFixed(3);
+    parts.push(
+      `[${v}:a]aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,apad,asplit=2[vk][vm]`,
+      `[${m}:a]aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-27:TP=-6:LRA=7,aresample=48000[mn]`,
+      `[mn][vk]sidechaincompress=threshold=0.05:ratio=2:attack=30:release=500[md]`,
+      `[md][vm]amix=inputs=2:duration=first:normalize=0,atrim=0:${total},afade=t=out:st=${(t - 2).toFixed(3)}:d=2[aout]`,
+    );
+    audio = ["-map", "[aout]"];
+  } else audio = ["-map", `${v}:a`];
+  audio.push("-c:a", "aac", "-b:a", "160k", "-ar", "48000");
+}
 args.push(
-  ...(voiced ? ["-i", VOICE] : []),
   "-filter_complex",
   parts.join(";"),
   "-map",
   `[${last}]`,
-  ...(voiced
-    ? ["-map", `${SHOTS.length}:a`, "-c:a", "aac", "-b:a", "160k"]
-    : []),
+  ...audio,
   "-r",
   String(FPS),
   "-c:v",
