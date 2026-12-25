@@ -118,25 +118,38 @@ export function tarotCardContent(q: TarotCardQuery): TarotCardContent | null {
   };
 }
 
-/** The deck's art for a card (an SVG file from the app), or null when it cannot be read. */
-export async function cardArtSvg(
+/**
+ * Where a deck's art can be: drawn decks are the app's own SVG files, painted decks have small
+ * JPEG copies, because next/og cannot draw the WebP files the app shows.
+ */
+const ART_FILES = [
+  ["src/assets/cards", "svg", "image/svg+xml"],
+  ["share-art", "jpg", "image/jpeg"],
+] as const;
+
+/** The deck's art for a card (a file from the app) as a data URL, or null when it cannot be read. */
+export async function cardArt(
   deckId: string,
   cardId: string,
 ): Promise<string | null> {
   if (!/^[a-z]+$/.test(deckId) || !/^[a-z]+-\d{1,2}$/.test(cardId)) return null;
-  try {
-    return await readFile(
-      path.join(
-        process.cwd(),
-        "celestial-atlas/src/assets/cards",
-        deckId,
-        `${cardId}.svg`,
-      ),
-      "utf8",
-    );
-  } catch {
-    return null;
+  for (const [dir, ext, type] of ART_FILES) {
+    try {
+      const file = await readFile(
+        path.join(
+          process.cwd(),
+          "celestial-atlas",
+          dir,
+          deckId,
+          `${cardId}.${ext}`,
+        ),
+      );
+      return `data:${type};base64,${file.toString("base64")}`;
+    } catch {
+      // Not there: try the next place.
+    }
   }
+  return null;
 }
 
 export function tarotImagePath(q: TarotCardQuery, format?: "portrait"): string {
