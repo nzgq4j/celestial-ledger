@@ -5,7 +5,7 @@
 //   Cups       a blue-and-white faience goblet
 //   Swords     a sword with a brass hilt
 //   Pentacles  a gold coin with a five-pointed star
-export type Suit = 'wands' | 'cups' | 'swords' | 'pentacles';
+import type { Suit } from '../deck-kit/painted-frame.ts';
 
 const star = Array.from({ length: 10 }, (_, i) => {
   const a = (i / 10) * Math.PI * 2 - Math.PI / 2;

@@ -1,93 +1,16 @@
-// Writes the Provençal deck: one WebP per card, named by card id, into
-// src/assets/cards/provencal/, and the card back beside that folder. It also
-// writes small JPEGs to share-art/provencal/ for the server's share images
-// (next/og cannot draw WebP); they are outside src/, so the app never ships them.
+// Writes the Provençal deck: oil paintings in a printed-cotton frame.
 // Run from celestial-atlas/:
 //   node scripts/provencal-deck/build.ts
 //
-// Each card is an oil painting (paintings/{id}.webp, 804 × 1332) with the
-// frame from frame.ts laid over it. The paintings were made for this deck with
-// an image generator; the frame, numerals and emblems are drawn here.
-import fs from 'node:fs';
+// The paintings were made for this deck with an image generator; the frame,
+// numerals and emblems are drawn here. deck-kit/painted-build.ts lists the outputs.
 import path from 'node:path';
-import sharp from 'sharp';
-import type { Suit } from './emblems.ts';
-import { DYE, H, W, WINDOW, frame, type FrameSpec } from './frame.ts';
+import { buildPaintedDeck } from '../deck-kit/painted-build.ts';
+import { DYE, frame } from './frame.ts';
 
-/** Output pixels per card unit: 600 × 960, over four times the size of a card in a spread. */
-const SCALE = 2;
-const QUALITY = 60;
-const SUITS: readonly Suit[] = ['wands', 'cups', 'swords', 'pentacles'];
-
-const paintings = path.resolve(import.meta.dirname, 'paintings');
-const out = path.resolve(import.meta.dirname, '../../src/assets/cards/provencal');
-const shareOut = path.resolve(import.meta.dirname, '../../share-art/provencal');
-const win = { width: WINDOW.width * SCALE, height: WINDOW.height * SCALE };
-
-const load = (id: string) =>
-  sharp(path.join(paintings, `${id}.webp`)).resize(win.width, win.height, { fit: 'cover', kernel: 'lanczos3' }).removeAlpha();
-
-async function compose(painting: Buffer, spec: FrameSpec): Promise<Buffer> {
-  return sharp({ create: { width: W * SCALE, height: H * SCALE, channels: 4, background: '#0000' } })
-    .composite([
-      { input: painting, left: WINDOW.x * SCALE, top: WINDOW.y * SCALE },
-      { input: Buffer.from(frame(spec)), density: 72 * SCALE },
-    ])
-    .webp({ quality: QUALITY, effort: 6, smartSubsample: true })
-    .toBuffer();
-}
-
-/**
- * The back must look the same either way up, so it never shows whether a card
- * will come out reversed: its lower half is the upper half turned 180 degrees,
- * with the two blended across a short band in the middle.
- */
-async function backPainting(): Promise<Buffer> {
-  const { data, info } = await load('back').raw().toBuffer({ resolveWithObject: true });
-  const { width, height, channels } = info;
-  const band = 40;
-  const turned = Buffer.alloc(data.length);
-  for (let y = 0; y < height; y++) {
-    const t = Math.min(1, Math.max(0, 0.5 + ((height - 1) / 2 - y) / band));
-    const keep = t * t * (3 - 2 * t);
-    for (let x = 0; x < width; x++) {
-      const a = (y * width + x) * channels;
-      const b = ((height - 1 - y) * width + (width - 1 - x)) * channels;
-      for (let c = 0; c < channels; c++) turned[a + c] = Math.round(data[a + c] * keep + data[b + c] * (1 - keep));
-    }
-  }
-  return sharp(turned, { raw: { width, height, channels } }).png().toBuffer();
-}
-
-const cards: { id: string; spec: FrameSpec }[] = [
-  ...Array.from({ length: 22 }, (_, i) => ({ id: `major-${i}`, spec: { kind: 'major' as const, number: i } })),
-  ...SUITS.flatMap((kind) =>
-    Array.from({ length: 14 }, (_, i) => ({ id: `${kind}-${i}`, spec: i < 10 ? { kind, number: i + 1 } : { kind, court: true } })),
-  ),
-];
-const missing = cards.filter(({ id }) => !fs.existsSync(path.join(paintings, `${id}.webp`)));
-if (cards.length !== 78 || missing.length) throw new Error(`Missing paintings: ${missing.map((c) => c.id).join(', ')}`);
-
-// Everything is composed before the folder is replaced, so a failed build leaves the old deck in place.
-const files = await Promise.all(
-  cards.map(async ({ id, spec }) => {
-    const data = await compose(await load(id).png().toBuffer(), spec);
-    // JPEG has no transparency: the rounded corners take the border's own colour.
-    const share = await sharp(data).flatten({ background: DYE[spec.kind].ground }).resize(300, 480).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
-    return { id, data, share };
-  }),
-);
-const back = await compose(await backPainting(), { kind: 'major' });
-
-fs.rmSync(out, { recursive: true, force: true });
-fs.rmSync(shareOut, { recursive: true, force: true });
-fs.mkdirSync(out, { recursive: true });
-fs.mkdirSync(shareOut, { recursive: true });
-for (const { id, data, share } of files) {
-  fs.writeFileSync(path.join(out, `${id}.webp`), data);
-  fs.writeFileSync(path.join(shareOut, `${id}.jpg`), share);
-}
-fs.writeFileSync(`${out}-back.webp`, back);
-fs.rmSync(`${out}-back.svg`, { force: true });
-const total = files.reduce((sum, f) => sum + f.data.length, 0);
-console.log(`Wrote ${files.length} cards (${Math.round(total / 1024)} KB) to ${path.relative(process.cwd(), out)}.`);
+await buildPaintedDeck({
+  id: 'provencal',
+  paintings: path.resolve(import.meta.dirname, 'paintings'),
+  frame,
+  ground: (kind) => DYE[kind === 'back' ? 'major' : kind].ground,
+});
