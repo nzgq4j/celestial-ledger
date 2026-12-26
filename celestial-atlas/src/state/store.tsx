@@ -402,6 +402,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const back = useCallback((): boolean => {
+    const card = document.querySelector<HTMLIonModalElement>('ion-modal.card-zoom.show-modal');
+    if (card) { void card.dismiss(); return true; }
     if (signInOpen) { setSignInOpen(false); return true; }
     if (paywall) { setPaywall(false); return true; }
     if (canGoBack()) { window.history.back(); return true; }

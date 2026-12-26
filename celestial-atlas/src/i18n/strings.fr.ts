@@ -203,6 +203,8 @@ export const fr: Strings = {
     deckLabel: 'Jeu',
     readingLabel: 'Tirage',
     startOver: 'Recommencer',
+    enlarge: 'Agrandir {name}',
+    enlargeHint: 'Touchez deux fois pour fermer',
     chooseKicker: 'Choisissez votre jeu',
     chooseTitle: 'Questions pour le cosmos',
     chooseLead: 'Chaque jeu contient les arcanes au complet : les 78 cartes des arcanes majeurs et mineurs. Choisissez le style qui vous attire et laissez le mystère des cartes se dévoiler.',
