@@ -218,9 +218,9 @@ const SIGNS = [
     "SCORPIO",
     "Oct 23 – Nov 21",
     "water",
-    "trad-13",
-    "DEATH",
-    "RELAX, IT'S|TRANSFORMATION",
+    "cat-20",
+    "JUDGEMENT",
+    "MASTER OF|THE COMEBACK",
     [
       [10, 26],
       [24, 36],

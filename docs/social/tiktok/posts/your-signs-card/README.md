@@ -1,9 +1,11 @@
 # TikTok video: Your Sign's Tarot Card
 
-`video.mp4`: 48.3 seconds, 1080 × 1920, 30 fps, H.264 with AAC audio. Each zodiac
-sign gets the Major Arcana card traditionally paired with it: the zodiac wheel
+`video.mp4`: 48.5 seconds, 1080 × 1920, 30 fps, H.264 with AAC audio. Each zodiac
+sign gets the Major Arcana card paired with it: the zodiac wheel
 turns to the sign, its card flips over, and the painting fills the screen. The
-pairings are the Golden Dawn attributions. The cards come from all five of the
+pairings are the Golden Dawn attributions, except Scorpio: its Golden Dawn card
+is Death, which TikTok might not allow, so Scorpio gets Judgement, the card linked
+to its modern ruler, Pluto. The cards come from all five of the
 app's decks, and the dates and constellations are the app's. `cover.png` is the
 cover image.
 
@@ -16,7 +18,7 @@ cover image.
 | Leo         | Strength       | Provençal          | Hello, it's a lion!          |
 | Virgo       | The Hermit     | The Whimsical Cats | Already figured it out       |
 | Libra       | Justice        | Silver Age         | Those are your scales        |
-| Scorpio     | Death          | Traditional        | Relax, it's transformation   |
+| Scorpio     | Judgement      | The Whimsical Cats | Master of the comeback       |
 | Sagittarius | Temperance     | Provençal          | Half angel, half adventure   |
 | Capricorn   | The Devil      | The Whimsical Cats | Ambition looks good on you   |
 | Aquarius    | The Star       | Traditional        | Hope for all of us           |
@@ -37,7 +39,7 @@ Your zodiac sign has its own tarot card 🔮✨ Did you know yours?
 ♌ LEO: Strength. Hello, it's a LION 🦁
 ♍ VIRGO: The Hermit. Already figured it out 🕯️
 ♎ LIBRA: Justice. Those are YOUR scales ⚖️
-♏ SCORPIO: Death. Relax, it means transformation 🦋
+♏ SCORPIO: Judgement. Master of the comeback 🔥
 ♐ SAGITTARIUS: Temperance. Half angel, half adventure 🏹
 ♑ CAPRICORN: The Devil. Ambition looks good on you 😈
 ♒ AQUARIUS: The Star. Hope for all of us 🌟
@@ -54,11 +56,11 @@ Send this to the friend who blames everything on their sign 💜 Draw your free 
 
 ## Voiceover
 
-`voiceover.mp3` (51.6 s as generated), ElevenLabs voice "Libby", model eleven_v4.
-In the video it is sped up 12% with pitch kept, and each line starts on a beat.
+`voiceover.mp3` (52.1 s as generated), ElevenLabs voice "Libby", model eleven_v4.
+In the video it is sped up 9% with pitch kept, and each line starts on a beat.
 
 ```text
-Your zodiac sign has its own tarot card! Let's find yours! Aries! The Emperor! Born to be the boss! Taurus! The Hierophant! Keeper of the good life! Gemini! The Lovers! Twice the charm! Cancer! The Chariot! Soft heart, serious armor! Leo! Strength! Hello, it's a lion! Virgo! The Hermit! Already figured it out! Libra! Justice! Those are your scales! Scorpio! Death! Relax, it means transformation! Sagittarius! Temperance! Half angel, half adventure! Capricorn! The Devil! Ambition looks good on you! Aquarius! The Star! Hope for all of us! Pisces! The Moon! Dreaming with your eyes open! Did your card get you right? Comment your sign! And draw your free daily card at celestialatlas dot app!
+Your zodiac sign has its own tarot card! Let's find yours! Aries! The Emperor! Born to be the boss! Taurus! The Hierophant! Keeper of the good life! Gemini! The Lovers! Twice the charm! Cancer! The Chariot! Soft heart, serious armor! Leo! Strength! Hello, it's a lion! Virgo! The Hermit! Already figured it out! Libra! Justice! Those are your scales! Scorpio! Judgement! Master of the comeback! Sagittarius! Temperance! Half angel, half adventure! Capricorn! The Devil! Ambition looks good on you! Aquarius! The Star! Hope for all of us! Pisces! The Moon! Dreaming with your eyes open! Did your card get you right? Comment your sign! And draw your free daily card at celestialatlas dot app!
 ```
 
 ## Music and sound effects
