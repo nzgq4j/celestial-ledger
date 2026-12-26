@@ -1,0 +1,44 @@
+{
+  "note": "Lines are [id, start, end, pause after] in voiceover.mp3, edges at measured quiet points; marks are single words. The pauses start each line on a beat of music.mp3, and leave about 2.5 s to answer after each question. Seconds.",
+  "tempo": 1.1,
+  "lead": 0,
+  "tail": 1.0,
+  "beat": {
+    "period": 0.47619047619049576,
+    "offset": 0.07696971913162322
+  },
+  "lines": [
+    ["hook", 0.07, 1.36, 0.196],
+    ["three", 1.5, 3.24, 0.232],
+    ["q1", 3.41, 6.28, 2.538],
+    ["q2", 6.52, 9.94, 2.514],
+    ["q3", 10.18, 12.58, 2.489],
+    ["okay", 12.74, 14.3, 0.396],
+    ["a", 14.52, 19.5, 0.144],
+    ["b", 19.86, 24.05, 0.386],
+    ["c", 24.32, 28.62, 0.286],
+    ["d", 28.86, 33.25, 0.204],
+    ["e", 33.5, 38.26, 0.344],
+    ["so", 38.49, 39.82, 0.129],
+    ["comment", 40.0, 40.83, 0.107],
+    ["meet", 40.99, 43.62, 0]
+  ],
+  "marks": {
+    "go": 2.43,
+    "q1t": 4.36,
+    "q2t": 7.5,
+    "q3t": 11.21,
+    "count": 13.4,
+    "a2": 15.55,
+    "a3": 17.17,
+    "b2": 20.86,
+    "b3": 21.93,
+    "c2": 25.41,
+    "c3": 26.62,
+    "d2": 29.9,
+    "d3": 31.11,
+    "e2": 34.53,
+    "e3": 35.88,
+    "url": 42.05
+  }
+}
