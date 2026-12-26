@@ -129,8 +129,9 @@ export function soundTrack(total) {
 }
 
 // ---- frames and mix ----------------------------------------------------------------------
-// html must define window.draw(seconds). "--still t,t,t dir" writes single frames instead.
-export async function build({ dir, html, timing, fx, coverAt }) {
+// html must define window.draw(seconds). Raise crf for videos with constant motion, to stay under 30 MB.
+// "--still t,t,t dir" writes single frames instead.
+export async function build({ dir, html, timing, fx, coverAt, crf = 24 }) {
   const { total, seg, tempo, cue } = timing;
   const browser = await chromium.launch();
   const newPage = async () => {
@@ -218,7 +219,16 @@ export async function build({ dir, html, timing, fx, coverAt }) {
         ...["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"],
         ...["-colorspace", "bt709", "-color_primaries", "bt709"],
         ...["-color_trc", "bt709", "-color_range", "tv"],
-        ...["-c:v", "libx264", "-preset", "medium", "-crf", "24", "-r", "30"],
+        ...[
+          "-c:v",
+          "libx264",
+          "-preset",
+          "medium",
+          "-crf",
+          String(crf),
+          "-r",
+          "30",
+        ],
         ...["-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-t", D],
         ...["-movflags", "+faststart", out],
       ],
