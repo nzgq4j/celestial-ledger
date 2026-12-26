@@ -37,7 +37,7 @@ export interface WheelGeometry {
 export const ASPECT_COLOR = { soft: 'var(--soft-aspect)', hard: 'var(--hard-aspect)', blend: 'var(--gold-bright)' } as const;
 
 /** `signNames` are the reader's sign names (English by default). */
-export function buildWheel(chart: Chart, bodies: WheelBody[], aspects: Aspect[], signNames: readonly string[] = SIGNS.map(x => x.name)): WheelGeometry {
+export function buildWheel(chart: Pick<Chart, 'rising' | 'mc' | 'houses'>, bodies: WheelBody[], aspects: Aspect[], signNames: readonly string[] = SIGNS.map(x => x.name)): WheelGeometry {
   const C = 200, R0 = 192, R1 = 160, R2 = 132, R3 = 62;
   const asc = chart.rising ? chart.rising.lon : 0;
   const ang = (L: number) => (180 + L - asc) * Math.PI / 180;

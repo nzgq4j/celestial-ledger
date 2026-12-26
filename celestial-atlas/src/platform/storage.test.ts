@@ -25,4 +25,7 @@ describe('PERSONAL_KEYS', () => {
   it('includes intentions, so they leave the device on sign-out', () => {
     expect(PERSONAL_KEYS).toContain(KEYS.intentions);
   });
+  it('includes the Day Chart city', () => {
+    expect(PERSONAL_KEYS).toContain(KEYS.dayPlace);
+  });
 });

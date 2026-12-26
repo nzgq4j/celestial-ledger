@@ -67,6 +67,22 @@ export function searchIndex(items: readonly Indexed[], query: string, limit = 8)
   return scored.slice(0, limit).map(s => s.item.place);
 }
 
+/** One name per zone, so an older alias (Asia/Calcutta) meets the current one (Asia/Kolkata). */
+function canonicalZone(zone: string): string {
+  try { return new Intl.DateTimeFormat('en-US', { timeZone: zone }).resolvedOptions().timeZone; } catch { return zone; }
+}
+
+/** The largest city in a time zone, or null when the list has none there. */
+export function largestCityIn(items: readonly Indexed[], zone: string): Place | null {
+  const largest = (match: (z: string) => boolean) => items.reduce<Indexed | null>(
+    (best, x) => (match(x.place.timeZone) && (!best || x.population > best.population) ? x : best), null);
+  const exact = largest(z => z === zone);
+  if (exact) return exact.place;
+  const wanted = canonicalZone(zone);
+  const same = new Set([...new Set(items.map(x => x.place.timeZone))].filter(z => canonicalZone(z) === wanted));
+  return same.size ? largest(z => same.has(z))!.place : null;
+}
+
 export async function searchPlaces(query: string, limit = 8): Promise<Place[]> {
   return searchIndex(await loadPlaces(), query, limit);
 }

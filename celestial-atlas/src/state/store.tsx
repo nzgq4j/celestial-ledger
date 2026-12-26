@@ -42,9 +42,9 @@ import { canGoBack, initHistory, parsePath, pushRoute, replaceRoute, sameRoute, 
 import { checkDraw, recentDraws, type DrawCheck } from './tarotLimit';
 
 export type { TabId } from './router';
-export type StarsTab = 'horoscope' | 'chart' | 'transits' | 'compat';
+export type StarsTab = 'horoscope' | 'chart' | 'day' | 'transits' | 'compat';
 export type NumTab = 'core' | 'cycles' | 'compat';
-const STARS_TABS: StarsTab[] = ['horoscope', 'chart', 'transits', 'compat'];
+const STARS_TABS: StarsTab[] = ['horoscope', 'chart', 'day', 'transits', 'compat'];
 const NUM_TABS: NumTab[] = ['core', 'cycles', 'compat'];
 /** Sections of the Account page: the journal (default), intentions, Reading Room, charts, badges and settings. */
 export type AccountTab = 'journal' | 'intentions' | 'reading' | 'charts' | 'badges' | 'settings';

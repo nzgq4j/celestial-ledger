@@ -300,6 +300,7 @@ await step('scr-share', async () => {
   await settle(1500);
 });
 await step('scr-stars-chart', () => open('stars/chart'));
+await step('scr-stars-day', () => open('stars/day', () => page.getByTestId('day-date').waitFor()));
 await step('scr-stars-transits', () => open('stars/transits'));
 await step('scr-stars-compat', () => open('stars/compat'));
 await step('scr-numbers-core', () => open('numbers/core'));

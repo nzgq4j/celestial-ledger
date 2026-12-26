@@ -2,6 +2,8 @@ import type { WheelGeometry } from './wheel';
 
 const GLYPH_FONT = "'Noto Sans Symbols','Noto Sans Symbols 2',serif";
 const UI_FONT = "'Work Sans',sans-serif";
+/** A background-coloured outline, so a planet stays readable where the AC, MC or a house line passes behind it. */
+const HALO = { paintOrder: 'stroke', stroke: 'var(--wheel-core)', strokeWidth: 4, strokeLinejoin: 'round' } as const;
 
 /** The natal wheel as SVG with real text nodes. Font sizes match the prototype's overlay. */
 export function ChartWheel({ wheel, label }: { wheel: WheelGeometry; label: string }) {
@@ -36,8 +38,8 @@ export function ChartWheel({ wheel, label }: { wheel: WheelGeometry; label: stri
         <g key={p.evidenceId} data-evidence={p.evidenceId}>
           <line x1={p.tx1} y1={p.ty1} x2={p.tx2} y2={p.ty2} strokeWidth="1.2" style={{ stroke: 'var(--gold-bright)' }} />
           <circle cx={p.ax} cy={p.ay} r="2.2" style={{ fill: 'var(--gold-bright)' }} />
-          <text x={p.x} y={p.y} fontSize="18" fontFamily={GLYPH_FONT} textAnchor="middle" dominantBaseline="central" style={{ fill: 'var(--ink)' }}>{p.glyph}</text>
-          <text x={p.lx} y={p.ly} fontSize="9.2" fontFamily={UI_FONT} textAnchor="middle" dominantBaseline="central" style={{ fill: 'var(--muted)' }}>{p.label}</text>
+          <text x={p.x} y={p.y} fontSize="18" fontFamily={GLYPH_FONT} textAnchor="middle" dominantBaseline="central" style={{ ...HALO, fill: 'var(--ink)' }}>{p.glyph}</text>
+          <text x={p.lx} y={p.ly} fontSize="9.2" fontFamily={UI_FONT} textAnchor="middle" dominantBaseline="central" style={{ ...HALO, fill: 'var(--muted)' }}>{p.label}</text>
         </g>
       ))}
     </svg>

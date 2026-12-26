@@ -1,7 +1,7 @@
 // Reader text for calculated results. Positions, records and evidence are untouched;
 // only names and descriptions change to the reader's language.
 import {
-  EN, SIGNS, signIn, type Aspect, type BodyPlacement, type Chart, type PlanetPlacement, type Sky,
+  EN, SIGNS, signIn, type Aspect, type BodyPlacement, type Chart, type DayChart, type PlanetPlacement, type Sky,
 } from './atlas';
 import type { Content } from './content';
 import TAROT_CARDS, { type TarotCard } from './tarotData';
@@ -20,6 +20,18 @@ export function localizeChart(ch: Chart, c: Content): Chart {
     rising: ch.rising ? body(ch.rising, c) : null,
     mc: ch.mc ? { ...ch.mc, name: c.midheaven, sign: signIn(ch.mc.signIdx, c) } : null,
     planets: ch.planets.map(p => body(p, c)),
+  };
+}
+
+export function localizeDayChart(d: DayChart, c: Content): DayChart {
+  if (c === EN) return d;
+  return {
+    ...d,
+    bodies: d.bodies.map(b => body(b, c)),
+    rising: body(d.rising, c),
+    mc: { ...d.mc, name: c.midheaven, sign: signIn(d.mc.signIdx, c) },
+    phase: c.phases[d.phaseIdx][0],
+    phaseText: c.phases[d.phaseIdx][1],
   };
 }
 

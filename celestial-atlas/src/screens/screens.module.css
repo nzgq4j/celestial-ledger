@@ -401,3 +401,12 @@
 }
 .journalNoteEdit:focus-visible { outline: 2px solid rgb(var(--gold-rgb) / 0.7); outline-offset: 2px; border-radius: 4px; }
 .journalNoteAdd { align-self: flex-start; margin: 4px 0 6px; }
+
+/* Day chart: the date between two arrows, and the day's four key facts. */
+.dayHead { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 6px; text-align: center; }
+.dayHead ion-button { margin: 0; min-height: 44px; --padding-start: 0; --padding-end: 0; }
+.dayActions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.dayFacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dayFact { border: 1px solid var(--hairline); border-radius: 18px; padding: 12px 14px; background: rgb(var(--violet-rgb) / 0.08); }
+.dayFactWide { grid-column: 1 / -1; }
+.dayFactValue { font-family: var(--font-ui); font-size: 17px; font-weight: 700; color: var(--ink); }

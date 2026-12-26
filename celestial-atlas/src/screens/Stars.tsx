@@ -3,13 +3,15 @@ import {
   IonSelect, IonSelectOption,
 } from '@ionic/react';
 import { useEffect } from 'react';
-import { flameOutline, gitNetworkOutline, gridOutline, heartOutline, moonOutline, planetOutline, refreshOutline, sparklesOutline } from 'ionicons/icons';
+import { gitNetworkOutline, heartOutline, moonOutline, planetOutline, refreshOutline, sparklesOutline } from 'ionicons/icons';
 import { PageTitle, Section } from '../ui/SectionHead';
 import { sectionCss as sec } from '../ui/sectionCss';
 import { chartAspects, horoscope, signCompat, signIn, type BodyPlacement, type Chart, type Period, type PlanetPlacement } from '../engine/atlas';
 import { placeLabel } from '../engine/places';
 import { aspectText } from '../engine/localize';
 import { fill, useContent, useStrings } from '../i18n';
+import { DayChartTab } from './DayChart';
+import { BalanceCards } from '../ui/BalanceCards';
 import { useApp, type StarsTab } from '../state/store';
 import { ChartWheel } from '../ui/ChartWheel';
 import { CalcDetails, Meter, MoonDisc, RatingBar } from '../ui/components';
@@ -33,7 +35,8 @@ export function Stars() {
   const extra = tab === 'horoscope' || tab === 'compat';
   const signOptions = c.signs.map((z, i) => <IonSelectOption key={i} value={i}>{`${z.name} · ${signIn(i, c).dates}`}</IonSelectOption>);
   const { noteActivity } = app;
-  useEffect(() => { noteActivity({ kind: 'stars', section: tab }); }, [tab, noteActivity]);
+  // The Day Chart is not one of the Chart Explorer badge's sections.
+  useEffect(() => { if (tab !== 'day') noteActivity({ kind: 'stars', section: tab }); }, [tab, noteActivity]);
   return (
     <div className="screen fade-up">
       <div className={css.pageHead}>
@@ -45,6 +48,7 @@ export function Stars() {
           value={tab} onIonChange={e => app.setStarsTab(e.detail.value as StarsTab)}>
           <IonSelectOption value="horoscope">{s.horoscope}</IonSelectOption>
           <IonSelectOption value="chart">{s.chart}</IonSelectOption>
+          <IonSelectOption value="day">{s.day}</IonSelectOption>
           <IonSelectOption value="transits">{s.transits}</IonSelectOption>
           <IonSelectOption value="compat">{s.compat}</IonSelectOption>
         </IonSelect>
@@ -74,6 +78,7 @@ export function Stars() {
       </nav>
       {app.starsTab === 'horoscope' && <HoroscopeTab />}
       {app.starsTab === 'chart' && (app.derived ? <BirthChartTab /> : <NeedsChart />)}
+      {app.starsTab === 'day' && <DayChartTab />}
       {app.starsTab === 'transits' && (app.derived ? <TransitsTab /> : <NeedsChart />)}
       {app.starsTab === 'compat' && <CompatTab />}
     </div>
@@ -206,15 +211,6 @@ function BirthChartTab() {
   const bodies = chartBodies(chart, premium);
   const aspects = chartAspects(chart, bodies);
 
-  const balSrc = [...bodies, ...(chart.rising ? [chart.rising] : [])];
-  const bal = (key: 'element' | 'modality', vals: string[]) => vals.map(v => {
-    const n = balSrc.filter(b => b.sign[key] === v).length;
-    return { key: v, label: (key === 'element' ? c.elements : c.modalities)[v as never] as string, n, width: Math.round(n / balSrc.length * 100) };
-  });
-  const elements = bal('element', ['Fire', 'Earth', 'Air', 'Water']);
-  const modalities = bal('modality', ['Cardinal', 'Fixed', 'Mutable']);
-  const domEl = [...elements].sort((a, b) => b.n - a.n)[0].key as keyof typeof s.elementNotes;
-
   const [by, bm, bd] = p.date.split('-').map(Number);
   const birthStr = new Date(by, bm - 1, bd).toLocaleDateString(c.locale, { year: 'numeric', month: 'long', day: 'numeric' });
   const angleRows = [chart.rising, chart.mc].filter(Boolean).map(a => ({
@@ -247,38 +243,7 @@ function BirthChartTab() {
         </IonCard>
       </Section>
 
-      <div className="grid-auto">
-        <Section icon={flameOutline} title={s.elementBalance}>
-          <IonCard>
-            <IonCardContent>
-              <div className="stack" style={{ gap: 8 }}>
-                {elements.map(b => (
-                  <div key={b.label} style={{ display: 'grid', gridTemplateColumns: '64px minmax(0,1fr) 20px', gap: 10, alignItems: 'center', fontSize: 13 }}>
-                    <span style={{ color: 'var(--ink-soft)' }}>{b.label}</span>
-                    <div style={{ height: 8, background: 'rgb(var(--gold-rgb) / 0.14)', borderRadius: 4 }}><div style={{ height: '100%', width: `${b.width}%`, background: 'var(--accent-grad)', borderRadius: 4 }} /></div>
-                    <span style={{ color: 'var(--muted)', textAlign: 'right' }}>{b.n}</span>
-                  </div>
-                ))}
-              </div>
-              <p className={sec.text} style={{ marginTop: 12 }}>{s.elementNotes[domEl]}</p>
-            </IonCardContent>
-          </IonCard>
-        </Section>
-        <Section icon={gridOutline} tone="teal" title={s.modality}>
-          <IonCard>
-            <IonCardContent>
-              <div className={css.statRow}>
-                {modalities.map(b => (
-                  <div key={b.label} className={css.stat}>
-                    <div className={css.statValue}>{b.n}</div>
-                    <div className={css.statLabel}>{b.label}</div>
-                  </div>
-                ))}
-              </div>
-            </IonCardContent>
-          </IonCard>
-        </Section>
-      </div>
+      <BalanceCards placements={[...bodies, ...(chart.rising ? [chart.rising] : [])]} notes />
 
       {aspects.length > 0 && (
         <Section icon={gitNetworkOutline} tone="violet" title={s.aspects}>

@@ -62,6 +62,28 @@ export interface BirthChartRecord {
   moonSignUncertain: boolean;
 }
 
+/** The sky over one city at local noon on one date. */
+export interface DayChartRecord {
+  kind: 'day-chart';
+  id: string;
+  calculationVersion: string;
+  engine: string;
+  engineVersion: string;
+  zodiac: 'tropical';
+  coordinateFrame: 'geocentric apparent ecliptic of date';
+  houseSystem: 'equal';
+  nodeType: 'not calculated';
+  placeData: string;
+  placeId: number;
+  latitude: number;
+  longitude: number;
+  timeZone: string;
+  localDate: string;
+  localTime: '12:00';
+  utc: string;
+  utcOffsetMinutes: number;
+}
+
 export interface SkyRecord {
   kind: 'sky';
   id: string;
@@ -97,11 +119,11 @@ export interface CardDrawRecord {
   count: number;
 }
 
-export type CalcRecord = BirthChartRecord | SkyRecord | NumerologyRecord | CardDrawRecord;
+export type CalcRecord = BirthChartRecord | DayChartRecord | SkyRecord | NumerologyRecord | CardDrawRecord;
 
 /** Fill in the content-derived ID for a record. */
 export function sealRecord<R extends CalcRecord>(fields: Omit<R, 'id'>): R {
-  const prefix = { 'birth-chart': 'chart', sky: 'sky', numerology: 'num', 'card-draw': 'draw' }[fields.kind];
+  const prefix = { 'birth-chart': 'chart', 'day-chart': 'day', sky: 'sky', numerology: 'num', 'card-draw': 'draw' }[fields.kind];
   return { ...fields, id: contentId(prefix, fields) } as R;
 }
 

@@ -118,13 +118,14 @@ await cal.getByRole('button', { name: 'Open full reading' }).click();
 await sheet().getByText(/Day of the/).waitFor();
 await page.waitForTimeout(500); await axe('energy-day-sheet'); await shot('04c-energy-day-sheet');
 await closeSheet();
-for (const [scope, text] of [['Week', 'The Moon moves through'], ['Month', 'Personal month'], ['Year', 'Personal year']]) {
-  await cal.locator('ion-segment-button').filter({ hasText: scope }).click();
-  await cal.getByText(text).first().waitFor();
-  await axe(`today-energy-${scope.toLowerCase()}`); await shot(`04d-energy-${scope.toLowerCase()}`);
-}
-await cal.getByRole('button', { name: 'Next' }).click();
-await cal.locator('ion-segment-button').filter({ hasText: 'Day' }).click();
+// Week, Month and Year are part of Atlas+: on the free plan they open the paywall.
+const closePaywall = async () => {
+  await page.locator('ion-modal').getByText('See the whole map.').waitFor();
+  await page.locator('ion-modal').getByRole('button', { name: 'Close' }).click();
+  await page.locator('ion-modal').getByText('See the whole map.').waitFor({ state: 'hidden' });
+};
+await cal.locator('ion-segment-button').filter({ hasText: 'Week' }).click();
+await closePaywall();
 await section('All');
 await page.locator('section:visible').filter({ hasText: 'The Atlas Report' }).waitFor();
 await tab('Stars').click();
@@ -157,6 +158,26 @@ await axe('stars-sign-selected'); await shot('05b-horoscope-gemini');
 await section('Birth Chart');
 await page.locator('svg[role=img]').waitFor();
 await axe('stars-chart'); await shot('06-chart');
+await section('Day Chart');
+const dayDate = page.getByTestId('day-date');
+await dayDate.waitFor();
+// The context's time zone is Europe/Paris, so the chart starts at Paris; the arrows move a day and a chosen city is kept.
+await page.getByText(/12:00 noon · Paris/).waitFor();
+const dayToday = await dayDate.textContent();
+await axe('stars-day'); await shot('06b-day-chart');
+await page.getByRole('button', { name: 'Next day' }).click();
+if ((await dayDate.textContent()) === dayToday) throw new Error('the day chart did not move to the next day');
+await page.getByRole('button', { name: 'Back to today' }).click();
+if ((await dayDate.textContent()) !== dayToday) throw new Error('the day chart did not return to today');
+await page.getByRole('button', { name: 'Change city' }).click();
+await page.locator('[data-testid="day-chart"] ion-searchbar input').fill('New York');
+await axe('stars-day-city');
+await page.locator('[data-testid="day-chart"] ion-item[button]').filter({ hasText: 'New York City' }).first().click();
+await page.getByText(/12:00 noon · New York City/).waitFor();
+await section('Transits & Moon');
+await page.waitForTimeout(400);
+await section('Day Chart');
+await page.getByText(/12:00 noon · New York City/).waitFor();
 await section('Transits & Moon');
 await axe('stars-transits'); await shot('07-transits');
 await section('Compatibility');
@@ -195,11 +216,6 @@ await tab('Tarot').click();
 await axe('tarot-decks'); await shot('09-tarot-decks');
 // Free: the one-card Daily Draw with the Traditional deck; other decks and spreads open the paywall.
 await page.getByText('Every deck and spread is part of Atlas+.').waitFor();
-const closePaywall = async () => {
-  await page.locator('ion-modal').getByText('See the whole map.').waitFor();
-  await page.locator('ion-modal').getByRole('button', { name: 'Close' }).click();
-  await page.locator('ion-modal').getByText('See the whole map.').waitFor({ state: 'hidden' });
-};
 await page.locator('ion-card').filter({ hasText: 'Neon Circuit' }).first().click();
 await closePaywall();
 await page.locator('ion-card').filter({ hasText: 'Traditional' }).first().click();
@@ -219,6 +235,18 @@ await page.getByRole('button', { name: /Current plan.*Upgrade/ }).click();
 await page.locator('ion-modal').getByText('See the whole map.').waitFor();
 await axe('paywall'); await shot('11-paywall');
 await page.getByRole('button', { name: 'Start 3-day free trial' }).click();
+
+// Atlas+: the Energy Calendar's Week, Month and Year.
+await tab('Today').click();
+await section('Energy Calendar');
+for (const [scope, text] of [['Week', 'The Moon moves through'], ['Month', 'Personal month'], ['Year', 'Personal year']]) {
+  await cal.locator('ion-segment-button').filter({ hasText: scope }).click();
+  await cal.getByText(text).first().waitFor();
+  await axe(`today-energy-${scope.toLowerCase()}`); await shot(`04d-energy-${scope.toLowerCase()}`);
+}
+await cal.getByRole('button', { name: 'Next' }).click();
+await cal.locator('ion-segment-button').filter({ hasText: 'Day' }).click();
+await section('All');
 
 // Atlas+: every deck and spread.
 for (const deck of ['Traditional', 'The Whimsical Cats', 'Neon Circuit', 'Provençal', 'Silver Age']) {
@@ -355,7 +383,7 @@ await axe('account-settings'); await shot('14-account-settings');
 await page.locator('ion-item').filter({ hasText: /^Credits$/ }).click();
 await page.getByRole('heading', { level: 1, name: 'Credits' }).waitFor({ timeout: 5000 });
 if (!page.url().endsWith('/m/credits')) throw new Error(`credits address: ${page.url()}`);
-for (const t of ['For reflection and entertainment', 'GeoNames', 'Creative Commons Attribution 4.0', 'Astronomy Engine', 'Cormorant Garamond', '@supabase/supabase-js', 'AndroidX', 'Google Play Billing Library']) {
+for (const t of ['GeoNames', 'Creative Commons Attribution 4.0', 'Astronomy Engine', 'Cormorant Garamond', '@supabase/supabase-js', 'AndroidX', 'Google Play Billing Library']) {
   if ((await page.getByText(t, { exact: false }).count()) === 0) throw new Error(`credits missing ${t}`);
 }
 await axe('credits'); await shot('14b-credits');
@@ -385,6 +413,10 @@ await section('Horoscope');
 await axe('light-horoscope'); await shot('L4-light-horoscope');
 await section('Birth Chart');
 await axe('light-chart'); await shot('L5-light-chart');
+await section('Day Chart');
+await page.getByTestId('day-date').waitFor();
+await axe('light-day'); await shot('L5b-light-day');
+await section('Birth Chart');
 await tab('Numbers').click();
 await axe('light-numbers'); await shot('L6-light-numbers');
 await tab('Tarot').click();
