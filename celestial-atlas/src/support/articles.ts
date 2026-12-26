@@ -24,6 +24,7 @@ const S = {
   horoscope: shot('scr-stars-horoscope', 'Stars with the Horoscope section, the Period and Sign selectors and the daily horoscope.'),
   share: shot('scr-share', 'The Share this reading window with the card preview and the network buttons.'),
   chart: shot('scr-stars-chart', 'The Birth Chart section with the chart wheel.'),
+  dayChart: shot('scr-stars-day', 'The Day Chart section with the date, the city and the chart wheel.'),
   transits: shot('scr-stars-transits', 'Transits & Moon with the Moon Phase card.'),
   starsCompat: shot('scr-stars-compat', 'Compatibility in Stars with the You and Them selectors and the score.'),
   numbersCore: shot('scr-numbers-core', 'Your Numbers with the Core numbers section and the Life Path number.'),
@@ -533,6 +534,29 @@ export const ARTICLE_LIST: Article[] = [
     related: ['unknown-birth-time', 'transits-and-moon'],
   },
   {
+    slug: 'day-chart',
+    title: 'The Day Chart',
+    topic: 'stars',
+    kind: 'article',
+    summary: 'A chart of the sky at noon today in your city: the wheel, placements, houses and aspects.',
+    keywords: ['day chart', 'daily chart', 'current chart', 'today', 'noon', 'wheel', 'houses', 'aspects', 'city', 'planets now'],
+    blocks: [
+      { kind: 'p', text: 'Open **Stars** and choose **Day Chart**. The wheel shows the sky at 12:00 noon on the day, over the city named under the date. It is part of every account and needs no birth details.' },
+      { kind: 'shot', shot: S.dayChart },
+      {
+        kind: 'list', items: [
+          '**The arrows** beside the date open the day before or after. **Back to today** returns.',
+          '**Change city**: the app starts with the largest city in your device\'s time zone. Choose another and the Ascendant, Midheaven and houses follow it. The choice stays on your device and is removed when you sign out.',
+          '**Placements**: the Sun, Moon and every planet with sign, degree and house, then the Ascendant and Midheaven. ℞ marks a retrograde planet.',
+          '**Aspects**: the angles between the planets that day, closest first.',
+        ],
+      },
+      { kind: 'p', text: 'Houses are equal houses from the Ascendant, as on your birth chart. Charts from other sites may use another house system, such as Placidus, so a planet can be in a different house there. **How this was calculated** shows the details.' },
+      { kind: 'go', link: { tab: 'stars', sub: 'day', label: 'Open the Day Chart' } },
+    ],
+    related: ['birth-chart', 'transits-and-moon'],
+  },
+  {
     slug: 'transits-and-moon',
     title: 'Transits and the Moon',
     topic: 'stars',
@@ -551,7 +575,7 @@ export const ARTICLE_LIST: Article[] = [
       },
       { kind: 'go', link: { tab: 'stars', sub: 'transits', label: 'Open Transits & Moon' } },
     ],
-    related: ['birth-chart', 'energy-calendar'],
+    related: ['day-chart', 'birth-chart', 'energy-calendar'],
   },
   {
     slug: 'compatibility',

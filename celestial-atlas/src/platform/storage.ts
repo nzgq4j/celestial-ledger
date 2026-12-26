@@ -24,6 +24,8 @@ export const KEYS = {
   tarotDraws: 'atlas_tarot_draws',
   /** Campaign years whose Personal Year card the person hid: a setting, not personal data. */
   campaignHidden: 'atlas_campaign_hidden',
+  /** The city the Day Chart is drawn for. Kept on this device only. */
+  dayPlace: 'atlas_day_place',
 } as const;
 
 export async function load<T>(key: string, fallback: T): Promise<T> {
@@ -40,7 +42,7 @@ export async function save(key: string, value: unknown): Promise<void> {
 }
 
 /** Keys holding a person's data (birth details, journal, charts, membership, badges, intentions). Settings are not among them. */
-export const PERSONAL_KEYS = [KEYS.profile, KEYS.journal, KEYS.premium, KEYS.owner, KEYS.charts, KEYS.badges, KEYS.moon, KEYS.intentions] as const;
+export const PERSONAL_KEYS = [KEYS.profile, KEYS.journal, KEYS.premium, KEYS.owner, KEYS.charts, KEYS.badges, KEYS.moon, KEYS.intentions, KEYS.dayPlace] as const;
 
 /**
  * Whether personal data stored on this device may be shown. With accounts, only data saved under the account

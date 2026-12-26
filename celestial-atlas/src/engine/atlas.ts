@@ -12,7 +12,7 @@ import {
 import type { Place } from './places';
 import {
   CALCULATION_VERSION, collect, contentId, makeEvidence, sealRecord,
-  type BirthChartRecord, type CalcRecord, type CardDrawRecord, type Evidence, type EvidenceMap, type NumerologyRecord, type SkyRecord,
+  type BirthChartRecord, type DayChartRecord, type CalcRecord, type CardDrawRecord, type Evidence, type EvidenceMap, type NumerologyRecord, type SkyRecord,
 } from './records';
 import { fillTemplate as fill, type Content } from './content';
 import TAROT_CARDS from './tarotData';
@@ -114,6 +114,26 @@ export interface Chart {
   /** Equal-house cusps from the Ascendant; empty when the time is unknown. */
   houses: { house: number; lon: number; evidenceId: string }[];
   record: BirthChartRecord;
+  evidence: EvidenceMap;
+}
+
+export type HousedPlacement = (BodyPlacement | PlanetPlacement) & { house: number; houseEvidenceId: string };
+
+/** The sky over a city at local noon. */
+export interface DayChart {
+  /** Sun, Moon, then Mercury to Pluto. */
+  bodies: HousedPlacement[];
+  rising: BodyPlacement;
+  mc: MidheavenPlacement;
+  houses: Chart['houses'];
+  /** 0 = New Moon … 7 = Waning Crescent. */
+  phaseIdx: number;
+  phase: string;
+  phaseText: string;
+  illum: number;
+  waxing: boolean;
+  phaseEvidenceId: string;
+  record: DayChartRecord;
   evidence: EvidenceMap;
 }
 
@@ -396,6 +416,40 @@ export function findAspects(
   return out;
 }
 
+/** Positions, angles and equal houses at one instant and place, each with its evidence. Birth charts and day charts share it. */
+function castChart(jsDate: Date, at: Pick<Place, 'lat' | 'lon'>, rid: string, timeKnown: boolean, moonUncertain: boolean) {
+  const ev: Evidence[] = [];
+  const body = (key: 'sun' | 'moon', lon: number): BodyPlacement => {
+    const pl = place(lon);
+    const e = makeEvidence(rid, 'position', key, formatPosition(pl) + (key === 'moon' && moonUncertain ? ' (time unknown; sign uncertain)' : ''));
+    ev.push(e);
+    return { key, ...PLANETS[key], ...pl, evidenceId: e.id };
+  };
+  const sun = body('sun', longitude('sun', jsDate));
+  const moon = body('moon', longitude('moon', jsDate));
+  const planets = planetsAt(jsDate, rid);
+  for (const pl of planets) ev.push(makeEvidence(rid, 'position', pl.key, `${formatPosition(pl)}${pl.retro ? ' retrograde' : ''}`));
+
+  let rising: BodyPlacement | null = null, mc: MidheavenPlacement | null = null;
+  const houses: Chart['houses'] = [];
+  if (timeKnown) {
+    const ang = calcAngles(jsDate, at.lat, at.lon);
+    const asc = place(ang.ascendant), mid = place(ang.midheaven);
+    const eA = makeEvidence(rid, 'angle', 'ascendant', formatPosition(asc));
+    const eM = makeEvidence(rid, 'angle', 'midheaven', formatPosition(mid));
+    ev.push(eA, eM);
+    rising = { key: 'rising', ...PLANETS.rising, ...asc, evidenceId: eA.id };
+    mc = { key: 'mc', name: 'Midheaven', glyph: 'MC', ...mid, evidenceId: eM.id };
+    for (let h = 0; h < 12; h++) {
+      const lon = norm(ang.ascendant + h * 30);
+      const e = makeEvidence(rid, 'house', `house-${h + 1}`, `Equal house ${h + 1} cusp ${formatPosition(place(lon))}`);
+      ev.push(e);
+      houses.push({ house: h + 1, lon, evidenceId: e.id });
+    }
+  }
+  return { sun, moon, rising, mc, planets, houses, evidence: collect(...ev) };
+}
+
 export function chart(p: Profile): Chart {
   const zone = p.place.timeZone;
   const timeKnown = !(p.timeUnknown || !p.time);
@@ -419,37 +473,8 @@ export function chart(p: Profile): Chart {
     latitude: p.place.lat, longitude: p.place.lon, timeZone: zone, localDate: p.date, localTime: timeKnown ? p.time : null,
     timeResolution: t.resolution, utc: jsDate.toISOString(), utcOffsetMinutes: t.offsetMinutes, timeKnown, moonSignUncertain: moonUncertain,
   });
-  const rid = record.id;
-  const ev: Evidence[] = [];
-  const body = (key: 'sun' | 'moon', lon: number): BodyPlacement => {
-    const pl = place(lon);
-    const e = makeEvidence(rid, 'position', key, formatPosition(pl) + (key === 'moon' && moonUncertain ? ' (time unknown; sign uncertain)' : ''));
-    ev.push(e);
-    return { key, ...PLANETS[key], ...pl, evidenceId: e.id };
-  };
-  const sun = body('sun', longitude('sun', jsDate));
-  const moon = { ...body('moon', longitude('moon', jsDate)), uncertain: moonUncertain, possibleSigns };
-  const planets = planetsAt(jsDate, rid);
-  for (const pl of planets) ev.push(makeEvidence(rid, 'position', pl.key, `${formatPosition(pl)}${pl.retro ? ' retrograde' : ''}`));
-
-  let rising: BodyPlacement | null = null, mc: MidheavenPlacement | null = null;
-  const houses: Chart['houses'] = [];
-  if (timeKnown) {
-    const ang = calcAngles(jsDate, p.place.lat, p.place.lon);
-    const asc = place(ang.ascendant), mid = place(ang.midheaven);
-    const eA = makeEvidence(rid, 'angle', 'ascendant', formatPosition(asc));
-    const eM = makeEvidence(rid, 'angle', 'midheaven', formatPosition(mid));
-    ev.push(eA, eM);
-    rising = { key: 'rising', ...PLANETS.rising, ...asc, evidenceId: eA.id };
-    mc = { key: 'mc', name: 'Midheaven', glyph: 'MC', ...mid, evidenceId: eM.id };
-    for (let h = 0; h < 12; h++) {
-      const lon = norm(ang.ascendant + h * 30);
-      const e = makeEvidence(rid, 'house', `house-${h + 1}`, `Equal house ${h + 1} cusp ${formatPosition(place(lon))}`);
-      ev.push(e);
-      houses.push({ house: h + 1, lon, evidenceId: e.id });
-    }
-  }
-  return { sun, moon, rising, mc, planets, houses, record, evidence: collect(...ev) };
+  const { moon, ...cast } = castChart(jsDate, p.place, record.id, timeKnown, moonUncertain);
+  return { ...cast, moon: { ...moon, uncertain: moonUncertain, possibleSigns }, record };
 }
 
 /**
@@ -485,6 +510,34 @@ export function sky(at: Date = new Date()): Sky {
     moon:{ ...PLANETS.moon, ...moonP, evidenceId: eMoon.id }, sun:{ ...PLANETS.sun, ...sunP, evidenceId: eSun.id },
     planets, retroNotes: planets.filter(p => p.retro).map(p => ({ name:p.name, glyph:p.glyph, text:RETRO[p.key] })),
     phaseEvidenceId: ePhase.id, record, evidence: collect(...ev),
+  };
+}
+
+/* ---------- Day chart ---------- */
+
+/** The sky over a city at 12:00 local time on a date (YYYY-MM-DD). It needs no birth details. */
+export function dayChart(date: string, at: Place): DayChart {
+  const t = resolveBirthTime({ date, time: '12:00', timeUnknown: false, disambiguation: 'earlier' }, at.timeZone);
+  const record = sealRecord<DayChartRecord>({
+    kind: 'day-chart', calculationVersion: CALCULATION_VERSION, engine: ENGINE_NAME, engineVersion: ENGINE_VERSION,
+    zodiac: 'tropical', coordinateFrame: 'geocentric apparent ecliptic of date', houseSystem: 'equal', nodeType: 'not calculated',
+    placeData: `${citiesMeta.source} ${citiesMeta.generated}`, placeId: at.id, latitude: at.lat, longitude: at.lon,
+    timeZone: at.timeZone, localDate: date, localTime: '12:00', utc: t.utc.toISOString(), utcOffsetMinutes: t.offsetMinutes,
+  });
+  const cast = castChart(t.utc, at, record.id, true, false);
+  const rising = cast.rising!, mc = cast.mc!;
+  const housed = <T extends BodyPlacement | PlanetPlacement>(b: T) => {
+    const house = Math.floor(norm(b.lon - rising.lon) / 30) + 1;
+    const e = makeEvidence(record.id, 'house', `${b.key}-house`, `Equal house ${house}`);
+    return { placement: { ...b, house, houseEvidenceId: e.id }, evidence: e };
+  };
+  const bodies = [cast.sun, cast.moon, ...cast.planets].map(housed);
+  const elong = moonElongation(t.utc), phaseIdx = Math.floor(elong / 45 + 0.5) % 8, illum = (1 - Math.cos(elong * Math.PI / 180)) / 2;
+  const ePhase = makeEvidence(record.id, 'phase', 'moon-phase', `${PHASES[phaseIdx][0]}, ${Math.round(illum * 100)}% lit, elongation ${elong.toFixed(2)}°`);
+  return {
+    bodies: bodies.map(b => b.placement), rising, mc, houses: cast.houses,
+    phaseIdx, phase: PHASES[phaseIdx][0], phaseText: PHASES[phaseIdx][1], illum, waxing: elong < 180, phaseEvidenceId: ePhase.id,
+    record, evidence: { ...cast.evidence, ...collect(ePhase, ...bodies.map(b => b.evidence)) },
   };
 }
 

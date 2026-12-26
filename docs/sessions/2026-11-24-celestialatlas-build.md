@@ -1174,6 +1174,28 @@ block appears.
 Done 2026-12-26: the deployment of PR 185, built that day, already shows the
 block with its link to `/numerology/2027`, so no extra redeploy was needed.
 
+## Day Chart (built 2026-12-26)
+
+- **Request:** the owner sent a published "current astrology chart" (New York,
+  noon) and asked for a day chart on the Stars page.
+- **Where:** Stars, section Day Chart (`/m/stars/day`, `screens/DayChart.tsx`).
+  Free for everyone and usable without a birth chart. Shows the wheel, Sun and
+  Moon signs, Ascendant, Midheaven, Moon phase, placements with houses,
+  aspects (closest first) and the element and modality balance.
+- **Calculation:** `dayChart(date, place)` in `engine/atlas.ts`: 12:00 local time
+  in the city, equal houses, record kind `day-chart`. It shares `castChart` with
+  the birth chart. `engine/dayChart.test.ts` checks it against the owner's
+  reference chart (all bodies, Ascendant and Midheaven within 2 arcminutes).
+  The reference uses Placidus houses, so its house numbers can differ. Chiron,
+  the lunar node and Lilith are not calculated by the app.
+- **City:** starts with the largest city in the device's time zone, else the
+  birthplace. A chosen city is kept on the device only (`atlas_day_place`, a
+  personal key, removed on sign-out).
+- **Badges:** opening the Day Chart does not count towards Chart Explorer, whose
+  four sections are fixed on the server too.
+- **Smoke walkthrough repaired:** `e2e/smoke.mjs` still expected the free Week,
+  Month and Year views (Atlas+ since PR 169) and the caveat removed in PR 166.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas
