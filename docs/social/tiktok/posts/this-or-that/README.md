@@ -1,6 +1,6 @@
 # TikTok video: This or That
 
-`video.mp4`: 40.8 seconds, 1080 × 1920, 30 fps, H.264 with AAC audio. The same
+`video.mp4`: 40.5 seconds, 1080 × 1920, 30 fps, H.264 with AAC audio. The same
 tarot card from two decks goes head to head in five rounds, drawn as a fight
 night with a blue corner (this) and a red corner (that). Every deck fights twice.
 After each round a bar counts down about two seconds to pick a side, and viewers
@@ -11,8 +11,8 @@ comment their five picks. `cover.png` is the cover image.
 | 1     | The Lovers | Golden romance (Traditional)    | Cats in love (The Whimsical Cats) |
 | 2     | The Sun    | Sunflower fields (Provençal)    | Robot sunshine (Neon Circuit)     |
 | 3     | The Devil  | Evil kitty (The Whimsical Cats) | Comic book villain (Silver Age)   |
-| 4     | The Moon   | Neon midnight (Neon Circuit)    | Painted moonlight (Provençal)     |
-| 5     | Death      | Action hero Death (Silver Age)  | Old school Death (Traditional)    |
+| 4     | The Moon   | Neon midnight (Neon Circuit)    | Painted moonbeams (Provençal)     |
+| 5     | Justice    | Superhero justice (Silver Age)  | Old school justice (Traditional)  |
 
 In the app the free Daily Draw uses the Traditional deck and the other four come
 with Atlas+, so the video and caption make no free offer for the decks.
@@ -25,8 +25,8 @@ THIS or THAT: tarot edition 🥊🔮 Same card. Two decks. Two seconds to choose
 🔔 Round 1, THE LOVERS: golden romance 💛 or cats in love 😻
 🔔 Round 2, THE SUN: sunflower fields 🌻 or robot sunshine 🤖
 🔔 Round 3, THE DEVIL: evil kitty 😈 or comic book villain 💥
-🔔 Round 4, THE MOON: neon midnight 🌃 or painted moonlight 🌙
-🔔 Final round, DEATH: action hero 🦸 or old school 💀
+🔔 Round 4, THE MOON: neon midnight 🌃 or painted moonbeams 🌙
+🔔 Final round, JUSTICE: superhero 🦸‍♀️ or old school ⚖️
 
 Round 3 is ruining friendships and we stand by it. That cat is holding a FISH as a bribe 🐟
 
@@ -36,16 +36,16 @@ Which card should go head to head next? Best suggestion gets a rematch 🏆
 
 Meet all five decks at celestialatlas.app 💜 Follow for the next fight night!
 
-#tarot #tarottok #thisorthat #thisorthatchallenge #pickone #wouldyourather #tarotcards #tarotdeck #tarotart #thelovers #thesun #thedevil #themoon #deathcard #cattarot #catsoftiktok #comicbookart #cyberpunk #tarotcommunity #witchtok #spiritualtok #tagafriend #celestialatlas #fyp
+#tarot #tarottok #thisorthat #thisorthatchallenge #pickone #wouldyourather #tarotcards #tarotdeck #tarotart #thelovers #thesun #thedevil #themoon #justicecard #cattarot #catsoftiktok #comicbookart #cyberpunk #tarotcommunity #witchtok #spiritualtok #tagafriend #celestialatlas #fyp
 ```
 
 ## Voiceover
 
-`voiceover.mp3` (31.7 s as generated), ElevenLabs voice "Libby", model eleven_v4.
-In the video it is sped up 8% with pitch kept, and each line starts on a beat.
+`voiceover.mp3` (32.8 s as generated), ElevenLabs voice "Libby", model eleven_v4.
+In the video it is sped up 12% with pitch kept, and each line starts on a beat.
 
 ```text
-This or that? Tarot edition! Same card, two decks! Pick one, fast! Round one! The Lovers! Golden romance, or cats in love! Round two! The Sun! Sunflower fields, or robot sunshine! Round three! The Devil! Evil kitty, or comic book villain! Round four! The Moon! Neon midnight, or painted moonlight! Final round! Death! Action hero Death, or old school Death! Time's up! Drop your five picks in the comments! And meet all five decks at celestialatlas dot app!
+This or that? Tarot edition! Same card, two decks! Pick one, fast! Round one! The Lovers! Golden romance, or cats in love! Round two! The Sun! Sunflower fields, or robot sunshine! Round three! The Devil! Evil kitty, or comic book villain! Round four! The Moon! Neon midnight, or painted moonbeams! Final round! Justice! Superhero justice, or old school justice! Time's up! Drop your five picks in the comments! And meet all five decks at celestialatlas dot app!
 ```
 
 ## Music and sound effects

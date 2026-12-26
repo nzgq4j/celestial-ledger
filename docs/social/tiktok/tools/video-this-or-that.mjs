@@ -42,12 +42,12 @@ const ROUNDS = [
   [
     "THE MOON",
     ["neon-18", "NEON CIRCUIT", "NEON|MIDNIGHT"],
-    ["prov-18", "PROVENÇAL", "PAINTED|MOONLIGHT"],
+    ["prov-18", "PROVENÇAL", "PAINTED|MOONBEAMS"],
   ],
   [
-    "DEATH",
-    ["comic-13", "SILVER AGE", "ACTION HERO|DEATH"],
-    ["trad-13", "TRADITIONAL", "OLD SCHOOL|DEATH"],
+    "JUSTICE",
+    ["comic-11", "SILVER AGE", "SUPERHERO|JUSTICE"],
+    ["trad-11", "TRADITIONAL", "OLD SCHOOL|JUSTICE"],
   ],
 ];
 
