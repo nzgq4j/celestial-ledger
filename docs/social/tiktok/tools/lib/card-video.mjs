@@ -1,6 +1,6 @@
 // Shared parts of the frame-by-frame tarot card videos: spoken-line timing, HTML frames drawn at
 // exact times in Chromium, sound effects made here, and the final mix.
-// 1080 x 1920, 30 fps, H.264 + AAC.
+// 1080 x 1920, 30 fps, H.264 + AAC. Keep video.mp4 well under 30 MB: the TikTok uploader refused 30.7 MB.
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
@@ -218,7 +218,7 @@ export async function build({ dir, html, timing, fx, coverAt }) {
         ...["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"],
         ...["-colorspace", "bt709", "-color_primaries", "bt709"],
         ...["-color_trc", "bt709", "-color_range", "tv"],
-        ...["-c:v", "libx264", "-preset", "medium", "-crf", "22", "-r", "30"],
+        ...["-c:v", "libx264", "-preset", "medium", "-crf", "24", "-r", "30"],
         ...["-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-t", D],
         ...["-movflags", "+faststart", out],
       ],
