@@ -12,6 +12,7 @@ import { H, W, WINDOW, type FrameSpec, type Suit } from './painted-frame.ts';
 
 /** Output pixels per card unit: 600 × 960, over four times the size of a card in a spread. */
 const SCALE = 2;
+/** WebP quality, unless a deck needs smaller files. */
 const QUALITY = 60;
 const SUITS: readonly Suit[] = ['wands', 'cups', 'swords', 'pentacles'];
 
@@ -26,9 +27,11 @@ interface PaintedDeck {
   frame: (spec: FrameSpec) => string;
   /** The border's main colour, which fills the corners of the JPEG copies. */
   ground: (kind: FrameSpec['kind']) => string;
+  /** WebP quality. */
+  quality?: number;
 }
 
-export async function buildPaintedDeck({ id: deck, paintings, frame, ground }: PaintedDeck): Promise<void> {
+export async function buildPaintedDeck({ id: deck, paintings, frame, ground, quality = QUALITY }: PaintedDeck): Promise<void> {
   const out = path.resolve(import.meta.dirname, '../../src/assets/cards', deck);
   const shareOut = path.resolve(import.meta.dirname, '../../share-art', deck);
 
@@ -41,7 +44,7 @@ export async function buildPaintedDeck({ id: deck, paintings, frame, ground }: P
         { input: painting, left: WINDOW.x * SCALE, top: WINDOW.y * SCALE },
         { input: Buffer.from(frame(spec)), density: 72 * SCALE },
       ])
-      .webp({ quality: QUALITY, effort: 6, smartSubsample: true })
+      .webp({ quality, effort: 6, smartSubsample: true })
       .toBuffer();
   }
 
