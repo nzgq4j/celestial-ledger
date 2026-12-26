@@ -1,0 +1,42 @@
+{
+  "note": "Lines are [id, start, end, pause after] in voiceover.mp3, edges at measured quiet points; marks are single words. Every line starts on a beat of music.mp3, and the cards fly for 21 beats from 'go' to 'up'. Seconds.",
+  "tempo": 1.05,
+  "lead": 0.89,
+  "tail": 1.4,
+  "beat": {
+    "period": 0.46875,
+    "offset": 0.0
+  },
+  "lines": [
+    ["stop", 0.08, 0.49, 0.452],
+    ["scrolling", 0.64, 1.57, 0.425],
+    ["one", 1.74, 3.38, 0.218],
+    ["think", 3.55, 4.41, 0.033],
+    ["any", 4.5, 5.23, 0.616],
+    ["got", 5.49, 5.79, 1.025],
+    ["when", 6.16, 8.21, 0.296],
+    ["card", 8.49, 10.07, 0.275],
+    ["ready", 10.4, 10.69, 0.566],
+    ["set", 10.94, 11.22, 0.576],
+    ["go", 11.46, 11.8, 0.987],
+    ["now", 11.97, 12.33, 1.906],
+    ["catch", 12.48, 12.87, 2.815],
+    ["gotone", 13.32, 13.75, 2.308],
+    ["up", 14.08, 14.76, 0.195],
+    ["what", 15.04, 15.79, 0.128],
+    ["tell", 15.97, 16.97, 0.359],
+    ["missed", 17.33, 17.75, 0.442],
+    ["watch", 17.99, 18.73, 0.137],
+    ["draw", 18.84, 22.28, 0]
+  ],
+  "marks": {
+    "answer": 2.94,
+    "shot": 7.44,
+    "yours": 9.5,
+    "q2": 4.79,
+    "comments": 16.46,
+    "again": 18.3,
+    "daily": 19.82,
+    "url": 20.6
+  }
+}
