@@ -1,4 +1,4 @@
-// Shared drawing core for the generated decks and card backs: number
+// Shared drawing core for the Silver Age deck and its card back: number
 // formatting, a deterministic random generator, and a per-card registry of
 // <defs> entries (gradients, patterns, clip paths, reusable symbols).
 

@@ -1,10 +1,8 @@
-// Card backs for the Silver Age and Neon Circuit decks. Each back is built from
-// a top half plus that half turned 180 degrees (and centre pieces that are
+// The card back for the Silver Age deck. It is built from a top half plus that half turned 180 degrees (and centre pieces that are
 // symmetric themselves), so a back looks the same either way up and never shows
 // which way a card will come out.
 // Background patterns are anchored so that they too survive the turn.
-import { def, linear, n, poly, radial, svgDoc, turned } from '../deck-kit/core.ts';
-import { chamfer, glow } from '../neon-deck/lib.ts';
+import { def, n, poly, radial, svgDoc, turned } from '../deck-kit/core.ts';
 
 /** Points of a star with `count` points around (cx, cy). */
 function starPoints(cx: number, cy: number, r: number, inner: number, count: number, offset = -Math.PI / 2): [number, number][] {
@@ -77,58 +75,6 @@ ${turned(half)}
 <circle cx="150" cy="240" r="6" fill="${COMIC.yellow}" stroke="${COMIC.black}" stroke-width="2"/>`);
 }
 
-/* ---------- Neon Circuit ---------- */
-
-const NEON = { bg: '#05070c', panel: '#0a1020', dim: '#1b2a40', cyan: '#4deeea', magenta: '#ff3df2', violet: '#8a5cff', white: '#effeff' };
-
-export function technoBack(): string {
-  const traces = [
-    'M134 196 V160 L104 130 V64 H70',
-    'M142 196 V150 L124 132 V96',
-    'M150 196 V58',
-    'M158 196 V150 L176 132 V96',
-    'M166 196 V160 L196 130 V64 H230',
-    'M118 212 H84 L60 188 V120',
-    'M182 212 H216 L240 188 V120',
-  ];
-  const pads: [number, number][] = [
-    [70, 64],
-    [124, 96],
-    [150, 58],
-    [176, 96],
-    [230, 64],
-    [60, 120],
-    [240, 120],
-  ];
-  const half = `<path d="${traces.join(' ')}" fill="none" stroke="${NEON.cyan}" stroke-width="1.3" filter="${glow()}"/>
-<g fill="${NEON.bg}" stroke="${NEON.cyan}" stroke-width="1.3" filter="${glow()}">${pads.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>
-<path d="M40 40 V70 M40 40 H70 M260 40 V70 M260 40 H230" stroke="${NEON.magenta}" stroke-width="2" fill="none" filter="${glow()}"/>
-<g fill="${NEON.violet}" opacity="0.8">${[86, 102, 118, 182, 198, 214].map((x) => `<rect x="${x}" y="36" width="8" height="3"/>`).join('')}</g>`;
-  let pins = '';
-  for (let i = 0; i < 5; i++) {
-    const o = -24 + i * 12;
-    pins += `M${150 + o} 200 V192 M${150 + o} 280 V288 M110 ${240 + o} H102 M190 ${240 + o} H198`;
-  }
-  return svgDoc(`<rect width="300" height="480" rx="12" fill="${NEON.bg}"/>
-<path d="${chamfer(13, 13, 274, 454, 16)}" fill="none" stroke="${NEON.dim}" stroke-width="1"/>
-<path d="${chamfer(20, 20, 260, 440, 12)}" fill="${linear('backfield', [
-    [0, NEON.panel],
-    [0.5, '#0e1630'],
-    [1, NEON.panel],
-  ])}" stroke="${NEON.cyan}" stroke-width="1.2" filter="${glow()}"/>
-${turned(half)}
-<circle cx="150" cy="240" r="84" fill="${radial('core', [
-    [0, NEON.cyan, 0.22],
-    [1, NEON.cyan, 0],
-  ])}"/>
-<circle cx="150" cy="240" r="70" fill="none" stroke="${NEON.violet}" stroke-width="1" stroke-dasharray="6 4" filter="${glow()}"/>
-<path d="${pins}" stroke="${NEON.cyan}" stroke-width="1.6" filter="${glow()}"/>
-<path d="${chamfer(110, 200, 80, 80, 12)}" fill="${NEON.bg}" stroke="${NEON.cyan}" stroke-width="1.8" filter="${glow()}"/>
-<path d="${poly(starPoints(150, 240, 24, 10, 4, 0), true)}" fill="${NEON.magenta}" fill-opacity="0.3" stroke="${NEON.magenta}" stroke-width="1.4" filter="${glow()}"/>
-<circle cx="150" cy="240" r="6" fill="${NEON.white}" filter="${glow('strong')}"/>`);
-}
-
 export const BACKS: Record<string, () => string> = {
   comic: comicBack,
-  techno: technoBack,
 };

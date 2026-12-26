@@ -1,5 +1,5 @@
-// What the painted decks (Traditional, Provençal and Whimsical Cats) share
-// when drawing their frames: the card and window sizes, and Roman numerals drawn
+// What the painted decks (Traditional, Provençal, Neon Circuit and Whimsical
+// Cats) share when drawing their frames: the card and window sizes, and Roman numerals drawn
 // as shapes, so the result does not depend on any font. Coordinates are in the
 // card's 300 × 480 space.
 export type Suit = 'wands' | 'cups' | 'swords' | 'pentacles';
