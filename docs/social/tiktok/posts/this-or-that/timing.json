@@ -1,0 +1,44 @@
+{
+  "note": "Lines are [id, start, end, pause after] in voiceover.mp3, edges at measured quiet points; marks are single words. The pauses start each line on a beat of music.mp3, and leave about 2 s to pick a side after each round. Seconds.",
+  "tempo": 1.08,
+  "lead": 0,
+  "tail": 1.0,
+  "beat": {
+    "period": 0.46875,
+    "offset": 0.07
+  },
+  "lines": [
+    ["title", 0.1, 1.88, 0.158],
+    ["rules", 2.02, 4.62, 0.313],
+    ["r1", 4.82, 8.78, 2.334],
+    ["r2", 9.07, 13.4, 1.992],
+    ["r3", 13.62, 17.33, 2.097],
+    ["r4", 17.61, 21.58, 2.325],
+    ["r5", 22.0, 25.8, 2.014],
+    ["up", 26.23, 26.88, 0.243],
+    ["comment", 26.99, 28.52, 0.366],
+    ["meet", 28.66, 31.52, 0]
+  ],
+  "marks": {
+    "edition": 0.94,
+    "two": 2.85,
+    "pick": 3.58,
+    "c1": 5.74,
+    "a1": 6.56,
+    "b1": 7.55,
+    "c2": 9.98,
+    "a2": 10.92,
+    "b2": 11.94,
+    "c3": 14.58,
+    "a3": 15.48,
+    "b3": 16.22,
+    "c4": 18.55,
+    "a4": 19.45,
+    "b4": 20.45,
+    "c5": 22.92,
+    "a5": 23.72,
+    "b5": 24.75,
+    "five": 27.5,
+    "url": 30.1
+  }
+}
