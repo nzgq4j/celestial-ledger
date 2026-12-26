@@ -203,6 +203,8 @@ export const de: Strings = {
     deckLabel: 'Deck',
     readingLabel: 'Legung',
     startOver: 'Neu beginnen',
+    enlarge: '{name} vergrößern',
+    enlargeHint: 'Zum Schließen doppelt tippen',
     chooseKicker: 'Wähle dein Deck',
     chooseTitle: 'Fragen an den Kosmos',
     chooseLead: 'Jedes Deck enthält die vollständigen Arkana: alle 78 Karten der Großen und Kleinen Arkana. Wähle die Gestaltung, die dich anspricht, und lass das Geheimnis der Karten sich entfalten.',

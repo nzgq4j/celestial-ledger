@@ -632,6 +632,7 @@ export const ARTICLE_LIST: Article[] = [
           { text: 'Open **Tarot** and choose a deck: **The Whimsical Cats**, **Traditional**, **Silver Age**, **Neon Circuit** or **Provençal**. Every deck holds all 78 cards.', shot: S.tarot },
           { text: 'Under **How deep do you want to go?**, choose a spread: **Daily Draw** (1 card), **Past, Present, Future** (3), **Love Reading** (5), **Celtic Cross** (10) or **Life & Love Grand Spread** (14).' },
           { text: 'The deck shuffles and the cards are laid out, each in its position, upright or reversed. Read **What It Means** for each card and **Reading It Together** for the whole spread.' },
+          { text: 'Tap any card to see it large. Double-tap it, or use the X, to close it.' },
           { text: '**Save to journal**, connect it to an intention, share it from the button at the top right, or tap **Draw Again**. **Start Over** returns to the choice of deck.' },
         ],
       },

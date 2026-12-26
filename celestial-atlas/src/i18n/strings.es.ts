@@ -203,6 +203,8 @@ export const es: Strings = {
     deckLabel: 'Baraja',
     readingLabel: 'Lectura',
     startOver: 'Empezar de nuevo',
+    enlarge: 'Ampliar {name}',
+    enlargeHint: 'Toca dos veces para cerrar',
     chooseKicker: 'Elige tu baraja',
     chooseTitle: 'Preguntas para el cosmos',
     chooseLead: 'Cada baraja contiene los arcanos completos: las 78 cartas de los Arcanos Mayores y Menores. Elige el arte que te atraiga y deja que se revele el misterio de las cartas.',

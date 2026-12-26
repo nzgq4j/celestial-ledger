@@ -207,6 +207,8 @@ export const en = {
     deckLabel: 'Deck',
     readingLabel: 'Reading',
     startOver: 'Start Over',
+    enlarge: 'Enlarge {name}',
+    enlargeHint: 'Double-tap to close',
     chooseKicker: 'Choose your deck',
     chooseTitle: 'Questions for the Cosmos',
     chooseLead: 'Every deck holds the full arcana, all 78 cards of the Major and Minor Arcana. Choose the art that draws you in, and let the mystery of the cards unfold.',

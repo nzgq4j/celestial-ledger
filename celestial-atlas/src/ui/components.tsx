@@ -1,6 +1,7 @@
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import type { CalcRecord, Evidence } from '../engine/records';
 import type { TarotCard } from '../engine/tarotData';
+import { CardZoom } from './CardZoom';
 import css from './components.module.css';
 
 /* ---------- Background ---------- */
@@ -118,7 +119,10 @@ export function deckArt(deckId: string, card: TarotCard): string | null {
   return generatedArt(deckId, card);
 }
 
-/** Symbolic face for cards without art: corner label, suit symbol, inverted corner label. */
+/**
+ * A card face. With art, tapping it opens the card large (CardZoom). Without art it is drawn
+ * symbolically: corner label, suit symbol, inverted corner label.
+ */
 export function CardFace({ card, accent, accentText = accent, panel, art, reversed, width, compact = false }: {
   card: TarotCard; accent: string; /** accent adjusted for text contrast on the card panel */ accentText?: string;
   panel: string; art: string | null; reversed: boolean; width: number; compact?: boolean;
@@ -128,7 +132,7 @@ export function CardFace({ card, accent, accentText = accent, panel, art, revers
     ? (isMajor ? `${ROMAN[card.num]} · ${card.name}` : card.name)
     : (isMajor ? ROMAN[card.num] : card.name.split(' of ')[0]);
   const style = { width, '--accent': accent, '--accent-text': accentText, background: panel, transform: reversed ? 'rotate(180deg)' : 'none' } as CSSProperties;
-  return (
+  const face = (
     <div className={compact ? `${css.card} ${css.cardCompact}` : css.card} style={style} role="img"
       aria-label={`${card.name}${reversed ? ', reversed' : ''}`}>
       {art ? <img src={art} alt="" className={css.cardArt} /> : compact ? (
@@ -146,6 +150,7 @@ export function CardFace({ card, accent, accentText = accent, panel, art, revers
       )}
     </div>
   );
+  return art ? <CardZoom card={card} art={art} reversed={reversed}>{face}</CardZoom> : face;
 }
 
 function SuitSymbol({ card }: { card: TarotCard }) {

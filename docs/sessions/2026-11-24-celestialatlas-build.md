@@ -207,6 +207,9 @@ Design mode)
       `comic` and `techno` in `src/assets/cards/{deckId}-back.svg`.
     - `scripts/deck-kit/core.ts` is the shared drawing core for the neon
       deck and the backs.
+  - Tapping any card face in the app opens it large (`src/ui/CardZoom.tsx`,
+    used by `CardFace`), the same way up as drawn. A double tap closes it, at
+    the owner's request; the X, Escape and Back also close it.
   - Every back is a top half plus its 180° turn, so it looks the same either
     way up. Glow filters use a fixed user-space region, because a
     bounding-box region hides perfectly horizontal lines.
@@ -1148,6 +1151,8 @@ open the main listing. Checked on 2026-12-24: Play serves the main listing for
 that parameter until the owner's custom listing is approved. A one-time
 scheduled task (2026-12-26 00:30 UTC) redeploys production so the home page
 block appears.
+Done 2026-12-26: the deployment of PR 185, built that day, already shows the
+block with its link to `/numerology/2027`, so no extra redeploy was needed.
 
 ## Open items
 
