@@ -155,10 +155,9 @@ Design mode)
     mode, the card colour in dark mode), at the owner's request: no
     per-deck panel colour. A deck's `panel` colour is used there only when
     it has no back file. See `screen === 'deck'` in `src/screens/Tarot.tsx`.
-  - Four decks are painted: Traditional, Provençal, Neon Circuit and
-    Whimsical Cats (below). All other generated art is vector SVG made in-house by scripts
-    in `celestial-atlas/scripts/` (no third-party art or plugins); output is
-    deterministic. Run each from `celestial-atlas/`:
+  - All five decks are painted (below), each inside a frame drawn in-house
+    by the scripts in `celestial-atlas/scripts/` (no third-party art or
+    plugins); output is deterministic. Run each from `celestial-atlas/`:
     - `node scripts/traditional-deck/build.ts`: Traditional, repainted
       2026-12-26 at the owner's request in the same way as Provençal (the
       flat woodcut SVG version is in git history). 78 scenes and a back in
@@ -212,26 +211,33 @@ Design mode)
       masters were corrected by hand after painting to fix a count (Nine of
       Wands, Nine of Swords, Nine of Pentacles, the Star) or to make the back
       match when turned.
-    - `node scripts/comic-deck/build.ts`: Silver Age faces (deck id `comic`)
-      in `src/assets/cards/comic/`. Original costumed heroes in flat
-      four-colour style with halftone dots and burst panels; no existing
-      characters. One colour world per suit: desert sunset (wands), harbour
-      (cups), rainy night city (swords), daytime city (pentacles).
-    - `node scripts/card-backs/build.ts`: the back for `comic`
-      in `src/assets/cards/comic-back.svg`.
-    - `scripts/deck-kit/core.ts` is the shared drawing core for the
-      Silver Age deck and its back.
+    - `node scripts/comic-deck/build.ts`: Silver Age (deck id `comic`),
+      repainted 2026-12-26 at the owner's request in the same way as
+      Provençal (the flat SVG version is in git history). 78 scenes and a
+      back in the manner of 1960s comic-book covers, masters in
+      `scripts/comic-deck/paintings/`; the same outputs, in
+      `src/assets/cards/comic/`, `comic-back.webp` and `share-art/comic/`.
+      Every hero is original: cards whose costume came out close to a known
+      character (blue and red suits with capes, for example) were painted
+      again in other colours, so keep that rule for any new card. Suits are
+      starburst-tipped power rods in a sunset desert, golden cups at a
+      harbour, red-gripped swords over a stormy city, and red-starred gold
+      medallions in daylight. Our frame is cream newsprint with halftone dots
+      (red for the majors, one colour per suit, yellow paper for the back),
+      heavy ink lines and a yellow caption box. Every pip card was counted by
+      eye; wrong counts were painted again. WebP quality is 54, not 60,
+      because the dots and grain make larger files.
+    - The old SVG drawing core (`deck-kit/core.ts`) and the SVG card backs
+      (`scripts/card-backs/`) had no users left and are in git history.
   - Tapping any card face in the app opens it large (`src/ui/CardZoom.tsx`,
     used by `CardFace`), the same way up as drawn. A double tap closes it, at
     the owner's request; the X, Escape and Back also close it.
   - Every back is a top half plus its 180° turn, so it looks the same either
-    way up. Glow filters use a fixed user-space region, because a
-    bounding-box region hides perfectly horizontal lines.
+    way up.
   - `deckArt(deckId, card)` and `deckBack(deckId)` in
-    `src/ui/components.tsx` find art by file name: a new generated deck
-    needs only its folder and back file. There is no separate WebP path any
-    more. `src/ui/deckArt.test.ts` checks all
-    78 faces for each generated deck and a back for every deck.
+    `src/ui/components.tsx` find art by file name: a new deck
+    needs only its folder and back file. `src/ui/deckArt.test.ts` checks all
+    78 faces, the share copies and the back of every deck.
 - **Reading it together:** one holistic reading of the whole spread, from
   `synthesizeReading()` in `src/engine/tarotSynthesis.ts` (deterministic
   templates, no generated text). Paragraphs: the shape of the spread (Major

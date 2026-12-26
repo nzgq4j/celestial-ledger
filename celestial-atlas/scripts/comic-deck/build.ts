@@ -1,23 +1,18 @@
-// Writes the Silver Age deck (deck id "comic"): one SVG per card, named by
-// card id, into src/assets/cards/comic/. Run from celestial-atlas/:
+// Writes the Silver Age deck (deck id comic): 1960s comic-book paintings in an
+// inked, halftone-dotted frame. Run from celestial-atlas/:
 //   node scripts/comic-deck/build.ts
-import fs from 'node:fs';
+//
+// The paintings were made for this deck with an image generator; the frame,
+// numerals and emblems are drawn here. deck-kit/painted-build.ts lists the outputs.
 import path from 'node:path';
-import { checkSvg } from '../deck-kit/core.ts';
-import { majors } from './majors.ts';
-import { minors } from './minors.ts';
+import { buildPaintedDeck } from '../deck-kit/painted-build.ts';
+import { INK, frame } from './frame.ts';
 
-const out = path.resolve(import.meta.dirname, '../../src/assets/cards/comic');
-const cards = { ...majors(), ...minors() };
-const ids = Object.keys(cards);
-if (ids.length !== 78) throw new Error(`Expected 78 cards, built ${ids.length}.`);
-
-fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(out, { recursive: true });
-let total = 0;
-for (const [id, svg] of Object.entries(cards)) {
-  checkSvg(id, svg);
-  fs.writeFileSync(path.join(out, `${id}.svg`), svg);
-  total += svg.length;
-}
-console.log(`Wrote ${ids.length} cards (${Math.round(total / 1024)} KB) to ${path.relative(process.cwd(), out)}.`);
+await buildPaintedDeck({
+  id: 'comic',
+  paintings: path.resolve(import.meta.dirname, 'paintings'),
+  frame,
+  ground: () => INK,
+  // The halftone dots and paper grain make larger files than the other decks.
+  quality: 54,
+});
