@@ -149,20 +149,28 @@ Design mode)
 - **Stars › Horoscope:** one Sign selector, replacing 12 buttons.
 - **Tarot decks with art:** Traditional, Provençal, Neon Circuit, Whimsical
   Cats and Silver Age, all 78 cards each. Every deck has a card back, shown
-  on the deck picker. The 20 painted Traditional WebPs were replaced by the
-  generated set (owner's choice), and Today's card uses the Traditional art.
+  on the deck picker. Today's card uses the Traditional art, which is also
+  the free members' deck.
   - Deck picker backs all sit on the neutral card surface (cream in light
     mode, the card colour in dark mode), at the owner's request: no
     per-deck panel colour. A deck's `panel` colour is used there only when
     it has no back file. See `screen === 'deck'` in `src/screens/Tarot.tsx`.
-  - Except for the two painted decks, Provençal and Whimsical Cats (below), all generated art is vector SVG made
-    in-house by scripts in `celestial-atlas/scripts/` (no third-party art or
-    plugins); output is deterministic. Run each from `celestial-atlas/`:
-    - `node scripts/traditional-deck/build.ts`: Traditional faces in
-      `src/assets/cards/traditional/`. Classic woodcut style: cream card,
-      numeral box, title banner, bold outlines, flat vintage colours.
-      It reuses the horse, dog, lion, sphinx and crayfish from
-      `scripts/comic-deck/lib.ts`, so changing those changes both decks.
+  - Three decks are painted: Traditional, Provençal and Whimsical Cats
+    (below). All other generated art is vector SVG made in-house by scripts
+    in `celestial-atlas/scripts/` (no third-party art or plugins); output is
+    deterministic. Run each from `celestial-atlas/`:
+    - `node scripts/traditional-deck/build.ts`: Traditional, repainted
+      2026-12-26 at the owner's request in the same way as Provençal (the
+      flat woodcut SVG version is in git history). 78 scenes and a back in
+      the manner of early Italian Renaissance panels, egg tempera and gold
+      leaf, with the classic tarot compositions; masters in
+      `scripts/traditional-deck/paintings/`; the same outputs, in
+      `src/assets/cards/traditional/`, `traditional-back.webp` and
+      `share-art/traditional/` (about 6 MB for the app). Our frame is an
+      enamelled border with gold fleurs-de-lis and a beaded moulding: wine
+      red for the majors and the back, one colour per suit. Every pip card
+      was counted by eye. The Eight of Wands master was corrected by hand
+      (one wand added) and the back was recentred on its sun.
     - `node scripts/provencal-deck/build.ts`: Provençal, repainted
       2026-12-25 at the owner's request (the flat SVG version is in git
       history). 78 Post-Impressionist oil scenes and a back, painted with
@@ -180,7 +188,7 @@ Design mode)
       - The app finds a deck's art as `.svg` or `.webp` (`artAt` in
         `src/ui/components.tsx`).
       - `scripts/deck-kit/painted-frame.ts` and `painted-build.ts` hold what
-        the two painted decks share (window size, numerals, output files).
+        the painted decks share (window size, numerals, output files).
     - `node scripts/neon-deck/build.ts`: Neon Circuit faces (deck id
       `techno`) in `src/assets/cards/techno/`. Line art on near-black with a
       glow filter; figures wear light visors instead of faces. Suits: amber
@@ -203,8 +211,8 @@ Design mode)
       four-colour style with halftone dots and burst panels; no existing
       characters. One colour world per suit: desert sunset (wands), harbour
       (cups), rainy night city (swords), daytime city (pentacles).
-    - `node scripts/card-backs/build.ts`: backs for `traditional`,
-      `comic` and `techno` in `src/assets/cards/{deckId}-back.svg`.
+    - `node scripts/card-backs/build.ts`: backs for `comic`
+      and `techno` in `src/assets/cards/{deckId}-back.svg`.
     - `scripts/deck-kit/core.ts` is the shared drawing core for the neon
       deck and the backs.
   - Tapping any card face in the app opens it large (`src/ui/CardZoom.tsx`,

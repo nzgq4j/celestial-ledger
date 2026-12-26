@@ -1,6 +1,7 @@
-// Card backs for the Traditional, Silver Age and Neon Circuit decks. Each back is built from a top half plus that half turned 180
-// degrees (and centre pieces that are symmetric themselves), so a back looks
-// the same either way up and never shows which way a card will come out.
+// Card backs for the Silver Age and Neon Circuit decks. Each back is built from
+// a top half plus that half turned 180 degrees (and centre pieces that are
+// symmetric themselves), so a back looks the same either way up and never shows
+// which way a card will come out.
 // Background patterns are anchored so that they too survive the turn.
 import { def, linear, n, poly, radial, svgDoc, turned } from '../deck-kit/core.ts';
 import { chamfer, glow } from '../neon-deck/lib.ts';
@@ -14,61 +15,6 @@ function starPoints(cx: number, cy: number, r: number, inner: number, count: num
     p.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
   }
   return p;
-}
-
-/* ---------- Traditional ---------- */
-
-const TRAD = { wine: '#3a1620', deep: '#241014', gold: '#c9a227', goldPale: '#e6cf7a', cream: '#f0e6d2' };
-
-/** A fleur-de-lis pointing up, centred on (x, y). */
-function fleur(x: number, y: number, s: number): string {
-  const d = `M${n(x)} ${n(y - 20 * s)} C${n(x + 7 * s)} ${n(y - 12 * s)} ${n(x + 6 * s)} ${n(y - 2 * s)} ${n(x + 2 * s)} ${n(y + 4 * s)} L${n(x - 2 * s)} ${n(y + 4 * s)} C${n(x - 6 * s)} ${n(y - 2 * s)} ${n(x - 7 * s)} ${n(y - 12 * s)} ${n(x)} ${n(y - 20 * s)} Z
-M${n(x + 3 * s)} ${n(y + 2 * s)} C${n(x + 8 * s)} ${n(y - 14 * s)} ${n(x + 22 * s)} ${n(y - 6 * s)} ${n(x + 14 * s)} ${n(y + 4 * s)} C${n(x + 18 * s)} ${n(y - 4 * s)} ${n(x + 10 * s)} ${n(y - 6 * s)} ${n(x + 7 * s)} ${n(y + 4 * s)} Z
-M${n(x - 3 * s)} ${n(y + 2 * s)} C${n(x - 8 * s)} ${n(y - 14 * s)} ${n(x - 22 * s)} ${n(y - 6 * s)} ${n(x - 14 * s)} ${n(y + 4 * s)} C${n(x - 18 * s)} ${n(y - 4 * s)} ${n(x - 10 * s)} ${n(y - 6 * s)} ${n(x - 7 * s)} ${n(y + 4 * s)} Z
-M${n(x - 10 * s)} ${n(y + 4 * s)} H${n(x + 10 * s)} V${n(y + 8 * s)} H${n(x - 10 * s)} Z
-M${n(x - 2 * s)} ${n(y + 8 * s)} L${n(x)} ${n(y + 16 * s)} L${n(x + 2 * s)} ${n(y + 8 * s)} Z`;
-  return `<path d="${d}" fill="${TRAD.gold}" stroke="${TRAD.deep}" stroke-width="0.6"/>`;
-}
-
-/** A quarter rosette tucked into a corner (x, y); `sx`, `sy` give the direction inward. */
-function cornerFleuron(x: number, y: number, sx: number, sy: number): string {
-  let petals = '';
-  for (let i = 0; i < 4; i++) {
-    const a = ((i + 0.5) / 4) * (Math.PI / 2);
-    const px = x + sx * Math.cos(a) * 18;
-    const py = y + sy * Math.sin(a) * 18;
-    petals += `<ellipse cx="${n(px)}" cy="${n(py)}" rx="7" ry="3" transform="rotate(${n((Math.atan2(sy * Math.sin(a), sx * Math.cos(a)) * 180) / Math.PI)} ${n(px)} ${n(py)})"/>`;
-  }
-  return `<g fill="${TRAD.gold}">${petals}<circle cx="${n(x)}" cy="${n(y)}" r="5"/></g><path d="M${n(x + sx * 30)} ${n(y)} A30 30 0 0 ${sx * sy > 0 ? 1 : 0} ${n(x)} ${n(y + sy * 30)}" fill="none" stroke="${TRAD.gold}" stroke-width="1"/>`;
-}
-
-export function traditionalBack(): string {
-  // Diamond lattice turned about the card centre, which is one of its
-  // lattice points, so the turn maps it onto itself.
-  const lattice = def(
-    'lattice',
-    `<pattern id="lattice" x="6" y="0" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45 150 240)"><rect width="24" height="24" fill="${TRAD.wine}"/><path d="M0 0 H24 M0 0 V24" stroke="${TRAD.gold}" stroke-width="0.6" opacity="0.55"/><g fill="${TRAD.gold}" opacity="0.7"><circle cx="12" cy="9.5" r="1.6"/><circle cx="12" cy="14.5" r="1.6"/><circle cx="9.5" cy="12" r="1.6"/><circle cx="14.5" cy="12" r="1.6"/></g><circle cx="12" cy="12" r="1" fill="${TRAD.cream}"/></pattern>`,
-  );
-  const half = `${fleur(150, 96, 1.5)}
-${cornerFleuron(34, 34, 1, 1)}${cornerFleuron(266, 34, -1, 1)}
-<path d="M84 128 C100 112 120 140 132 120 M216 128 C200 112 180 140 168 120" stroke="${TRAD.gold}" stroke-width="1.4" fill="none"/>
-<circle cx="84" cy="128" r="2.6" fill="${TRAD.gold}"/><circle cx="216" cy="128" r="2.6" fill="${TRAD.gold}"/>`;
-  let petals = '';
-  for (let i = 0; i < 8; i++) petals += `<ellipse cx="150" cy="220" rx="6" ry="16" transform="rotate(${i * 45} 150 240)"/>`;
-  return svgDoc(`<rect width="300" height="480" rx="12" fill="${TRAD.deep}"/>
-<rect x="8" y="8" width="284" height="464" rx="9" fill="none" stroke="${TRAD.gold}" stroke-width="2"/>
-<rect x="14" y="14" width="272" height="452" rx="6" fill="${lattice}" stroke="${TRAD.gold}" stroke-width="1"/>
-<rect x="22" y="22" width="256" height="436" rx="4" fill="none" stroke="${TRAD.goldPale}" stroke-width="0.6"/>
-${turned(half)}
-<circle cx="150" cy="240" r="78" fill="${TRAD.deep}" stroke="${TRAD.gold}" stroke-width="2"/>
-<circle cx="150" cy="240" r="70" fill="none" stroke="${TRAD.gold}" stroke-width="0.8" stroke-dasharray="2 4"/>
-<path d="${poly(starPoints(150, 240, 64, 40, 16), true)}" fill="${TRAD.wine}" stroke="${TRAD.gold}" stroke-width="1.2"/>
-<circle cx="150" cy="240" r="36" fill="${TRAD.deep}" stroke="${TRAD.gold}" stroke-width="1.4"/>
-<g fill="${TRAD.gold}" opacity="0.95">${petals}</g>
-<circle cx="150" cy="240" r="9" fill="${radial('gem', [
-    [0, TRAD.cream],
-    [1, TRAD.gold],
-  ])}" stroke="${TRAD.deep}" stroke-width="1"/>`);
 }
 
 /* ---------- Silver Age ---------- */
@@ -183,7 +129,6 @@ ${turned(half)}
 }
 
 export const BACKS: Record<string, () => string> = {
-  traditional: traditionalBack,
   comic: comicBack,
   techno: technoBack,
 };
