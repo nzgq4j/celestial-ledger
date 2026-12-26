@@ -1148,6 +1148,8 @@ open the main listing. Checked on 2026-12-24: Play serves the main listing for
 that parameter until the owner's custom listing is approved. A one-time
 scheduled task (2026-12-26 00:30 UTC) redeploys production so the home page
 block appears.
+Done 2026-12-26: the deployment of PR 185, built that day, already shows the
+block with its link to `/numerology/2027`, so no extra redeploy was needed.
 
 ## Open items
 
