@@ -61,10 +61,10 @@ describe("tarot share links", () => {
   });
 
   it("reads the deck's art and nothing outside it", async () => {
-    expect(await cardArt("traditional", "major-0")).toMatch(
+    expect(await cardArt("comic", "major-0")).toMatch(
       /^data:image\/svg\+xml;base64,/,
     );
-    for (const painted of ["provencal", "cat"])
+    for (const painted of ["traditional", "provencal", "cat"])
       expect(await cardArt(painted, "major-0")).toMatch(
         /^data:image\/jpeg;base64,/,
       );
