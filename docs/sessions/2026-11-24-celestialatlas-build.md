@@ -155,8 +155,8 @@ Design mode)
     mode, the card colour in dark mode), at the owner's request: no
     per-deck panel colour. A deck's `panel` colour is used there only when
     it has no back file. See `screen === 'deck'` in `src/screens/Tarot.tsx`.
-  - Three decks are painted: Traditional, Provençal and Whimsical Cats
-    (below). All other generated art is vector SVG made in-house by scripts
+  - Four decks are painted: Traditional, Provençal, Neon Circuit and
+    Whimsical Cats (below). All other generated art is vector SVG made in-house by scripts
     in `celestial-atlas/scripts/` (no third-party art or plugins); output is
     deterministic. Run each from `celestial-atlas/`:
     - `node scripts/traditional-deck/build.ts`: Traditional, repainted
@@ -189,11 +189,17 @@ Design mode)
         `src/ui/components.tsx`).
       - `scripts/deck-kit/painted-frame.ts` and `painted-build.ts` hold what
         the painted decks share (window size, numerals, output files).
-    - `node scripts/neon-deck/build.ts`: Neon Circuit faces (deck id
-      `techno`) in `src/assets/cards/techno/`. Line art on near-black with a
-      glow filter; figures wear light visors instead of faces. Suits: amber
-      fibre-optic rods (wands), cyan chalices (cups), magenta light-blades
-      (swords), green microchip coins (pentacles).
+    - `node scripts/neon-deck/build.ts`: Neon Circuit (deck id `techno`),
+      repainted 2026-12-26 at the owner's request in the same way as
+      Provençal (the glowing line-art SVG version is in git history). 78
+      cyberpunk scenes and a back, masters in `scripts/neon-deck/paintings/`;
+      the same outputs, in `src/assets/cards/techno/`, `techno-back.webp` and
+      `share-art/techno/`. Androids whose dark visors show one bar of light;
+      suits are amber fibre-optic staffs, cyan chalices, magenta light-blades
+      and green microchip coins. Our frame is a near-black circuit board with
+      traces, pads and a chamfered readout that glow in one colour per suit:
+      cyan for the majors, violet for the back. Every pip card was counted by
+      eye; none needed a correction.
     - `node scripts/cat-deck/build.ts`: Whimsical Cats, repainted
       2026-12-26 at the owner's request in the same way as Provençal (the
       flat SVG version is in git history). 78 storybook gouache scenes and a
@@ -211,10 +217,10 @@ Design mode)
       four-colour style with halftone dots and burst panels; no existing
       characters. One colour world per suit: desert sunset (wands), harbour
       (cups), rainy night city (swords), daytime city (pentacles).
-    - `node scripts/card-backs/build.ts`: backs for `comic`
-      and `techno` in `src/assets/cards/{deckId}-back.svg`.
-    - `scripts/deck-kit/core.ts` is the shared drawing core for the neon
-      deck and the backs.
+    - `node scripts/card-backs/build.ts`: the back for `comic`
+      in `src/assets/cards/comic-back.svg`.
+    - `scripts/deck-kit/core.ts` is the shared drawing core for the
+      Silver Age deck and its back.
   - Tapping any card face in the app opens it large (`src/ui/CardZoom.tsx`,
     used by `CardFace`), the same way up as drawn. A double tap closes it, at
     the owner's request; the X, Escape and Back also close it.

@@ -64,7 +64,7 @@ describe("tarot share links", () => {
     expect(await cardArt("comic", "major-0")).toMatch(
       /^data:image\/svg\+xml;base64,/,
     );
-    for (const painted of ["traditional", "provencal", "cat"])
+    for (const painted of ["traditional", "provencal", "techno", "cat"])
       expect(await cardArt(painted, "major-0")).toMatch(
         /^data:image\/jpeg;base64,/,
       );
