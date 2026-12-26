@@ -1,0 +1,40 @@
+{
+  "note": "Lines are [id, start, end, pause after] in voiceover.mp3, edges at measured quiet points; marks are single words from ElevenLabs word timings. The trailer voice runs to 29.3 s, Libby starts at 30 s. beat is the pulse of music.mp3 (129.85 BPM); its drums come in at 7.42 s, where The Fool lands. Seconds.",
+  "tempo": 1.06,
+  "lead": 0.1,
+  "tail": 1.0,
+  "beat": { "period": 0.46207, "offset": 0.027 },
+  "lines": [
+    ["w1", 0.09, 1.12, 0.2],
+    ["w2", 1.27, 3.3, 0.2],
+    ["w3", 3.6, 4.5, 0.15],
+    ["w4", 4.69, 6.06, 1.37],
+    ["h1", 6.53, 7.45, 0.12],
+    ["h1a", 7.63, 9.22, 0.18],
+    ["h2", 9.55, 10.57, 0.12],
+    ["h2a", 10.74, 12.98, 0.18],
+    ["h3", 13.14, 13.98, 0.12],
+    ["h3a", 14.18, 16.74, 0.2],
+    ["shadow", 17.04, 18.15, 0.25],
+    ["devil", 18.28, 19.77, 0.2],
+    ["tower", 19.96, 21.48, 0.2],
+    ["heroes", 21.64, 23.61, 0.2],
+    ["s78", 23.82, 25.25, 0.05],
+    ["suits", 25.46, 26.36, 0.05],
+    ["deck", 26.47, 27.9, 0.25],
+    ["title", 28.16, 29.33, 0.4],
+    ["okay", 30.05, 33.88, 0.08],
+    ["comment", 34.05, 38.92, 0]
+  ],
+  "marks": {
+    "cape": 5.44,
+    "h1b": 8.72,
+    "h2b": 11.92,
+    "h3b": 15.84,
+    "fall": 20.64,
+    "rise": 22.64,
+    "which": 32.56,
+    "meet": 35.62,
+    "url": 37.4
+  }
+}
