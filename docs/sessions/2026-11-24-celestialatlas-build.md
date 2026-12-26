@@ -155,7 +155,7 @@ Design mode)
     mode, the card colour in dark mode), at the owner's request: no
     per-deck panel colour. A deck's `panel` colour is used there only when
     it has no back file. See `screen === 'deck'` in `src/screens/Tarot.tsx`.
-  - Except for Provençal (below), all generated art is vector SVG made
+  - Except for the two painted decks, Provençal and Whimsical Cats (below), all generated art is vector SVG made
     in-house by scripts in `celestial-atlas/scripts/` (no third-party art or
     plugins); output is deterministic. Run each from `celestial-atlas/`:
     - `node scripts/traditional-deck/build.ts`: Traditional faces in
@@ -179,20 +179,31 @@ Design mode)
         drops WebP images without an error, so do not point it at them.
       - The app finds a deck's art as `.svg` or `.webp` (`artAt` in
         `src/ui/components.tsx`).
+      - `scripts/deck-kit/painted-frame.ts` and `painted-build.ts` hold what
+        the two painted decks share (window size, numerals, output files).
     - `node scripts/neon-deck/build.ts`: Neon Circuit faces (deck id
       `techno`) in `src/assets/cards/techno/`. Line art on near-black with a
       glow filter; figures wear light visors instead of faces. Suits: amber
       fibre-optic rods (wands), cyan chalices (cups), magenta light-blades
       (swords), green microchip coins (pentacles).
-    - `node scripts/cat-deck/build.ts`: Whimsical Cats faces in
-      `src/assets/cards/cat/`. Cats in every role; suits are cat-toy
-      wands, teacups, swords with a ball-of-yarn pommel, and paw-print coins.
+    - `node scripts/cat-deck/build.ts`: Whimsical Cats, repainted
+      2026-12-26 at the owner's request in the same way as Provençal (the
+      flat SVG version is in git history). 78 storybook gouache scenes and a
+      back, masters in `scripts/cat-deck/paintings/`; the same outputs, in
+      `src/assets/cards/cat/`, `cat-back.webp` and `share-art/cat/` (about
+      7 MB for the app). Cats in every role; suits are feather-toy wands,
+      teacups, swords with a ball-of-yarn pommel, and paw-print coins. Our
+      frame has walking paw prints, a lace edge and a cat-eared plaque: rose
+      for the majors, one colour per suit, midnight blue for the back. Some
+      masters were corrected by hand after painting to fix a count (Nine of
+      Wands, Nine of Swords, Nine of Pentacles, the Star) or to make the back
+      match when turned.
     - `node scripts/comic-deck/build.ts`: Silver Age faces (deck id `comic`)
       in `src/assets/cards/comic/`. Original costumed heroes in flat
       four-colour style with halftone dots and burst panels; no existing
       characters. One colour world per suit: desert sunset (wands), harbour
       (cups), rainy night city (swords), daytime city (pentacles).
-    - `node scripts/card-backs/build.ts`: backs for `cat`, `traditional`,
+    - `node scripts/card-backs/build.ts`: backs for `traditional`,
       `comic` and `techno` in `src/assets/cards/{deckId}-back.svg`.
     - `scripts/deck-kit/core.ts` is the shared drawing core for the neon
       deck and the backs.

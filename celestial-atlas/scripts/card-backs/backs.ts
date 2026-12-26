@@ -1,5 +1,4 @@
-// Card backs for the Whimsical Cats, Traditional, Silver Age and Neon Circuit
-// decks. Each back is built from a top half plus that half turned 180
+// Card backs for the Traditional, Silver Age and Neon Circuit decks. Each back is built from a top half plus that half turned 180
 // degrees (and centre pieces that are symmetric themselves), so a back looks
 // the same either way up and never shows which way a card will come out.
 // Background patterns are anchored so that they too survive the turn.
@@ -15,88 +14,6 @@ function starPoints(cx: number, cy: number, r: number, inner: number, count: num
     p.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
   }
   return p;
-}
-
-/* ---------- The Whimsical Cats ---------- */
-
-const CAT = { cream: '#fff9ef', paper: '#fbf1e4', ink: '#4a3428', rose: '#c07a72', blush: '#e8b4a6', butter: '#f2d48a', sage: '#a9b99a', ginger: '#e0a46a', gingerDeep: '#b8743e', sky: '#bcd2e6' };
-
-/** A paw print pointing up at (x, y). */
-const paw = (x: number, y: number, s: number, fill: string): string =>
-  `<g fill="${fill}"><ellipse cx="${n(x)}" cy="${n(y + 2 * s)}" rx="${n(3.6 * s)}" ry="${n(3 * s)}"/>${[
-    [-3.6, -2.4],
-    [-1.3, -4.4],
-    [1.3, -4.4],
-    [3.6, -2.4],
-  ]
-    .map(([dx, dy]) => `<circle cx="${n(x + dx * s)}" cy="${n(y + dy * s)}" r="${n(1.3 * s)}"/>`)
-    .join('')}</g>`;
-
-/** A heart centred on (x, y). */
-const heart = (x: number, y: number, s: number, fill: string): string =>
-  `<path d="M${n(x)} ${n(y + 6 * s)} C${n(x - 9 * s)} ${n(y)} ${n(x - 6 * s)} ${n(y - 7 * s)} ${n(x)} ${n(y - 3 * s)} C${n(x + 6 * s)} ${n(y - 7 * s)} ${n(x + 9 * s)} ${n(y)} ${n(x)} ${n(y + 6 * s)} Z" fill="${fill}"/>`;
-
-/** One cat curled asleep along the top of the medallion; its turned copy completes the pair. */
-function curledCat(cx: number, cy: number): string {
-  const ro = 50;
-  const ri = 26;
-  const a0 = (212 * Math.PI) / 180;
-  const a1 = (326 * Math.PI) / 180;
-  const at = (r: number, a: number): [number, number] => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
-  const [ox0, oy0] = at(ro, a0);
-  const [ox1, oy1] = at(ro, a1);
-  const [ix1, iy1] = at(ri, a1);
-  const [ix0, iy0] = at(ri, a0);
-  const body = `M${n(ox0)} ${n(oy0)} A${ro} ${ro} 0 0 1 ${n(ox1)} ${n(oy1)} L${n(ix1)} ${n(iy1)} A${ri} ${ri} 0 0 0 ${n(ix0)} ${n(iy0)} Z`;
-  let stripes = '';
-  for (const deg of [236, 258, 280, 302]) {
-    const a = (deg * Math.PI) / 180;
-    const [x0, y0] = at(ro - 2, a);
-    const [x1, y1] = at(ro - 10, a + 0.05);
-    stripes += `M${n(x0)} ${n(y0)} L${n(x1)} ${n(y1)}`;
-  }
-  const [hx, hy] = at(38, (340 * Math.PI) / 180);
-  const head = `<circle cx="${n(hx)}" cy="${n(hy)}" r="15" fill="${CAT.ginger}" stroke="${CAT.ink}" stroke-width="1.4"/>
-<path d="M${n(hx - 12)} ${n(hy - 7)} L${n(hx - 10)} ${n(hy - 22)} L${n(hx - 2)} ${n(hy - 13)} Z M${n(hx + 12)} ${n(hy - 7)} L${n(hx + 10)} ${n(hy - 22)} L${n(hx + 2)} ${n(hy - 13)} Z" fill="${CAT.ginger}" stroke="${CAT.ink}" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M${n(hx - 9)} ${n(hy - 9)} L${n(hx - 9)} ${n(hy - 16)} L${n(hx - 5)} ${n(hy - 12)} Z M${n(hx + 9)} ${n(hy - 9)} L${n(hx + 9)} ${n(hy - 16)} L${n(hx + 5)} ${n(hy - 12)} Z" fill="${CAT.blush}"/>
-<path d="M${n(hx - 9)} ${n(hy)} q3 3 6 0 M${n(hx + 3)} ${n(hy)} q3 3 6 0" stroke="${CAT.ink}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-<path d="M${n(hx - 1.6)} ${n(hy + 4)} h3.2 l-1.6 2 Z" fill="${CAT.rose}"/>
-<circle cx="${n(hx - 9)}" cy="${n(hy + 6)}" r="2.6" fill="${CAT.blush}" opacity="0.8"/><circle cx="${n(hx + 9)}" cy="${n(hy + 6)}" r="2.6" fill="${CAT.blush}" opacity="0.8"/>`;
-  const [tx, ty] = at(38, a0);
-  const tail = `<path d="M${n(tx)} ${n(ty)} q-14 -2 -10 -18" stroke="${CAT.ink}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${n(tx)} ${n(ty)} q-14 -2 -10 -18" stroke="${CAT.ginger}" stroke-width="6.4" fill="none" stroke-linecap="round"/>`;
-  return `<g><path d="${body}" fill="${CAT.ginger}" stroke="${CAT.ink}" stroke-width="1.4"/><path d="${stripes}" stroke="${CAT.gingerDeep}" stroke-width="2.6" stroke-linecap="round"/>${tail}${head}</g>`;
-}
-
-export function catBack(): string {
-  // Paws point up and down in pairs; the tile is anchored so the turn maps
-  // every up paw onto a down paw.
-  const pawTile = def(
-    'paws',
-    `<pattern id="paws" x="10" y="2" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="${CAT.cream}"/>${paw(7, 7, 0.9, CAT.blush)}<g transform="rotate(180 21 21)">${paw(21, 21, 0.9, CAT.blush)}</g></pattern>`,
-  );
-  let scallops = '';
-  for (let x = 26; x <= 274; x += 12) scallops += `<circle cx="${x}" cy="26" r="4"/>`;
-  for (let y = 38; y <= 236; y += 12) scallops += `<circle cx="26" cy="${y}" r="4"/><circle cx="274" cy="${y}" r="4"/>`;
-  const half = `<g fill="${CAT.rose}" opacity="0.55">${scallops}</g>
-${heart(48, 50, 1.4, CAT.rose)}${heart(252, 50, 1.4, CAT.rose)}
-<path d="M150 82 A26 26 0 1 0 172 122 A20 20 0 1 1 150 82 Z" fill="${CAT.butter}" stroke="${CAT.ink}" stroke-width="1.3"/>
-${[
-  [108, 96, 4],
-  [196, 92, 5],
-  [124, 132, 3],
-  [184, 138, 3.5],
-]
-  .map(([x, y, r]) => `<path d="${poly(starPoints(x, y, r, r * 0.42, 5), true)}" fill="${CAT.butter}" stroke="${CAT.ink}" stroke-width="0.9"/>`)
-  .join('')}
-<path d="M78 166 q8 -10 16 0 t16 0 M190 166 q8 -10 16 0 t16 0" stroke="${CAT.sage}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-  return svgDoc(`<rect width="300" height="480" rx="12" fill="${CAT.rose}"/>
-<rect x="9" y="9" width="282" height="462" rx="9" fill="${CAT.paper}"/>
-<rect x="18" y="18" width="264" height="444" rx="7" fill="${pawTile}" stroke="${CAT.ink}" stroke-width="1.2"/>
-${turned(half)}
-<circle cx="150" cy="240" r="74" fill="${CAT.sky}" stroke="${CAT.ink}" stroke-width="1.4"/>
-<circle cx="150" cy="240" r="66" fill="none" stroke="${CAT.cream}" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
-${turned(curledCat(150, 240))}
-<circle cx="150" cy="240" r="9" fill="${CAT.rose}" stroke="${CAT.ink}" stroke-width="1.2"/><path d="M143 236 Q150 244 157 236 M143 244 Q150 236 157 244" stroke="${CAT.cream}" stroke-width="1" fill="none"/>`);
 }
 
 /* ---------- Traditional ---------- */
@@ -266,7 +183,6 @@ ${turned(half)}
 }
 
 export const BACKS: Record<string, () => string> = {
-  cat: catBack,
   traditional: traditionalBack,
   comic: comicBack,
   techno: technoBack,
