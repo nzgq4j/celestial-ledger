@@ -103,6 +103,20 @@ export function soundTrack(total) {
           ),
         );
     },
+    // a soft bell with a long tail, for slow videos
+    chime(at, vol = 0.05) {
+      [783.99, 1174.66, 1567.98].forEach((f, k) =>
+        add(
+          at + k * 0.14,
+          2.6,
+          (t) =>
+            Math.sin(2 * Math.PI * f * t) *
+            Math.min(1, t * 60) *
+            Math.exp(-t * 2) *
+            vol,
+        ),
+      );
+    },
     write(file) {
       const wav = Buffer.alloc(44 + fx.length * 2);
       wav.write("RIFF", 0);
@@ -131,7 +145,15 @@ export function soundTrack(total) {
 // ---- frames and mix ----------------------------------------------------------------------
 // html must define window.draw(seconds). Raise crf for videos with constant motion, to stay under 30 MB.
 // "--still t,t,t dir" writes single frames instead.
-export async function build({ dir, html, timing, fx, coverAt, crf = 24 }) {
+export async function build({
+  dir,
+  html,
+  timing,
+  fx,
+  coverAt,
+  crf = 24,
+  audio = "160k",
+}) {
   const { total, seg, tempo, cue } = timing;
   const browser = await chromium.launch();
   const newPage = async () => {
@@ -229,7 +251,7 @@ export async function build({ dir, html, timing, fx, coverAt, crf = 24 }) {
           "-r",
           "30",
         ],
-        ...["-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-t", D],
+        ...["-c:a", "aac", "-b:a", audio, "-ar", "48000", "-t", D],
         ...["-movflags", "+faststart", out],
       ],
       { stdio: "inherit" },
