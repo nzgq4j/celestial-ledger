@@ -221,6 +221,18 @@ export const en = {
     them: 'them',
     score: 'Compatibility score',
     addName: 'Add your full birth name in your profile to see your Expression, Soul Urge and Personality numbers.',
+    lucky: {
+      tab: 'Lucky numbers',
+      title: 'Your Lucky Numbers',
+      lead: 'Six numbers for you today. Tap one to see where it comes from.',
+      /** {n}: read out for each number. */
+      each: '{n}: where it comes from',
+      date: "Today's date",
+      sources: 'Where they come from',
+      how: 'Each number is made from your own numerology numbers and the date. Results above 49 count on from 1 again, and a repeat moves on by nine.',
+      daily: 'A new set arrives every day.',
+      see: 'See where they come from',
+    },
   },
   tarot: {
     brand: 'Tarot & Threshold',
@@ -865,6 +877,10 @@ export const en = {
     cyclesTitle: 'My numerology cycles',
     /** {date} */
     cyclesText: 'My numerology cycles for {date} from Celestial Atlas.',
+    luckyTitle: 'My lucky numbers',
+    /** {date} */
+    luckyText: 'My lucky numbers for {date} from Celestial Atlas.',
+    luckyAbout: 'Six numbers for one day, made from numerology: a birth date, a name and the date itself. A new set arrives every day.',
     compatTitle: 'Life Paths {a} & {b}: {band}',
     compatText: 'Life Path compatibility from Celestial Atlas.',
     lifePath: 'Life Path',

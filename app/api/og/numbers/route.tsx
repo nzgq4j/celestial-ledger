@@ -83,6 +83,31 @@ function Figures({
         ]
       : [figure(f, i)],
   );
+  if (c.figures.length === 6) {
+    // Lucky numbers: two rows of three, in even columns.
+    const row = (from: number) => (
+      <div style={{ display: "flex" }}>
+        {c.figures.slice(from, from + 3).map((f, i) => (
+          <div
+            key={i}
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              width: Math.round(size * 1.3) + gap,
+            }}
+          >
+            {figure(f, i)}
+          </div>
+        ))}
+      </div>
+    );
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        {row(0)}
+        {row(3)}
+      </div>
+    );
+  }
   return (
     <div style={{ display: "flex", alignItems: "flex-end", gap }}>{items}</div>
   );
@@ -95,6 +120,7 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
   const textH = 530;
   const size = fitSize(c.blocks, textW - 56, textH - 48, 25, 12);
   const three = c.figures.length === 3;
+  const six = c.figures.length === 6;
   return (
     <div
       style={{
@@ -138,7 +164,7 @@ function landscape(c: NumbersCardContent, serif: string, sans: string) {
         <div style={{ marginTop: 22, display: "flex" }}>
           <Figures
             c={c}
-            size={three ? 86 : 130}
+            size={three ? 86 : six ? 88 : 130}
             sans={sans}
             labelSize={12}
             gap={three ? 22 : 18}
@@ -211,12 +237,13 @@ function portrait(c: NumbersCardContent, serif: string, sans: string) {
   const H = 1500;
   const textW = 820;
   const three = c.figures.length === 3;
+  const six = c.figures.length === 6;
   const textH =
     1500 -
     96 -
     36 -
     30 -
-    (three ? 200 : 230) -
+    (three ? 200 : six ? 400 : 230) -
     110 -
     (c.subtitle ? 50 : 0) -
     40 -
@@ -247,7 +274,7 @@ function portrait(c: NumbersCardContent, serif: string, sans: string) {
       <div style={{ marginTop: 34, display: "flex" }}>
         <Figures
           c={c}
-          size={three ? 140 : 190}
+          size={three ? 140 : six ? 170 : 190}
           sans={sans}
           labelSize={18}
           gap={three ? 60 : 30}

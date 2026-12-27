@@ -28,6 +28,7 @@ const S = {
   transits: shot('scr-stars-transits', 'Transits & Moon with the Moon Phase card.'),
   starsCompat: shot('scr-stars-compat', 'Compatibility in Stars with the You and Them selectors and the score.'),
   numbersCore: shot('scr-numbers-core', 'Your Numbers with the Core numbers section and the Life Path number.'),
+  numbersLucky: shot('scr-numbers-lucky', 'The Lucky numbers section with six numbers and where each one comes from.'),
   numbersCycles: shot('scr-numbers-cycles', 'The Cycles section with the Personal Year, Personal Month and Personal Day.'),
   numbersCompat: shot('scr-numbers-compat', 'Compatibility in Numbers with the fields for the other person.'),
   tarot: shot('scr-tarot', 'Tarot: the choice of deck.'),
@@ -640,6 +641,34 @@ export const ARTICLE_LIST: Article[] = [
       { kind: 'go', link: { tab: 'numbers', sub: 'cycles', label: 'Open your cycles' } },
     ],
     related: ['core-numbers', 'energy-calendar'],
+  },
+  {
+    slug: 'lucky-numbers',
+    title: 'Your Lucky Numbers',
+    topic: 'numbers',
+    kind: 'article',
+    summary: 'Six numbers for you each day, and where each one comes from.',
+    keywords: ['lucky numbers', 'lucky number', 'numbers today', 'daily numbers', 'numerology'],
+    blocks: [
+      { kind: 'p', text: '**Your Lucky Numbers** is on **Today**, and has its own section on **Numbers**: choose **Lucky numbers** in the Section selector. You get six different numbers from 1 to 49, the same all day, and a new set the next day.' },
+      { kind: 'shot', shot: S.numbersLucky },
+      { kind: 'p', text: 'Tap a number to see where it comes from. Each one is made from your own numbers and the date:' },
+      {
+        kind: 'list', items: [
+          'Your **Personal Day**.',
+          'Your **Life Path** times your Personal Day.',
+          'Your **Personal Month** times the day of the month.',
+          'Your **Expression** times the day of the month.',
+          'Your **Soul Urge** times your Personal Day.',
+          'Your **core numbers** added together, plus the day of the month.',
+        ],
+      },
+      { kind: 'p', text: 'A result above 49 counts on from 1 again. A repeated number moves on by nine until it is different from the others.' },
+      { kind: 'tip', text: 'Add your full birth name in Settings under **Profile**, **Birth details**. Without it, your Birthday and Personal Year numbers stand in for Expression and Soul Urge.' },
+      { kind: 'p', text: 'The lucky number on a horoscope on Stars is a separate one, for the sign and the day.' },
+      { kind: 'go', link: { tab: 'numbers', sub: 'lucky', label: 'Open your lucky numbers' } },
+    ],
+    related: ['core-numbers', 'personal-cycles'],
   },
 
   // Tarot

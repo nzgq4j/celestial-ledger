@@ -68,18 +68,20 @@ export function tarotShareUrl(spread: string, deck: string, cards: { id: string;
 }
 
 /**
- * What a shared numbers link names: one core number, today's cycles, or two Life Paths compared.
+ * What a shared numbers link names: one core number, today's cycles, a day's lucky numbers, or two Life Paths compared.
  * Only the numbers go in the link, never a name or birth date.
  */
 export type NumbersShare =
   | { type: 'lifePath' | 'expression' | 'soulUrge' | 'personality' | 'birthday'; n: number }
   | { type: 'cycles'; year: number; month: number; day: number; date: string }
+  | { type: 'lucky'; values: number[]; date: string }
   | { type: 'compat'; a: number; b: number };
 
 /** The query string of a numbers link (also the preview image's). */
 export function numbersQuery(share: NumbersShare, locale: string): URLSearchParams {
   const q = new URLSearchParams({ type: share.type });
   if (share.type === 'cycles') { q.set('y', String(share.year)); q.set('m', String(share.month)); q.set('d', String(share.day)); q.set('date', share.date); }
+  else if (share.type === 'lucky') { q.set('v', share.values.join('-')); q.set('date', share.date); }
   else if (share.type === 'compat') { q.set('a', String(share.a)); q.set('b', String(share.b)); }
   else q.set('n', String(share.n));
   q.set('lang', locale);

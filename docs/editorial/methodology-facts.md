@@ -193,6 +193,10 @@ Paths are relative to the repository root. `engine/` means
   - Personal Year: month + day + the current calendar year, each reduced and
     summed, reduced with no master numbers. Personal Month adds the current
     month; Personal Day adds the day of the month (`numbersCore()`).
+- Lucky numbers (Today and Numbers): six different numbers from 1 to 49 for
+  one person and one day, made from the numbers above and the day of the month
+  by a fixed rule (`luckyNumbers()` in `engine/lucky.ts`). The lucky number on
+  a horoscope is separate: 1 to 9, seeded by sign and period.
 - Compatibility between Life Path numbers uses a fixed table
   (`numCompatKind()`); sign compatibility uses fixed scores by element
   relation (`signCompat()`).

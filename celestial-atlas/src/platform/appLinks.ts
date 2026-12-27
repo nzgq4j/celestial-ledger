@@ -42,7 +42,7 @@ export function appLinkTarget(href: string): AppLinkTarget | null {
       return { route: { tab: 'tarot' } };
     case '/numbers': {
       const type = q.get('type');
-      if (type === 'cycles' || type === 'compat') return { route: { tab: 'numbers', sub: type } };
+      if (type === 'cycles' || type === 'lucky' || type === 'compat') return { route: { tab: 'numbers', sub: type } };
       const numSel = NUMBER_TYPES.find(t => t === type);
       return { route: { tab: 'numbers', sub: 'core' }, ...(numSel ? { ui: { numSel } } : {}) };
     }

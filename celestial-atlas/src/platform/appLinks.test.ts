@@ -11,6 +11,7 @@ describe('app links', () => {
     });
     expect(appLinkTarget(`${SITE}/tarot?spread=ppf&deck=cat&cards=major-0,cups-3r,swords-10&lang=en`)).toEqual({ route: { tab: 'tarot' } });
     expect(appLinkTarget(`${SITE}/numbers?type=cycles&y=9&m=3&d=1&date=2026-12-16&lang=en`)).toEqual({ route: { tab: 'numbers', sub: 'cycles' } });
+    expect(appLinkTarget(`${SITE}/numbers?type=lucky&v=9-14-18-23-32-36&date=2027-01-07&lang=en`)).toEqual({ route: { tab: 'numbers', sub: 'lucky' } });
     expect(appLinkTarget(`${SITE}/numbers?type=compat&a=1&b=7`)).toEqual({ route: { tab: 'numbers', sub: 'compat' } });
     expect(appLinkTarget('https://celestialatlas.app/numbers?type=birthday&n=5')).toEqual({ route: { tab: 'numbers', sub: 'core' }, ui: { numSel: 'birthday' } });
   });
