@@ -1,0 +1,48 @@
+{
+  "note": "Lines are [id, start, end, pause after] in voiceover.mp3; marks are single words. Every line starts on a beat of music.mp3, and the last word lands just before the music's final hit. Seconds.",
+  "tempo": 1.12,
+  "lead": 0.485,
+  "tail": 2.366,
+  "beat": {
+    "period": 0.5,
+    "offset": 0.03
+  },
+  "lines": [
+    ["hook", 0.2, 3.48, 0.482],
+    ["c_libra", 3.88, 6.82, 0.286],
+    ["c_aries", 7.22, 9.86, 0.054],
+    ["c_taurus", 10.26, 13.4, 0.107],
+    ["c_gemini", 13.8, 16.8, 0.232],
+    ["c_virgo", 17.2, 20.72, 0.268],
+    ["c_cancer", 21.12, 24.36, 0.018],
+    ["c_sagittarius", 24.76, 29.39, 0.277],
+    ["c_capricorn", 29.79, 31.55, 0.339],
+    ["c_leo", 31.95, 35.21, 0.5],
+    ["c_scorpio", 35.61, 37.01, 0.661],
+    ["c_aquarius", 37.41, 39.99, 0.107],
+    ["c_pisces", 40.39, 42.37, 0.643],
+    ["left", 42.77, 44.25, 1.589],
+    ["which", 44.65, 45.99, 0.214],
+    ["tell", 46.39, 47.25, 0.143],
+    ["send", 47.65, 49.25, 0.482],
+    ["cta", 49.65, 53.11, 0]
+  ],
+  "marks": {
+    "all12": 0.74,
+    "chat": 2.38,
+    "decide": 5.62,
+    "where": 8.58,
+    "couch": 11.78,
+    "two": 15.26,
+    "sheet": 19.66,
+    "cass": 22.66,
+    "peru": 26.07,
+    "acc": 28.11,
+    "four": 30.67,
+    "wait": 34.39,
+    "love": 39.11,
+    "day": 41.33,
+    "free": 50.27,
+    "url": 51.51
+  }
+}

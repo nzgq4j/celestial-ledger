@@ -1,0 +1,38 @@
+{
+  "note": "Lines are [id, start, end, pause after] in voiceover.mp3; marks are single words. Every line starts on a beat of music.mp3, and the last word lands just before the music's final hit. Seconds.",
+  "tempo": 1.12,
+  "lead": 0.408,
+  "tail": 2.313,
+  "beat": {
+    "period": 0.46875,
+    "offset": -0.016
+  },
+  "lines": [
+    ["stop", 0.2, 0.82, 0.295],
+    ["scroll", 1.22, 2.38, 0.281],
+    ["stars", 2.78, 4.58, 0.179],
+    ["think", 4.98, 5.85, 1.009],
+    ["got", 6.25, 6.67, 0.942],
+    ["when", 7.07, 8.49, 0.049],
+    ["take", 8.89, 9.84, 0.469],
+    ["one", 10.24, 12.22, 0.487],
+    ["ready", 12.62, 13.01, 0.5],
+    ["set", 13.41, 13.7, 0.589],
+    ["go", 14.1, 14.46, 1.464],
+    ["now", 14.86, 15.38, 1.79],
+    ["catch", 15.78, 16.24, 1.844],
+    ["gotone", 16.64, 17.08, 2.33],
+    ["time", 17.48, 18.02, 0.366],
+    ["what", 18.42, 19.24, 0.116],
+    ["tell", 19.64, 20.52, 0.531],
+    ["cta", 20.92, 24.72, 0]
+  ],
+  "marks": {
+    "msg": 3.78,
+    "shot": 9.23,
+    "your": 11.36,
+    "catch2": 18.8,
+    "free": 21.56,
+    "url": 23.12
+  }
+}
