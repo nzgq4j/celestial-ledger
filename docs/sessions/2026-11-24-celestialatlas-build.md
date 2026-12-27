@@ -1196,6 +1196,17 @@ block with its link to `/numerology/2027`, so no extra redeploy was needed.
 - **Smoke walkthrough repaired:** `e2e/smoke.mjs` still expected the free Week,
   Month and Year views (Atlas+ since PR 169) and the caveat removed in PR 166.
 
+## Modality descriptions (built 2026-12-27)
+
+- On Stars › Birth Chart and Stars › Day Chart, Cardinal, Fixed and Mutable are
+  buttons. Each opens a sheet (`ui/ModalitySheet.tsx`, from `ui/BalanceCards.tsx`):
+  what it means, the chart's placements in it, its four signs, its place in the
+  year, strengths, challenge, love, work, and a lot or a little of it.
+- **Text:** `engine/modalityText.ts` (English) and `modalityText` in each
+  `i18n/content/*.ts`. Sign lines are in zodiac order.
+- The sheet lists the same placements the card counts, each with its evidence
+  ID. A Moon whose sign is uncertain (no birth time) is in neither.
+
 ## Your Lucky Numbers (built 2026-12-27)
 
 - **Request:** the owner asked for a daily set of general-purpose numbers.

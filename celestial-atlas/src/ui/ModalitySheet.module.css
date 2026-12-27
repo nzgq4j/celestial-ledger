@@ -1,0 +1,4 @@
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+.list strong { color: var(--ink); }
+.glyph { flex: none; width: 24px; text-align: center; font-family: var(--font-glyph); font-variant-emoji: text; font-size: 20px; line-height: 1.15; color: var(--gold-bright); }
