@@ -1,0 +1,48 @@
+{
+  "note": "Lines are [id, start, end, pause after] in voiceover.mp3, edges at measured quiet points; marks are single words. The pauses start each line on a beat of music.mp3. Seconds.",
+  "tempo": 1.04,
+  "lead": 0,
+  "tail": 1.9,
+  "beat": {
+    "period": 0.46875,
+    "offset": 0.045
+  },
+  "lines": [
+    ["open", 0.05, 1.34, 0.067],
+    ["seen", 1.69, 3.11, 0.413],
+    ["stop", 3.4, 5.89, 0.322],
+    ["moon", 6.22, 8.67, 0.361],
+    ["merc", 9.08, 10.65, 0.269],
+    ["back", 10.91, 12.26, 0.012],
+    ["wheel", 12.71, 14.7, 0.803],
+    ["day", 15.07, 15.83, 0.111],
+    ["planet", 16.2, 16.75, 0.312],
+    ["sign", 16.96, 17.62, 0.207],
+    ["house", 17.75, 18.38, 0.236],
+    ["see", 18.88, 19.76, 0.464],
+    ["fight", 19.86, 20.59, 0.139],
+    ["tap", 21.05, 21.85, 0.072],
+    ["city", 22.09, 22.66, 0.293],
+    ["birth", 22.95, 23.95, 0.349],
+    ["free", 24.18, 24.89, 0.159],
+    ["quick", 25.29, 25.84, 0.312],
+    ["what", 26.15, 27.44, 0.07],
+    ["guess", 27.7, 28.41, 0.159],
+    ["go", 28.82, 29.34, 0.341],
+    ["url", 29.56, 31.24, 0]
+  ],
+  "marks": {
+    "today": 2.32,
+    "born": 5.16,
+    "signs": 6.95,
+    "days": 7.68,
+    "always": 9.86,
+    "backw": 11.84,
+    "onone": 13.92,
+    "chart": 15.5,
+    "atlas": 29.8,
+    "notstop": 4.36,
+    "now": 27.12,
+    "comments": 28.08
+  }
+}
