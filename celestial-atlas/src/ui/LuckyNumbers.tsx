@@ -71,7 +71,6 @@ export function LuckyNumbers({ full = false }: { full?: boolean }) {
                   <li key={i.value}><strong>{i.value}</strong><span>{source(i)}</span></li>
                 ))}
               </ul>
-              <p className="small" style={{ margin: 0 }}>{t.how}</p>
             </>
           ) : (
             <IonButton expand="block" className={sec.cta} onClick={() => app.go('numbers', 'lucky')}>{t.see}</IonButton>

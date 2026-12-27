@@ -212,7 +212,7 @@ const lucky = page.locator('[data-testid="lucky-numbers"]:visible');
 const luckyValues = (await lucky.locator('button[aria-pressed]').allInnerTexts()).map(Number);
 if (luckyValues.length !== 6 || new Set(luckyValues).size !== 6 || luckyValues.some(v => v < 1 || v > 49)) throw new Error(`lucky numbers: ${luckyValues}`);
 await lucky.locator('button[aria-pressed]').nth(1).click();
-if (!/[×+].*\s= \d+|^Personal Day \d/.test(await lucky.getByRole('status').innerText())) throw new Error('a lucky number does not show its source');
+if (!/[×+].*\s=\s\d+|^Personal Day \d/.test(await lucky.getByRole('status').innerText())) throw new Error('a lucky number does not show its source');
 await axe('numbers-lucky'); await shot('08-numbers-lucky');
 await numbersShare('lucky', /celestialatlas\.app\/numbers\?type=lucky&v=\d+(-\d+){5}&date=\d{4}-\d{2}-\d{2}&lang=en/);
 await section('Compatibility');

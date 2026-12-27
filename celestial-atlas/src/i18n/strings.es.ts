@@ -224,7 +224,6 @@ export const es: Strings = {
       each: '{n}: de dónde viene',
       date: 'Fecha de hoy',
       sources: 'De dónde vienen',
-      how: 'Cada número se forma con tus propios números de la numerología y la fecha. Los resultados mayores de 49 vuelven a contar desde 1, y un número repetido avanza nueve.',
       daily: 'Cada día hay una nueva serie.',
       see: 'Ver de dónde vienen',
     },
