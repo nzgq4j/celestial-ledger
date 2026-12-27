@@ -224,7 +224,6 @@ export const fr: Strings = {
       each: '{n} : d’où il vient',
       date: 'Date du jour',
       sources: 'D’où ils viennent',
-      how: 'Chaque nombre est formé à partir de vos propres nombres de numérologie et de la date. Au-delà de 49, on recommence à compter à partir de 1, et un nombre répété avance de neuf.',
       daily: 'Une nouvelle série arrive chaque jour.',
       see: 'Voir d’où ils viennent',
     },

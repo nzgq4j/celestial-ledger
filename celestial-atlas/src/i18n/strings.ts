@@ -229,7 +229,6 @@ export const en = {
       each: '{n}: where it comes from',
       date: "Today's date",
       sources: 'Where they come from',
-      how: 'Each number is made from your own numerology numbers and the date. Results above 49 count on from 1 again, and a repeat moves on by nine.',
       daily: 'A new set arrives every day.',
       see: 'See where they come from',
     },

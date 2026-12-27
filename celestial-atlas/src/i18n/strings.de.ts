@@ -224,7 +224,6 @@ export const de: Strings = {
       each: '{n}: woher sie kommt',
       date: 'Heutiges Datum',
       sources: 'Woher sie kommen',
-      how: 'Jede Zahl entsteht aus deinen eigenen Zahlen der Numerologie und dem Datum. Ergebnisse über 49 zählen wieder ab 1 weiter, und eine doppelte Zahl rückt um neun weiter.',
       daily: 'Jeden Tag gibt es sechs neue Zahlen.',
       see: 'Sehen, woher sie kommen',
     },
