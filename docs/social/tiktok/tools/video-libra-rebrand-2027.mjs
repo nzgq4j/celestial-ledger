@@ -29,7 +29,7 @@ await rebrand({
       pill: "YOUR RULER",
       beats: [
         [
-          "Venus, your |ruler! The one |with the taste!",
+          "Venus, your |ruler! |The one |with the taste!",
           "THE ONE",
           "WITH THE TASTE!",
         ],

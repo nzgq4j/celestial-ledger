@@ -143,6 +143,13 @@ window.draw=t=>{
 
 export async function rebrand(spec) {
   const { lines, scenes } = script(spec);
+  // every line on screen needs its own cue in the spoken text
+  for (const s of spec.scenes)
+    (s.beats ?? s.reveal).forEach(([say, ...shown], k) => {
+      const cues = say.split("|").length - 1;
+      if (cues !== shown.length - 1 + (s.team && k === 0 ? 2 : 0))
+        throw new Error(`"${say}" has ${cues} cues for ${shown.length} lines`);
+    });
   for (const [say, ...shown] of spec.scenes.flatMap((s) => s.beats ?? s.reveal))
     if (dates(say) !== dates(shown.join(" ")))
       throw new Error(`"${say}" does not match ${shown.join(" / ")}`);

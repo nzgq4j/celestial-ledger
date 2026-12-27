@@ -43,7 +43,7 @@ await rebrand({
       pill: "PLANET OF LUCK",
       beats: [
         [
-          "And Jupiter, |on his way to your |love house!",
+          "And |Jupiter, |on his way to |your love house!",
           "ON HIS WAY TO",
           "YOUR LOVE HOUSE",
         ],
