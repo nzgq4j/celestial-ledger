@@ -663,7 +663,6 @@ export const ARTICLE_LIST: Article[] = [
           'Your **core numbers** added together, plus the day of the month.',
         ],
       },
-      { kind: 'p', text: 'A result above 49 counts on from 1 again. A repeated number moves on by nine until it is different from the others.' },
       { kind: 'tip', text: 'Add your full birth name in Settings under **Profile**, **Birth details**. Without it, your Birthday and Personal Year numbers stand in for Expression and Soul Urge.' },
       { kind: 'p', text: 'The lucky number on a horoscope on Stars is a separate one, for the sign and the day.' },
       { kind: 'go', link: { tab: 'numbers', sub: 'lucky', label: 'Open your lucky numbers' } },
