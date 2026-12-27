@@ -44,10 +44,10 @@ export const allYear = (body, sign) => {
   )
     throw new Error(`${body} is not in ${sign} all year`);
 };
-export const solarEclipse = (sign) => {
-  const e = sky.eclipses.find((x) => x.type === "solar (total)");
+export const solarEclipse = (sign, type = "total") => {
+  const e = sky.eclipses.find((x) => x.type === `solar (${type})`);
   if (!e.sun.endsWith(sign)) throw new Error(`eclipse is not in ${sign}`);
-  return day(e, "total solar eclipse");
+  return day(e, `${type} solar eclipse`);
 };
 
 export const REBRAND = String.raw`
