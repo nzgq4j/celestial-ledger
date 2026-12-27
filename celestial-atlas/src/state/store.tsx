@@ -43,9 +43,9 @@ import { checkDraw, recentDraws, type DrawCheck } from './tarotLimit';
 
 export type { TabId } from './router';
 export type StarsTab = 'horoscope' | 'chart' | 'day' | 'transits' | 'compat';
-export type NumTab = 'core' | 'cycles' | 'compat';
+export type NumTab = 'core' | 'cycles' | 'lucky' | 'compat';
 const STARS_TABS: StarsTab[] = ['horoscope', 'chart', 'day', 'transits', 'compat'];
-const NUM_TABS: NumTab[] = ['core', 'cycles', 'compat'];
+const NUM_TABS: NumTab[] = ['core', 'cycles', 'lucky', 'compat'];
 /** Sections of the Account page: the journal (default), intentions, Reading Room, charts, badges and settings. */
 export type AccountTab = 'journal' | 'intentions' | 'reading' | 'charts' | 'badges' | 'settings';
 const ACCOUNT_SUBS: AccountTab[] = ['intentions', 'reading', 'charts', 'badges', 'settings'];

@@ -3,6 +3,7 @@ import { bookmarksOutline, calculatorOutline, moonOutline, planetOutline, sunnyO
 import { useContent, useStrings } from '../i18n';
 import { useApp } from '../state/store';
 import { IntentionsToday } from '../ui/Intentions';
+import { LuckyNumbers } from '../ui/LuckyNumbers';
 import { MoonToday } from '../ui/MoonCycle';
 import { PersonalYearCard } from '../ui/PersonalYearCard';
 import { PageTitle, Section } from '../ui/SectionHead';
@@ -128,6 +129,7 @@ export function DesktopToday() {
 
         <div className={css.col}>
           <PersonalYearCard />
+          <LuckyNumbers />
           <MoonToday />
           {!app.viewing && <IntentionsToday candidates={m.candidates} />}
           <Section icon={bookmarksOutline} tone="violet" title={s.journal.title}>

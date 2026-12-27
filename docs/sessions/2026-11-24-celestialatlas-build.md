@@ -1196,6 +1196,22 @@ block with its link to `/numerology/2027`, so no extra redeploy was needed.
 - **Smoke walkthrough repaired:** `e2e/smoke.mjs` still expected the free Week,
   Month and Year views (Atlas+ since PR 169) and the caveat removed in PR 166.
 
+## Your Lucky Numbers (built 2026-12-27)
+
+- **Request:** the owner asked for a daily set of general-purpose numbers.
+- **Where:** a card on Today (phone and desktop) and the section Lucky numbers on
+  Numbers (`/m/numbers/lucky`, `ui/LuckyNumbers.tsx`). Free, in four languages,
+  with a share card and link (`/numbers?type=lucky&v=…&date=…`).
+- **Rule:** `engine/lucky.ts`. Six different numbers from 1 to 49, made from the
+  numerology numbers and the day of the month; the header states each one. Above
+  49 counts on from 1, a repeat moves on by nine. Each number has evidence tied to
+  the numerology record. `engine/lucky.test.ts` holds worked examples.
+- **Wording (agreed with the owner):** call them lucky numbers or your numbers
+  today. The app, captions and store text never mention lotteries, betting,
+  winning, picks, draws or odds, and use no tickets or balls. Six equal numbers,
+  no bonus number.
+- **Idea not built:** the week ahead or saved sets in Atlas+.
+
 ## Open items
 
 1. **Stripe:** create the USD 6.99/year Atlas+ price in the Celestial Atlas

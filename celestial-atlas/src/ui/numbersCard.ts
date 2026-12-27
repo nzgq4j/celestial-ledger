@@ -1,5 +1,5 @@
 // Share card for the Numbers page, drawn on the device in the app's indigo, violet and amber style: one core number,
-// today's cycles, or two Life Paths compared, with the full meaning below. Text is never cut off:
+// today's cycles, the day's lucky numbers, or two Life Paths compared, with the full meaning below. Text is never cut off:
 // it shrinks until it fits. 1080 × 1350. Nothing personal is drawn (no name, no birth date).
 import { drawSummaryPanel, type Block } from './horoscopeCard';
 import { CARD_SIZE, SANS, THEME, accentGradient, drawAddress, drawBackdrop, drawBrand, drawPill } from './shareCard';
@@ -9,7 +9,7 @@ export const NUMBERS_CARD = { width: CARD_SIZE, height: 1350 } as const;
 export interface NumbersCardContent {
   /** "Numerology · Life Path". */
   eyebrow: string;
-  /** One number, two joined by `joiner`, or labelled columns (cycles). */
+  /** One number, two joined by `joiner`, labelled columns (cycles), or six (lucky numbers) in two rows. */
   figures: { value: number; label?: string }[];
   joiner?: string;
   title: string;
@@ -51,6 +51,9 @@ export async function renderNumbersCard(c: NumbersCardContent): Promise<Blob> {
       big(String(f.value), x, 380, 140);
     });
     top = 380;
+  } else if (c.figures.length === 6) {
+    c.figures.forEach((f, i) => big(String(f.value), W / 2 + ((i % 3) - 1) * 270, i < 3 ? 370 : 560, 170));
+    top = 575;
   } else {
     big(c.figures.map(f => f.value).join(` ${c.joiner ?? '&'} `), W / 2, 400, c.figures.length > 1 ? 170 : 210);
     top = 400;

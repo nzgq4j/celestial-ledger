@@ -18,10 +18,9 @@ import { PersonalYearCard } from '../ui/PersonalYearCard';
 import { todayIso } from '../state/intentions';
 import css from './screens.module.css';
 import { composeJournal } from '../state/journalFormat';
-import { renderNumbersCard } from '../ui/numbersCard';
-import { ShareSection } from '../ui/ShareSection';
-import { localDate, numbersShareUrl, type NumbersShare } from '../ui/sharePageUrl';
-import type { Block } from '../ui/horoscopeCard';
+import { LuckyNumbers } from '../ui/LuckyNumbers';
+import { NumbersShareSection } from '../ui/NumbersShareSection';
+import { localDate } from '../ui/sharePageUrl';
 
 export function Numbers() {
   const app = useApp();
@@ -90,6 +89,7 @@ export function Numbers() {
           value={app.numTab} onIonChange={e => app.setNumTab(e.detail.value as NumTab)}>
           <IonSelectOption value="core">{s.core}</IonSelectOption>
           <IonSelectOption value="cycles">{s.cycles}</IonSelectOption>
+          <IonSelectOption value="lucky">{s.lucky.tab}</IonSelectOption>
           <IonSelectOption value="compat">{s.compat}</IonSelectOption>
         </IonSelect>
         {app.numTab === 'core' && (
@@ -158,6 +158,8 @@ export function Numbers() {
         </div>
       )}
 
+      {app.numTab === 'lucky' && <LuckyNumbers full />}
+
       {app.numTab === 'compat' && (
         <Section icon={heartOutline} tone="violet" title={s.compat} className={css.narrow}>
         <IonCard>
@@ -199,29 +201,5 @@ export function Numbers() {
         </Section>
       )}
     </div>
-  );
-}
-
-/** Sharing for the Numbers page: the card drawn on the device, the share window and the link. */
-function NumbersShareSection({ share, card, filename, title, text, summary, tags, placement }: {
-  share: NumbersShare; placement: 'inline' | 'corner'; card: { eyebrow: string; figures: { value: number; label?: string }[]; joiner?: string; title: string; subtitle?: string; blocks: Block[] };
-  filename: string; title: string; text: string; summary: string; tags: string[];
-}) {
-  const app = useApp();
-  const t = useStrings().shareNumbers;
-  return (
-    <ShareSection
-      testId="numbers-share"
-      placement={placement}
-      card={() => renderNumbersCard(card)}
-      filename={filename}
-      text={text}
-      title={title}
-      url={numbersShareUrl(share, app.locale)}
-      summary={summary}
-      tags={tags}
-      portraitImage={numbersShareUrl(share, app.locale, 'portrait')}
-      toasts={{ saved: t.saved, copied: t.copied, failed: t.failed }}
-    />
   );
 }

@@ -305,6 +305,7 @@ await step('scr-stars-transits', () => open('stars/transits'));
 await step('scr-stars-compat', () => open('stars/compat'));
 await step('scr-numbers-core', () => open('numbers/core'));
 await step('scr-numbers-cycles', () => open('numbers/cycles'));
+await step('scr-numbers-lucky', () => open('numbers/lucky'));
 await step('scr-numbers-compat', () => open('numbers/compat'));
 await step('scr-tarot', () => open('tarot'));
 await step('scr-report', () => open('report'));

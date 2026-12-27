@@ -16,6 +16,7 @@ import css from './screens.module.css';
 import tcss from './today.module.css';
 import { composeJournal } from '../state/journalFormat';
 import { IntentionActions, IntentionsToday } from '../ui/Intentions';
+import { LuckyNumbers } from '../ui/LuckyNumbers';
 import { MoonToday } from '../ui/MoonCycle';
 import { useOpenReport, useTodayModel, type TodayModel } from './todayModel';
 
@@ -121,6 +122,7 @@ export function Today() {
       <div className={sec === 'all' ? 'grid-auto' : 'stack'} style={sec === 'all' ? undefined : { gap: 18, maxWidth: 760 }}>
         {show('horoscope') && <DayHoroscope m={m} />}
         {show('card') && <CardOfDay m={m} />}
+        {sec === 'all' && <LuckyNumbers />}
       </div>
 
       {sec === 'all' && <MoonToday />}

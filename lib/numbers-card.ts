@@ -1,5 +1,6 @@
 import "server-only";
 import { numCompat, reduce } from "@/celestial-atlas/src/engine/atlas";
+import { LUCKY_COUNT, LUCKY_MAX } from "@/celestial-atlas/src/engine/lucky";
 import { fill } from "@/celestial-atlas/src/i18n/strings";
 import {
   CONTENT,
@@ -14,6 +15,7 @@ import type { TextBlock } from "./og-blocks";
 // numerology text so it matches the card drawn on the device:
 //   /numbers?type=lifePath|expression|soulUrge|personality|birthday&n=<number>&lang=…
 //   /numbers?type=cycles&y=<year>&m=<month>&d=<day>&date=<YYYY-MM-DD>&lang=…
+//   /numbers?type=lucky&v=<six numbers joined by ->&date=<YYYY-MM-DD>&lang=…
 //   /numbers?type=compat&a=<life path>&b=<life path>&lang=…
 // The link holds only the numbers and the date they were read; no name or birth date.
 
@@ -34,6 +36,7 @@ export type NumbersCardQuery = {
   m?: string | null;
   d?: string | null;
   date?: string | null;
+  v?: string | null;
   a?: string | null;
   b?: string | null;
   lang?: string | null;
@@ -141,6 +144,34 @@ export function numbersCardContent(
     };
   }
 
+  if (q.type === "lucky") {
+    const at = noonOf(q.date);
+    const values = (q.v ?? "").split("-").map(int);
+    if (!at || values.length !== LUCKY_COUNT) return null;
+    // Six different numbers from 1 to 49, lowest first, as the app shows them.
+    if (
+      !values.every(
+        (v, i) =>
+          v != null && v >= 1 && v <= LUCKY_MAX && v > (values[i - 1] ?? 0),
+      )
+    )
+      return null;
+    const dateLabel = at.toLocaleDateString(c.locale, {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+    return {
+      ...base,
+      eyebrow: `${t.eyebrow} · ${s.lucky.tab}`,
+      figures: values.map((value) => ({ value: value! })),
+      title: dateLabel,
+      blocks: [{ kind: "text", text: t.luckyAbout }],
+      pageTitle: `${t.luckyTitle}: ${values.join(" · ")}`,
+      description: `${dateLabel}. ${t.luckyAbout}`,
+    };
+  }
+
   if (q.type === "compat") {
     const a = int(q.a),
       b = int(q.b);
@@ -163,7 +194,18 @@ export function numbersCardContent(
   return null;
 }
 
-const KEYS = ["type", "n", "y", "m", "d", "date", "a", "b", "lang"] as const;
+const KEYS = [
+  "type",
+  "n",
+  "y",
+  "m",
+  "d",
+  "date",
+  "v",
+  "a",
+  "b",
+  "lang",
+] as const;
 
 export function numbersImagePath(
   q: NumbersCardQuery,

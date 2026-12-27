@@ -94,6 +94,32 @@ describe("numbers share links", () => {
     });
   });
 
+  it("reads a day's lucky numbers", () => {
+    const q = { type: "lucky", v: "9-14-18-23-32-36", date: "2027-01-07" };
+    const c = numbersCardContent({ ...q, lang: "en" });
+    expect(c).toMatchObject({
+      eyebrow: "Numerology · Lucky numbers",
+      title: "January 7, 2027",
+      pageTitle: "My lucky numbers: 9 · 14 · 18 · 23 · 32 · 36",
+    });
+    expect(c?.figures.map((f) => f.value)).toEqual([9, 14, 18, 23, 32, 36]);
+    expect(numbersImagePath({ ...q, lang: "en" })).toBe(
+      "/api/og/numbers?type=lucky&date=2027-01-07&v=9-14-18-23-32-36&lang=en",
+    );
+    for (const v of [
+      "9-14-18-23-32",
+      "9-14-18-23-32-36-40",
+      "9-14-18-23-32-50",
+      "0-14-18-23-32-36",
+      "9-9-18-23-32-36",
+      "14-9-18-23-32-36",
+      "9-14-18-23-32-x",
+      "",
+    ])
+      expect(numbersCardContent({ ...q, v })).toBeNull();
+    expect(numbersCardContent({ ...q, date: "2027-02-30" })).toBeNull();
+  });
+
   it("refuses numbers the app cannot produce", () => {
     for (const q of [
       { type: "lifePath", n: "10" },
@@ -150,11 +176,16 @@ describe("numbers share links", () => {
         ),
       ),
     );
+    const lucky = "type=lucky&v=9-14-18-23-32-36&date=2027-01-07&lang=fr";
+    const six = await png(
+      await image(new Request(`https://x/api/og/numbers?${lucky}`)),
+    );
     const missing = await image(
       new Request("https://x/api/og/numbers?type=lifePath&n=10"),
     );
     vi.unstubAllGlobals();
     expect(wide).toEqual({ magic: "PNG", w: 1200, h: 630 });
+    expect(six).toEqual({ magic: "PNG", w: 1200, h: 630 });
     expect(tall).toEqual({ magic: "PNG", w: 1000, h: 1500 });
     expect(missing.status).toBe(404);
   });
