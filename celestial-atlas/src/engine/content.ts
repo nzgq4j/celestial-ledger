@@ -22,12 +22,11 @@ export interface SignText {
   shadow: string;
 }
 
-/** The long description of a modality. */
-export interface ModalityText {
+/** The long description of an element or a modality. */
+interface GroupText {
   tagline: string;
   about: string;
-  season: string;
-  /** One line for each of its four signs, in zodiac order. */
+  /** One line for each of its signs, in zodiac order. */
   signs: string[];
   strengths: string;
   challenge: string;
@@ -37,6 +36,12 @@ export interface ModalityText {
   lots: string;
   little: string;
 }
+
+/** `season`: its place in the year. */
+export interface ModalityText extends GroupText { season: string }
+
+/** `nature`: the element as an image from nature. `mix`: how it works with the other three. */
+export interface ElementText extends GroupText { nature: string; mix: string }
 
 /** A band name and the bodies one pairing of that band can read; each pairing keeps one body. */
 export interface BandText { band: string; body: string[] }
@@ -50,6 +55,7 @@ export interface Content {
   elements: Record<Element, string>;
   modalities: Record<Modality, string>;
   modalityText: Record<Modality, ModalityText>;
+  elementText: Record<Element, ElementText>;
   bodies: Record<BodyKey, { name: string; governs: string; practical: string }>;
   midheaven: string;
   retro: Record<PlanetKey, string>;
