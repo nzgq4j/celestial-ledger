@@ -17,7 +17,7 @@ interface Props {
   /** The week's best day, when there is one. */
   extra: string | null;
   areas: { label: string; text: string }[];
-  /** Ratings and lucky number on one line. */
+  /** Ratings and Star Number on one line. */
   footer: string;
 }
 

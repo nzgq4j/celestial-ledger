@@ -243,15 +243,15 @@ describe('deterministic text', () => {
     expect(horoscope(4, 'daily', new Date(2026, 10, 24, 9), 2)).toEqual(horoscope(4, 'daily', new Date(2026, 10, 24, 21), 2));
   });
 
-  it('keeps ratings in 2..5 and the lucky number in 1..9', () => {
+  it('keeps ratings in 2..5 and the Star Number in 1..9', () => {
     for (let i = 0; i < SIGNS.length; i++) {
       const h = horoscope(i, 'monthly', new Date(2026, 10, 24));
       for (const r of h.ratings) {
         expect(r.value).toBeGreaterThanOrEqual(2);
         expect(r.value).toBeLessThanOrEqual(5);
       }
-      expect(h.lucky).toBeGreaterThanOrEqual(1);
-      expect(h.lucky).toBeLessThanOrEqual(9);
+      expect(h.starNumber).toBeGreaterThanOrEqual(1);
+      expect(h.starNumber).toBeLessThanOrEqual(9);
     }
   });
 

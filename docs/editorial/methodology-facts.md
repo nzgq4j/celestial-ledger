@@ -163,8 +163,8 @@ Paths are relative to the repository root. `engine/` means
 - The daily horoscope adds one sentence on the current Moon sign, chosen by
   how its element relates to the Sun sign's element (same, supportive or
   tense: `elemRel()`; Fire–Air and Earth–Water count as supportive).
-- The "ratings" (Love, Work, Energy, 2 to 5) and the "lucky number" are also
-  chosen by the seeded generator (`rate()`, `lucky`). They are not calculated
+- The "ratings" (Love, Work, Energy, 2 to 5) and the "Star Number" are also
+  chosen by the seeded generator (`rate()`, `starNumber`). They are not calculated
   from the sky.
 
 ## 9. The current sky
@@ -195,8 +195,8 @@ Paths are relative to the repository root. `engine/` means
     month; Personal Day adds the day of the month (`numbersCore()`).
 - Lucky numbers (Today and Numbers): six different numbers from 1 to 49 for
   one person and one day, made from the numbers above and the day of the month
-  by a fixed rule (`luckyNumbers()` in `engine/lucky.ts`). The lucky number on
-  a horoscope is separate: 1 to 9, seeded by sign and period.
+  by a fixed rule (`luckyNumbers()` in `engine/lucky.ts`). The Star Number
+  on a horoscope is separate: 1 to 9, seeded by sign and period.
 - Compatibility between Life Path numbers uses a fixed table
   (`numCompatKind()`); sign compatibility uses fixed scores by element
   relation (`signCompat()`).

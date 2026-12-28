@@ -394,6 +394,20 @@
 .statButton .statLabel ion-icon { flex: none; font-size: 12px; }
 @media (hover: hover) { .statButton:hover { background: rgb(var(--violet-rgb) / 0.16); } }
 @media (max-width: 380px) { .statButton .statLabel { letter-spacing: 0.02em; } }
+/* Element Balance: each bar opens the element's description. */
+.balanceRow {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) 20px 14px; gap: 10px; align-items: center; width: 100%; min-height: 44px;
+  padding: 0 12px; border: 1px solid rgb(var(--violet-rgb) / 0.45); border-radius: 14px; background: rgb(var(--violet-rgb) / 0.08);
+  font: inherit; font-size: 13px; color: var(--ink); text-align: start;
+}
+.balanceRow:active { background: rgb(var(--violet-rgb) / 0.2); }
+.balanceRow:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.balanceRow ion-icon { font-size: 14px; }
+.balanceName { font-weight: 700; }
+.balanceTrack { display: block; height: 8px; border-radius: 4px; background: rgb(var(--gold-rgb) / 0.14); }
+.balanceTrack > span { display: block; height: 100%; border-radius: 4px; background: var(--accent-grad); }
+.balanceCount { text-align: end; color: var(--muted); }
+@media (hover: hover) { .balanceRow:hover { background: rgb(var(--violet-rgb) / 0.16); } }
 .narrow { max-width: 760px; }
 
 /* Journal: the member's own note on an entry. */

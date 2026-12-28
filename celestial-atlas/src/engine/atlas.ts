@@ -21,6 +21,7 @@ import { EN_SYNTHESIS } from './tarotSynthesis';
 import { numCompatKind } from './numCompatKind';
 import { resolveBirthTime, type Disambiguation } from './time';
 import { EASTERN_EN, PERSONAL_MONTH_EN } from './easternText';
+import { ELEMENT_EN } from './elementText';
 import { MODALITY_EN } from './modalityText';
 
 const VS = '︎';
@@ -219,7 +220,7 @@ export interface Horoscope {
   focus: string;
   reflect: string;
   ratings: Rating[];
-  lucky: number;
+  starNumber: number;
   extra: string | null;
 }
 
@@ -1394,7 +1395,7 @@ export function horoscope(signIdx: number, period: Period, date: Date = new Date
   // Fire, Earth, Air and Water signs follow each other, so signIdx / 4 is the sign's place within its element.
   let overview = fill(h.overview, { open: rotated(turn(`open-${s.element}`), h.open[s.element], Math.floor(signIdx / 4)), sign: s.name, style: s.style });
   // The prototype drew the opening and the three area lines from r; they now come from the rotation above, but r
-  // still advances the same way so the best day, key dates, ratings and lucky number are unchanged.
+  // still advances the same way so the best day, key dates, ratings and Star Number are unchanged.
   r();
   if (period === 'daily' && moonIdx !== null) overview += ' ' + fill(h.moonRel[elemRel(s.element, SIGNS[moonIdx].element)], { moon: c.signs[moonIdx].name });
   if (period !== 'daily') overview += fill(h.trap, { shadow: lowerFirstIn(c, s.shadow) });
@@ -1421,7 +1422,7 @@ export function horoscope(signIdx: number, period: Period, date: Date = new Date
     focus: fill(rotated(turn('focus'), h.focus, signIdx), { sign: s.name, keywords: keywordList(c, s.keywords) }),
     reflect: rotated(turn('reflect'), h.reflect, signIdx),
     ratings:[{ label:'Love', value:rate() }, { label:'Work', value:rate() }, { label:'Energy', value:rate() }],
-    lucky: 1 + Math.floor(r()*9), extra,
+    starNumber: 1 + Math.floor(r()*9), extra,
   };
 }
 
@@ -1552,6 +1553,7 @@ export const EN: Content = {
   elements: { Fire: 'Fire', Earth: 'Earth', Air: 'Air', Water: 'Water' },
   modalities: { Cardinal: 'Cardinal', Fixed: 'Fixed', Mutable: 'Mutable' },
   modalityText: MODALITY_EN,
+  elementText: ELEMENT_EN,
   bodies: Object.fromEntries(Object.entries(PLANETS).map(([k, v]) => [k, { name: v.name, governs: v.governs, practical: v.practical }])) as Content['bodies'],
   midheaven: 'Midheaven',
   retro: RETRO,

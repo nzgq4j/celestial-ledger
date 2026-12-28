@@ -122,7 +122,7 @@ function HoroscopeTab() {
           action={period !== 'monthly' ? (
             <HoroscopeShare signIdx={sign} moonIdx={sky.moon.signIdx} period={period} name={h.sign.name} label={h.label} overview={h.overview}
               extra={h.extra} areas={areas}
-              footer={[...h.ratings.map(r => `${ratingLabels[r.label] ?? r.label} ${r.value}/5`), `${s.lucky} ${h.lucky}`].join(' · ')} />
+              footer={[...h.ratings.map(r => `${ratingLabels[r.label] ?? r.label} ${r.value}/5`), `${s.starNumber} ${h.starNumber}`].join(' · ')} />
           ) : undefined}>
         <IonCard>
           <IonCardContent className="grid-auto" style={{ gap: 26 }}>
@@ -149,8 +149,8 @@ function HoroscopeTab() {
               <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', paddingTop: 14, borderTop: '1px solid rgb(var(--gold-rgb) / 0.18)' }}>
                 {h.ratings.map(r => <RatingBar key={r.label} label={ratingLabels[r.label] ?? r.label} value={r.value} />)}
                 <div>
-                  <div className="label-caps" style={{ marginBottom: 2 }}>{s.lucky}</div>
-                  <div className={css.statValue} style={{ fontSize: 26 }}>{h.lucky}</div>
+                  <div className="label-caps" style={{ marginBottom: 2 }}>{s.starNumber}</div>
+                  <div className={css.statValue} style={{ fontSize: 26 }}>{h.starNumber}</div>
                 </div>
               </div>
               <SaveToJournalButton type={'Horoscope'} title={`${h.sign.name} · ${h.label}`} body={composeJournal([

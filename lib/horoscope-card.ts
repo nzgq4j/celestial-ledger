@@ -18,7 +18,7 @@ import type { TextBlock } from "./og-blocks";
 
 // A shared horoscope link (/horoscope?sign=…&period=daily|weekly&d=…&m=…&lang=…) turned into
 // the reading its preview card shows, made by the app's own engine and text: the same overview,
-// areas, ratings and lucky number as the card drawn on the device. `m` is the Moon's sign when
+// areas, ratings and Star Number as the card drawn on the device. `m` is the Moon's sign when
 // the reading was shared (the daily overview mentions it); links without it use the Moon at noon.
 
 export interface HoroscopeCardQuery {
@@ -70,7 +70,7 @@ export function horoscopeCardContent(
   };
   const footer = [
     ...h.ratings.map((r) => `${ratings[r.label] ?? r.label} ${r.value}/5`),
-    `${s.lucky} ${h.lucky}`,
+    `${s.starNumber} ${h.starNumber}`,
   ].join(" · ");
   const blocks: TextBlock[] = [
     { kind: "text", text: h.overview },

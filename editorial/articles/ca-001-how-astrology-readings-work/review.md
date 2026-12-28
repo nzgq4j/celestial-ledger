@@ -28,7 +28,7 @@ The owner found the plain-language rewrite poorly written. A full line edit corr
 3. **Sun-sign horoscopes.** Resolved 2026-12-17: published as written. The article states plainly that the daily, weekly
    and monthly horoscopes are written per Sun sign, selected from prepared
    sentences by a seeded method, identical for everyone with that sign each
-   day, and that their ratings and lucky numbers are not calculated from the
+   day, and that their ratings and Star Numbers are not calculated from the
    sky. This is what the code does (`horoscope()` in `engine/atlas.ts`).
    Confirm you want this disclosed as written.
 4. **No weighting or reconciliation.** The article says the app does not

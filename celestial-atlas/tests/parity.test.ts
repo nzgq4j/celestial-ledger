@@ -72,15 +72,15 @@ describe.skipIf(!hasLegacy)('parity with the prototype engine', () => {
 
   // Since 2026-12-19 the reading text deliberately differs from the prototype, whose small pools gave several signs
   // the same lines on the same day (see readingVariety.test.ts). Everything else in a horoscope still matches.
-  it('produces the same horoscope dates, ratings and lucky numbers', async () => {
+  it('produces the same horoscope dates, ratings and Star Numbers', async () => {
     const { lib } = await loadLegacy();
     const periods: atlas.Period[] = ['daily', 'weekly', 'monthly'];
     for (let d = 0; d < 90; d += 7) {
       const date = new Date(2026, 0, 1 + d, 10);
       for (let s = 0; s < 12; s++) for (const period of periods) {
         const ours = atlas.horoscope(s, period, date, (s * 5 + d) % 12), theirs = lib.horoscope(s, period, date, (s * 5 + d) % 12);
-        expect({ label: ours.label, extra: ours.extra, ratings: ours.ratings, lucky: ours.lucky, sign: ours.sign.name })
-          .toEqual({ label: theirs.label, extra: theirs.extra, ratings: theirs.ratings, lucky: theirs.lucky, sign: theirs.sign.name });
+        expect({ label: ours.label, extra: ours.extra, ratings: ours.ratings, starNumber: ours.starNumber, sign: ours.sign.name })
+          .toEqual({ label: theirs.label, extra: theirs.extra, ratings: theirs.ratings, starNumber: theirs.lucky, sign: theirs.sign.name });
       }
     }
   });

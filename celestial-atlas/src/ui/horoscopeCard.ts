@@ -1,6 +1,6 @@
 // Share card for a daily or weekly horoscope: a 1080 × 1350 PNG (4:5) drawn on the device, in
 // the app's indigo, violet and amber style, like the badge card. It carries a short but complete summary of the reading:
-// the overview, love, work and wellbeing, the week's best day, the ratings and lucky number.
+// the overview, love, work and wellbeing, the week's best day, the ratings and Star Number.
 // Text is never cut off: the size steps down until everything fits. Nothing personal: the
 // horoscope is for the sun sign.
 import { CARD_SIZE, SANS, THEME, drawAddress, drawBackdrop, drawBrand, drawHeading, drawPanel, drawPill, wrapLines } from './shareCard';
@@ -22,7 +22,7 @@ export interface HoroscopeCardContent {
   extra: string | null;
   /** Love, Work and money, Wellbeing: label and text. */
   areas: { label: string; text: string }[];
-  /** "Love 4/5 · Work 3/5 · Energy 5/5 · Lucky number 7". */
+  /** "Love 4/5 · Work 3/5 · Energy 5/5 · Star Number 7". */
   footer: string;
 }
 
