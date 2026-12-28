@@ -496,12 +496,12 @@ export const ARTICLE_LIST: Article[] = [
     topic: 'stars',
     kind: 'guide',
     summary: 'Daily horoscopes for every sign, with weekly and monthly forecasts in Atlas+.',
-    keywords: ['horoscope', 'daily', 'weekly', 'monthly', 'sign', 'zodiac', 'forecast', 'lucky number'],
+    keywords: ['horoscope', 'daily', 'weekly', 'monthly', 'sign', 'zodiac', 'forecast', 'star number'],
     blocks: [
       {
         kind: 'steps', steps: [
           { text: 'Open **Stars**. With **Horoscope** in the Section selector, choose the **Period** (**Daily**, **Weekly** or **Monthly**) and the **Sign**.', shot: S.horoscope },
-          { text: 'Read the overview, then **Focus**, **To reflect on**, **Love**, **Work & money** and **Wellbeing**, with ratings out of five and your lucky number.' },
+          { text: 'Read the overview, then **Focus**, **To reflect on**, **Love**, **Work & money** and **Wellbeing**, with ratings out of five and the **Star Number**.' },
           { text: 'Tap **Save to journal** to keep it, **Set an intention** or **Intention** to start or connect an intention, or the share button to send it as a card.' },
         ],
       },
@@ -665,7 +665,7 @@ export const ARTICLE_LIST: Article[] = [
         ],
       },
       { kind: 'tip', text: 'Add your full birth name in Settings under **Profile**, **Birth details**. Without it, your Birthday and Personal Year numbers stand in for Expression and Soul Urge.' },
-      { kind: 'p', text: 'The lucky number on a horoscope on Stars is a separate one, for the sign and the day.' },
+      { kind: 'p', text: 'The **Star Number** on a horoscope on Stars is a separate one, for the sign and the period.' },
       { kind: 'go', link: { tab: 'numbers', sub: 'lucky', label: 'Open your lucky numbers' } },
     ],
     related: ['core-numbers', 'personal-cycles'],

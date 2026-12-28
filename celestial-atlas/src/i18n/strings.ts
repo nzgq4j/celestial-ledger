@@ -159,7 +159,7 @@ export const en = {
     ratingLove: 'Love',
     ratingWork: 'Work',
     ratingEnergy: 'Energy',
-    lucky: 'Lucky no.',
+    starNumber: 'Star Number',
     timeUnknown: 'time unknown',
     wheelNote: 'Equal houses from your Ascendant (AC, left). Inner lines show aspects — blue flows, red pushes.',
     wheelNoteNoTime: 'Add your birth time for houses and Ascendant. Wheel shown with 0° Aries at left.',

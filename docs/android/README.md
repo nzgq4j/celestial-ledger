@@ -217,7 +217,7 @@ deploys. No app build is needed.
 - **Daily and weekly horoscopes (Stars):** the share window's card is a
   1080 × 1350 card drawn on the device (`src/ui/horoscopeCard.ts`) with a short
   but complete summary: overview, love, work and money, wellbeing, the week's
-  best day, ratings and lucky number. Text is never cut off; it shrinks until
+  best day, ratings and Star Number. Text is never cut off; it shrinks until
   it fits. The network buttons open each network's share page or app, as the
   earlier website did. The link is
   `/horoscope?sign=…&period=daily|weekly&d=…&m=<Moon sign 0–11, daily only>&lang=…`

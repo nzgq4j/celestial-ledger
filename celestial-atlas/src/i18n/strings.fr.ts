@@ -155,7 +155,7 @@ export const fr: Strings = {
     ratingLove: 'Amour',
     ratingWork: 'Travail',
     ratingEnergy: 'Énergie',
-    lucky: 'N° chance',
+    starNumber: 'Nombre céleste',
     timeUnknown: 'heure inconnue',
     wheelNote: 'Maisons égales à partir de votre Ascendant (AC, à gauche). Les lignes intérieures montrent les aspects : en bleu ce qui circule, en rouge ce qui pousse.',
     wheelNoteNoTime: 'Ajoutez votre heure de naissance pour voir les maisons et l’Ascendant. Roue affichée avec 0° Bélier à gauche.',

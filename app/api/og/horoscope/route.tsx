@@ -26,7 +26,7 @@ import {
 // A daily or weekly horoscope card rendered on the server with next/og: 1200 × 630 for link
 // previews (Open Graph and X), or 1000 × 1500 with ?format=portrait for Pinterest. Both show
 // the whole reading, as the card the app draws on the device does: the sign, its constellation,
-// the period and date, the overview, love, work and money, wellbeing, ratings and lucky number.
+// the period and date, the overview, love, work and money, wellbeing, ratings and Star Number.
 export const runtime = "nodejs";
 
 function landscape(c: HoroscopeCardContent, serif: string, sans: string) {

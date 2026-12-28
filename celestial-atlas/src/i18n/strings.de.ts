@@ -155,7 +155,7 @@ export const de: Strings = {
     ratingLove: 'Liebe',
     ratingWork: 'Arbeit',
     ratingEnergy: 'Energie',
-    lucky: 'Glückszahl',
+    starNumber: 'Sternenzahl',
     timeUnknown: 'Zeit unbekannt',
     wheelNote: 'Gleiche Häuser ab deinem Aszendenten (AC, links). Die inneren Linien zeigen Aspekte – Blau fließt, Rot treibt an.',
     wheelNoteNoTime: 'Ergänze deine Geburtszeit für Häuser und Aszendent. Das Rad beginnt links bei 0° Widder.',

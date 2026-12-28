@@ -1222,6 +1222,10 @@ block with its link to `/numerology/2027`, so no extra redeploy was needed.
   today. The app, captions and store text never mention lotteries, betting,
   winning, picks, draws or odds, and use no tickets or balls. Six equal numbers,
   no bonus number.
+- **Star Number (2026-12-28):** the single number on each Stars horoscope was
+  called a lucky number. The owner asked for a celestial name, so it does not
+  conflict with these. It is Star Number, Número estelar, Nombre céleste and
+  Sternenzahl; the value (1 to 9 by sign and period) did not change.
 - **Idea not built:** the week ahead or saved sets in Atlas+.
 
 ## Open items

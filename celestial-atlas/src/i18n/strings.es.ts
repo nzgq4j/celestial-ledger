@@ -155,7 +155,7 @@ export const es: Strings = {
     ratingLove: 'Amor',
     ratingWork: 'Trabajo',
     ratingEnergy: 'Energía',
-    lucky: 'N.º de la suerte',
+    starNumber: 'Número estelar',
     timeUnknown: 'hora desconocida',
     wheelNote: 'Casas iguales desde tu Ascendente (AC, a la izquierda). Las líneas interiores muestran los aspectos: el azul fluye, el rojo empuja.',
     wheelNoteNoTime: 'Añade tu hora de nacimiento para ver las casas y el Ascendente. La rueda se muestra con 0° Aries a la izquierda.',

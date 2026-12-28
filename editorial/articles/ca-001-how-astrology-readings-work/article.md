@@ -74,7 +74,7 @@ The text of a Celestial Atlas reading is written in advance, and the app complet
 
 This design has practical consequences. Your birth chart and your numerology results are fully reproducible: if you enter the same details next year, you will receive the same placements, the same aspects and the same descriptions. The daily card is selected using your name and the date, so it remains the same throughout the day and changes the following day. Tarot spreads are drawn at random each time you request one.
 
-Horoscopes are produced differently. The daily, weekly and monthly horoscopes are written for the twelve Sun signs, so everyone with the same Sun sign receives the same horoscope on a given day. The daily horoscope also includes a line about the sign the Moon currently occupies. The ratings and lucky number shown with each horoscope are selected in the same way and are not calculated from planetary positions.
+Horoscopes are produced differently. The daily, weekly and monthly horoscopes are written for the twelve Sun signs, so everyone with the same Sun sign receives the same horoscope on a given day. The daily horoscope also includes a line about the sign the Moon currently occupies. The ratings and Star Number shown with each horoscope are selected in the same way and are not calculated from planetary positions.
 
 I would rather readers understand this from the outset. A Sun-sign horoscope is a general prompt for reflection shared by one twelfth of the population. The birth chart and the numerology results are where a reading becomes specific to you.
 
