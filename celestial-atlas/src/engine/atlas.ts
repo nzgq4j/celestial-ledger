@@ -21,6 +21,7 @@ import { EN_SYNTHESIS } from './tarotSynthesis';
 import { numCompatKind } from './numCompatKind';
 import { resolveBirthTime, type Disambiguation } from './time';
 import { EASTERN_EN, PERSONAL_MONTH_EN } from './easternText';
+import { MODALITY_EN } from './modalityText';
 
 const VS = '︎';
 
@@ -1550,6 +1551,7 @@ export const EN: Content = {
   signs: SIGNS.map(({ name, dates, ruler, keywords, style, core, love, work, shadow }) => ({ name, dates, ruler, keywords, style, core, love, work, shadow })),
   elements: { Fire: 'Fire', Earth: 'Earth', Air: 'Air', Water: 'Water' },
   modalities: { Cardinal: 'Cardinal', Fixed: 'Fixed', Mutable: 'Mutable' },
+  modalityText: MODALITY_EN,
   bodies: Object.fromEntries(Object.entries(PLANETS).map(([k, v]) => [k, { name: v.name, governs: v.governs, practical: v.practical }])) as Content['bodies'],
   midheaven: 'Midheaven',
   retro: RETRO,

@@ -158,6 +158,21 @@ await axe('stars-sign-selected'); await shot('05b-horoscope-gemini');
 await section('Birth Chart');
 await page.locator('svg[role=img]').waitFor();
 await axe('stars-chart'); await shot('06-chart');
+// Each modality opens its description, with the placements counted on its card.
+for (const [name, sign] of [['Cardinal', 'Aries'], ['Fixed', 'Leo'], ['Mutable', 'Virgo']]) {
+  const card = page.locator(`[data-modality="${name}"]:visible`);
+  const n = Number((await card.textContent()).match(/\d+/)[0]);
+  await card.click();
+  const sheet = page.locator('ion-modal.energy-sheet.show-modal').filter({ hasText: 'The four signs' });
+  await sheet.getByRole('heading', { name, exact: true }).waitFor();
+  await sheet.getByText(sign, { exact: true }).waitFor();
+  const listed = await sheet.locator('[data-evidence]').count();
+  if (listed !== n) throw new Error(`${name}: card shows ${n}, sheet lists ${listed}`);
+  await page.waitForTimeout(500);
+  if (name === 'Fixed') { await axe('modality-sheet'); await page.screenshot({ path: `${out}/06a-modality.png` }); }
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await sheet.waitFor({ state: 'detached' });
+}
 await section('Day Chart');
 const dayDate = page.getByTestId('day-date');
 await dayDate.waitFor();

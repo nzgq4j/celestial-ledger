@@ -524,7 +524,7 @@ export const ARTICLE_LIST: Article[] = [
         kind: 'list', items: [
           '**Ascendant (AC)**: your approach to life and first impression.',
           '**Midheaven (MC)**: your public direction, career and reputation.',
-          '**Element Balance** and **Modality**: how your placements spread across fire, earth, air and water, and cardinal, fixed and mutable.',
+          '**Element Balance** and **Modality**: how your placements spread across fire, earth, air and water, and cardinal, fixed and mutable. Tap **Cardinal**, **Fixed** or **Mutable** to read what it means, its four signs and which of your placements are in it.',
           '**Aspects**: the angles between planets, each with its orb in degrees.',
           'Placements: Sun, Moon and Rising, and with Atlas+ every planet from Mercury to Pluto.',
         ],
@@ -550,6 +550,7 @@ export const ARTICLE_LIST: Article[] = [
           '**Change city**: the app starts with the largest city in your device\'s time zone. Choose another and the Ascendant, Midheaven and houses follow it. The choice stays on your device and is removed when you sign out.',
           '**Placements**: the Sun, Moon and every planet with sign, degree and house, then the Ascendant and Midheaven. ℞ marks a retrograde planet.',
           '**Aspects**: the angles between the planets that day, closest first.',
+          '**Modality**: tap **Cardinal**, **Fixed** or **Mutable** to read what it means and which of the day\'s placements are in it.',
         ],
       },
       { kind: 'p', text: 'Houses are equal houses from the Ascendant, as on your birth chart. Charts from other sites may use another house system, such as Placidus, so a planet can be in a different house there. **How this was calculated** shows the details.' },

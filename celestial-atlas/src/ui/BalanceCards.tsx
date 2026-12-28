@@ -1,15 +1,20 @@
-import { IonCard, IonCardContent } from '@ionic/react';
-import { flameOutline, gridOutline } from 'ionicons/icons';
-import type { Placement } from '../engine/atlas';
+import { IonCard, IonCardContent, IonIcon } from '@ionic/react';
+import { chevronForwardOutline, flameOutline, gridOutline } from 'ionicons/icons';
+import { useState } from 'react';
+import type { BodyPlacement, Modality } from '../engine/atlas';
 import { useContent, useStrings } from '../i18n';
 import css from '../screens/screens.module.css';
+import { ModalitySheet } from './ModalitySheet';
 import { Section } from './SectionHead';
 import { sectionCss as sec } from './sectionCss';
 
-/** How placements spread across the elements and modalities. `notes` adds the birth chart's line on the leading element. */
-export function BalanceCards({ placements, notes = false }: { placements: readonly Placement[]; notes?: boolean }) {
+/** How placements spread across the elements and modalities. Each modality opens its description. `notes` adds the birth chart's line on the leading element. */
+export function BalanceCards({ placements, notes = false }: { placements: readonly BodyPlacement[]; notes?: boolean }) {
   const s = useStrings().stars;
   const c = useContent();
+  // The modality stays set while the sheet slides away.
+  const [open, setOpen] = useState(false);
+  const [modality, setModality] = useState<Modality>('Cardinal');
   const bal = (key: 'element' | 'modality', vals: string[]) => vals.map(v => {
     const n = placements.filter(b => b.sign[key] === v).length;
     return { key: v, label: (key === 'element' ? c.elements : c.modalities)[v as never] as string, n, width: Math.round(n / placements.length * 100) };
@@ -40,15 +45,17 @@ export function BalanceCards({ placements, notes = false }: { placements: readon
           <IonCardContent>
             <div className={css.statRow}>
               {modalities.map(b => (
-                <div key={b.label} className={css.stat}>
-                  <div className={css.statValue}>{b.n}</div>
-                  <div className={css.statLabel}>{b.label}</div>
-                </div>
+                <button key={b.key} type="button" className={`${css.stat} ${css.statButton}`} aria-haspopup="dialog" data-modality={b.key} onClick={() => { setModality(b.key as Modality); setOpen(true); }}>
+                  <span className={css.statValue}>{b.n}</span>
+                  <span className={css.statLabel}>{b.label}<IonIcon aria-hidden="true" icon={chevronForwardOutline} /></span>
+                </button>
               ))}
             </div>
+            <p className={sec.text} style={{ marginTop: 12 }}>{s.modalityHint}</p>
           </IonCardContent>
         </IonCard>
       </Section>
+      <ModalitySheet open={open} modality={modality} placements={placements} onClose={() => setOpen(false)} />
     </div>
   );
 }

@@ -22,6 +22,22 @@ export interface SignText {
   shadow: string;
 }
 
+/** The long description of a modality. */
+export interface ModalityText {
+  tagline: string;
+  about: string;
+  season: string;
+  /** One line for each of its four signs, in zodiac order. */
+  signs: string[];
+  strengths: string;
+  challenge: string;
+  love: string;
+  work: string;
+  /** A birth chart with a lot of it, and with little of it. */
+  lots: string;
+  little: string;
+}
+
 /** A band name and the bodies one pairing of that band can read; each pairing keeps one body. */
 export interface BandText { band: string; body: string[] }
 
@@ -33,6 +49,7 @@ export interface Content {
   signs: SignText[];
   elements: Record<Element, string>;
   modalities: Record<Modality, string>;
+  modalityText: Record<Modality, ModalityText>;
   bodies: Record<BodyKey, { name: string; governs: string; practical: string }>;
   midheaven: string;
   retro: Record<PlanetKey, string>;
