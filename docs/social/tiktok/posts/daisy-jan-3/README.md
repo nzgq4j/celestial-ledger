@@ -1,6 +1,6 @@
 # TikTok video: Daisy's daily chart brief, January 3
 
-`video.mp4`: 41 seconds, 1080 × 1920, 30 fps, H.264 with AAC audio. Daisy, an
+`video.mp4`: 40.6 seconds, 1080 × 1920, 30 fps, H.264 with AAC audio. Daisy, an
 invented character, gives the day's chart in black and white while the charts
 are drawn in gold on purple around them. `cover.png` is the cover image.
 
@@ -59,3 +59,10 @@ npx -y tsx docs/social/tiktok/tools/sky-daily-brief.ts 2027-01-03 > docs/social/
 ```bash
 node docs/social/tiktok/tools/video-daisy-brief.mjs
 ```
+
+## For Daisy's next brief
+
+- Her closing line says the address aloud: "Celestial Atlas dot app" (owner's
+  request).
+- Record a second or two of silence after her last word, so the talking clip
+  covers the whole ending. Never replay or reverse footage to fill time.
