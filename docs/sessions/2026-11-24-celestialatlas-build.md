@@ -1514,6 +1514,11 @@ block with its link to `/numerology/2027`, so no extra redeploy was needed.
     Owner's correction the same day: the card shows on hover only; a click or tap always follows
     the link (website: new tab; app: that screen or the browser).
 
+- **Screens open at the top (2026-12-29):** every screen shares the shell's one `IonContent`, which kept
+  the last screen's scroll position, so a tab button could open a screen near its bottom. `store.tsx`
+  (`scrollScreenToTop`) now returns it to the top on every route change, on Back, and when the open
+  screen's own button is tapped. `smoke.mjs` and `desktop.mjs` check it.
+
 ## Tests and checks
 
 - **Full check:** `npm run verify` at the root runs the server typecheck,

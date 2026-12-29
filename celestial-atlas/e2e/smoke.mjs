@@ -74,6 +74,29 @@ const moonAt = order.indexOf('Your Moon');
 if (moonAt < 0 || moonAt < order.indexOf('Card of the Day') || !/^(Your Intentions|The Atlas Report)/.test(order[moonAt + 1] ?? ''))
   throw new Error(`Your Moon is not just above Your Intentions on Today: ${order.join(' | ')}`);
 console.log('today sections', order.join(' | '));
+// Every navigation button opens its screen at the top, wherever the last screen was scrolled to.
+const scroller = page.locator('#atlas-shell > ion-content');
+const scrollTo = async where => {
+  await scroller.evaluate((el, w) => el.getScrollElement().then(x => { x.scrollTop = w === 'bottom' ? x.scrollHeight : 0; }), where);
+  await page.waitForTimeout(100);
+  return scroller.evaluate(el => el.getScrollElement().then(x => x.scrollTop));
+};
+const startsAtTop = async (name, open) => {
+  if (await scrollTo('bottom') < 100) throw new Error(`Nothing to scroll before opening ${name}`);
+  await open();
+  await page.waitForTimeout(500);
+  const y = await scroller.evaluate(el => el.getScrollElement().then(x => x.scrollTop));
+  if (y > 1) throw new Error(`${name} opened scrolled down by ${Math.round(y)} pixels`);
+};
+const tapTab = id => () => page.locator(`ion-tab-button[tab="${id}"]`).click();
+for (const id of ['stars', 'numbers', 'tarot', 'home']) await startsAtTop(id, tapTab(id));
+await startsAtTop('home again, tapped while open', tapTab('home'));
+await tapTab('stars')();
+await page.waitForTimeout(300);
+await startsAtTop('Today, through Back', () => page.goBack());
+await startsAtTop('profile', tapTab('profile'));
+await tapTab('home')();
+await page.waitForTimeout(300);
 await moonSection.scrollIntoViewIfNeeded(); await shot('04b-today-moon');
 await axe('today'); await shot('04-today');
 

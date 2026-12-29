@@ -176,6 +176,23 @@ await page.evaluate(() => {
   localStorage.setItem('CapacitorStorage.atlas_theme', JSON.stringify('dark'));
 });
 
+// Every left menu button opens its screen at the top, wherever the last screen was scrolled to.
+// The window is short so that every page has something to scroll.
+await page.setViewportSize({ width: 1440, height: 560 });
+const scroller = page.locator('#atlas-shell > ion-content');
+for (const name of ['Stars', 'Numbers', 'Tarot', 'Energy Calendar', 'Today', 'Today']) {
+  const from = await scroller.evaluate(el =>
+    el.getScrollElement().then(x => {
+      x.scrollTop = x.scrollHeight;
+      return x.scrollTop;
+    }),
+  );
+  await page.locator('#atlas-shell nav').getByRole('button', { name, exact: true }).click();
+  await page.waitForTimeout(500);
+  const y = await scroller.evaluate(el => el.getScrollElement().then(x => x.scrollTop));
+  ok(from > 50 && y <= 1, `${name} opens at the top (from ${Math.round(from)} to ${Math.round(y)})`);
+}
+
 // 4. Narrow windows keep the phone layout.
 await page.setViewportSize({ width: 1100, height: 900 });
 await page.waitForTimeout(600);
