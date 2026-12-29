@@ -704,6 +704,7 @@ function page() {
         X = 28 * c;
       for (const d of [-1, 1]) {
         g.save();
+        g.translate(d * X * 0.6, d * X * 0.9);
         g.beginPath();
         if (d < 0) {
           g.moveTo(0, 1100);
@@ -717,7 +718,6 @@ function page() {
           g.lineTo(0, 1800);
         }
         g.closePath();
-        g.translate(d * X, d * X * 1.15);
         g.clip();
         text("Cut it in half.", 540, 1465, 185, {
           ...inn(t, s, 0.1),
