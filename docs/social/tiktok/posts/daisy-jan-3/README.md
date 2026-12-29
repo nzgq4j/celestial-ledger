@@ -57,7 +57,7 @@ npx -y tsx docs/social/tiktok/tools/sky-daily-brief.ts 2027-01-03 > docs/social/
 ```
 
 ```bash
-node docs/social/tiktok/tools/video-daisy-brief.mjs
+node docs/social/tiktok/tools/video-daisy-jan-3.mjs
 ```
 
 ## For Daisy's next brief
