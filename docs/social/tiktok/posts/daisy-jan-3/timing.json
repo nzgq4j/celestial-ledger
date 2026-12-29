@@ -1,0 +1,57 @@
+{
+  "note": "The voiceover plays unbroken, so Daisy's lips stay in step with daisy.mp4. Marks are single words, from the speech model's own word times. Seconds.",
+  "tempo": 1,
+  "lead": 0,
+  "tail": 2.0,
+  "beat": {
+    "period": 0.6511,
+    "offset": 0.093
+  },
+  "lines": [
+    [
+      "all",
+      0,
+      39.04,
+      0
+    ]
+  ],
+  "marks": {
+    "jan": 0.8,
+    "im": 2.24,
+    "brief": 3.76,
+    "morning": 5.56,
+    "meets": 6.84,
+    "scorpio": 7.68,
+    "feel": 8.72,
+    "everything": 9.52,
+    "tell": 10.72,
+    "at1255": 12.24,
+    "squares": 13.76,
+    "jupiter": 14.64,
+    "bigger": 15.52,
+    "big2": 16.4,
+    "crush": 17.16,
+    "cart": 18.05,
+    "para": 18.93,
+    "cut": 20.88,
+    "half": 21.48,
+    "exhale": 22.0,
+    "then": 22.96,
+    "enters": 25.28,
+    "sag": 25.65,
+    "breathe": 26.88,
+    "again": 27.72,
+    "merc": 28.4,
+    "capricorn": 30.0,
+    "plan": 30.72,
+    "oneplan": 31.28,
+    "write": 32.0,
+    "deep": 33.12,
+    "four": 34.08,
+    "out": 34.8,
+    "after": 35.36,
+    "see": 36.24,
+    "city": 37.04,
+    "atlas": 37.8
+  }
+}
