@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { chart, numbers, sky, type Chart, type Numbers, type Period, type Profile, type Report, type Sky } from '../engine/atlas';
 import type { EvidenceMap } from '../engine/records';
 import * as account from '../platform/account';
@@ -240,6 +240,11 @@ function useDerived(profile: Profile | null, now: Date, c: Content): { derived: 
   return { derived: { chart: localizeChart(ch, c), nums, sky: skyHere }, error: null, sky: skyHere };
 }
 
+/** Puts the shell's scrolling area, which every screen shares, back at its top. */
+function scrollScreenToTop() {
+  void document.querySelector<HTMLIonContentElement>('#atlas-shell > ion-content')?.scrollToTop(0);
+}
+
 const currentRoute = (): Route => parsePath(window.location.pathname);
 
 /** The first UI state. A link such as /m/today?energy=2027-03 opens the Energy Calendar at that month; the query is then removed from the address. */
@@ -374,11 +379,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   routeRef.current = route;
   const go = useCallback((tab: TabId, sub?: string) => {
     const next: Route = sub ? { tab, sub } : { tab };
-    if (sameRoute(routeRef.current, next)) return;
+    // Tapping the button of the open screen returns to its top.
+    if (sameRoute(routeRef.current, next)) { scrollScreenToTop(); return; }
     pushRoute(next);
     setRoute(next);
-    try { window.scrollTo(0, 0); } catch { /* not in a browser */ }
   }, []);
+  // Every screen shares one scrolling area, so it would keep the last screen's position: start each at the top.
+  useLayoutEffect(scrollScreenToTop, [route.tab, route.sub]);
 
   // A tapped push notification opens its page.
   useEffect(() => onPushTap(path => { const r = parsePath(path); go(r.tab, r.sub); }), [go]);

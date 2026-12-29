@@ -1,6 +1,6 @@
 import { IonButton, IonIcon, IonSearchbar } from '@ionic/react';
 import { arrowBackOutline, arrowForwardOutline, bookOutline, chatbubblesOutline, compassOutline, helpBuoyOutline, mailOutline, sparklesOutline, trailSignOutline } from 'ionicons/icons';
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { fill, useStrings } from '../i18n';
 import { useApp } from '../state/store';
 import { parsePath } from '../state/router';
@@ -225,7 +225,6 @@ function ArticleView({ a }: { a: Article }) {
   const s = useStrings().support;
   const related = (a.related ?? []).map(articleBySlug).filter((x): x is Article => !!x);
   const questions = FAQS.filter(f => f.topic === a.topic);
-  useEffect(() => { document.querySelector('ion-content')?.scrollToTop(0); }, [a.slug]);
   return (
     <article className="stack" style={{ gap: 18 }} aria-labelledby="support-article">
       <div>
