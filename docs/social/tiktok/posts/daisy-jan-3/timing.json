@@ -2,7 +2,7 @@
   "note": "The voiceover plays unbroken, so Daisy's lips stay in step with daisy.mp4. Marks are single words, from the speech model's own word times. Seconds.",
   "tempo": 1,
   "lead": 0,
-  "tail": 2.0,
+  "tail": 1.5,
   "beat": {
     "period": 0.6511,
     "offset": 0.093

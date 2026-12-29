@@ -862,7 +862,7 @@ function page() {
         size: 0.075,
       });
       const r = R * 0.52,
-        size = r * 2 * 1.5;
+        size = r * 2 * mix(1.5, 1.62, ease(p(t, Q.allEnd - 0.6, 2.4)));
       daisy(540 - size / 2, cy - size * 0.385, size, { circle: [540, cy, r] });
       arc(540, cy, r, 7, GOLD);
       label("NEW YORK, 12:00 PM", 540, 205, 28, { o: 0.85 * u });
@@ -956,8 +956,9 @@ function page() {
     ital("Brief with Daisy", 540, 1540, 120, { fill: GOLD });
   }
 
-  // After her last frame she runs gently backwards, so her smile never freezes.
-  const hold = (f) => Math.max(0, f < COUNT ? f : 2 * (COUNT - 1) - f);
+  // She has finished speaking by her last frame, so her closing smile holds.
+  // Never replay earlier frames here: her lips would move without words.
+  const hold = (f) => Math.max(0, Math.min(COUNT - 1, f));
   let latest = 0;
   window.draw = async (t) => {
     const me = ++latest,
