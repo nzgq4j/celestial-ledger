@@ -1,6 +1,6 @@
 # TikTok video: The Card Makes No Sense (Daisy)
 
-Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+Script approved by the owner; Daisy's voice and footage follow the credit reset on January 12, 2027. Voice rules: `../daisy-better-questions/README.md`.
 
 > Say you ask about work, and you get the Six of Cups. The app says, "Cooperation and a return
 > to balance in love and connection." You were asking about your boss.
@@ -15,3 +15,6 @@ Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-quest
 > read it again in a week.
 
 App: Daily Draw, Six of Cups upright, What It Means, the card enlarged, Save to journal, the note.
+
+The draw in `app.mp4` is steered to the Six of Cups because the script uses that card. Recorded
+with `tools/capture-tarot.mjs makes-no-sense`; `steps.json` lists the seconds of each step.

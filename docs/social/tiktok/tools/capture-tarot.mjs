@@ -1,18 +1,31 @@
-// Records the app for "Ask it a better question": Tarot, Daily Draw, The Hermit, the saved
-// reading and its note. Serve the app's demo build first (in celestial-atlas:
-// `npx vite preview --port 4173`), then: node capture-better-questions.mjs <app dir> <out dir>
-// The script's example card is The Hermit, so the draw is steered to it; everything else is
-// the app as it runs. Writes app.mp4 (1080 x 1920) and steps.json (seconds of each step).
+// Records the app for Daisy's tarot how-to videos. Serve the app's demo build first (in
+// celestial-atlas: `npx vite preview --port 4173`), then:
+//   node capture-tarot.mjs <better-questions|before-you-tap|makes-no-sense> <app dir> <out dir>
+// Where a script names its card, the draw is steered to that card; everything else is the app
+// as it runs. Writes app.mp4 (1080 x 1920) and steps.json (seconds of each step).
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const [APP, OUT] = process.argv.slice(2).map((p) => path.resolve(p));
+const PLANS = {
+  // index: the card's place among the 78; null leaves the draw to chance.
+  "better-questions": {
+    index: 9,
+    note: "I asked: what do I need to figure out before I answer them?",
+  },
+  "before-you-tap": { index: null, pause: 6000 },
+  "makes-no-sense": {
+    index: 41,
+    zoom: true,
+    note: "First thing I noticed: one of them is doing all the giving.",
+  },
+};
+const plan = PLANS[process.argv[2]];
+const [APP, OUT] = process.argv.slice(3).map((p) => path.resolve(p));
 const { chromium } = createRequire(`${APP}/package.json`)("playwright");
 const frames = path.join(OUT, "frames");
 fs.mkdirSync(frames, { recursive: true });
-const NOTE = "I asked: what do I need to figure out before I answer them?";
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({
@@ -79,15 +92,6 @@ await ctx.addInitScript(() => {
 const page = await ctx.newPage();
 await page.goto("http://localhost:4173/m/tarot");
 await page.waitForTimeout(3000);
-if (process.env.PROBE) {
-  await page.screenshot({ path: `${OUT}/probe.png` });
-  console.log(
-    page.url(),
-    (await page.locator("body").innerText()).slice(0, 500),
-  );
-  await browser.close();
-  process.exit();
-}
 
 const cdp = await ctx.newCDPSession(page);
 const shots = [];
@@ -135,40 +139,59 @@ step("decks");
 await wait(1500);
 step("deck");
 await page.getByText("Traditional", { exact: true }).last().click();
-await wait(2500);
-// Index 9 of the 78 cards is The Hermit; the second number keeps it upright.
-await page.evaluate(() => {
-  let i = 0;
-  Math.random = () => (i++ % 2 ? 0.9 : 9.5 / 78);
-});
+await wait(plan.pause ?? 2500);
+if (plan.index !== null)
+  // The first number picks the card; the second keeps it upright.
+  await page.evaluate((index) => {
+    let i = 0;
+    Math.random = () => (i++ % 2 ? 0.9 : (index + 0.5) / 78);
+  }, plan.index);
 step("draw");
 await page.getByText("Daily Draw", { exact: true }).first().click();
-await page.getByText("The Hermit").first().waitFor({ timeout: 8000 });
+const face = page.locator('button[aria-label^="Enlarge"]').first();
+await face.waitFor({ timeout: 8000 });
 step("card");
-await wait(2500);
-await glide("What It Means");
-step("meaning");
-await wait(3000);
-await glide("Save to journal", 420);
-step("save");
-await wait(900);
-await page.locator(".journal-button").first().click();
-await wait(1400);
-step("open");
-await page.locator(".journal-saved").first().click();
-await wait(2200);
-await page.getByText("Add a note").first().scrollIntoViewIfNeeded();
-step("note");
-await wait(700);
-await page.getByText("Add a note").first().click();
-await wait(700);
-await page.locator("[data-note-editor] textarea").first().click();
-await page.keyboard.type(NOTE, { delay: 55 });
-step("typed");
-await wait(800);
-await page.getByText("Save note").first().click();
-step("saved");
-await wait(2500);
+console.log(await face.getAttribute("aria-label"));
+await wait(plan.note ? 2500 : 4000);
+if (plan.note) {
+  await glide("What It Means");
+  step("meaning");
+  await wait(3500);
+  if (plan.zoom) {
+    await glide("Your Reading", 200);
+    await wait(500);
+    step("zoom");
+    await face.click();
+    await wait(6000);
+    step("unzoom");
+    await page.keyboard.press("Escape");
+    await wait(1200);
+  }
+  await glide("Save to journal", 420);
+  step("save");
+  await wait(900);
+  await page.locator(".journal-button").first().click();
+  await wait(1400);
+  step("open");
+  await page.locator(".journal-saved").first().click();
+  await wait(2200);
+  await page.getByText("Add a note").first().scrollIntoViewIfNeeded();
+  step("note");
+  await wait(700);
+  await page.getByText("Add a note").first().click();
+  await wait(700);
+  await page.locator("[data-note-editor] textarea").first().click();
+  await page.keyboard.type(plan.note, { delay: 55 });
+  step("typed");
+  await wait(800);
+  await page.getByText("Save note").first().click();
+  step("saved");
+  await wait(2500);
+} else {
+  await glide("What It Means");
+  step("meaning");
+  await wait(3500);
+}
 await cdp.send("Page.stopScreencast");
 const end = Date.now() / 1000;
 await browser.close();

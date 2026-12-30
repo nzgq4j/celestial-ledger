@@ -33,5 +33,5 @@ In `celestial-atlas`, run `npx vite preview --port 4173` on a build without acco
 Then, from this folder's `tools`:
 
 ```bash
-node capture-better-questions.mjs <celestial-atlas folder> <output folder>
+node capture-tarot.mjs better-questions <celestial-atlas folder> <output folder>
 ```

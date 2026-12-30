@@ -1,6 +1,6 @@
 # TikTok video: Before You Tap (Daisy)
 
-Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+Script approved by the owner; Daisy's voice and footage follow the credit reset on January 12, 2027. Voice rules: `../daisy-better-questions/README.md`.
 
 > Say you're in the waiting room at the dentist, so you open the app and tap Daily Draw. You get
 > a card, you read it, and then they call your name. By the time you're in the chair, you
@@ -16,3 +16,6 @@ Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-quest
 > On a free account you get one draw every twelve hours, so you might as well be there for it.
 
 App: Tarot, Traditional deck, a pause on the choice of spreads, Daily Draw, the shuffle, the card.
+
+The draw in `app.mp4` was left to chance (Two of Pentacles, reversed). Recorded with
+`tools/capture-tarot.mjs before-you-tap`; `steps.json` lists the seconds of each step.
