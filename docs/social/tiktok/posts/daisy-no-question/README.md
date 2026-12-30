@@ -1,6 +1,6 @@
 # TikTok video: When You Don't Have a Question (Daisy)
 
-Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+Script approved by the owner; Daisy's voice and footage follow the credit reset on January 12, 2027. Voice rules: `../daisy-better-questions/README.md`.
 
 > Say nothing's wrong. It's an ordinary morning, you're waiting on the coffee, and you'd like to
 > look at a card, but you don't have anything to ask it.
@@ -17,3 +17,7 @@ Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-quest
 
 App: Today, Card of the Day (The Magician upright), the card enlarged, Save to journal. It is free
 and does not use up a draw.
+
+Card of the Day follows the date, so `app.mp4` was recorded with the browser's clock set to a day
+when the sample member's card is The Magician. The clip starts below the date. Recorded with
+`tools/capture-tarot.mjs no-question`; `steps.json` lists the seconds of each step.

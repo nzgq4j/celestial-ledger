@@ -26,6 +26,10 @@ const PLANS = {
     zoom: true,
     note: "Ask Dana to look over the schedule with me.",
   },
+  // Atlas+. The first card (You) is steered; the other four are left to chance.
+  "someone-else": { index: 2, reversed: true, love: true },
+  // Card of the Day follows the date; on this one the sample member's card is The Magician.
+  "no-question": { index: null, today: "2027-04-14T08:10:00Z" },
   "makes-no-sense": {
     index: 41,
     zoom: true,
@@ -46,6 +50,23 @@ const ctx = await browser.newContext({
   isMobile: true,
   locale: "en-US",
 });
+if (plan.today)
+  await ctx.addInitScript((at) => {
+    const Real = Date;
+    const shift = new Real(at).getTime() - Real.now();
+    window.Date = class extends Real {
+      constructor(...a) {
+        a.length ? super(...a) : super(Real.now() + shift);
+      }
+      static now() {
+        return Real.now() + shift;
+      }
+    };
+  }, plan.today);
+if (plan.love)
+  await ctx.addInitScript(() =>
+    localStorage.setItem("CapacitorStorage.atlas_premium", "true"),
+  );
 // The fictional sample member of the store screenshots, on a free account.
 await ctx.addInitScript(() => {
   const set = (k, v) =>
@@ -101,13 +122,14 @@ await ctx.addInitScript(() => {
   });
 });
 const page = await ctx.newPage();
-await page.goto("http://localhost:4173/m/tarot");
+await page.goto(`http://localhost:4173/m/${plan.today ? "home" : "tarot"}`);
 await page.waitForTimeout(3000);
 
 const cdp = await ctx.newCDPSession(page);
 const shots = [];
+let count = 0;
 cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
-  const file = `${String(shots.length).padStart(5, "0")}.jpg`;
+  const file = `${String(count++).padStart(5, "0")}.jpg`;
   fs.writeFileSync(path.join(frames, file), Buffer.from(data, "base64"));
   shots.push({ file, t: metadata.timestamp });
   cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
@@ -146,74 +168,127 @@ const glide = (text, off = 90) =>
     [text, off],
   );
 
-step("decks");
-await wait(1500);
-step("deck");
-await page.getByText("Traditional", { exact: true }).last().click();
-await wait(plan.pause ?? 2500);
-if (plan.index !== null)
-  // The first number picks the card; the second turns it upright or reversed.
-  await page.evaluate(
-    ([index, reversed]) => {
-      let i = 0;
-      Math.random = () =>
-        i++ % 2 ? (reversed ? 0.1 : 0.9) : (index + 0.5) / 78;
-    },
-    [plan.index, plan.reversed],
-  );
-step("draw");
-await page.getByText("Daily Draw", { exact: true }).first().click();
 const face = page.locator('button[aria-label^="Enlarge"]').first();
-await face.waitFor({ timeout: 8000 });
-step("card");
-console.log(await face.getAttribute("aria-label"));
-await wait(plan.note ? 2500 : 4000);
-if (plan.note) {
-  await glide("What It Means");
-  step("meaning");
-  await wait(3500);
-  if (plan.again) {
-    step("again");
-    await page.getByText("Draw Again").first().click();
-    await page.getByText("A free account has one draw").first().waitFor();
-    await glide("A free account has one draw", 300);
-    step("limit");
+const zoom = async (ms) => {
+  step("zoom");
+  await face.click();
+  await wait(ms);
+  step("unzoom");
+  await page.keyboard.press("Escape");
+  await wait(1200);
+};
+
+if (plan.today) {
+  // The clip starts below the date, so it stays evergreen.
+  await glide("Your Day", 80);
+  await wait(600);
+  shots.splice(0, shots.length - 1);
+  shots[0].t = Date.now() / 1000;
+  step("today");
+  await wait(2000);
+  await glide("Card of the Day", 150);
+  step("card");
+  console.log(await face.getAttribute("aria-label"));
+  await wait(5000);
+  await zoom(6000);
+  step("save");
+  await wait(800);
+  await page.getByText("Save to journal").last().click();
+  await wait(3000);
+} else {
+  step("decks");
+  await wait(1500);
+  step("deck");
+  await page.getByText("Traditional", { exact: true }).last().click();
+  await wait(plan.pause ?? 2500);
+  if (plan.index !== null)
+    // The first number picks the card; the second turns it upright or reversed.
+    await page.evaluate(
+      ([index, reversed]) => {
+        let i = 0;
+        const chance = Math.random;
+        Math.random = () =>
+          [(index + 0.5) / 78, reversed ? 0.1 : 0.9][i++] ?? chance();
+      },
+      [plan.index, plan.reversed],
+    );
+  step("draw");
+  await page
+    .getByText(plan.love ? "Love Reading" : "Daily Draw", { exact: true })
+    .first()
+    .click();
+  await face.waitFor({ timeout: 8000 });
+  step("card");
+  console.log(
+    await page
+      .locator('button[aria-label^="Enlarge"]')
+      .evaluateAll((all) =>
+        all.map((b) => b.getAttribute("aria-label")).join(", "),
+      ),
+  );
+  await wait(plan.note ? 2500 : 4000);
+  if (plan.note) {
+    await glide("What It Means");
+    step("meaning");
+    await wait(3500);
+    if (plan.again) {
+      step("again");
+      await page.getByText("Draw Again").first().click();
+      await page.getByText("A free account has one draw").first().waitFor();
+      await glide("A free account has one draw", 300);
+      step("limit");
+      await wait(3500);
+    }
+    if (plan.zoom) {
+      await glide("Your Reading", 200);
+      await wait(500);
+      step("zoom");
+      await face.click();
+      await wait(6000);
+      step("unzoom");
+      await page.keyboard.press("Escape");
+      await wait(1200);
+    }
+    await glide("Save to journal", 420);
+    step("save");
+    await wait(900);
+    await page.locator(".journal-button").first().click();
+    await wait(1400);
+    step("open");
+    await page.locator(".journal-saved").first().click();
+    await wait(2200);
+    await page.getByText("Add a note").first().scrollIntoViewIfNeeded();
+    step("note");
+    await wait(700);
+    await page.getByText("Add a note").first().click();
+    await wait(700);
+    await page.locator("[data-note-editor] textarea").first().click();
+    await page.keyboard.type(plan.note, { delay: 55 });
+    step("typed");
+    await wait(800);
+    await page.getByText("Save note").first().click();
+    step("saved");
+    await wait(2500);
+  } else if (plan.love) {
+    await zoom(4500);
+    await page.mouse.move(216, 400);
+    for (let i = 0; i < 28; i++) {
+      await page.mouse.wheel(0, 10);
+      await wait(30);
+    }
+    step("rest");
+    await wait(3000);
+    await glide("What It Means");
+    step("meaning");
+    await wait(7000);
+    await glide("Reading It Together");
+    step("together");
+    await wait(5000);
+  } else {
+    await glide("What It Means");
+    step("meaning");
     await wait(3500);
   }
-  if (plan.zoom) {
-    await glide("Your Reading", 200);
-    await wait(500);
-    step("zoom");
-    await face.click();
-    await wait(6000);
-    step("unzoom");
-    await page.keyboard.press("Escape");
-    await wait(1200);
-  }
-  await glide("Save to journal", 420);
-  step("save");
-  await wait(900);
-  await page.locator(".journal-button").first().click();
-  await wait(1400);
-  step("open");
-  await page.locator(".journal-saved").first().click();
-  await wait(2200);
-  await page.getByText("Add a note").first().scrollIntoViewIfNeeded();
-  step("note");
-  await wait(700);
-  await page.getByText("Add a note").first().click();
-  await wait(700);
-  await page.locator("[data-note-editor] textarea").first().click();
-  await page.keyboard.type(plan.note, { delay: 55 });
-  step("typed");
-  await wait(800);
-  await page.getByText("Save note").first().click();
-  step("saved");
-  await wait(2500);
-} else {
-  await glide("What It Means");
-  step("meaning");
-  await wait(3500);
 }
 await cdp.send("Page.stopScreencast");
 const end = Date.now() / 1000;

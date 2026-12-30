@@ -1,6 +1,6 @@
 # TikTok video: Asking About Someone Else (Daisy)
 
-Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+Script approved by the owner; Daisy's voice and footage follow the credit reset on January 12, 2027. Voice rules: `../daisy-better-questions/README.md`.
 
 > Say you've been seeing someone for two months, and this week they've gone quiet. You want to
 > ask the cards what they're thinking.
@@ -18,3 +18,8 @@ Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-quest
 
 App (Atlas+): Love Reading, the five cards, You (The High Priestess reversed) and Them, What It
 Means, Reading It Together.
+
+In `app.mp4` the first card is steered to The High Priestess reversed because the script uses it;
+the other four were left to chance (redrawn once, because the first draw held The Devil, whose
+text mentions dependency). Recorded with `tools/capture-tarot.mjs someone-else`; `steps.json`
+lists the seconds of each step.
