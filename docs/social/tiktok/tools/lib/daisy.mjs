@@ -41,8 +41,14 @@ const CSS =
     "font-weight:700;font-style:italic;",
   );
 
-// data: further constants for the page, by name.
-export async function daisyVideo({ post, film, sound, data: more = {} }) {
+// data: further constants for the page, by name. color: keep her footage in color.
+export async function daisyVideo({
+  post,
+  film,
+  sound,
+  data: more = {},
+  color = false,
+}) {
   const DIR = path.join(POSTS, post);
   const timing = readTiming(DIR);
   const { cue: Q, total: TOTAL } = timing;
@@ -50,7 +56,7 @@ export async function daisyVideo({ post, film, sound, data: more = {} }) {
   const frames = fs.mkdtempSync(path.join(os.tmpdir(), "daisy-"));
   execFileSync("ffmpeg", [
     ...["-loglevel", "error", "-i", path.join(DIR, "daisy.mp4")],
-    ...["-vf", `fps=${FPS},format=gray`, "-q:v", "2"],
+    ...["-vf", color ? `fps=${FPS}` : `fps=${FPS},format=gray`, "-q:v", "2"],
     path.join(frames, "%05d.jpg"),
   ]);
   const COUNT = fs.readdirSync(frames).length;
