@@ -11,7 +11,7 @@ credit reset on January 12, 2027.
 >
 > Try asking, "What do I need to figure out before I answer them?" Same card. The app says,
 > "Step back and think it through alone; the answer isn't in the noise." Okay, so maybe stop
-> polling your friends and take a night with it.
+> asking everyone you know what they'd do, and take a night with it.
 >
 > Before you tap Daily Draw, say your question out loud. If it can be answered yes or no,
 > change it. Then save the reading and write your question in the note, because you will forget
