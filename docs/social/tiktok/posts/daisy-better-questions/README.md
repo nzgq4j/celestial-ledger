@@ -1,6 +1,6 @@
 # TikTok video: Ask It a Better Question (Daisy)
 
-Ready to post: `video.mp4` (1080×1920, 34.4 s) and `cover.png`. The first of the "how to read"
+Ready to post: `video.mp4` (1080×1920, 38.3 s) and `cover.png`. The first of the "how to read"
 series, and the pattern for the other nine: Daisy speaks to the camera for the opening and the last
 line, and the app fills the screen in between with her voice over it.
 
@@ -16,6 +16,12 @@ line, and the app fills the screen in between with her voice over it.
 > Before you tap Daily Draw, say your question out loud. If it can be answered yes or no,
 > change it. Then save the reading and write your question in the note, because you will forget
 > what you asked.
+>
+> Your card for today is free on Celestial Atlas. Go ask it something good.
+
+The last line is the series call to action. "Your card for today is free on Celestial Atlas" stays
+the same in every video and the second sentence changes with the topic. The two Atlas+ videos need
+their own line, because the feature they show is not free.
 
 ## Voice for this series
 
@@ -40,7 +46,7 @@ node capture-tarot.mjs better-questions <celestial-atlas folder> <output folder>
 
 | File                              | What it is                                                       |
 | --------------------------------- | ---------------------------------------------------------------- |
-| `voiceover.mp3`                   | the whole script, one take (ElevenLabs, "Fiona")                 |
+| `voiceover.mp3`                   | the whole script, in two takes (ElevenLabs, "Fiona")             |
 | `voice-open.mp3`, `voice-end.mp3` | the parts Daisy says on camera                                   |
 | `open.mp4`, `end.mp4`             | Daisy speaking those parts (HeyGen Avatar 6 in ElevenLabs)       |
 | `app.mp4`                         | the app recording                                                |

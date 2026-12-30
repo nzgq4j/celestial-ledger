@@ -130,7 +130,8 @@ function film() {
       t,
       [
         [Q.save, Q.write - 0.05, "Save the reading."],
-        [Q.write, Q.because - 0.15, "Write your question in the note."],
+        [Q.write, Q.because - 0.1, "Write your question in the note."],
+        [Q.because, back_, "You will forget what you asked."],
       ],
       1010,
     );
@@ -143,15 +144,20 @@ function film() {
       size = r * 2 * 1.5;
     daisy(540 - size / 2, cy - size * 0.36, size, { circle: [540, cy, r] });
     arc(540, cy, r, 7, GOLD);
-    text("You will forget", 540, 1230, 112, inn(t, Q.because + 0.4, 0.12));
-    ital("what you asked.", 540, 1350 + lift(t, Q.forget), 122, {
-      ...inn(t, Q.forget - 0.05, 0.12),
+    text("Your card for today", 540, 1225, 108, inn(t, Q.card, 0.12));
+    ital("is free.", 540, 1355 + lift(t, Q.free), 150, {
+      ...inn(t, Q.free - 0.05, 0.12),
       fill: GOLD,
     });
-    const s = Q.forget + 0.55;
-    label("CELESTIAL ATLAS", 540, 1475 + lift(t, s), 54, inn(t, s, 0.25));
-    text("celestialatlas.app", 540, 1560, 64, {
-      ...inn(t, s + 0.15, 0.25),
+    label(
+      "CELESTIAL ATLAS",
+      540,
+      1475 + lift(t, Q.atlas),
+      54,
+      inn(t, Q.atlas, 0.15),
+    );
+    text("celestialatlas.app", 540, 1560, 68, {
+      ...inn(t, Q.atlas + 0.2, 0.2),
       font: UI,
     });
   }
@@ -164,7 +170,7 @@ function film() {
     },
     halo: () => card(858, 985, 250, 0.1),
     cover: ["HOW TO READ TAROT", "Ask It a Better", "Question", 1565],
-    smile: 33.6,
+    smile: 0,
   };
 }
 
@@ -179,8 +185,9 @@ await howTo({
     [Q.before - 0.06, 1.7, 0.35],
     [Q.save - 0.06, 13.45, 1.9],
     [Q.write, 18.4, 3.6],
+    [Q.forget, 24.3, 0.6],
   ],
-  end: () => 30.4667,
+  end: () => 32.7667,
   film,
   sound(fx, Q) {
     fx.whoosh(0, 0.8, 0.3);
@@ -188,10 +195,11 @@ await howTo({
     fx.whoosh(Q.hermit + 0.15, 0.4, 0.3);
     fx.boom(Q.hermit + 0.4, false);
     fx.snap(Q.annoyed + 0.8, 0.28);
-    for (const c of [8.87, Q.before, Q.save, 30.47])
+    for (const c of [8.87, Q.before, Q.save, 32.77])
       fx.whoosh(c - 0.2, 0.45, 0.3);
     fx.chime(Q.what, 0.03);
     fx.snap(Q.change, 0.3);
-    fx.chime(Q.forget + 0.55, 0.035);
+    fx.chime(Q.free, 0.035);
+    fx.snap(Q.good, 0.26);
   },
 });

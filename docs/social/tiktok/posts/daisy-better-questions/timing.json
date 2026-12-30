@@ -1,10 +1,13 @@
 {
-  "note": "The voiceover plays unbroken, so Daisy's lips stay in step with open.mp4 and end.mp4 (which starts at 30.4667). Marks are single words, from an independent transcription of the recording. Seconds.",
+  "note": "The voiceover plays unbroken, so Daisy's lips stay in step with open.mp4 and end.mp4 (which starts at 32.7667). Marks are single words, from an independent transcription of the recording. Seconds.",
   "tempo": 1,
   "lead": 0,
-  "tail": 1.65,
-  "beat": { "period": 0.6511, "offset": 0.093 },
-  "lines": [["all", 0, 32.66, 0]],
+  "tail": 1.13,
+  "beat": {
+    "period": 0.6511,
+    "offset": 0.093
+  },
+  "lines": [["all", 0, 37.07, 0]],
   "marks": {
     "ask": 1.96,
     "should": 2.98,
@@ -26,6 +29,11 @@
     "save": 27.96,
     "write": 29.12,
     "because": 30.6,
-    "forget": 31.54
+    "forget": 31.54,
+    "card": 32.83,
+    "free": 34.09,
+    "atlas": 34.57,
+    "go": 35.89,
+    "good": 36.39
   }
 }
