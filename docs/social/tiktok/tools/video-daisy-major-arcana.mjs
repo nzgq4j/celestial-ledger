@@ -184,7 +184,7 @@ function film() {
           fill: GOLD,
         });
       else {
-        label("THE 22 CARDS OF THE", 540, 1270, 36, inn(t, Q.meet, 0.15));
+        label("MEET THE", 540, 1270, 36, inn(t, Q.meet, 0.15));
         text(
           "Major Arcana",
           540,
@@ -272,7 +272,13 @@ function film() {
       if (i === 16)
         x +=
           Math.sin(t * 90) * 16 * Math.exp(-Math.max(0, t - at) * 5) * (t > at);
-      if (i === 19) circle(x, y, 420, "rgba(255,220,120,.18)", m);
+      if (i === 19) {
+        const l = g.createRadialGradient(x, y, 150, x, y, 540);
+        l.addColorStop(0, `rgba(255,222,120,${0.75 * m})`);
+        l.addColorStop(1, "rgba(255,200,90,0)");
+        g.fillStyle = l;
+        g.fillRect(0, 0, 1080, 960);
+      }
       card(im, x, yy, w * mix(0.7, 1, u) * big, {
         rot,
         sx: turned || i === 13 ? Math.abs(sx) : sx,
@@ -339,8 +345,8 @@ function film() {
       wash(0, t, s);
       wide(t, s);
       const q = ease(p(t, s, 0.9));
-      ring(540, 420, 290, 82, -(1 - q) * TAU * 0.6, { o: 0.95 });
-      card(face(0), 540, 420, 220 * mix(0.6, 1, out(p(t, s + 0.3, 0.4))), {
+      ring(540, 398, 266, 78, -(1 - q) * TAU * 0.6, { o: 0.95 });
+      card(face(0), 540, 398, 206 * mix(0.6, 1, out(p(t, s + 0.3, 0.4))), {
         glow: 0.7,
       });
       text("And then,", 540, 800, 78, inn(t, s, 0.1));
@@ -420,8 +426,9 @@ function film() {
   return {
     CUT,
     scene,
+    halo: () => ring(540, 640, 500, 112, 0, { fade: 1 }),
     cover: ["22 CARDS, 3 ACTS", "Major Arcana", "Explained by Daisy", 1565],
-    smile: 59,
+    smile: 61.7,
   };
 }
 

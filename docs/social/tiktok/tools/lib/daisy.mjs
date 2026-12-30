@@ -3,7 +3,8 @@
 // the app's own engine by sky-daily-brief.ts.
 // Post folder: daisy.mp4 (the talking picture), voiceover.mp3, music.mp3, timing.json, sky.json.
 // A brief passes film(), which runs inside the page and can use every helper in page() below. It returns
-// CUT (scene starts), scene(t), cover [day line], and smile (the second of footage used on the cover).
+// CUT (scene starts), scene(t), cover [day line], smile (the second of footage used on the cover), and
+// optionally halo(), drawn around her on the cover.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
@@ -825,7 +826,9 @@ function page() {
     y = 1540,
   ) {
     back(3);
-    close(0, 0);
+    // a film may bring its own ring for the cover in place of the zodiac
+    close(0, 0, { halo: film.halo ? 0 : 1 });
+    if (film.halo) film.halo();
     label(day, 540, 1290, 42);
     text(title, 540, 1425, 175);
     ital(by, 540, y, 120, { fill: GOLD });
