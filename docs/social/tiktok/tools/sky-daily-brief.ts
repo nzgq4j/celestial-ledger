@@ -97,6 +97,10 @@ console.log(
         retro: speed(b.key, at) < 0,
       })),
       asc: r(angles(at, LAT, LON).ascendant),
+      // the Ascendant every ten minutes from midnight to midnight
+      ascByTen: Array.from({ length: 145 }, (_, i) =>
+        r(angles(new Date(day0 + i * 600e3), LAT, LON).ascendant),
+      ),
       byHour: Array.from({ length: 25 }, (_, h) =>
         BODIES.map((b) => r(lon(b, day0 + h * 3600e3))),
       ),
