@@ -620,8 +620,17 @@ function page() {
       );
     }
   }
-  // Today's sky over New York with Daisy in the middle, and the address.
-  function ending(t, s) {
+  // The sky over New York at noon with Daisy in the middle, and the address.
+  function ending(
+    t,
+    s,
+    {
+      says = "The chart over your city",
+      tag = "NEW YORK, 12:00 PM",
+      dim,
+      extra,
+    } = {},
+  ) {
     back(t, 0.25);
     const u = out(p(t, s, 0.8)),
       R = 465 * mix(0.8, 1, u),
@@ -629,19 +638,15 @@ function page() {
     wheel(at(12), 540, cy, R, 270 + SKY.asc - 180 - 180 + (1 - u) * 40, {
       track: 0.69,
       size: 0.075,
+      dim,
     });
+    if (extra) extra(540, cy, R, u);
     const r = R * 0.52,
       size = r * 2 * mix(1.5, 1.62, ease(p(t, Q.allEnd - 0.6, 2.4)));
     daisy(540 - size / 2, cy - size * 0.385, size, { circle: [540, cy, r] });
     arc(540, cy, r, 7, GOLD);
-    label("NEW YORK, 12:00 PM", 540, 205, 28, { o: 0.85 * u });
-    text(
-      "The chart over your city",
-      540,
-      1345 + lift(t, Q.see),
-      104,
-      inn(t, Q.see, 0.3),
-    );
+    label(tag, 540, 205, 28, { o: 0.85 * u });
+    text(says, 540, 1345 + lift(t, Q.see), 104, inn(t, Q.see, 0.3));
     label(
       "CELESTIAL ATLAS",
       540,
@@ -654,12 +659,17 @@ function page() {
       font: "700 {}px 'Work Sans'",
     });
   }
-  function cover(day) {
+  function cover(
+    day,
+    title = "Daily Chart",
+    by = "Brief with Daisy",
+    y = 1540,
+  ) {
     back(3);
     close(0, 0);
     label(day, 540, 1290, 42);
-    text("Daily Chart", 540, 1425, 175);
-    ital("Brief with Daisy", 540, 1540, 120, { fill: GOLD });
+    text(title, 540, 1425, 175);
+    ital(by, 540, y, 120, { fill: GOLD });
   }
 
   const film = __FILM__;
