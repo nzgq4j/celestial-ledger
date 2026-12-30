@@ -1,6 +1,6 @@
 # TikTok video: Three Cards, One Story (Daisy)
 
-Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+Script approved by the owner; Daisy's voice and footage follow the credit reset on January 12, 2027. Voice rules: `../daisy-better-questions/README.md`.
 
 > Say you've just finished a huge project, and now you don't know what to do with yourself. You
 > open Past, Present, Future, and you get three cards. Don't look anything up yet. Go left to
@@ -17,3 +17,7 @@ Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-quest
 
 App (Atlas+): Past, Present, Future with The Chariot, Four of Wands and Page of Wands, all
 upright; the three cards; Reading It Together; Save to journal; the note.
+
+`app.mp4`: the three cards are steered to match the script. The demo build's "Cancel trial" label is
+shown as "Manage", which is what members see. Recorded with `tools/capture-tarot.mjs three-cards`;
+`steps.json` lists the seconds of each step.

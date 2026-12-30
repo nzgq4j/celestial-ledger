@@ -1,6 +1,6 @@
 # TikTok video: Do Something With It (Daisy)
 
-Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+Script approved by the owner; Daisy's voice and footage follow the credit reset on January 12, 2027. Voice rules: `../daisy-better-questions/README.md`.
 
 > Say you've been working late for weeks, and you get the Nine of Wands, reversed. The app says,
 > "Exhaustion or guardedness after a long stretch in work and passion projects." You say, "Wow,
@@ -16,3 +16,6 @@ Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-quest
 
 App: Daily Draw, Nine of Wands reversed, What It Means, Set an intention, the statement "Close the
 laptop at six", One lunar cycle, then Your Intentions on Today.
+
+`app.mp4`: the card is steered to match the script. Recorded with
+`tools/capture-tarot.mjs do-something`; `steps.json` lists the seconds of each step.

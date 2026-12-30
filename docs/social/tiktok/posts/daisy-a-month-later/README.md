@@ -1,6 +1,6 @@
 # TikTok video: Go Back a Month Later (Daisy)
 
-Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+Script approved by the owner; Daisy's voice and footage follow the credit reset on January 12, 2027. Voice rules: `../daisy-better-questions/README.md`.
 
 > Say that a month ago you were losing sleep over whether to renew your lease. You did a reading,
 > you got the Moon, you saved it, and you forgot all about it.
@@ -18,3 +18,9 @@ Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-quest
 
 App: More, Journal, a saved Daily Draw from a month earlier (The Moon upright) with its note, and
 the Second Look badge.
+
+`app.mp4`: a sample entry saved in the app with the browser's clock 31 days back. The badge was
+earned before the recording started, because of an app bug: the tap that earns Second Look also
+closes the entry (the badge update redraws `IonAccordionGroup` in `Journal.tsx`). A second tap
+opens it. Recorded with `tools/capture-tarot.mjs a-month-later`; `steps.json` lists the seconds of
+each step.
