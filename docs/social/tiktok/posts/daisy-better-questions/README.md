@@ -1,8 +1,8 @@
 # TikTok video: Ask It a Better Question (Daisy)
 
-In production. The first of the "how to read" series: mindset and questions, shown in the app.
-The owner approved the script below as written. Daisy's voice and footage follow the ElevenLabs
-credit reset on January 12, 2027.
+Ready to post: `video.mp4` (1080×1920, 34.4 s) and `cover.png`. The first of the "how to read"
+series, and the pattern for the other nine: Daisy speaks to the camera for the opening and the last
+line, and the app fills the screen in between with her voice over it.
 
 ## Script
 
@@ -35,6 +35,20 @@ Then, from this folder's `tools`:
 ```bash
 node capture-tarot.mjs better-questions <celestial-atlas folder> <output folder>
 ```
+
+## Files
+
+| File                              | What it is                                                       |
+| --------------------------------- | ---------------------------------------------------------------- |
+| `voiceover.mp3`                   | the whole script, one take (ElevenLabs, "Fiona")                 |
+| `voice-open.mp3`, `voice-end.mp3` | the parts Daisy says on camera                                   |
+| `open.mp4`, `end.mp4`             | Daisy speaking those parts (HeyGen Avatar 6 in ElevenLabs)       |
+| `app.mp4`                         | the app recording                                                |
+| `music.mp3`                       | the Daisy series theme, from `daisy-minor-arcana`                |
+| `timing.json`                     | when each word lands, from a separate transcription of the voice |
+
+To rebuild, from the `tools` folder: `node video-daisy-better-questions.mjs`. Shared parts are in
+`lib/how-to.mjs` and `lib/daisy.mjs`.
 
 ## Caption
 

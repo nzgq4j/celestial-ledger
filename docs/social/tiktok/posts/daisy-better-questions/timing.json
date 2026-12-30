@@ -1,0 +1,31 @@
+{
+  "note": "The voiceover plays unbroken, so Daisy's lips stay in step with open.mp4 and end.mp4 (which starts at 30.4667). Marks are single words, from an independent transcription of the recording. Seconds.",
+  "tempo": 1,
+  "lead": 0,
+  "tail": 1.65,
+  "beat": { "period": 0.6511, "offset": 0.093 },
+  "lines": [["all", 0, 32.66, 0]],
+  "marks": {
+    "ask": 1.96,
+    "should": 2.98,
+    "hermit": 3.98,
+    "that": 5.22,
+    "annoyed": 7.14,
+    "try": 8.98,
+    "what": 9.96,
+    "same": 12.26,
+    "appSays": 13.06,
+    "step": 14.12,
+    "answer": 16.12,
+    "okay": 18.02,
+    "night": 21.4,
+    "before": 22.72,
+    "loud": 24.32,
+    "ifit": 25.72,
+    "change": 27.3,
+    "save": 27.96,
+    "write": 29.12,
+    "because": 30.6,
+    "forget": 31.54
+  }
+}

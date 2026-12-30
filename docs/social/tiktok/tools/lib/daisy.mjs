@@ -43,24 +43,27 @@ const CSS =
   );
 
 // data: further constants for the page, by name. color: keep her footage in color.
+// track: picture files to use in place of daisy.mp4, one per frame (how-to.mjs).
 export async function daisyVideo({
   post,
   film,
   sound,
   data: more = {},
   color = false,
+  track,
 }) {
   const DIR = path.join(POSTS, post);
   const timing = readTiming(DIR);
   const { cue: Q, total: TOTAL } = timing;
   // Daisy's frames, served to the page one at a time.
   const frames = fs.mkdtempSync(path.join(os.tmpdir(), "daisy-"));
-  execFileSync("ffmpeg", [
-    ...["-loglevel", "error", "-i", path.join(DIR, "daisy.mp4")],
-    ...["-vf", color ? `fps=${FPS}` : `fps=${FPS},format=gray`, "-q:v", "2"],
-    path.join(frames, "%05d.jpg"),
-  ]);
-  const COUNT = fs.readdirSync(frames).length;
+  if (!track)
+    execFileSync("ffmpeg", [
+      ...["-loglevel", "error", "-i", path.join(DIR, "daisy.mp4")],
+      ...["-vf", color ? `fps=${FPS}` : `fps=${FPS},format=gray`, "-q:v", "2"],
+      path.join(frames, "%05d.jpg"),
+    ]);
+  const COUNT = track ? track.length : fs.readdirSync(frames).length;
   const server = http
     .createServer((q, r) => {
       const n = Number(q.url.slice(1));
@@ -68,7 +71,9 @@ export async function daisyVideo({
       r.setHeader("content-type", "image/jpeg");
       r.end(
         fs.readFileSync(
-          path.join(frames, `${String(n + 1).padStart(5, "0")}.jpg`),
+          track
+            ? track[n]
+            : path.join(frames, `${String(n + 1).padStart(5, "0")}.jpg`),
         ),
       );
     })
@@ -77,7 +82,9 @@ export async function daisyVideo({
 
   const data = {
     ...more,
-    SKY: JSON.parse(fs.readFileSync(path.join(DIR, "sky.json"), "utf8")),
+    SKY: track
+      ? { bodies: [], events: [] }
+      : JSON.parse(fs.readFileSync(path.join(DIR, "sky.json"), "utf8")),
     Q,
     COUNT,
     FPS,
@@ -756,6 +763,37 @@ function page() {
         );
     if (hair === "short") box(-40, -101, 80, 42, 24, DARK);
     g.restore();
+  }
+  // The app, filling the screen. zooms: [from, to, scale, x, y], easing in and out around a point.
+  function app(t, zooms = []) {
+    let z = 1,
+      x = 540,
+      y = 960;
+    for (const [a, b, k, u, v] of zooms) {
+      const q = ease(p(t, a, 0.5)) * (1 - ease(p(t, b - 0.4, 0.4)));
+      if (q) ((z = mix(1, k, q)), (x = u), (y = v));
+    }
+    g.drawImage(img, x - x * z, y - y * z, 1080 * z, 1920 * z);
+  }
+  // Her words over the app, on a dark band. lines: [from, to, words, more words].
+  function says(t, lines, y = 1330) {
+    for (const [a, b, ...rows] of lines) {
+      const o = p(t, a, 0.12) * (1 - p(t, b - 0.1, 0.1));
+      if (!o) continue;
+      const h = rows.length * 78 + 56;
+      g.save();
+      g.globalAlpha = o;
+      box(70, y - 78, 940, h, 34, "rgba(18,7,36,.93)");
+      g.strokeStyle = GOLD;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.roundRect(70, y - 78, 940, h, 34);
+      g.stroke();
+      rows.forEach((r, i) =>
+        words(r, 540, y + 6 + i * 78, 54, { fill: IVORY, max: 880 }),
+      );
+      g.restore();
+    }
   }
   // ---- scenes every brief shares
   const E = 0.06; // a cut lands this long before its word
