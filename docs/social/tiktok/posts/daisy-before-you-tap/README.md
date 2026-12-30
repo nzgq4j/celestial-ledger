@@ -19,3 +19,17 @@ App: Tarot, Traditional deck, a pause on the choice of spreads, Daily Draw, the 
 
 The draw in `app.mp4` was left to chance (Two of Pentacles, reversed). Recorded with
 `tools/capture-tarot.mjs before-you-tap`; `steps.json` lists the seconds of each step.
+
+## Caption
+
+```text
+If you've ever opened a tarot app in a waiting room and forgotten your card before they called your name, this one's for you.
+
+The shuffle starts the second you tap Daily Draw, so do your thinking first. Pick your deck, stop, take a breath, and think about whatever's been on your mind all day. Then turn it into a question and tap.
+
+What's been on your mind today? You can put it in the comments as a question, and we'll help you word it. 👇
+
+Get your free daily card at celestialatlas.app
+
+#tarot #tarotreading #learntarot #dailytarot #celestialatlas
+```

@@ -23,3 +23,17 @@ In `app.mp4` the first card is steered to The High Priestess reversed because th
 the other four were left to chance (redrawn once, because the first draw held The Devil, whose
 text mentions dependency). Recorded with `tools/capture-tarot.mjs someone-else`; `steps.json`
 lists the seconds of each step.
+
+## Caption
+
+```text
+They've gone quiet, and you want to ask the cards what they're thinking. The cards don't know. They're not in the room.
+
+What you can ask is, "What do I need to be honest about here?" The Love Reading gives you five cards: You, Them, The Connection, Challenge and Potential. Start with You, even though you're going to want to run straight to Them.
+
+Be honest: which one would you read first? 👇
+
+The Love Reading is part of Atlas+, at celestialatlas.app
+
+#tarot #lovereading #tarotreading #situationship #celestialatlas
+```

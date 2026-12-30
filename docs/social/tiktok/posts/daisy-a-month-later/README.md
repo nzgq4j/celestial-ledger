@@ -20,7 +20,23 @@ App: More, Journal, a saved Daily Draw from a month earlier (The Moon upright) w
 the Second Look badge.
 
 `app.mp4`: a sample entry saved in the app with the browser's clock 31 days back. The badge was
-earned before the recording started, because of an app bug: the tap that earns Second Look also
-closes the entry (the badge update redraws `IonAccordionGroup` in `Journal.tsx`). A second tap
-opens it. Recorded with `tools/capture-tarot.mjs a-month-later`; `steps.json` lists the seconds of
+earned before the recording started, because of an app bug: the tap that earned Second Look also
+closed the entry. The bug was fixed on December 30, 2026 (pull request 197).
+Recorded with `tools/capture-tarot.mjs a-month-later`; `steps.json` lists the seconds of
 each step.
+
+## Caption
+
+```text
+Go and find a reading you saved a month ago, and read your note before you read the card.
+
+There's a good chance you'd already told yourself the answer. In this one the note says, "I already know I want to move. I just don't want to pack."
+
+If the reading's at least thirty days old, you'll get the Second Look badge for going back to it. The note's still the good part.
+
+What were you worried about a month ago? Did it turn out the way you thought? 👇
+
+Start your journal at celestialatlas.app
+
+#tarot #tarotjournal #journaling #tarotreading #celestialatlas
+```

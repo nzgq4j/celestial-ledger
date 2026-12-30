@@ -35,3 +35,19 @@ Then, from this folder's `tools`:
 ```bash
 node capture-tarot.mjs better-questions <celestial-atlas folder> <output folder>
 ```
+
+## Caption
+
+```text
+If you ask the cards "Should I take the job?" and you get the Hermit, you're going to be annoyed at the Hermit. It wasn't really a yes or no kind of card.
+
+Try "What do I need to figure out before I answer them?" You get the same card, and now you can do something with it.
+
+Say your question out loud before you tap. If it can be answered yes or no, change it. And write it in the note, because you will forget what you asked.
+
+Leave your yes or no question in the comments and we'll help you turn it into a better one. 👇
+
+Try it with your free daily card at celestialatlas.app
+
+#tarot #tarotreading #tarottips #learntarot #celestialatlas
+```

@@ -20,3 +20,17 @@ App: Daily Draw, Strength reversed, What It Means, Save to journal, the note.
 
 The draw in `app.mp4` is steered to Strength reversed because the script uses that card. Recorded
 with `tools/capture-tarot.mjs reading-upset`; `steps.json` lists the seconds of each step.
+
+## Caption
+
+```text
+It's eleven at night, you've just had a fight, and you want to ask the cards if the whole thing is over. Please don't ask them that at eleven at night.
+
+Ask about tomorrow instead: "How do I want to talk to them in the morning?" Save the reading, write down what happened, and go to bed. Then read it again after breakfast.
+
+Send this to the friend who does their best thinking on the edge of the bathtub. 🛁
+
+Your journal is waiting at celestialatlas.app
+
+#tarot #tarotreading #relationships #journaling #celestialatlas
+```

@@ -20,3 +20,17 @@ time of the next draw, the card enlarged, Save to journal, the note.
 
 The draw in `app.mp4` is steered to the Five of Pentacles because the script uses that card.
 Recorded with `tools/capture-tarot.mjs one-card`; `steps.json` lists the seconds of each step.
+
+## Caption
+
+```text
+You got a card you didn't like, and your thumb is already on Draw Again. We've all been there.
+
+Before you go looking for a nicer one, ask yourself what you were hoping it would say. That usually tells you more than a second card would. Then look at the picture again, because there's often something in it you missed the first time.
+
+Which card do you never want to see? Tell us in the comments. 👇
+
+Get your free daily card at celestialatlas.app
+
+#tarot #tarotreading #fiveofpentacles #learntarot #celestialatlas
+```

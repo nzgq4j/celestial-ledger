@@ -19,3 +19,19 @@ laptop at six", One lunar cycle, then Your Intentions on Today.
 
 `app.mp4`: the card is steered to match the script. Recorded with
 `tools/capture-tarot.mjs do-something`; `steps.json` lists the seconds of each step.
+
+## Caption
+
+```text
+You read the card, you said "Wow, that's so true," and then you went back to answering email.
+
+Next time, tap Set an intention before you close it. Write one sentence about what you'll do differently, and make it small enough that you'd notice if you didn't do it. "Close the laptop at six" is about the right size.
+
+It stays on your Today page for about a month. When it's up, write down how it went, even if you only made it to six o'clock twice.
+
+What's yours? One sentence, and keep it small. 👇
+
+Set it at celestialatlas.app
+
+#tarot #intentions #tarotreading #smallhabits #celestialatlas
+```

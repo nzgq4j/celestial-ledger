@@ -21,3 +21,17 @@ upright; the three cards; Reading It Together; Save to journal; the note.
 `app.mp4`: the three cards are steered to match the script. The demo build's "Cancel trial" label is
 shown as "Manage", which is what members see. Recorded with `tools/capture-tarot.mjs three-cards`;
 `steps.json` lists the seconds of each step.
+
+## Caption
+
+```text
+Three cards, and you don't have to look any of them up. Go left to right and say what you see, like you're describing a comic strip to someone on the phone.
+
+Here it's the Chariot, the Four of Wands and the Page of Wands: somebody in full armor, then a party, then a kid staring up at a stick. That already sounds like a story, and you haven't read a single definition.
+
+How would you tell it? Give us your version in the comments. 👇
+
+Past, Present, Future and Reading It Together are part of Atlas+, at celestialatlas.app
+
+#tarot #threecardspread #tarotreading #learntarot #celestialatlas
+```

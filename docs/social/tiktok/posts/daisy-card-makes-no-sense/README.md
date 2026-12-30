@@ -18,3 +18,17 @@ App: Daily Draw, Six of Cups upright, What It Means, the card enlarged, Save to 
 
 The draw in `app.mp4` is steered to the Six of Cups because the script uses that card. Recorded
 with `tools/capture-tarot.mjs makes-no-sense`; `steps.json` lists the seconds of each step.
+
+## Caption
+
+```text
+You asked about your boss and the card started talking about love. Before you decide it's the wrong card, look at the picture.
+
+Tap the card so it fills the screen, and say the first thing you notice. In the Six of Cups, maybe it's that one of them is doing all the giving. Now think about work again.
+
+What's the first thing you noticed in this one? There's no wrong answer. 👇
+
+Look closely at yours at celestialatlas.app
+
+#tarot #sixofcups #learntarot #tarotreading #celestialatlas
+```

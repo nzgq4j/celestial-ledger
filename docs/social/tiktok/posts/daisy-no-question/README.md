@@ -21,3 +21,17 @@ and does not use up a draw.
 Card of the Day follows the date, so `app.mp4` was recorded with the browser's clock set to a day
 when the sample member's card is The Magician. The clip starts below the date. Recorded with
 `tools/capture-tarot.mjs no-question`; `steps.json` lists the seconds of each step.
+
+## Caption
+
+```text
+You don't need a crisis to look at a tarot card. An ordinary morning and a cup of coffee will do.
+
+Your Card of the Day is already there when you open Today. Ask it, "Where could I use this today?" and pick one small thing it could fit. If you get the Magician, that might be the shelf you've been meaning to hang since the summer.
+
+What's the small thing you've been putting off? Tell us, and then go and do it. 👇
+
+Your Card of the Day is free at celestialatlas.app
+
+#tarot #cardoftheday #tarotcards #morningroutine #celestialatlas
+```
