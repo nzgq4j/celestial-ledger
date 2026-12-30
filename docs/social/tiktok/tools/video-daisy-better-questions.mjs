@@ -21,7 +21,15 @@ function film() {
     g.restore();
   };
   const [from, back_] = APP;
-  const CUT = [0, from, Q.appSays, Q.okay - E, Q.before - E, Q.save - E, back_];
+  const CUT = [
+    0.002,
+    from,
+    Q.appSays,
+    Q.okay - E,
+    Q.before - E,
+    Q.save - E,
+    back_,
+  ].map((c) => c - 0.002);
 
   function open(t) {
     close(t, 0, { halo: 0 });

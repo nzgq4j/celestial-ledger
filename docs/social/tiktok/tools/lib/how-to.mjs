@@ -60,7 +60,8 @@ export async function howTo({ post, color = true, app, film, sound, end }) {
       post,
       color,
       track,
-      data: { ART, APP: [from, back] },
+      // the scenes change on the same frame as the pictures, whatever the rounding of the marks
+      data: { ART, APP: [from, back].map((t) => (f(t) - 0.01) / FPS) },
       film,
       sound,
     });
