@@ -1519,6 +1519,11 @@ block with its link to `/numerology/2027`, so no extra redeploy was needed.
   (`scrollScreenToTop`) now returns it to the top on every route change, on Back, and when the open
   screen's own button is tapped. `smoke.mjs` and `desktop.mjs` check it.
 
+- **Journal entries stay open (2026-12-30):** `Journal.tsx` gave the entry list a value only for an
+  entry opened from elsewhere, so any update to the screen closed an entry the member had tapped open:
+  earning Second Look, or saving a note. The screen now keeps track of the open entry itself.
+  `e2e/journal.mjs` checks it.
+
 ## Tests and checks
 
 - **Full check:** `npm run verify` at the root runs the server typecheck,
@@ -1527,6 +1532,7 @@ block with its link to `/numerology/2027`, so no extra redeploy was needed.
 - **Browser walkthroughs** (build, then `npx vite preview --port 4173`):
   - `celestial-atlas/e2e/smoke.mjs`: every screen, dark and light, with axe
     checks.
+  - `celestial-atlas/e2e/journal.mjs`: journal entries stay open when the app updates.
   - `celestial-atlas/e2e/signin.mjs`: build with
     `VITE_SUPABASE_URL=https://auth.test VITE_SUPABASE_PUBLISHABLE_KEY=test`;
     stubbed Supabase. Covers the account gate (stored guest data deleted,

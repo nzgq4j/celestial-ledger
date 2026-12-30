@@ -29,8 +29,11 @@ export function Journal() {
 
   // An entry opened from elsewhere (Saved to journal, an intention) is scrolled into view.
   const openEntry = app.ui.openEntry;
+  // The list is told which entry is open on every render; without that, any update (a badge, a saved note) closes it.
+  const [openId, setOpenId] = useState(openEntry != null ? String(openEntry) : undefined);
   useEffect(() => {
     if (openEntry == null) return;
+    setOpenId(String(openEntry));
     const t = setTimeout(() => document.querySelector(`[data-entry="${openEntry}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
     return () => clearTimeout(t);
   }, [openEntry]);
@@ -54,10 +57,14 @@ export function Journal() {
         </IonCard>
       )}
       {journal.length > 0 && (
-        <IonAccordionGroup className={css.journalList} value={app.ui.openEntry != null ? String(app.ui.openEntry) : undefined} onIonChange={e => {
-          // Reopening an entry saved long ago counts toward Second Look.
+        <IonAccordionGroup className={css.journalList} value={openId} onIonChange={e => {
           if (e.target !== e.currentTarget) return;
-          const open = journal.find(j => String(j.id) === e.detail.value);
+          const id: string | undefined = e.detail.value ?? undefined;
+          setOpenId(id);
+          // The member moved on from the entry opened elsewhere, so that link can open it again later.
+          if (openEntry != null && String(openEntry) !== id) app.setUi({ openEntry: null });
+          // Reopening an entry saved long ago counts toward Second Look.
+          const open = journal.find(j => String(j.id) === id);
           if (open) app.noteActivity({ kind: 'revisit', savedAt: open.date });
         }}>
           {journal.map(e => (
