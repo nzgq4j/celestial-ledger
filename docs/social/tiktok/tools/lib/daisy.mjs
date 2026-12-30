@@ -41,7 +41,8 @@ const CSS =
     "font-weight:700;font-style:italic;",
   );
 
-export async function daisyVideo({ post, film, sound }) {
+// data: further constants for the page, by name.
+export async function daisyVideo({ post, film, sound, data: more = {} }) {
   const DIR = path.join(POSTS, post);
   const timing = readTiming(DIR);
   const { cue: Q, total: TOTAL } = timing;
@@ -68,6 +69,7 @@ export async function daisyVideo({ post, film, sound }) {
   await new Promise((ok) => server.on("listening", ok));
 
   const data = {
+    ...more,
     SKY: JSON.parse(fs.readFileSync(path.join(DIR, "sky.json"), "utf8")),
     Q,
     COUNT,
@@ -596,6 +598,157 @@ function page() {
           { glow: q },
         );
     }
+  }
+  // ---- props: figures, bubbles and small shapes for the storytelling videos
+  const DARK = "#1a0b2c",
+    UI = "700 {}px 'Work Sans'";
+  const pop = (t, at) => {
+    const x = p(t, at, 0.24);
+    return x && 0.7 + 0.3 * x + 0.25 * Math.sin(x * Math.PI) * (1 - x);
+  };
+  const circle = (x, y, r, c, o = 1) => {
+    g.save();
+    g.globalAlpha *= o;
+    g.fillStyle = c;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  };
+  const box = (x, y, w, h, r, c, o = 1) => {
+    g.save();
+    g.globalAlpha *= o;
+    g.fillStyle = c;
+    g.beginPath();
+    g.roundRect(x, y, w, h, r);
+    g.fill();
+    g.restore();
+  };
+  const path = (pts, w, c) => {
+    g.save();
+    g.strokeStyle = c;
+    g.lineWidth = w;
+    g.lineCap = g.lineJoin = "round";
+    g.beginPath();
+    pts.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q)));
+    g.stroke();
+    g.restore();
+  };
+  // runs a drawing scaled about a point, for things that pop in
+  const at2 = (x, y, z, f, rot = 0) => {
+    if (!z) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(z, z);
+    f();
+    g.restore();
+  };
+  const words = (s, x, y, size, more = {}) =>
+    text(s, x, y, size, { font: UI, shadow: 0, fill: DARK, ...more });
+  function heart(x, y, s, c = "#d8365d", o = 1) {
+    g.save();
+    g.globalAlpha *= o;
+    g.translate(x, y);
+    g.scale(s, s);
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(0, 0.9);
+    g.bezierCurveTo(-1.5, -0.1, -0.9, -1.1, 0, -0.45);
+    g.bezierCurveTo(0.9, -1.1, 1.5, -0.1, 0, 0.9);
+    g.fill();
+    g.restore();
+  }
+  function spark(x, y, r, o = 1, c = PALE) {
+    g.save();
+    g.globalAlpha *= o;
+    g.fillStyle = c;
+    g.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4,
+        d = k % 2 ? r * 0.28 : r;
+      g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
+    g.fill();
+    g.restore();
+  }
+  function tear(x, y, s) {
+    g.fillStyle = "#e6f1ff";
+    g.beginPath();
+    g.moveTo(x, y - s * 1.5);
+    g.quadraticCurveTo(x + s * 1.2, y, x, y + s * 0.6);
+    g.quadraticCurveTo(x - s * 1.2, y, x, y - s * 1.5);
+    g.fill();
+  }
+  function bubble(x, y, s, size, tail = -1) {
+    g.font = UI.replace("{}", size);
+    const w = g.measureText(s).width + size * 1.3,
+      h = size * 1.8;
+    box(-w / 2 + x, y - h / 2, w, h, h / 2, IVORY);
+    g.fillStyle = IVORY;
+    g.beginPath();
+    g.moveTo(x + tail * w * 0.22, y + h * 0.35);
+    g.lineTo(x + tail * w * 0.42, y + h * 0.85);
+    g.lineTo(x + tail * w * 0.38, y + h * 0.2);
+    g.fill();
+    words(s, x, y + size * 0.35, size);
+  }
+  // A silhouette standing behind the sill. Hands are given from the feet up, relative to the person.
+  function person(
+    x,
+    y,
+    {
+      s = 1,
+      l = [-70, -70],
+      r = [70, -70],
+      hair = "bob",
+      tilt = 0,
+      sit = 0,
+    } = {},
+  ) {
+    g.save();
+    g.translate(x, y + sit);
+    g.scale(s, s);
+    g.fillStyle = DARK;
+    g.beginPath();
+    g.moveTo(-58, 40);
+    g.lineTo(-62, -150);
+    g.quadraticCurveTo(-60, -196, -18, -200);
+    g.lineTo(18, -200);
+    g.quadraticCurveTo(60, -196, 62, -150);
+    g.lineTo(58, 40);
+    g.fill();
+    for (const [d, h] of [
+      [-1, l],
+      [1, r],
+    ]) {
+      const a = [d * 48, -172],
+        m = [(a[0] + h[0]) / 2 + d * 24, (a[1] + h[1]) / 2 + 22];
+      path([a, m, h], 27, DARK);
+      circle(h[0], h[1], 16, DARK);
+    }
+    g.translate(0, -205);
+    g.rotate(tilt);
+    box(-13, -22, 26, 40, 8, DARK);
+    g.beginPath();
+    g.ellipse(0, -52, 36, 42, 0, 0, Math.PI * 2);
+    g.fill();
+    if (hair === "bob") box(-45, -100, 90, 82, 38, DARK);
+    if (hair === "bun") {
+      circle(0, -108, 21, DARK);
+      box(-39, -97, 78, 48, 30, DARK);
+    }
+    if (hair === "long") box(-47, -100, 94, 130, 40, DARK);
+    if (hair === "curly")
+      for (let k = 0; k < 9; k++)
+        circle(
+          Math.cos(Math.PI * (1 + k / 8)) * 40,
+          -62 + Math.sin(Math.PI * (1 + k / 8)) * 38,
+          19,
+          DARK,
+        );
+    if (hair === "short") box(-40, -101, 80, 42, 24, DARK);
+    g.restore();
   }
   // ---- scenes every brief shares
   const E = 0.06; // a cut lands this long before its word
