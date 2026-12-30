@@ -1,0 +1,19 @@
+# TikTok video: You Didn't Like the Card (Daisy)
+
+Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+
+> Say you ask how things are going at work, and you get the Five of Pentacles. It's two people
+> walking through the snow in rags. The app says, "Friction or a wake-up call in money, career,
+> and daily routine." So you hit Draw Again, because surely there's a nicer one in there.
+>
+> On a free account, the app tells you to come back in twelve hours. I know that's annoying, but
+> use the time. Ask yourself what you were hoping it would say. If you wanted to hear that work
+> is fine, and you're this bothered that it didn't, you probably already know which part isn't.
+>
+> Look at the picture again, too. There's a lit window right behind them, and neither of them has
+> looked up. So who could you ask for help at work that you haven't asked yet?
+>
+> Write that name in the note. You can get another card tomorrow.
+
+App: Daily Draw, Five of Pentacles upright, What It Means, Draw Again and the message with the
+time of the next draw, the card enlarged, Save to journal, the note.

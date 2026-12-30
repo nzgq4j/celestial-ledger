@@ -1,0 +1,19 @@
+# TikTok video: Reading When You're Upset (Daisy)
+
+Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+
+> Say you've just had a fight with your partner. It's eleven at night, you're sitting on the
+> edge of the bathtub, and you want to ask the cards if the whole relationship is over.
+>
+> That's a lot to put on one card at eleven at night. Ask about tomorrow instead. Try, "How do I
+> want to talk to them in the morning?"
+>
+> Say you get Strength, reversed. The app says, "Self-doubt, or trying to muscle through
+> something that needs gentleness instead." So maybe you don't open with the speech you've been
+> rehearsing in there.
+>
+> Save the reading, write down what happened in the note, and go to bed. Read it again tomorrow,
+> once you've slept and had some breakfast. You'll probably see something in it that you were too
+> mad to see tonight.
+
+App: Daily Draw, Strength reversed, What It Means, Save to journal, the note.
