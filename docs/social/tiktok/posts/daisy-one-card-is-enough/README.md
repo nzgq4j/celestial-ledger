@@ -1,6 +1,6 @@
 # TikTok video: You Didn't Like the Card (Daisy)
 
-Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+Script approved by the owner; Daisy's voice and footage follow the credit reset on January 12, 2027. Voice rules: `../daisy-better-questions/README.md`.
 
 > Say you ask how things are going at work, and you get the Five of Pentacles. It's two people
 > walking through the snow in rags. The app says, "Friction or a wake-up call in money, career,
@@ -17,3 +17,6 @@ Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-quest
 
 App: Daily Draw, Five of Pentacles upright, What It Means, Draw Again and the message with the
 time of the next draw, the card enlarged, Save to journal, the note.
+
+The draw in `app.mp4` is steered to the Five of Pentacles because the script uses that card.
+Recorded with `tools/capture-tarot.mjs one-card`; `steps.json` lists the seconds of each step.

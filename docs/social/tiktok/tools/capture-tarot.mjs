@@ -1,7 +1,7 @@
 // Records the app for Daisy's tarot how-to videos. Serve the app's demo build first (in
 // celestial-atlas: `npx vite preview --port 4173`), then:
-//   node capture-tarot.mjs <better-questions|before-you-tap|makes-no-sense> <app dir> <out dir>
-// Where a script names its card, the draw is steered to that card; everything else is the app
+//   node capture-tarot.mjs <plan> <app dir> <out dir>
+// The plans are listed below. Where a script names its card, the draw is steered to that card; everything else is the app
 // as it runs. Writes app.mp4 (1080 x 1920) and steps.json (seconds of each step).
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -15,6 +15,17 @@ const PLANS = {
     note: "I asked: what do I need to figure out before I answer them?",
   },
   "before-you-tap": { index: null, pause: 6000 },
+  "reading-upset": {
+    index: 8,
+    reversed: true,
+    note: "We fought about this weekend. I said more than I meant to.",
+  },
+  "one-card": {
+    index: 68,
+    again: true,
+    zoom: true,
+    note: "Ask Dana to look over the schedule with me.",
+  },
   "makes-no-sense": {
     index: 41,
     zoom: true,
@@ -141,11 +152,15 @@ step("deck");
 await page.getByText("Traditional", { exact: true }).last().click();
 await wait(plan.pause ?? 2500);
 if (plan.index !== null)
-  // The first number picks the card; the second keeps it upright.
-  await page.evaluate((index) => {
-    let i = 0;
-    Math.random = () => (i++ % 2 ? 0.9 : (index + 0.5) / 78);
-  }, plan.index);
+  // The first number picks the card; the second turns it upright or reversed.
+  await page.evaluate(
+    ([index, reversed]) => {
+      let i = 0;
+      Math.random = () =>
+        i++ % 2 ? (reversed ? 0.1 : 0.9) : (index + 0.5) / 78;
+    },
+    [plan.index, plan.reversed],
+  );
 step("draw");
 await page.getByText("Daily Draw", { exact: true }).first().click();
 const face = page.locator('button[aria-label^="Enlarge"]').first();
@@ -157,6 +172,14 @@ if (plan.note) {
   await glide("What It Means");
   step("meaning");
   await wait(3500);
+  if (plan.again) {
+    step("again");
+    await page.getByText("Draw Again").first().click();
+    await page.getByText("A free account has one draw").first().waitFor();
+    await glide("A free account has one draw", 300);
+    step("limit");
+    await wait(3500);
+  }
   if (plan.zoom) {
     await glide("Your Reading", 200);
     await wait(500);

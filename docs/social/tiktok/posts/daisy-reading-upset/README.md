@@ -1,6 +1,6 @@
 # TikTok video: Reading When You're Upset (Daisy)
 
-Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-questions/README.md`.
+Script approved by the owner; Daisy's voice and footage follow the credit reset on January 12, 2027. Voice rules: `../daisy-better-questions/README.md`.
 
 > Say you've just had a fight with your partner. It's eleven at night, you're sitting on the
 > edge of the bathtub, and you want to ask the cards if the whole relationship is over.
@@ -17,3 +17,6 @@ Draft script, awaiting the owner's approval. Voice rules: `../daisy-better-quest
 > mad to see tonight.
 
 App: Daily Draw, Strength reversed, What It Means, Save to journal, the note.
+
+The draw in `app.mp4` is steered to Strength reversed because the script uses that card. Recorded
+with `tools/capture-tarot.mjs reading-upset`; `steps.json` lists the seconds of each step.
