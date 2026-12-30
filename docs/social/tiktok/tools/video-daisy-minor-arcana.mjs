@@ -238,7 +238,7 @@ function film() {
             PALE,
           );
       if (suit === "swords" && on)
-        at2(540, 640, pop(t, b), () => {
+        at2(540, 566, pop(t, b), () => {
           box(-150, -58, 300, 116, 26, "#0c0820");
           text("3:00", -22, 28, 78, {
             font: UI,
@@ -341,9 +341,9 @@ function film() {
           dash = i === 1 ? Math.sin(p(t, Q.knight2 - 0.05, 0.5) * Math.PI) : 0;
         FACES[i].q = [
           key,
-          160 + i * 253 + dash * 120 * 1,
+          190 + i * 233.4 + dash * 90,
           420 - 20 * up + 40 * (1 - q),
-          mix(225, 350, up),
+          mix(214, 350, up),
           {
             o: q,
             glow: 0.6 * up,
@@ -399,8 +399,8 @@ function film() {
       card(
         "cups-11",
         540 + Math.sin(r * Math.PI) * -110,
-        440 + Math.sin(r * Math.PI) * 120,
-        330 * z * (1 + 0.5 * Math.sin(r * Math.PI)),
+        440 + Math.sin(r * Math.PI) * -30,
+        330 * z * (1 + 0.32 * Math.sin(r * Math.PI)),
         { glow: 0.6, rot: Math.sin(r * Math.PI) * -0.22 },
       );
       if (t < d)
@@ -426,7 +426,7 @@ function film() {
         circle(-118, 92, 12, IVORY);
         circle(-88, 66, 20, IVORY);
         box(-104, -62, 230, 118, 58, IVORY);
-        words("she knows", 11, 9, 34);
+        words("she knows", 11, 11, 39);
       });
       said(
         t,
@@ -471,7 +471,7 @@ function film() {
     scene,
     halo: () => ring(540, 640, 500, 112, 0, { fade: 1 }),
     cover: ["56 CARDS, 4 SUITS", "Minor Arcana", "Explained by Daisy", 1565],
-    smile: 39,
+    smile: 39.8,
   };
 }
 
