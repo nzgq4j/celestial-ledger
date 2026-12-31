@@ -81,4 +81,4 @@ const SLIDES = [
   ],
 ];
 
-await photoPost("ask-this-instead", SLIDES);
+await photoPost("ask-this-instead", SLIDES, 0.86);

@@ -238,3 +238,12 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
     stubbed Supabase.
   - `celestial-atlas/e2e/charts.mjs`: same stub build, with a signed-in
     Atlas+ member.
+
+## TikTok photo posts and the January challenge (December 31, 2026)
+
+- Photo posts (carousels) are made by `docs/social/tiktok/tools/lib/photo-post.mjs`. Words stay in the
+  middle 780 pixels, because TikTok's buttons cover the right edge (from about x = 940).
+- "31 Cards with Daisy": the goal is 5,000 followers by January 31, 2027. The launch post and the
+  cards for January 1 to 7 are made; January 8 to 31, the Sunday counts and the finale are not.
+- The launch post promises: 1,000 followers, Daisy answers tarot questions in a video; 2,500, a vote
+  on her next video; 5,000, a vote on the theme of the next deck.
