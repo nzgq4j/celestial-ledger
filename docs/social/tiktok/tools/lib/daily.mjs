@@ -35,14 +35,14 @@ const numerals = (words) =>
     'x="540" y="200" font-size="190" fill="#fffaf0" style="filter:drop-shadow(0 0 14px #080310)"',
     words,
   );
-// A large gold 1: the font's old-style 1 looks like a Roman numeral.
-const goldOne = () =>
+// A large gold 1 or 2: the font's own old-style 1 looks like a Roman numeral, and its 2 is small.
+const goldFigure = (n) =>
   figures(
     900,
     900,
     '<linearGradient id="l" x2="0" y2="1"><stop offset=".2" stop-color="#fff0bf"/><stop offset=".55" stop-color="#e9c46a"/><stop offset=".85" stop-color="#a8752a"/></linearGradient>',
     'x="450" y="655" font-size="650" fill="url(#l)"',
-    "1",
+    n,
   );
 
 // The day's number, the way the app counts it: the digits of the date, added until one is left.
@@ -159,7 +159,7 @@ export async function dailyVideo(post, day) {
           back: webp(path.join(DIR, "art/back.webp")),
           date: numerals(day.title),
           goal: numerals("5,000"),
-          one: goldOne(),
+          figure: goldFigure(dayNumber(day.date).n),
         },
       },
       film,
@@ -262,11 +262,11 @@ function film() {
     g.globalAlpha *= o;
     g.translate(x, y);
     g.scale(z, z);
-    if (s === "1") {
+    if (s < 3) {
       const w = (900 * size) / 650;
       g.shadowColor = "rgba(233,196,106,.55)";
       g.shadowBlur = 70;
-      g.drawImage(pics.one, -w / 2, -w / 2, w, w);
+      g.drawImage(pics.figure, -w / 2, -w / 2, w, w);
       g.restore();
       return;
     }
