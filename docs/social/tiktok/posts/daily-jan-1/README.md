@@ -14,6 +14,8 @@ her voice alone. 34 seconds.
 ```text
 January 1: the Sun meets Mercury in Capricorn, it's a 4 day, and my card is the Ace of Wands.
 
+I'm turning one card a day in January, and we want to reach 5,000 followers by the 31st. Follow along and see where the stars take us together.
+
 Start one thing today, and write down the first step.
 
 What card did you get? Get yours free at celestialatlas.app
