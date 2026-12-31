@@ -259,5 +259,8 @@ approval of it. It is meant to replace the single daily photos.
 
 The owner heard "click button" in the first closing recording: "that" ran into
 "click". The word checker still reported "that", so a transcript does not prove a
-word is audible. Write `click [emphasizing the next word, clearly enunciated] THAT`
-and let the owner hear the voice before paying for a camera clip.
+word is audible. A second recording with "THAT" stressed was rejected as far too
+emphatic: the owner wants a seamless "click that button" in a natural cadence. Write
+the line in plain lower case, with no pause or emphasis tag, and let the owner approve
+the voice before paying for a camera clip. `series/daily/close.*` and
+`posts/daily-jan-1/video.mp4` still hold the rejected recording.
