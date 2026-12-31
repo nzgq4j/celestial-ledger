@@ -20,6 +20,12 @@ Atlas+, so the last slide offers the 3-day free trial and not the free daily car
 The pictures in `art` are the deck's own paintings, without their borders. To rebuild:
 `node docs/social/tiktok/tools/post-cat-explains-tarot.mjs`
 
+## Sound
+
+`purr-loop.wav` (25.6 seconds) is a music-box waltz with a light purr under it, and repeats without a
+gap. `purr-loop-3x.mp3` is the same loop three times (76.8 seconds). Both are made in code, with no
+samples: `python3 docs/social/tiktok/tools/sound-cat-purr.py <output.wav>`
+
 ## Caption
 
 ```text
