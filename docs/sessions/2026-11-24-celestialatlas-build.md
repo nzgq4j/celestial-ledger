@@ -252,7 +252,7 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 
 The owner asked for one daily post that combines the chart, the number and the
 tarot card, with Daisy's voice. She is on camera only in two reusable
-clips (`series/daily/`): a three-second opening, and a eight-second closing in the
+clips (`series/daily/`): a three-second opening, and a seven-second closing in the
 owner's words that asks for 5,000 follows this month. The owner wants no Daisy on screen in the body.
 `posts/daily-jan-1/` is the sample, made with `tools/lib/daily.mjs`; the other days wait for the owner's
 approval of it. It is meant to replace the single daily photos.
@@ -262,5 +262,5 @@ The owner heard "click button" in the first closing recording: "that" ran into
 word is audible. A second recording with "THAT" stressed was rejected as far too
 emphatic: the owner wants a seamless "click that button" in a natural cadence. Write
 the line in plain lower case, with no pause or emphasis tag, and let the owner approve
-the voice before paying for a camera clip. `series/daily/close.*` and
-`posts/daily-jan-1/video.mp4` still hold the rejected recording.
+the voice before paying for a camera clip. The owner chose the natural reading now in
+`series/daily/close.*`.
