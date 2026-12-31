@@ -16,7 +16,7 @@ const req = createRequire(
   path.resolve(POSTS, "../../../../celestial-atlas/package.json"),
 );
 // Words with full-height numerals. A canvas cannot ask a font for them, so this is a picture.
-const numerals = (words) => {
+const figures = (width, height, defs, attrs, words) => {
   const font = fs.readFileSync(
     req.resolve(
       "@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2",
@@ -24,9 +24,26 @@ const numerals = (words) => {
     "base64",
   );
   return `data:image/svg+xml;base64,${Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="300"><style>@font-face{font-family:C;src:url(data:font/woff2;base64,${font})}text{font:190px C;font-feature-settings:"lnum";fill:#fffaf0;filter:drop-shadow(0 0 14px #080310)}</style><text x="540" y="200" text-anchor="middle">${words}</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><style>@font-face{font-family:C;src:url(data:font/woff2;base64,${font})}text{font-family:C;font-feature-settings:"lnum"}</style>${defs}<text ${attrs} text-anchor="middle">${words}</text></svg>`,
   ).toString("base64")}`;
 };
+const numerals = (words) =>
+  figures(
+    1080,
+    300,
+    "",
+    'x="540" y="200" font-size="190" fill="#fffaf0" style="filter:drop-shadow(0 0 14px #080310)"',
+    words,
+  );
+// A large gold 1: the font's old-style 1 looks like a Roman numeral.
+const goldOne = () =>
+  figures(
+    900,
+    900,
+    '<linearGradient id="l" x2="0" y2="1"><stop offset=".2" stop-color="#fff0bf"/><stop offset=".55" stop-color="#e9c46a"/><stop offset=".85" stop-color="#a8752a"/></linearGradient>',
+    'x="450" y="655" font-size="650" fill="url(#l)"',
+    "1",
+  );
 
 // The day's number, the way the app counts it: the digits of the date, added until one is left.
 export function dayNumber(date) {
@@ -142,6 +159,7 @@ export async function dailyVideo(post, day) {
           back: webp(path.join(DIR, "art/back.webp")),
           date: numerals(day.title),
           goal: numerals("5,000"),
+          one: goldOne(),
         },
       },
       film,
@@ -244,6 +262,14 @@ function film() {
     g.globalAlpha *= o;
     g.translate(x, y);
     g.scale(z, z);
+    if (s === "1") {
+      const w = (900 * size) / 650;
+      g.shadowColor = "rgba(233,196,106,.55)";
+      g.shadowBlur = 70;
+      g.drawImage(pics.one, -w / 2, -w / 2, w, w);
+      g.restore();
+      return;
+    }
     g.font = `700 ${size}px Cor`;
     g.textAlign = "left";
     g.textBaseline = "alphabetic";
@@ -322,10 +348,11 @@ function film() {
       x = p(t, Q.four - E, 0.35),
       cy = 690,
       R = 330,
+      three = DAY.sum.steps.length > 2, // some dates take three sums to reach one digit
       last = Math.min(Q.slowly + 0.7, BODY[2] - 0.5); // the last light has time to settle
     head("TODAY\u2019S NUMBER", t, s);
     DAY.sum.steps.forEach((row, i) =>
-      text(row, 540, 235 + i * 58, 42, {
+      text(row, 540, three ? 212 + i * 50 : 235 + i * 58, 42, {
         font: "700 {}px 'Work Sans'",
         max: W,
         ...inn(t, s + 0.25 + i * 0.3, 0.2),

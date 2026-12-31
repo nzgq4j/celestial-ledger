@@ -265,6 +265,6 @@ the line in plain lower case, with no pause or emphasis tag, and let the owner a
 the voice before paying for a camera clip. The owner chose the natural reading now in
 `series/daily/close.*`.
 
-January 1, 2 and 5 are finished (`posts/daily-jan-*`); the other days are not made. Captions
+January 1, 2, 5, 6 and 7 are finished (`posts/daily-jan-*`); the other days are not made. Captions
 mention the 5,000 follower goal and use #5KChallenge, at the owner's request, in
 place of #dailytarot so that each post stays at five hashtags.
