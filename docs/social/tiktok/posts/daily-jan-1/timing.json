@@ -1,33 +1,39 @@
 {
-  "note": "Word times come from the speech model. Seconds, before the tempo change.",
-  "tempo": 1.06,
+  "note": "Written by tools/lib/daily.mjs. Seconds in voiceover.mp3.",
+  "tempo": 1,
   "lead": 0,
-  "tail": 2.2,
+  "tail": 0,
   "beat": {
     "period": 0.6511,
     "offset": 0.093
   },
-  "lines": [["all", 0.08, 28.7, 0]],
+  "lines": [
+    [
+      "all",
+      0,
+      29.931,
+      0
+    ]
+  ],
   "marks": {
-    "day": 1.6,
-    "chart": 3.2,
-    "meets": 5.04,
-    "sign": 5.92,
-    "plan": 7.92,
-    "number": 10.24,
-    "four": 11.36,
-    "build": 13.08,
-    "slowly": 13.6,
-    "card": 14.64,
-    "name": 15.68,
-    "hand": 17.04,
-    "beginning": 19.52,
-    "small": 21.04,
-    "start": 22.08,
-    "thing": 22.64,
-    "write": 23.84,
-    "get": 25.28,
-    "atlas": 26.76,
-    "tell": 27.92
+    "chart": 2.5,
+    "meets": 4.236,
+    "sign": 5.066,
+    "plan": 6.953,
+    "number": 9.142,
+    "four": 10.198,
+    "build": 11.821,
+    "slowly": 12.311,
+    "card": 13.292,
+    "name": 14.274,
+    "hand": 15.557,
+    "beginning": 17.896,
+    "start": 20.311,
+    "write": 21.972,
+    "get": 23.33,
+    "atlas": 24.726,
+    "tell": 25.821,
+    "bodyEnd": 26.481,
+    "closing": 26.981
   }
 }
