@@ -247,3 +247,10 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
   cards for January 1 to 7 are made; January 8 to 31, the Sunday counts and the finale are not.
 - The launch post promises: 1,000 followers, Daisy answers tarot questions in a video; 2,500, a vote
   on her next video; 5,000, a vote on the theme of the next deck.
+
+### Daily chart, number and card video (January 2027)
+
+The owner asked for one daily post that combines the chart, the number and the
+tarot card, with Daisy's voice but no talking footage. `posts/daily-jan-1/` is the
+sample, made with `tools/lib/daily.mjs`; the other days wait for the owner's
+approval of it. It is meant to replace the single daily photos.

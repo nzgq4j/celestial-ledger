@@ -1,0 +1,33 @@
+{
+  "note": "Word times come from the speech model. Seconds, before the tempo change.",
+  "tempo": 1.06,
+  "lead": 0,
+  "tail": 2.2,
+  "beat": {
+    "period": 0.6511,
+    "offset": 0.093
+  },
+  "lines": [["all", 0.08, 28.7, 0]],
+  "marks": {
+    "day": 1.6,
+    "chart": 3.2,
+    "meets": 5.04,
+    "sign": 5.92,
+    "plan": 7.92,
+    "number": 10.24,
+    "four": 11.36,
+    "build": 13.08,
+    "slowly": 13.6,
+    "card": 14.64,
+    "name": 15.68,
+    "hand": 17.04,
+    "beginning": 19.52,
+    "small": 21.04,
+    "start": 22.08,
+    "thing": 22.64,
+    "write": 23.84,
+    "get": 25.28,
+    "atlas": 26.76,
+    "tell": 27.92
+  }
+}

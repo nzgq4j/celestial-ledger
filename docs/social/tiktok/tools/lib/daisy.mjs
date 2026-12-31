@@ -82,9 +82,9 @@ export async function daisyVideo({
 
   const data = {
     ...more,
-    SKY: track
-      ? { bodies: [], events: [] }
-      : JSON.parse(fs.readFileSync(path.join(DIR, "sky.json"), "utf8")),
+    SKY: fs.existsSync(path.join(DIR, "sky.json"))
+      ? JSON.parse(fs.readFileSync(path.join(DIR, "sky.json"), "utf8"))
+      : { bodies: [], events: [] },
     Q,
     COUNT,
     FPS,
@@ -883,6 +883,7 @@ function page() {
       i = new Image();
     i.src = `${BASE}/${n}`;
     await i.decode();
+    await film.ready; // a film's own pictures, if it has any
     if (me !== latest) return;
     img = i;
     g.setTransform(1, 0, 0, 1, 0, 0);
