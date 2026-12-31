@@ -2,7 +2,7 @@
 
 One short video with the day's chart, number and card, leading to one piece of
 advice. Daisy is on camera in the opening and closing clips only; the body has
-her voice alone. 30 seconds.
+her voice alone. 34 seconds.
 
 - **Chart:** the Sun meets Mercury in Capricorn at 12:09 PM Eastern
   (`sky.json`, from `tools/sky-daily-brief.ts`).
@@ -32,7 +32,8 @@ What card did you get? Get yours free at celestialatlas.app
 > start one thing today, and write down the first step. Then get your own free card
 > on Celestial Atlas, and tell me what you got.
 >
-> **Closing clip:** We want to reach five thousand followers this month.
+> **Closing clip:** We want to reach five thousand follows this month, so
+> click that button and see where the stars take us... together.
 
 ## Make it again
 

@@ -251,8 +251,8 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 ### Daily chart, number and card video (January 2027)
 
 The owner asked for one daily post that combines the chart, the number and the
-tarot card, with Daisy's voice. She is on camera only in two reusable three-second
-clips (`series/daily/`, 3,636 credits once): the opening, and a closing that says we
-want 5,000 followers this month. The owner wants no Daisy on screen in the body.
+tarot card, with Daisy's voice. She is on camera only in two reusable
+clips (`series/daily/`): a three-second opening, and a seven-second closing in the
+owner's words that asks for 5,000 follows this month. The owner wants no Daisy on screen in the body.
 `posts/daily-jan-1/` is the sample, made with `tools/lib/daily.mjs`; the other days wait for the owner's
 approval of it. It is meant to replace the single daily photos.

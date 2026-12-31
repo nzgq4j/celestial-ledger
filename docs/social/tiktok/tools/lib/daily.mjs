@@ -46,7 +46,7 @@ export function dayNumber(date) {
 
 const SERIES = path.resolve(POSTS, "../series/daily");
 const TEMPO = 1.06,
-  CLIP = 3, // seconds in each of Daisy's clips
+  CLOSE = 6.95, // seconds of her closing clip
   BODY_AT = 2.5, // the body starts as the ring opens
   REST = 0.5; // between the end of the body and Daisy's closing line
 
@@ -67,11 +67,11 @@ export async function dailyVideo(post, day) {
   const { from, to, marks } = day.body;
   const at = (x) => BODY_AT + (x - from) / TEMPO;
   const closing = at(to) + REST,
-    total = closing + CLIP;
+    total = closing + CLOSE;
   const pieces = [
     [path.join(SERIES, "open.mp3"), 0, 2.4, 0, 1],
     [path.join(DIR, "body.mp3"), from - 0.04, to + 0.08, BODY_AT - 0.04, TEMPO],
-    [path.join(SERIES, "close.mp3"), 0, 2.9, closing, 1],
+    [path.join(SERIES, "close.mp3"), 0, 6.9, closing, 1],
   ];
   execFileSync("ffmpeg", [
     ...["-loglevel", "error", "-y"],
@@ -153,7 +153,8 @@ export async function dailyVideo(post, day) {
         fx.snap(Q.name - 0.3, 0.5);
         fx.chime(Q.name);
         fx.chime(Q.atlas);
-        fx.boom(Q.closing + 0.81);
+        fx.boom(Q.closing + 0.79);
+        fx.chime(Q.closing + 4.49);
       },
     });
   } finally {
@@ -431,17 +432,43 @@ function film() {
     if (o === 1) gold("Here\u2019s your day.", t, 1.2, 1530, 110);
     else gold("Here\u2019s your day.", 9, 9 - 0.28 * o, 1530, 110);
   }
+  // Her closing words, with the times they are spoken in close.mp4
   function ending(t) {
-    const q = Q.closing;
+    const q = Q.closing,
+      go = q + 2.7, // "so click that button"
+      a = 1 - p(t, go - 0.05, 0.25),
+      b = 1 - p(t, q + 3.85, 0.25);
     close(t, SHUT[0], { halo: 0 });
-    label("WE WANT TO REACH", 540, 1155, 42, { max: W, ...inn(t, q + 0.05) });
-    const z = p(t, q + 0.76, 0.25);
-    if (z)
-      at2(540, 1265, mix(1.3, 1.12, out(z)), () => {
-        g.globalAlpha = z;
-        g.drawImage(pics.goal, -540, -140);
+    if (a) {
+      label("WE WANT TO REACH", 540, 1155, 42, {
+        max: W,
+        o: a * p(t, q + 0.05, 0.28),
       });
-    gold("followers this month", t, q + 1.72, 1470, 100);
+      const z = p(t, q + 0.74, 0.25);
+      if (z)
+        at2(540, 1265, mix(1.3, 1.12, out(z)), () => {
+          g.globalAlpha = z * a;
+          g.drawImage(pics.goal, -540, -140);
+        });
+      gold(
+        "follows this month",
+        a < 1 ? 9 : t,
+        a < 1 ? 9 - 0.28 * a : q + 1.38,
+        1470,
+        104,
+      );
+    } else if (b) {
+      const z = pop(t, go + 0.14);
+      at2(540, 1310, z * (1 + 0.04 * Math.sin((t - go) * 9)), () => {
+        g.globalAlpha = b;
+        box(-230, -72, 460, 144, 72, GOLD, b);
+        words("Follow", 0, 24, 72, { o: b });
+      });
+    } else {
+      main("See where the", t, q + 3.96, 1195, 104);
+      main("stars take us", t, q + 4.4, 1310, 128);
+      gold("together", t, q + 5.7, 1430, 124);
+    }
     text("celestialatlas.app", 540, 1555, 50, {
       font: "700 {}px 'Work Sans'",
       ...inn(t, q + 0.2),
@@ -484,7 +511,7 @@ function film() {
     CUT: BODY.slice(1), // no flash of light at the two joins with Daisy
     scene,
     ready: Promise.all(Object.values(pics).map((i) => i.decode())),
-    smile: Q.closing + 2.9,
+    smile: Q.closing + 6.8,
     halo: () => ring(0, START),
     cover: [DAY.title.toUpperCase(), "Your Day", "chart, number, card", 1545],
   };
