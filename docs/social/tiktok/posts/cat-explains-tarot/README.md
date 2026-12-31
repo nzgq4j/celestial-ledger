@@ -22,9 +22,11 @@ The pictures in `art` are the deck's own paintings, without their borders. To re
 
 ## Sound
 
-`purr-loop.wav` (25.6 seconds) is a music-box waltz with a light purr under it, and repeats without a
-gap. `purr-loop-3x.mp3` is the same loop three times (76.8 seconds). Both are made in code, with no
-samples: `python3 docs/social/tiktok/tools/sound-cat-purr.py <output.wav>`
+`purr-loop.wav` (36 seconds) is mystical bells and pads with a soft purr under them, and repeats
+without a gap. `purr-loop-2x.mp3` is the same loop twice (72 seconds). The music and the purr in
+`sound` were made with ElevenLabs. To mix them again, with the purr louder or softer (the number is
+how far it sits under the music, in dB):
+`python3 docs/social/tiktok/tools/sound-cat-loop.py docs/social/tiktok/posts/cat-explains-tarot 11`
 
 ## Caption
 
