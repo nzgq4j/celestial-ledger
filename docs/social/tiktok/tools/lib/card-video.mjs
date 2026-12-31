@@ -224,7 +224,7 @@ export async function build({
     `[2:a]aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-21:TP=-3:LRA=7,aresample=48000,atrim=0:${D}[mn]`,
     `[mn][vk]sidechaincompress=threshold=0.05:ratio=2:attack=20:release=300[md]`,
     `[3:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.55[fx]`,
-    `[md][vm][fx]amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.84:level=0,atrim=0:${D},afade=t=out:st=${(total - 0.9).toFixed(3)}:d=0.9[aout]`,
+    `[md][vm][fx]amix=inputs=3:duration=longest:normalize=0,aresample=192000,alimiter=limit=0.76:level=0,aresample=48000,atrim=0:${D},afade=t=out:st=${(total - 0.9).toFixed(3)}:d=0.9[aout]`,
   );
   const out = path.join(dir, "video.mp4");
   await new Promise((ok, no) =>

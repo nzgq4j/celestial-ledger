@@ -60,7 +60,8 @@ const loudness = (file, from, to) => {
 };
 
 // day: { date, title, n (of 31), body: { from, to, marks } in seconds of body.mp3,
-//        chart: { event, bodies, sign, when, title, sub, line },
+//        chart: { event, bodies, sign, when, title, sub, line, angle },
+//        (angle: degrees between the two bodies when they do not meet; the second is further along)
 //        number: line, card: { name, line }, advice: [first, second] }
 export async function dailyVideo(post, day) {
   const DIR = path.join(POSTS, post);
@@ -209,15 +210,19 @@ function film() {
     g.globalAlpha = 1;
   };
 
+  // Two bodies far apart are shown on the whole wheel, with the angle between them.
+  const WHEEL = DAY.chart.angle ?? 0,
+    LOW = WHEEL ? 125 : 0; // the wheel reaches further down, so its words sit lower
+
   // The zodiac: around her head at u = 0, the chart's own band at u = 1.
   function ring(u, top, o = 1) {
     if (o <= 0) return;
-    const R = mix(532, 1500, u),
-      cy = mix(640, 1920, u);
+    const R = mix(532, WHEEL ? 450 : 1500, u),
+      cy = mix(640, WHEEL ? 800 : 1920, u);
     apart(ONE, () =>
       band(540, cy, R, top, {
-        inner: mix(1 - 58 / 532, 1 - 210 / 1500, u),
-        lit: { [DAY.chart.sign]: 0.35 },
+        inner: mix(1 - 58 / 532, WHEEL ? 0.84 : 1 - 210 / 1500, u),
+        lit: WHEEL ? {} : { [DAY.chart.sign]: 0.35 },
       }),
     );
     // around her, it fades out above her shoulders
@@ -230,7 +235,8 @@ function film() {
     lay(ONE, o);
   }
   // the chart's position when the ring reaches it
-  const START = at(0)[N.indexOf(DAY.chart.bodies[0])] - 6;
+  const START =
+    at(0)[N.indexOf(DAY.chart.bodies[0])] + (WHEEL ? WHEEL / 2 : -6);
 
   // The numeral, centred by its real shape, since old-style figures sit below the line
   function numeral(s, x, y, size, o, z) {
@@ -285,6 +291,11 @@ function film() {
       h = mix(0, ev.t, ease(p(t, s + 0.3, Q.meets - s - 0.3))),
       hit = p(t, Q.meets - 0.1, 0.3),
       mid = at(h)[N.indexOf(c.bodies[0])];
+    if (WHEEL) {
+      aspect(t, -9, h, c.bodies[1], c.bodies[0], WHEEL, hit);
+      stamp(h, 225);
+      return;
+    }
     zoomed(h, 1500, mix(START, mid, ease(p(t, s + 0.3, 1.5))), {
       lit: { [c.sign]: 0.35 + 0.65 * p(t, Q.sign - 0.1, 0.3) },
       mark: { body: c.bodies[0], k: hit },
@@ -297,20 +308,21 @@ function film() {
   }
   function chartWords(t) {
     const c = DAY.chart;
-    if (t < Q.meets - 0.45) gold(c.when, t, BODY[0], 1290, 116);
+    if (t < Q.meets - 0.45) gold(c.when, t, BODY[0], 1290 + LOW, 116);
     else if (t < Q.plan - E) {
-      main(c.title, t, Q.meets - 0.35);
-      gold(c.sub, t, Q.sign - 0.1);
+      main(c.title, t, Q.meets - 0.35, 1270 + LOW);
+      gold(c.sub, t, Q.sign - 0.1, 1405 + LOW);
     } else {
-      main(c.line[0], t, Q.plan - E);
-      gold(c.line[1], t, Q.plan + 0.45);
+      main(c.line[0], t, Q.plan - E, 1270 + LOW);
+      gold(c.line[1], t, Q.plan + 0.45, 1405 + LOW);
     }
   }
   function number(t, s) {
     const n = DAY.sum.n,
       x = p(t, Q.four - E, 0.35),
       cy = 690,
-      R = 330;
+      R = 330,
+      last = Math.min(Q.slowly + 0.7, BODY[2] - 0.5); // the last light has time to settle
     head("TODAY\u2019S NUMBER", t, s);
     DAY.sum.steps.forEach((row, i) =>
       text(row, 540, 235 + i * 58, 42, {
@@ -323,9 +335,7 @@ function film() {
     arc(540, cy, R, 3, GOLD, 0.5);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU - TAU / 4 + TAU / (2 * n),
-        q = out(
-          p(t, mix(Q.build, Q.slowly + 0.7, n > 1 ? i / (n - 1) : 0), 0.4),
-        ),
+        q = out(p(t, mix(Q.build, last, n > 1 ? i / (n - 1) : 0), 0.4)),
         r = mix(R + 90, R, q);
       spark(540 + Math.cos(a) * r, cy + Math.sin(a) * r, 56, q);
     }

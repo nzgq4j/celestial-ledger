@@ -20,7 +20,7 @@ Start one thing today, and write down the first step.
 
 What card did you get? Get yours free at celestialatlas.app
 
-#31CardsWithDaisy #tarot #astrology #numerology #dailytarot
+#31CardsWithDaisy #tarot #astrology #numerology #5KChallenge
 ```
 
 ## Script
