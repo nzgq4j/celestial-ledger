@@ -79,6 +79,7 @@ const loudness = (file, from, to) => {
 // day: { date, title, n (of 31), body: { from, to, marks } in seconds of body.mp3,
 //        chart: { event, bodies, sign, when, title, sub, line, angle },
 //        (angle: degrees between the two bodies when they do not meet; the second is further along)
+//        (one body alone: the day it enters a new sign)
 //        number: line, card: { name, line }, advice: [first, second] }
 export async function dailyVideo(post, day) {
   const DIR = path.join(POSTS, post);
@@ -325,10 +326,12 @@ function film() {
     zoomed(h, 1500, mix(START, mid, ease(p(t, s + 0.3, 1.5))), {
       lit: { [c.sign]: 0.35 + 0.65 * p(t, Q.sign - 0.1, 0.3) },
       mark: { body: c.bodies[0], k: hit },
-      bodies: [
-        [c.bodies[1], 320, 78, hit],
-        [c.bodies[0], 520, 100, hit],
-      ],
+      bodies: c.bodies[1]
+        ? [
+            [c.bodies[1], 320, 78, hit],
+            [c.bodies[0], 520, 100, hit],
+          ]
+        : [[c.bodies[0], 440, 120, hit]],
     });
     stamp(h, 250);
   }
@@ -387,7 +390,9 @@ function film() {
         205,
         () =>
           DAY.chart.bodies.forEach((b, i) =>
-            planet(b, 205, y + (i ? 62 : -58), i ? 48 : 60),
+            DAY.chart.bodies[1]
+              ? planet(b, 205, y + (i ? 62 : -58), i ? 48 : 60)
+              : planet(b, 205, y, 84),
           ),
       ],
       [875, () => numeral(String(DAY.sum.n), 875, y, 270, 1, 1)],

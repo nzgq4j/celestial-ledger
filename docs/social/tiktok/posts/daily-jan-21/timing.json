@@ -1,0 +1,39 @@
+{
+  "note": "Written by tools/lib/daily.mjs. Seconds in voiceover.mp3.",
+  "tempo": 1,
+  "lead": 0,
+  "tail": 0,
+  "beat": {
+    "period": 0.6511,
+    "offset": 0.093
+  },
+  "lines": [
+    [
+      "all",
+      0,
+      34.397,
+      0
+    ]
+  ],
+  "marks": {
+    "chart": 2.5,
+    "meets": 4.594,
+    "sign": 4.925,
+    "plan": 7.613,
+    "number": 9.34,
+    "four": 10.726,
+    "build": 11.245,
+    "slowly": 12.198,
+    "card": 13.217,
+    "name": 14.387,
+    "hand": 15.613,
+    "beginning": 17.821,
+    "start": 19.642,
+    "write": 21.519,
+    "get": 23.708,
+    "atlas": 25.179,
+    "tell": 26.349,
+    "bodyEnd": 27.047,
+    "closing": 27.547
+  }
+}
