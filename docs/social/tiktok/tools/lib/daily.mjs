@@ -46,7 +46,7 @@ export function dayNumber(date) {
 
 const SERIES = path.resolve(POSTS, "../series/daily");
 const TEMPO = 1.06,
-  CLOSE = 7.92, // seconds of her closing clip
+  CLOSE = 6.9, // seconds of her closing clip
   BODY_AT = 2.5, // the body starts as the ring opens
   REST = 0.5; // between the end of the body and Daisy's closing line
 
@@ -71,7 +71,7 @@ export async function dailyVideo(post, day) {
   const pieces = [
     [path.join(SERIES, "open.mp3"), 0, 2.4, 0, 1],
     [path.join(DIR, "body.mp3"), from - 0.04, to + 0.08, BODY_AT - 0.04, TEMPO],
-    [path.join(SERIES, "close.mp3"), 0, 7.88, closing, 1],
+    [path.join(SERIES, "close.mp3"), 0, 6.86, closing, 1],
   ];
   execFileSync("ffmpeg", [
     ...["-loglevel", "error", "-y"],
@@ -154,7 +154,7 @@ export async function dailyVideo(post, day) {
         fx.chime(Q.name);
         fx.chime(Q.atlas);
         fx.boom(Q.closing + 0.9);
-        fx.chime(Q.closing + 5.45);
+        fx.chime(Q.closing + 4.9);
       },
     });
   } finally {
@@ -435,9 +435,9 @@ function film() {
   // Her closing words, with the times they are spoken in close.mp4
   function ending(t) {
     const q = Q.closing,
-      go = q + 3.4, // the button lands on "that"
+      go = q + 3.1, // the button lands on "that button"
       a = 1 - p(t, go - 0.05, 0.25),
-      b = 1 - p(t, q + 4.68, 0.25);
+      b = 1 - p(t, q + 4.08, 0.25);
     close(t, SHUT[0], { halo: 0 });
     if (a) {
       label("WE WANT TO REACH", 540, 1155, 42, {
@@ -453,7 +453,7 @@ function film() {
       gold(
         "follows this month",
         a < 1 ? 9 : t,
-        a < 1 ? 9 - 0.28 * a : q + 1.68,
+        a < 1 ? 9 - 0.28 * a : q + 1.58,
         1470,
         104,
       );
@@ -465,9 +465,9 @@ function film() {
         words("Follow", 0, 24, 72, { o: b });
       });
     } else {
-      main("See where the", t, q + 4.92, 1195, 104);
-      main("stars take us", t, q + 5.4, 1310, 128);
-      gold("together", t, q + 6.66, 1430, 124);
+      main("See where the", t, q + 4.3, 1195, 104);
+      main("stars take us", t, q + 4.86, 1310, 128);
+      gold("together", t, q + 5.98, 1430, 124);
     }
     text("celestialatlas.app", 540, 1555, 50, {
       font: "700 {}px 'Work Sans'",
@@ -511,7 +511,7 @@ function film() {
     CUT: BODY.slice(1), // no flash of light at the two joins with Daisy
     scene,
     ready: Promise.all(Object.values(pics).map((i) => i.decode())),
-    smile: Q.closing + 7.6,
+    smile: Q.closing + 6.8,
     halo: () => ring(0, START),
     cover: [DAY.title.toUpperCase(), "Your Day", "chart, number, card", 1545],
   };

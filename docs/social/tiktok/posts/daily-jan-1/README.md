@@ -2,7 +2,7 @@
 
 One short video with the day's chart, number and card, leading to one piece of
 advice. Daisy is on camera in the opening and closing clips only; the body has
-her voice alone. 35 seconds.
+her voice alone. 34 seconds.
 
 - **Chart:** the Sun meets Mercury in Capricorn at 12:09 PM Eastern
   (`sky.json`, from `tools/sky-daily-brief.ts`).
