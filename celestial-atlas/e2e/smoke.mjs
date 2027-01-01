@@ -376,7 +376,8 @@ await page.locator('[data-badge="seven_dawns"]').click();
 const sevenDetail = page.locator('[data-badge-detail="seven_dawns"]');
 await sevenDetail.getByText(/seven different days/).waitFor();
 if ((await sevenDetail.getAttribute('data-earned')) !== 'false') throw new Error('Seven Dawns window shows earned');
-if (!(await sevenDetail.locator('svg').count())) throw new Error('badge window has no shield');
+await sevenDetail.locator('[data-badge-metal="metal"] canvas').waitFor({ timeout: 15000 });
+if (await sevenDetail.getByText(/Earned by|^Earned/).count()) throw new Error('a badge not yet earned is engraved as earned');
 await sevenDetail.getByText('1 of 7').waitFor();
 if (await sevenDetail.getByTestId('badge-share-button').count()) throw new Error('a badge not yet earned offers sharing');
 await axe('badge-detail'); await shot('13e-badge-detail');
@@ -384,9 +385,21 @@ await sevenDetail.getByRole('button', { name: /close/i }).click();
 await sevenDetail.waitFor({ state: 'detached' });
 await page.locator('[data-badge="first_light"]').click();
 const firstDetail = page.locator('[data-badge-detail="first_light"]');
-await firstDetail.getByText(/^Earned /).waitFor();
+await firstDetail.getByText(/^Earned /).last().waitFor();
 if ((await firstDetail.getAttribute('data-earned')) !== 'true') throw new Error('First Light window not earned');
-await page.waitForTimeout(500); await shot('13f-badge-earned');
+// The medal turns over when tapped or with the keyboard, and its back carries the day it was earned.
+{
+  const medal = firstDetail.locator('[data-badge-metal="metal"]');
+  await medal.waitFor({ timeout: 15000 });
+  const shows = face => page.waitForFunction(f => document.querySelector('[data-badge-detail="first_light"] canvas')?.dataset.face === f, face, { timeout: 15000 });
+  await page.waitForTimeout(2500); await shows('front'); await shot('13f-badge-earned');
+  await medal.click(); await shows('back');
+  await page.waitForTimeout(2500); await shot('13f-badge-back');
+  if (!/^Earned.*\d{4}$/.test((await medal.textContent()) ?? '')) throw new Error(`badge engraving: ${await medal.textContent()}`);
+  await medal.press('Enter'); await page.waitForTimeout(1500); await shows('front');
+}
+// Every badge on the page is drawn as metal.
+await page.waitForFunction(() => !document.querySelector('[data-metal="false"]'), null, { timeout: 30000 });
 // Share card: earned badges can be shared; this browser has no share sheet, so the PNG is downloaded.
 if (await sevenDetail.count()) throw new Error('Seven Dawns window still open');
 await firstDetail.getByTestId('badge-share-button').click();
