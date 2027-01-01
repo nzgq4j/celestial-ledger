@@ -292,6 +292,8 @@ The owner wants a question-answering globe as a Celestial Atlas feature: the ans
 purple liquid behind a fixed round window. Decisions: no Magic 8 Ball name, look or wording; no
 definitive "no" (and no flat "yes", since the app cannot know the question); no prediction or reflection
 wording on screen. Proposed and not yet confirmed: the name, the 20 answers, free for everyone, beside
-Tarot. `docs/ask-the-atlas/src.html` is a stand-alone sample with one answer; `build.sh` adds the
+Tarot. `docs/ask-the-atlas/src.html` is a stand-alone sample; `build.sh` adds the
 typefaces and writes `sample.html`. It is one live WebGL drawing, so answers and translations are text, not
 clips. Nothing is in the app yet. Before release: a trademark check of the name, and a test on real phones.
+The owner called the look "Perfect". The sample now has the 20 answers and sounds made in code, with a
+sound button. Every answer comes up once before any repeats.

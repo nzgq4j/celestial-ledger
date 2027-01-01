@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ask the Atlas</title>
-<meta name="claude:search" content="A purple celestial globe that answers questions, in the manner of a fortune-telling ball. The person thinks of a question and taps the globe; dark purple liquid swirls behind a round gold window and a floating die rises until its answer can be read. An early sample with one answer.">
+<meta name="claude:search" content="A purple celestial globe that answers questions, in the manner of a fortune-telling ball. The person thinks of a question and taps the globe; dark purple liquid swirls behind a round gold window and a floating die rises until its answer can be read. It has twenty short, gentle answers and soft sounds that can be turned off.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:Cor;font-weight:700;src:url(data:font/woff2;base64,__COR__) format("woff2")}
@@ -22,7 +22,11 @@ canvas{position:absolute;display:block;pointer-events:none}
 #globe{inset:0;width:100%;height:100%}
 #liquid{left:15.5%;top:15.5%;width:69%;height:69%;border-radius:50%}
 #plain{display:none;position:absolute;inset:26%;place-items:center;font:700 clamp(26px,7cqw,46px)/1.05 Cor,serif;color:#fff3d6}
-p{margin:0;padding:0 16px max(26px,4.4vh);color:#e9c46a;min-height:4.6em}
+p{margin:0;text-wrap:balance;padding:0 16px max(26px,4.4vh);color:#e9c46a;min-height:4.6em}
+#quiet{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:none;color:#e9c46a;cursor:pointer}
+#quiet:focus-visible{outline:2px solid #e9c46a}
+#quiet svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#quiet[aria-pressed=false] .on,#quiet[aria-pressed=true] .off{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;min-height:0}
 </style>
 </head>
@@ -31,6 +35,7 @@ p{margin:0;padding:0 16px max(26px,4.4vh);color:#e9c46a;min-height:4.6em}
 <h1>Ask the Atlas</h1>
 <main><button id="ball" aria-label="Ask the Atlas"><canvas id="liquid"></canvas><canvas id="globe"></canvas><span id="plain"></span></button></main>
 <p id="hint">Think of your question, then tap the globe</p>
+<button id="quiet" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <p class="sr" id="said" role="status"></p>
 
 <script id="common" type="x-shader">
@@ -211,7 +216,19 @@ void main(){
 
 <script>
 {
-const ANSWER='The sky looks bright';
+const ANSWERS=[
+  'The sky looks bright','A hopeful sign','Good things take root','You’re closer than you think',
+  'The light is growing','Morning is coming','Your stars are smiling','A door is opening',
+  'Still taking shape','Let it settle first','The moon is still deciding','Sleep on it',
+  'Clouds are passing','Listen a little longer','There’s more to learn',
+  'Try a gentler way','Try another angle','Give it more time','What do you really need?','Talk it over with a friend'];
+// every answer comes up once before any comes back, and never the same one twice running
+let bag=[],answer='';
+function draw(){
+  if(!bag.length){bag=ANSWERS.slice();for(let i=bag.length;i>1;){const j=Math.floor(Math.random()*i--);[bag[i],bag[j]]=[bag[j],bag[i]]}
+    if(bag.at(-1)===answer) bag.unshift(bag.pop())}
+  return answer=bag.pop();
+}
 const $=i=>document.getElementById(i), ball=$('ball'), liquid=$('liquid'), globe=$('globe');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const mix=(a,b,k)=>a+(b-a)*k, cl=x=>Math.min(1,Math.max(0,x)), sm=x=>(x=cl(x),x*x*(3-2*x));
@@ -281,6 +298,31 @@ function pose(t,now){
   return{M,pos:[x+bob*settle*.010*Math.sin(now*.6),y+bob*settle*.012*Math.sin(now*.8),-(depth+reach)],stir:still?0:stir,add:still?0:add,tw:still?0:tw};
 }
 
+// ---- sound: made here from tones and noise, nothing is played from a file
+function score(ac,out,t0){
+  const env=(at,peak,rise,fall)=>{const g=ac.createGain();g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(peak,at+rise);g.gain.exponentialRampToValueAtTime(1e-4,at+rise+fall);g.connect(out);return g};
+  const tone=(f,at,peak,rise,fall,to)=>{const o=ac.createOscillator();o.frequency.setValueAtTime(f,at);if(to)o.frequency.exponentialRampToValueAtTime(to,at+rise+fall);o.connect(env(at,peak,rise,fall));o.start(at);o.stop(at+rise+fall+.05)};
+  tone(150,t0,.34,.004,.20,70); tone(410,t0,.06,.002,.09,300);                          // a knock on the globe
+  const len=2.9,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0); let w=0;
+  for(let i=0;i<d.length;i++){w=w*.985+(Math.random()*2-1)*.12;d[i]=w}
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(); n.buffer=b; f.type='bandpass'; f.Q.value=1.1;   // the liquid going round
+  f.frequency.setValueAtTime(260,t0); for(let k=1;k<=8;k++) f.frequency.linearRampToValueAtTime((k%2?620:300)*(1-k*.055),t0+k*.33);
+  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.55,t0+.25); g.gain.linearRampToValueAtTime(.30,t0+1.4); g.gain.linearRampToValueAtTime(0,t0+2.8);
+  n.connect(f).connect(g).connect(out); n.start(t0);
+  for(let k=0;k<11;k++){const at=t0+.35+1.9*Math.random(),f0=300+Math.random()*420; tone(f0,at,.035+.04*Math.random(),.012,.07+.05*Math.random(),f0*1.9)}   // bubbles
+  for(const[k,f0]of[[0,523.25],[.09,783.99],[.18,1046.5]])for(const[m,a]of[[1,1],[2.01,.28],[3.02,.10]]) tone(f0*m,t0+REVEAL-.55+k,.085*a,.012,2.2/m);      // the answer settles
+}
+let ac,level,loud=true; try{loud=localStorage.getItem('atlas-sound')!=='off'}catch{}
+const quiet=$('quiet'), show=()=>quiet.setAttribute('aria-pressed',loud);
+show(); quiet.addEventListener('click',()=>{loud=!loud;show();if(level)level.gain.setTargetAtTime(loud?.8:0,ac.currentTime,.03);try{localStorage.setItem('atlas-sound',loud?'on':'off')}catch{}});
+function play(){
+  if(!loud) return;
+  try{
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();level=ac.createGain();level.gain.value=.8;level.connect(ac.destination)}
+    ac.resume(); score(ac,level,ac.currentTime+.02);
+  }catch{}
+}
+
 // ---- drawing
 const VS='attribute vec2 a;varying vec2 uv;void main(){uv=a;gl_Position=vec4(a,0.,1.);}';
 function make(canvas,fs,opt){
@@ -304,7 +346,7 @@ const NOISE=new Uint8Array(256*256*4);
 {let s=7;const v=new Uint8Array(65536).map(()=>(s=(s*1664525+1013904223)>>>0)>>>24);
  for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=y*256+x;NOISE[i*4]=v[i];NOISE[i*4+1]=v[((y-17)&255)*256+((x-37)&255)];NOISE[i*4+3]=255}}
 
-let A,B,quality=1,base=0;
+let A,B,quality=1,base=0,next=null;
 function fit(){
   const k=Math.min(devicePixelRatio||1,2), d=ball.clientWidth;
   liquid.width=liquid.height=Math.max(160,Math.min(760,Math.round(d*.69*k*quality)));
@@ -330,14 +372,17 @@ function go(){
   if(busy) return; busy=true;
   const now=clock(),P=pose(now-ask.from,now);    // the next swirl carries on from this one
   base+=asked?P.add:0; had=asked; asked=true; ask=roll(); ask.tw=P.tw; ask.from=now;
+  next=lettering(draw()); play();
   $('hint').textContent='\u00a0'; $('said').textContent='';
-  clearTimeout(timer); timer=setTimeout(()=>{busy=false;$('hint').textContent='Tap to ask again';$('said').textContent=ANSWER},REVEAL*1000);
+  clearTimeout(timer); timer=setTimeout(()=>{busy=false;$('hint').textContent='Tap to ask again';$('said').textContent=answer},REVEAL*1000);
 }
 ball.addEventListener('click',go);
 
 let slow=0,last=0;
 function loop(ms){
-  const now=ms/1000, t=now-ask.from; paint(now,Math.max(0,t)); jolt(Math.max(0,t));
+  const now=ms/1000, t=now-ask.from;
+  if(next&&t>=(had?SINK:0)){A.say(next);next=null}   // the words change while the die is out of sight
+  paint(now,Math.max(0,t)); jolt(Math.max(0,t));
   const gap=ms-last; last=ms;                   // a slower phone gets a softer picture, never a slower one
   if(gap<200){slow=gap>24?slow+1:Math.max(0,slow-.5); if(slow>24&&quality>.62){quality*=.8;slow=0;fit()}}
   if(!window.HOLD) requestAnimationFrame(loop);
@@ -348,14 +393,14 @@ fonts.catch(()=>{}).then(()=>{
     A=make(liquid,'liquidFS',{alpha:true,antialias:false}); B=make(globe,'globeFS',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});
   }catch(e){                                    // no 3D drawing on this device: the words simply appear
     console.error(e); $('plain').style.display='grid';
-    ball.addEventListener('click',()=>{$('plain').textContent='';setTimeout(()=>$('plain').textContent=ANSWER,900)}); return;
+    ball.addEventListener('click',()=>{$('plain').textContent='';setTimeout(()=>$('plain').textContent=answer,900)}); return;
   }
-  const{gl}=A; A.say=s=>{A.tex(1,gl.CLAMP_TO_EDGE,()=>{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,lettering(s));gl.generateMipmap(gl.TEXTURE_2D)});
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.uniform1i(A.u('words'),1)};
-  A.say(ANSWER); gl.uniform3fv(A.u('dieN'),FACES.flat());
+  const{gl}=A, put=c=>{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D)};
+  A.tex(1,gl.CLAMP_TO_EDGE,()=>put(lettering(ANSWERS[0]))); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.uniform1i(A.u('words'),1);
+  A.say=put; gl.uniform3fv(A.u('dieN'),FACES.flat());
   fit(); dress(); const ro=new ResizeObserver(()=>{fit();dress()}); ro.observe(ball);
   for(const[c,f]of[[liquid,0],[globe,1]]) c.addEventListener('webglcontextlost',()=>{if(!f) location.reload()});
-  window.still=(now,t,said)=>{if(said)A.say(said);asked=t>=0;ask.from=now-t;paint(now,Math.max(0,t));A.gl.finish()};
+  window.still=(now,t,said)=>{if(said)A.say(lettering(said));asked=t>=0;ask.from=now-t;paint(now,Math.max(0,t));A.gl.finish()}; window.parts={ANSWERS,draw,score,lettering};
   requestAnimationFrame(loop);
 });
 }
