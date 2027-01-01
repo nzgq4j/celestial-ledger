@@ -307,3 +307,8 @@ needed, opened from a card on Tarot and from the desktop menu; four languages; s
 a web search found no registered "Ask the Atlas", but the astrology app Sign Atlas has a feature called
 "Ask Atlas". Official trademark registers were not searched. Not tested on a physical phone. Opening `/ask`
 links in the Android app needs a new store release (manifest line added).
+
+**Open: Vercel's firewall challenges some requests.** After the release, an automated browser got "403" on some
+`/assets/` files, with the header `x-vercel-mitigated: challenge`. Whether real visitors get it is not known:
+this session's Vercel connection cannot read the firewall settings or metrics. The owner can see it on the
+project's Firewall page in Vercel.
