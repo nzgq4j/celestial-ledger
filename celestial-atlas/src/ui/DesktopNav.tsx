@@ -6,6 +6,7 @@ import {
   calendarOutline,
   documentTextOutline,
   flagOutline,
+  planetOutline,
   libraryOutline,
   peopleOutline,
   ribbonOutline,
@@ -76,6 +77,13 @@ export function DesktopNav({ onReport }: { onReport: () => void }) {
       label: s.tabs.tarot,
       active: tab === 'tarot',
       onClick: () => app.go('tarot'),
+    },
+    {
+      key: 'ask',
+      icon: planetOutline,
+      label: s.ask.name,
+      active: tab === 'ask',
+      onClick: () => app.go('ask'),
     },
     {
       key: 'energy',

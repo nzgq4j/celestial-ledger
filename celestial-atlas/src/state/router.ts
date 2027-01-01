@@ -6,7 +6,7 @@
 // pages (home, support, privacy, terms). Addresses without the prefix, such as
 // links in older notifications, are still understood.
 
-export type TabId = 'home' | 'stars' | 'numbers' | 'tarot' | 'journal' | 'report' | 'profile' | 'privacy' | 'terms' | 'credits' | 'bluesky' | 'reading' | 'support';
+export type TabId = 'home' | 'stars' | 'numbers' | 'tarot' | 'journal' | 'report' | 'profile' | 'privacy' | 'terms' | 'credits' | 'bluesky' | 'reading' | 'support' | 'ask';
 
 export interface Route {
   tab: TabId;
@@ -33,6 +33,8 @@ const BASE: Record<TabId, string> = {
   reading: '/reading',
   /** Support: the hub at /m/support, one guide or article at /m/support/<slug>. */
   support: '/support',
+  /** Ask the Atlas, the globe beside Tarot. */
+  ask: '/ask',
 };
 
 const BY_PATH = new Map(Object.entries(BASE).map(([tab, path]) => [path, tab as TabId]));

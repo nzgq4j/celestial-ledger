@@ -122,6 +122,7 @@ export function Tarot() {
       {view === 'deck' && (
         <>
           {head(s.nav, s.chooseTitle, s.chooseLead)}
+          <AskCard />
           {!premium && <p className="small" style={{ margin: 0, color: 'var(--gold-bright)' }}>{fill(s.freeNote, { spread: SPREADS_IN.find(r => r.id === FREE_SPREAD)?.name ?? '', deck: DECKS.find(d => d.id === FREE_DECK)?.name ?? '' })}</p>}
           <div className={t.deckGrid}>
             {DECKS.map(deck => ({ ...deck, back: deckBack(deck.id) })).map(d => (
@@ -248,6 +249,31 @@ export function Tarot() {
       )}
 
     </div>
+  );
+}
+
+/** The way into Ask the Atlas, above the decks. */
+function AskCard() {
+  const app = useApp();
+  const s = useStrings().ask;
+  return (
+    <IonCard button className={t.askCard} onClick={() => app.go('ask')} data-testid="ask-card">
+      <IonCardContent className={t.askRow}>
+        <svg viewBox="0 0 64 64" className={t.askOrb} aria-hidden="true">
+          <defs>
+            <radialGradient id="ask-orb" cx=".35" cy=".28" r=".85"><stop offset="0" stopColor="#8a5fd0" /><stop offset=".55" stopColor="#3a1c60" /><stop offset="1" stopColor="#12081f" /></radialGradient>
+            <linearGradient id="ask-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe7a6" /><stop offset=".5" stopColor="#c8912f" /><stop offset="1" stopColor="#f2cc70" /></linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="31" fill="url(#ask-orb)" />
+          <circle cx="32" cy="32" r="22" fill="#150a2b" stroke="url(#ask-ring)" strokeWidth="4" />
+          <path d="M32 17.5 45 40H19Z" fill="#6a3fb0" stroke="#e9c46a" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+        <div>
+          <h2 className={t.deckName}>{s.name}</h2>
+          <p className="small" style={{ margin: 0 }}>{s.lead}</p>
+        </div>
+      </IonCardContent>
+    </IonCard>
   );
 }
 

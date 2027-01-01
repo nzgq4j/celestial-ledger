@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
   // The badge and tarot share cards read their art from the app's folder.
   outputFileTracingIncludes: {
     "/api/og/badge": ["./celestial-atlas/share-art/badges/*.png"],
+    "/api/og/ask": ["./celestial-atlas/share-art/ask/*.png"],
     "/api/og/tarot": [
       "./celestial-atlas/src/assets/cards/**/*.svg",
       "./celestial-atlas/share-art/**/*.jpg",

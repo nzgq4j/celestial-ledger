@@ -44,6 +44,7 @@
                 <data android:path="/horoscope" />
                 <data android:path="/tarot" />
                 <data android:path="/numbers" />
+                <data android:path="/ask" />
             </intent-filter>
 
         </activity>

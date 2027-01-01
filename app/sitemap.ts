@@ -67,6 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/m/stars", priority: 0.8, changeFrequency: "daily" as const },
     { path: "/m/numbers", priority: 0.7, changeFrequency: "weekly" as const },
     { path: "/m/tarot", priority: 0.7, changeFrequency: "weekly" as const },
+    { path: "/m/ask", priority: 0.6, changeFrequency: "monthly" as const },
     {
       path: "/reading-room",
       priority: 0.7,

@@ -5,7 +5,7 @@ import type { Route } from '../state/router';
 import { SIGN_SLUGS, type SignSlug } from '../ui/signArt';
 
 // Android App Links: a shared link (https://www.celestialatlas.app/badge?…, /horoscope?…, /tarot?…,
-// /numbers?…) opens the installed app instead of the browser. The manifest claims those paths
+// /numbers?…, /ask?…) opens the installed app instead of the browser. The manifest claims those paths
 // (android/app/src/main/AndroidManifest.xml, verified by /.well-known/assetlinks.json), and this
 // file turns the link into the app screen it belongs to. A shared reading is the sender's; the app
 // opens the same screen for its own user, with the shared sign and period for a horoscope.
@@ -40,6 +40,8 @@ export function appLinkTarget(href: string): AppLinkTarget | null {
     }
     case '/tarot':
       return { route: { tab: 'tarot' } };
+    case '/ask':
+      return { route: { tab: 'ask' } };
     case '/numbers': {
       const type = q.get('type');
       if (type === 'cycles' || type === 'lucky' || type === 'compat') return { route: { tab: 'numbers', sub: type } };
