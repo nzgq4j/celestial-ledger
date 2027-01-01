@@ -298,8 +298,10 @@ clips. Nothing is in the app yet. Before release: a trademark check of the name,
 The owner called the look "Perfect". The sample now has the 20 answers and sounds made in code, with a
 sound button. Every answer comes up once before any repeats.
 
-**Built into the app (January 1, 2027), not pushed or deployed.** App branch `claude/ask-the-atlas`, one
-local commit; the owner sees it first and then says "Push merge deploy". Screen `/m/ask`, free, no account
+**Live in the app since January 1, 2027** (nzgq4j/celestial-ledger#201, merge b29d16d). The owner kept the
+name after seeing the note below. A follow-up is committed locally on `claude/ask-atlas-restore` and waits
+for the owner's go-ahead: it keeps the answer when a phone takes the drawing away. Read review comments before
+merging; that one was only seen at the merge. Screen `/m/ask`, free, no account
 needed, opened from a card on Tarot and from the desktop menu; four languages; shake, sounds, share card,
 `/ask` link page and preview; notes in that branch's `docs/ask-the-atlas/README.md`. The name is not cleared:
 a web search found no registered "Ask the Atlas", but the astrology app Sign Atlas has a feature called
