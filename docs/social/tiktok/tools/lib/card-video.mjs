@@ -117,6 +117,14 @@ export function soundTrack(total) {
         ),
       );
     },
+    // a recording: raw 32-bit samples at 48 kHz, one channel
+    play(at, samples, vol = 1) {
+      add(
+        at,
+        samples.length / SR,
+        (t) => (samples[Math.round(t * SR)] ?? 0) * vol,
+      );
+    },
     write(file) {
       const wav = Buffer.alloc(44 + fx.length * 2);
       wav.write("RIFF", 0);

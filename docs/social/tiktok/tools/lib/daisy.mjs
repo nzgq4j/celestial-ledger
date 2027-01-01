@@ -889,7 +889,8 @@ export function page() {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
-    if (t < 0) return cover(...film.cover);
+    // a film may draw its own cover
+    if (t < 0) return film.face ? film.face() : cover(...film.cover);
     film.scene(t);
     // a breath of light on each cut
     const s = film.CUT.filter((c) => c <= t).pop();

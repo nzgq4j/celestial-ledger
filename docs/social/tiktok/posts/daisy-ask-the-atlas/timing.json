@@ -1,0 +1,30 @@
+{
+  "note": "Lines are cut from voiceover.mp3 at its own silences; the long pause after 'tap' waits for the answer to rise. Marks are single words. Seconds in the recording.",
+  "tempo": 1,
+  "lead": 0,
+  "tail": 1.3,
+  "beat": { "period": 0.6511, "offset": 0.093 },
+  "lines": [
+    ["open", 0.05, 6.3, 0.3],
+    ["new", 6.78, 11.08, 0.25],
+    ["think", 11.59, 14.33, 0.35],
+    ["tap", 14.82, 18.14, 2.05],
+    ["door", 18.66, 21.51, 0.4],
+    ["free", 22.02, 24.86, 0.35],
+    ["close", 25.23, 29.5, 0]
+  ],
+  "marks": {
+    "still": 2.88,
+    "so": 4.88,
+    "tarot": 8.96,
+    "top": 10.04,
+    "type": 12.82,
+    "shake": 16.1,
+    "wait": 17.6,
+    "okay": 20.22,
+    "ask": 22.72,
+    "atlas": 26.08,
+    "go": 27.41,
+    "tell": 28.45
+  }
+}
