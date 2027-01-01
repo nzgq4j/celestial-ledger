@@ -50,4 +50,8 @@ Turn on TikTok's AI-generated content label and content disclosure.
   is opening", "Your stars are smiling" and "Talk it over with a friend". `ask.wav` is the app's own sound.
 - Music: the Daisy series theme.
 
+**Closing being remade:** the owner saw her head bounce after the last word (a quick jerk in the generated shot, 4.4
+to 4.7 seconds into `close.mp4`) and asked for a more natural pose than arms at her sides. `start-frame.png` is now
+the folded-arms picture (node `DNA97hDzc6yGV9xoua2a`); `close.mp4` and `video.mp4` are still the earlier take.
+
 Rebuild: `node docs/social/tiktok/tools/video-daisy-ask-the-atlas.mjs`.
