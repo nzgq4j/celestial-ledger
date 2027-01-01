@@ -54,3 +54,8 @@ export function starterIcon(id: string): string | undefined {
 export function eventIcon(icon: EventIcon): string {
   return ICON_DATA[EVENT_ICON_NAMES[icon]];
 }
+/** File name (without .png) of the drawn medal for an icon and colour, in share-art/badges. Undefined for an unknown icon. */
+export function medalName(icon: string, color: ShieldColor): string | undefined {
+  const name = Object.entries(ICON_DATA).find(([, data]) => data === icon)?.[0];
+  return name && `${name}-${color}`;
+}

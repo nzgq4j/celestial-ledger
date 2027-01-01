@@ -1,4 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  EVENT_ICONS,
+  SHIELD_COLORS,
+  STARTER_COLORS,
+  eventIcon,
+  starterIcon,
+} from "@/celestial-atlas/src/ui/shieldArt";
 
 const event = {
   names: {
@@ -23,7 +30,8 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 
-const { badgeCardContent, cardImagePath } = await import("@/lib/badge-card");
+const { badgeCardContent, cardImagePath, medalArt } =
+  await import("@/lib/badge-card");
 const { GET: page } = await import("@/app/badge/route");
 const { GET: image } = await import("@/app/api/og/badge/route");
 
@@ -94,6 +102,20 @@ describe("badge share links", () => {
       ),
     );
     expect(bad.status).toBe(302);
+  });
+
+  it("has a drawn medal for every starter badge and every event icon and colour", async () => {
+    for (const [id, color] of Object.entries(STARTER_COLORS))
+      expect(await medalArt(starterIcon(id)!, color), id).toMatch(
+        /^data:image\/png;base64,/,
+      );
+    for (const icon of EVENT_ICONS)
+      for (const color of SHIELD_COLORS)
+        expect(
+          await medalArt(eventIcon(icon), color),
+          `${icon} ${color}`,
+        ).not.toBeNull();
+    expect(await medalArt("unknown", "gold")).toBeNull();
   });
 
   it("renders the event card image from the database row", async () => {
