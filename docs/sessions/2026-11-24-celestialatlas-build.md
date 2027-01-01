@@ -286,6 +286,8 @@ The generated shot also jumps at 7.4 and 15.2 seconds. Smoothing those jumps str
 wall, which the owner noticed; the owner chose to cover both places with chart, number and card pictures.
 Check textured backgrounds at high contrast before sending a video.
 
+**Decided January 1, 2027:** the owner is not making the January 3 and 4 number and card videos. Do not offer them again.
+
 ### Ask the Atlas (sample, January 1, 2027)
 
 The owner wants a question-answering globe as a Celestial Atlas feature: the answer rises out of dark
