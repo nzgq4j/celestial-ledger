@@ -297,3 +297,11 @@ typefaces and writes `sample.html`. It is one live WebGL drawing, so answers and
 clips. Nothing is in the app yet. Before release: a trademark check of the name, and a test on real phones.
 The owner called the look "Perfect". The sample now has the 20 answers and sounds made in code, with a
 sound button. Every answer comes up once before any repeats.
+
+**Built into the app (January 1, 2027), not pushed or deployed.** App branch `claude/ask-the-atlas`, one
+local commit; the owner sees it first and then says "Push merge deploy". Screen `/m/ask`, free, no account
+needed, opened from a card on Tarot and from the desktop menu; four languages; shake, sounds, share card,
+`/ask` link page and preview; notes in that branch's `docs/ask-the-atlas/README.md`. The name is not cleared:
+a web search found no registered "Ask the Atlas", but the astrology app Sign Atlas has a feature called
+"Ask Atlas". Official trademark registers were not searched. Not tested on a physical phone. Opening `/ask`
+links in the Android app needs a new store release (manifest line added).
