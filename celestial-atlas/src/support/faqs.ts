@@ -60,7 +60,6 @@ export const FAQ_LIST: Faq[] = [
 
   // Badges
   { id: 'badge-code', topic: 'badges', q: 'Where do I enter an event code?', a: 'On **More**, choose **Badges**, then under **Special events** tap **Enter a code**.', keywords: ['code', 'secret', 'event'] },
-  { id: 'badge-lose', topic: 'badges', q: 'Can I lose a badge?', a: 'No. Once earned, a badge stays.', keywords: ['lose', 'expire'] },
   { id: 'badge-share', topic: 'badges', q: 'How do I share a badge?', a: 'Tap an earned badge, then **Share**. See [Share a reading](share-a-reading).' },
 
   // Reading Room

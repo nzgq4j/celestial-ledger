@@ -773,7 +773,7 @@ export const en = {
   },
   badges: {
     section: 'Badges',
-    intro: 'Small marks of time spent with the sky. Once earned, a badge stays.',
+    intro: 'Small marks of time spent with the sky.',
     count: '{n} of {total} earned',
     earned: 'Badge earned: {name}',
     earnedOn: 'Earned {date}',

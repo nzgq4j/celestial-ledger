@@ -89,7 +89,7 @@ export const SHOTS = [
   {
     raw: "08-badges",
     eyebrow: "Badges and levels",
-    title: "Badges and levels that never go down",
+    title: "Badges and levels earned by exploring",
   },
 ];
 
