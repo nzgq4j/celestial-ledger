@@ -1,7 +1,7 @@
 // "Ask the Atlas" (Daisy introduces the feature): she opens and closes on camera in full motion, and the
 // app fills the screen in between. Shared parts are in lib/daisy.mjs.
 // Post folder: open.mp4 and close.mp4 (Daisy, in step with the voice), app/ (from capture-ask.mjs),
-// voiceover.mp3, music.mp3, timing.json. Until her clips exist, start-frame.png stands in for them.
+// voiceover.mp3, music.mp3, timing.json. Until her clips exist, open-frame.png and start-frame.png stand in.
 // Usage: node docs/social/tiktok/tools/video-daisy-ask-the-atlas.mjs [--still seconds,seconds dir]
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -39,15 +39,15 @@ const grab = (file, name) => {
     path.join(dir, all[Math.max(0, Math.min(all.length - 1, Math.round(n)))]);
 };
 const has = (f) => fs.existsSync(path.join(DIR, f));
-const daisy = (f) => (has(f) ? f : "start-frame.png");
+const daisy = (f, still) => (has(f) ? f : still);
 const clips = {
-  open: grab(daisy("open.mp4"), "open"),
+  open: grab(daisy("open.mp4", "open-frame.png"), "open"),
   tarot: grab("app/tarot.png", "tarot"),
   idle: grab("app/idle.mp4", "idle"),
   door: grab("app/door.mp4", "door"),
   trust: grab("app/trust.mp4", "trust"),
   friend: grab("app/friend.mp4", "friend"),
-  close: grab(daisy("close.mp4"), "close"),
+  close: grab(daisy("close.mp4", "start-frame.png"), "close"),
 };
 const track = Array.from({ length: Math.round(total * FPS) }, (_, n) => {
   const t = (n + 0.01) / FPS;
@@ -68,12 +68,12 @@ function film() {
   const her = (t, from) => {
     const z = MOVING ? 1 : 1 + 0.012 * (t - from);
     g.drawImage(img, 540 - 540 * z, 760 - 760 * z, 1080 * z, 1920 * z);
-    const l = g.createLinearGradient(0, 1080, 0, 1920);
+    const l = g.createLinearGradient(0, 1180, 0, 1920);
     l.addColorStop(0, "rgba(14,6,30,0)");
     l.addColorStop(0.35, "rgba(14,6,30,.72)");
     l.addColorStop(1, "rgba(14,6,30,.86)");
     g.fillStyle = l;
-    g.fillRect(0, 1080, 1080, 840);
+    g.fillRect(0, 1180, 1080, 740);
   };
   const ring = (t, a, b, draw) => {
     const o = p(t, a, 0.2) * (1 - p(t, b - 0.2, 0.2));
@@ -91,10 +91,22 @@ function film() {
   };
   function opening(t) {
     her(t, 0);
-    if (t < Q.so - E) {
-      text("The same text,", 540, 1400, 124, inn(t, 0.3, 0.2));
-      ital("rewritten four times.", 540, 1530 + lift(t, 1.5), 112, {
-        ...inn(t, 1.5, 0.2),
+    if (t < Q.open - 0.1) {
+      // before she speaks: a text typed, then deleted again
+      const full = "Hey, so about",
+        n = Math.round(
+          full.length * (p(t, 0.1, 0.62) - p(t, Q.open - 0.5, 0.36)),
+        );
+      box(150, 1380, 780, 150, 75, "#7c4dff");
+      text(`${full.slice(0, n)}|`, 212, 1474, 64, {
+        font: "600 {}px 'Work Sans'",
+        align: "left",
+      });
+    } else if (t < Q.so - E) {
+      const four = Q.open + 1.45;
+      text("The same text,", 540, 1400, 124, inn(t, Q.open + 0.25, 0.2));
+      ital("rewritten four times.", 540, 1530 + lift(t, four), 112, {
+        ...inn(t, four, 0.2),
         fill: GOLD,
       });
     } else {
@@ -226,6 +238,9 @@ try {
     data: { AT, MOVING: has("open.mp4") && has("close.mp4") },
     film,
     sound(fx) {
+      for (let k = 0; k < 9; k++)
+        fx.snap(0.12 + k * 0.066 + (k % 3) * 0.008, 0.16);
+      for (let k = 0; k < 6; k++) fx.snap(Q.open - 0.5 + k * 0.06, 0.12);
       fx.whoosh(AT.app - 0.2, 0.45, 0.3);
       fx.chime(Q.top, 0.035);
       fx.whoosh(AT.idle - 0.2, 0.45, 0.25);
