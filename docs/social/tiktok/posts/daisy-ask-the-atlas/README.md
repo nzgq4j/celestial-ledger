@@ -41,8 +41,8 @@ Turn on TikTok's AI-generated content label and content disclosure.
 ## Sources
 
 - Daisy: look 7, chosen by the owner: short bob, black sleeveless top, pearl stud, in a modern suburban
-  backyard by day. On the Daisy flow in ElevenLabs (GPT Image 2.5): `start-frame.png` is node
-  `9SVurwrtAUxfQFY7afMQ`, `open-frame.png` (with the phone) is `TqVrUC7aGKmhtKS5nVet`.
+  backyard by day. On the Daisy flow in ElevenLabs (GPT Image 2.5): `open-frame.png` (with the phone) is node
+  `TqVrUC7aGKmhtKS5nVet`; `start-frame.png` (square to the camera, for the closing) is `dKBXQeDcp7cMPzp6WMEI`.
 - Voice: ElevenLabs, Eleven v4, "Fiona" (`RXtWW6etvimS8QJ5nhVk`), take 1.
 - App: `app/`, recorded from the app itself by `tools/capture-ask.mjs`. The answers are steered to "A door
   is opening", "Your stars are smiling" and "Talk it over with a friend". `ask.wav` is the app's own sound.
