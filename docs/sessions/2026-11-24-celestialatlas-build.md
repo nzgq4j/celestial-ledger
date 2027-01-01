@@ -299,8 +299,8 @@ The owner called the look "Perfect". The sample now has the 20 answers and sound
 sound button. Every answer comes up once before any repeats.
 
 **Live in the app since January 1, 2027** (nzgq4j/celestial-ledger#201, merge b29d16d). The owner kept the
-name after seeing the note below. A follow-up is committed locally on `claude/ask-atlas-restore` and waits
-for the owner's go-ahead: it keeps the answer when a phone takes the drawing away. Read review comments before
+name after seeing the note below. A follow-up is live too (nzgq4j/celestial-ledger#202, merge 2fd9e59):
+it keeps the answer when a phone takes the drawing away. Read review comments before
 merging; that one was only seen at the merge. Screen `/m/ask`, free, no account
 needed, opened from a card on Tarot and from the desktop menu; four languages; shake, sounds, share card,
 `/ask` link page and preview; notes in that branch's `docs/ask-the-atlas/README.md`. The name is not cleared:
