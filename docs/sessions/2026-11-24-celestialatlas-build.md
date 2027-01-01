@@ -312,3 +312,11 @@ links in the Android app needs a new store release (manifest line added).
 `/assets/` files, with the header `x-vercel-mitigated: challenge`. Whether real visitors get it is not known:
 this session's Vercel connection cannot read the firewall settings or metrics. The owner can see it on the
 project's Firewall page in Vercel.
+
+### Daisy introduces Ask the Atlas (January 1, 2027)
+
+`posts/daisy-ask-the-atlas/`: 34 seconds, finished. The owner chose the look (short bob, black sleeveless top,
+modern suburban backyard by day), an opening where she is frustrated with a text on her phone, and a closing
+where she stands square to the camera. Full motion worked best with the picture wired as `start_frame`, the
+camera told to stay still and the spoken words in the prompt: no jumps and no background distortion. Cost:
+about 640 credits a second for the shot and 300 a second for the lip match.

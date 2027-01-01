@@ -16,7 +16,7 @@ const E = 0.06;
 // The globe is asked as the phone is shaken, and the answer settles 2.9 seconds later.
 const ASKED = Q.wait - 0.25;
 const AT = {
-  app: Q.new - E,
+  app: Q.openEnd + 0.22, // before she blinks
   idle: Q.think - E,
   asked: ASKED,
   trust: Q.free - E,
