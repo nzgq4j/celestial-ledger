@@ -768,7 +768,7 @@ export const es: Strings = {
   },
   badges: {
     section: 'Insignias',
-    intro: 'Pequeñas marcas del tiempo que pasas con el cielo. Una insignia obtenida se queda contigo.',
+    intro: 'Pequeñas marcas del tiempo que pasas con el cielo.',
     count: '{n} de {total} obtenidas',
     earned: 'Insignia obtenida: {name}',
     earnedOn: 'Obtenida el {date}',

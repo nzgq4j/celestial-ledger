@@ -768,7 +768,7 @@ export const de: Strings = {
   },
   badges: {
     section: 'Abzeichen',
-    intro: 'Kleine Zeichen für die Zeit mit dem Himmel. Ein erhaltenes Abzeichen bleibt.',
+    intro: 'Kleine Zeichen für die Zeit mit dem Himmel.',
     count: '{n} von {total} erhalten',
     earned: 'Abzeichen erhalten: {name}',
     earnedOn: 'Erhalten am {date}',

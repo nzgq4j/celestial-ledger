@@ -768,7 +768,7 @@ export const fr: Strings = {
   },
   badges: {
     section: 'Badges',
-    intro: 'De petites marques du temps passé avec le ciel. Un badge obtenu reste acquis.',
+    intro: 'De petites marques du temps passé avec le ciel.',
     count: '{n} sur {total} obtenus',
     earned: 'Badge obtenu : {name}',
     earnedOn: 'Obtenu le {date}',

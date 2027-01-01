@@ -79,7 +79,7 @@ full description for `en-US`, `es-ES`, `fr-FR` and `de-DE`.
   - the areas: Today, the Energy Calendar (day, week, month and year from
     numerology and Western and Eastern tradition), Stars, Numbers, Tarot and
     Journal, then Badges and levels (28 badges in nine groups, five
-    Moon-phase levels that never go down) and Share;
+    Moon-phase levels) and Share;
   - Intentions: set from any reading or on its own, for a lunar cycle, until
     the next New or Full Moon, a Personal Month or Year, a chosen date or
     open-ended; readings that share its themes; reflections and a timeline;
@@ -123,7 +123,7 @@ Screenshot order and captions:
 6. Tarot: "Five decks. 78 cards. One question." (The Magician, The Star and
    The Sun, upright)
 7. The Atlas Report: "Your chart, numbers and three cards in one reading"
-8. Badges and levels: "Badges and levels that never go down"
+8. Badges and levels: "Badges and levels earned by exploring"
 
 The background is the owner's art,
 [`graphics/source/screenshot-background.webp`](./graphics/source/screenshot-background.webp)

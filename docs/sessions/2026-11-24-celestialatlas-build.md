@@ -1535,6 +1535,14 @@ block with its link to `/numerology/2027`, so no extra redeploy was needed.
   Fixed on the way: `tintIcon` wrote `stroke-width` twice for some icons, so the Personal Cycles share card
   could not be drawn.
 
+- **Badge wording (owner, January 1, 2027).** Do not say that a badge stays once it is earned, or any
+  equivalent ("nothing to lose", "no streaks to keep", "your level never goes down"). It is assumed.
+  Removed from the Badges screen and store listing in all four languages, the badges help article, the
+  "Can I lose a badge?" FAQ, the website FAQ and the screenshot captions. `smoke.mjs` fails if "once
+  earned" returns to the Badges screen. The rule itself is unchanged: earned badges are kept.
+  Still to recapture, because the old wording is in the picture: `phone-08-badges.png` (and its
+  copies under `experiments/`) and the help image `scr-badges-groups.webp`.
+
 ## Tests and checks
 
 - **Full check:** `npm run verify` at the root runs the server typecheck,

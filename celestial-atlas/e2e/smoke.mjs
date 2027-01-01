@@ -361,13 +361,13 @@ for (const id of ['first_light', 'daily_draw', 'first_entry']) {
 if ((await page.locator('[data-badge="major_arcana"]').getAttribute('data-earned')) !== 'false') throw new Error('Major Arcana earned too early');
 await page.locator('[data-badge="major_arcana"]').getByText(/^\d+ of 22$/).waitFor({ timeout: 3000 });
 await page.locator('[data-badge="seven_dawns"]').getByText('1 of 7').waitFor({ timeout: 3000 });
-await page.getByText(/Once earned, a badge stays\./).waitFor();
+await page.getByText('Small marks of time spent with the sky.').waitFor();
 // Your Moon: one night after one day, its phases with the reached passages, and Sky Tasks still closed.
 const moonCard = page.locator('[data-nights="1"][data-stage="firstLight"]');
 await moonCard.getByText('Night 1 of 28').waitFor();
 await moonCard.locator('[data-sky="locked"]').waitFor();
 if ((await moonCard.locator('li[data-reached="true"]').count()) !== 2) throw new Error('Moon phases reached should be New Moon and First Light');
-if (await page.getByText(/no streaks|never goes down/i).count()) throw new Error('old level wording still shown');
+if (await page.getByText(/no streaks|never goes down|once earned/i).count()) throw new Error('old level wording still shown');
 await axe('badges-moon'); await moonCard.screenshot({ path: `${out}/13c-moon.png` });
 // Badges are grouped as shields; a tile opens its details.
 await page.getByRole('heading', { name: 'Tarot' }).waitFor();

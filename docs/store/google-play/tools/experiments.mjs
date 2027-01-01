@@ -64,7 +64,7 @@ const CURRENT = {
     "Your chart, numbers and three cards in one reading",
   ],
   journal: ["07-journal", "Journal", "Keep the readings that matter to you"],
-  badges: ["09-badges", "Badges", "Badges that stay once earned"],
+  badges: ["09-badges", "Badges", "Badges earned by exploring"],
 };
 const ORDER = [
   "today",
