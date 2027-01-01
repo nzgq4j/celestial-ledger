@@ -10,12 +10,16 @@ same in each one. The sample covers use a placeholder title.
 | 3. Tight high ponytail, pearl studs, color               | `03-ponytail-pearls-color.jpg`      | `03-sample-cover.jpg` |
 | 4. Bob, pearl stud, black and white                      | `04-bob-pearls-black-and-white.jpg` |                       |
 | 5. Bob, pearl stud, color                                | `05-bob-pearls-color.jpg`           |                       |
+| 6. Look 3 in a white blouse and dark green jacket, 9:16  | `06-ponytail-green-jacket.jpg`      |                       |
 
 Looks 2 and 3 were edited from look 1 through ElevenLabs (GPT Image 2.5). On the Daisy
 flow there, their nodes are `NPyPZ618KkbLJ0pClUuH` and `GGtnVELwLKuT81V4gZ9t`.
 
 Look 5 was edited from look 1 the same way (node `q8lFL8RSIfDaDsbU5mL8`). Look 4 is look 5
 converted to black and white here, so the two match exactly; attach it to the flow before use.
+
+Look 6 was edited from look 3 (node `NNRFMaZ7JrsHmjRmL4BR`): three-quarter view, level eyebrows, dark
+granite wall. It is the first look made for full motion; see `../posts/daisy-january-story/`.
 
 To use a look, animate its portrait with the new voiceover. Look 2 is 16:9 and needs a
 square crop first. For a color look, pass `color: true` to `daisyVideo`.

@@ -272,3 +272,13 @@ mention the 5,000 follower goal and use #5KChallenge, at the owner's request, in
 place of #dailytarot so that each post stays at five hashtags. Cards used so far:
 Ace of Wands, Six of Cups, The Hermit, Eight of Pentacles, Strength, Two of Swords,
 The Sun, The High Priestess, Three of Pentacles, Temperance, The Fool, Six of Pentacles, The Star, Eight of Wands, Seven of Pentacles, Two of Cups, Ten of Cups, Ace of Swords, Two of Wands, Three of Cups, Nine of Cups, The Moon, Six of Wands, Ten of Wands, The Magician, Two of Pentacles, Justice, Nine of Pentacles, Six of Swords, Queen of Pentacles, The World. The same daily recording cost 220 to 260 ElevenLabs credits through January 21 and 430 to 500 from January 22 (recorded January 1).
+
+### Daisy's January story (full motion)
+
+`posts/daisy-january-story/`: the first Daisy video with a real camera move. The owner asked for
+color Daisy with the ponytail, a white top and dark green jacket, a three-quarter start, a slow pan,
+level eyebrows and a dark granite wall. Method, about 15,000 ElevenLabs credits for 16 seconds: a
+portrait as the start frame, Gemini Omni Flash 1.2 for the shot (9,591 for 15 seconds at 1080p), then
+Eleven Lipsync with the Fiona voice (4,840). Seedance 2.5 was priced at 60,490 (720p) and 142,840
+(1080p) for 18 to 19 seconds. Eleven Lipsync returns 24 fps and drops every fifth frame of 30 fps
+footage; `tools/smooth-lip-match.py` puts that right.
