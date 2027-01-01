@@ -25,8 +25,9 @@ const deckSecurityPolicy = policy(
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // The tarot share card reads the decks' card art from the app's folder.
+  // The badge and tarot share cards read their art from the app's folder.
   outputFileTracingIncludes: {
+    "/api/og/badge": ["./celestial-atlas/share-art/badges/*.png"],
     "/api/og/tarot": [
       "./celestial-atlas/src/assets/cards/**/*.svg",
       "./celestial-atlas/share-art/**/*.jpg",

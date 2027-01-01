@@ -6,7 +6,7 @@ import {
   cardFonts,
   starField,
 } from "@/lib/og-card";
-import { badgeCardContent } from "@/lib/badge-card";
+import { badgeCardContent, medalArt } from "@/lib/badge-card";
 import { Frame, MUTED, caps, gradTitle, pill } from "@/lib/og-blocks";
 import { shieldSvg, tintIcon } from "@/celestial-atlas/src/ui/shareCard";
 import { SHIELD_SHADES } from "@/celestial-atlas/src/ui/shieldArt";
@@ -37,6 +37,7 @@ export async function GET(request: Request): Promise<Response> {
   if (!content) return new Response("not found", { status: 404 });
 
   const { options, sans } = await cardFonts();
+  const medal = await medalArt(content.icon, content.color);
   const glow = SHIELD_SHADES[content.color][0];
 
   return new ImageResponse(
@@ -78,32 +79,43 @@ export async function GET(request: Request): Promise<Response> {
           display: "flex",
         }}
       />
-      <div
-        style={{
-          position: "absolute",
-          left: 120,
-          top: 146,
-          width: 300,
-          height: 338,
-          display: "flex",
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+      {medal ? (
+        // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={base64Svg(shieldSvg(content.color))}
-          width={300}
-          height={338}
+          src={medal}
+          width={330}
+          height={371}
           alt=""
+          style={{ position: "absolute", left: 105, top: 130 }}
         />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={base64Svg(tintIcon(content.icon, "#fffaf0"))}
-          width={116}
-          height={116}
-          alt=""
-          style={{ position: "absolute", left: 92, top: 70 }}
-        />
-      </div>
+      ) : (
+        <div
+          style={{
+            position: "absolute",
+            left: 120,
+            top: 146,
+            width: 300,
+            height: 338,
+            display: "flex",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={base64Svg(shieldSvg(content.color))}
+            width={300}
+            height={338}
+            alt=""
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={base64Svg(tintIcon(content.icon, "#fffaf0"))}
+            width={116}
+            height={116}
+            alt=""
+            style={{ position: "absolute", left: 92, top: 70 }}
+          />
+        </div>
+      )}
       <div
         style={{
           position: "absolute",

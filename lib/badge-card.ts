@@ -1,4 +1,6 @@
 import "server-only";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fill, en } from "@/celestial-atlas/src/i18n/strings";
 import { es } from "@/celestial-atlas/src/i18n/strings.es";
@@ -9,6 +11,7 @@ import {
   SHIELD_COLORS,
   STARTER_COLORS,
   eventIcon,
+  medalName,
   starterIcon,
   type EventIcon,
   type ShieldColor,
@@ -125,6 +128,29 @@ async function loadEventFromDatabase(id: string): Promise<EventRow | null> {
     .maybeSingle();
   if (error) throw new Error("badge event lookup failed");
   return (data as EventRow | null) ?? null;
+}
+
+/** The badge as a metal medal (drawn ahead by scripts/badge-medals.mjs) as a data URL, or null when it cannot be read. */
+export async function medalArt(
+  icon: string,
+  color: ShieldColor,
+): Promise<string | null> {
+  const name = medalName(icon, color);
+  if (!name) return null;
+  try {
+    const file = await readFile(
+      path.join(
+        process.cwd(),
+        "celestial-atlas",
+        "share-art",
+        "badges",
+        `${name}.png`,
+      ),
+    );
+    return `data:image/png;base64,${file.toString("base64")}`;
+  } catch {
+    return null;
+  }
 }
 
 /** Query string of the card image for a badge link (same parameters). */
