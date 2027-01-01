@@ -282,3 +282,6 @@ portrait as the start frame, Gemini Omni Flash 1.2 for the shot (9,591 for 15 se
 Eleven Lipsync with the Fiona voice (4,840). Seedance 2.5 was priced at 60,490 (720p) and 142,840
 (1080p) for 18 to 19 seconds. Eleven Lipsync returns 24 fps and drops every fifth frame of 30 fps
 footage; `tools/smooth-lip-match.py` puts that right.
+The generated shot also jumps at 7.4 and 15.2 seconds. Smoothing those jumps stretched the granite
+wall, which the owner noticed; the owner chose to cover both places with chart, number and card pictures.
+Check textured backgrounds at high contrast before sending a video.

@@ -25,7 +25,7 @@ const req = createRequire(
 );
 const face = (family, file, more = "") =>
   `@font-face{font-family:${family};${more}src:url(data:font/woff2;base64,${fs.readFileSync(req.resolve(`@fontsource/${file}`)).toString("base64")}) format('woff2');}`;
-const CSS =
+export const CSS =
   FONTS +
   face(
     "Sym",
@@ -109,7 +109,7 @@ html,body{margin:0;background:#000}canvas{display:block}#f{position:absolute;lef
 }
 
 /* global SKY, Q, COUNT, FPS, BASE, __FILM__ */
-function page() {
+export function page() {
   const g = document.getElementById("c").getContext("2d");
   const TAU = Math.PI * 2;
   const INK = "#0b0614",

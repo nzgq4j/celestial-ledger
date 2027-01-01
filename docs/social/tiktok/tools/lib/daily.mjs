@@ -36,7 +36,7 @@ const numerals = (words) =>
     words,
   );
 // A large gold 1 or 2: the font's own old-style 1 looks like a Roman numeral, and its 2 is small.
-const goldFigure = (n) =>
+export const goldFigure = (n) =>
   figures(
     900,
     900,
