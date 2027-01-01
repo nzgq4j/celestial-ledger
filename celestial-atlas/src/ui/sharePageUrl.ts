@@ -94,3 +94,13 @@ export function numbersShareUrl(share: NumbersShare, locale: string, format?: 'p
   if (format) { q.set('format', format); return `${SITE}/api/og/numbers?${q.toString()}`; }
   return `${SITE}/numbers?${q.toString()}`;
 }
+
+/**
+ * The link shared with an answer from Ask the Atlas: the answer's number (from 1) and the language.
+ * The question is never written down, so there is nothing of it to share.
+ */
+export function askShareUrl(answer: number, locale: string, format?: 'portrait'): string {
+  const q = new URLSearchParams({ a: String(answer + 1), lang: locale });
+  if (format) { q.set('format', format); return `${SITE}/api/og/ask?${q.toString()}`; }
+  return `${SITE}/ask?${q.toString()}`;
+}

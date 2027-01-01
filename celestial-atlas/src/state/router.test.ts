@@ -18,6 +18,8 @@ describe('app addresses', () => {
     expect(parsePath('/m/reading/Bad_Slug')).toEqual({ tab: 'reading' });
     expect(parsePath('/m/reading/-x')).toEqual({ tab: 'reading' });
     expect(parsePath('/m/profile/reading')).toEqual({ tab: 'profile', sub: 'reading' });
+    expect(parsePath('/m/ask')).toEqual({ tab: 'ask' });
+    expect(pathFor({ tab: 'ask' })).toBe('/m/ask');
     expect(parsePath('/today')).toEqual({ tab: 'home' });
     expect(parsePath('/profile')).toEqual({ tab: 'profile' });
     expect(parsePath('/')).toEqual({ tab: 'home' });

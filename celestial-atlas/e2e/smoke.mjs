@@ -258,6 +258,37 @@ await pick(page, 'Their birth date', '1988-03-14');
 await axe('numbers-compat');
 await numbersShare('compat', /celestialatlas\.app\/numbers\?type=compat&a=\d+&b=\d+&lang=en/);
 
+// Ask the Atlas: opens from Tarot, answers, reads the answer out, and shares it with its link and card.
+await tab('Tarot').click();
+await page.getByTestId('ask-card').click();
+const globe = page.getByTestId('ask-globe');
+await globe.waitFor();
+await expectTab('tarot');
+await axe('ask'); await shot('08b-ask');
+if (await page.getByTestId('ask-share-button').count()) throw new Error('share is offered before there is an answer');
+await globe.click();
+const said = page.getByTestId('ask-answer');
+await page.waitForFunction(() => document.querySelector('[data-testid="ask-answer"]')?.textContent, null, { timeout: 8000 });
+const firstAnswer = await said.textContent();
+await axe('ask-answer'); await shot('08c-ask-answer');
+await page.getByTestId('ask-share-button').click();
+const aShare = page.locator('[data-testid="ask-share"]');
+await aShare.getByTestId('ask-share-preview').waitFor();
+const aLink = decodeURIComponent((await aShare.locator('[data-network="whatsapp"]').getAttribute('href')) ?? '');
+if (!/celestialatlas\.app\/ask\?a=\d{1,2}&lang=en/.test(aLink) || !aLink.includes(firstAnswer)) throw new Error(`ask share link: ${aLink}`);
+await page.waitForTimeout(400); await shot('08d-ask-share');
+const [aCard] = await Promise.all([page.waitForEvent('download'), aShare.getByTestId('ask-share-image').click()]);
+await aCard.saveAs(`${out}/share-card-ask.png`);
+const aPng = fs.readFileSync(`${out}/share-card-ask.png`);
+if (aPng.toString('ascii', 1, 4) !== 'PNG' || aPng.readUInt32BE(16) !== 1080 || aPng.readUInt32BE(20) !== 1350) throw new Error('answer card is not a 1080 × 1350 PNG');
+await axe('ask-share');
+await aShare.getByRole('button', { name: 'Close' }).click();
+await aShare.waitFor({ state: 'detached' });
+await globe.click();
+await page.waitForFunction(was => { const a = document.querySelector('[data-testid="ask-answer"]')?.textContent; return a && a !== was; }, firstAnswer, { timeout: 8000 });
+await page.goBack();
+await expectTab('tarot');
+
 await tab('Tarot').click();
 await axe('tarot-decks'); await shot('09-tarot-decks');
 // Free: the one-card Daily Draw with the Traditional deck; other decks and spreads open the paywall.

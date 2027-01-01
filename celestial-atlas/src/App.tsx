@@ -39,7 +39,8 @@ const TABS: { id: TabId; icon: string; label: 'home' | 'stars' | 'numbers' | 'ta
 ];
 /** Screens reached from the tab bar; everything else gets a back button. */
 const MAIN_TABS = new Set<TabId>(['home', 'stars', 'numbers', 'tarot', 'journal', 'profile']);
-const selectedTab = (tab: TabId): TabId | undefined => (tab === 'journal' ? 'profile' : MAIN_TABS.has(tab) ? tab : undefined);
+/** Ask the Atlas belongs to the Tarot tab. */
+const selectedTab = (tab: TabId): TabId | undefined => (tab === 'journal' ? 'profile' : tab === 'ask' ? 'tarot' : MAIN_TABS.has(tab) ? tab : undefined);
 
 /** How long the animated web splash shows after the native splash hides. */
 const SPLASH_MS = 2600;
@@ -51,6 +52,8 @@ const Credits = lazy(() => import('./screens/Credits').then(m => ({ default: m.C
 const ReadingArticle = lazy(() => import('./screens/ReadingArticle').then(m => ({ default: m.ReadingArticle })));
 // Support (guides, questions and the knowledge base) loads only when opened.
 const Support = lazy(() => import('./screens/Support').then(m => ({ default: m.Support })));
+// Ask the Atlas carries its own drawing and sound code, so it loads only when opened.
+const AskAtlas = lazy(() => import('./screens/AskAtlas').then(m => ({ default: m.AskAtlas })));
 const BlueskyAdmin = lazy(() => import('./screens/BlueskyAdmin').then(m => ({ default: m.BlueskyAdmin })));
 
 export function App() {
@@ -71,8 +74,8 @@ export function App() {
     return () => clearTimeout(t);
   }, []);
 
-  // Legal pages, credits, Reading Room articles and Support (free, public content) are reachable without an account.
-  const legal = app.tab === 'privacy' || app.tab === 'terms' || app.tab === 'credits' || app.tab === 'reading' || app.tab === 'support';
+  // Legal pages, credits, Reading Room articles, Support and Ask the Atlas (free, nothing personal) are reachable without an account.
+  const legal = app.tab === 'privacy' || app.tab === 'terms' || app.tab === 'credits' || app.tab === 'reading' || app.tab === 'support' || app.tab === 'ask';
   // With accounts, nothing personal opens without one: sign in first, then the account's data loads.
   const needsAccount = app.account.available && !app.account.signedIn;
   const accountLoading = app.account.signedIn && !app.account.ready && !app.profile;
@@ -140,6 +143,7 @@ function Shell() {
     if (app.tab === 'credits') return <Suspense fallback={null}><Credits /></Suspense>;
     if (app.tab === 'reading') return <Suspense fallback={null}><ReadingArticle /></Suspense>;
     if (app.tab === 'support') return <Suspense fallback={null}><Support /></Suspense>;
+    if (app.tab === 'ask') return <Suspense fallback={null}><AskAtlas /></Suspense>;
     if (app.tab === 'bluesky') return <Suspense fallback={null}><BlueskyAdmin /></Suspense>;
     if (app.tab === 'profile' || app.tab === 'journal') return <Account />;
     // Looking around without a chart: the screens that need one say so.

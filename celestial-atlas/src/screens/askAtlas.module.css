@@ -1,0 +1,30 @@
+/* Ask the Atlas is a night scene in both themes: its colours are its own. */
+.stage {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; text-align: center; color: #fffaf0; color-scheme: dark;
+  height: clamp(440px, calc(100dvh - 176px - var(--safe-top) - var(--safe-bottom)), 900px); overflow: hidden; border-radius: 28px; gap: 0;
+  border: 1px solid rgb(139 108 255 / .35);
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff3d6cc, transparent), radial-gradient(1px 1px at 84% 12%, #fff3d699, transparent),
+    radial-gradient(1px 1px at 26% 86%, #fff3d6aa, transparent), radial-gradient(1.5px 1.5px at 91% 71%, #fff3d6aa, transparent),
+    radial-gradient(1px 1px at 6% 62%, #fff3d688, transparent), radial-gradient(1px 1px at 69% 92%, #fff3d688, transparent),
+    radial-gradient(1px 1px at 38% 6%, #fff3d677, transparent), radial-gradient(1px 1px at 95% 40%, #fff3d677, transparent),
+    radial-gradient(120% 75% at 50% 46%, #3a1c60 0, #1d0d38 48%, #0b0614 100%);
+}
+.title { font: 700 clamp(28px, min(5.6vh, 9.2vw), 52px)/1.05 var(--font-display); margin: 0; padding: max(16px, 2.6vh) 16px 0; color: #fffaf0; }
+.sky { position: relative; display: grid; place-items: center; container-type: size; }
+.ball {
+  --d: min(98cqw, 98cqh); position: absolute; left: 50%; top: 50%; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.ball:focus-visible { outline: 3px solid #e9c46a; outline-offset: -6px; }
+.drawing { position: absolute; inset: 0; display: block; }
+.plain {
+  position: absolute; inset: 8%; display: grid; place-items: center; padding: 14%; border-radius: 50%; border: 10px solid #c8912f;
+  background: radial-gradient(circle at 40% 32%, #5b35a0, #1d0d38 75%); font: 700 clamp(24px, 8cqmin, 46px)/1.05 var(--font-display); color: #fff3d6;
+}
+.hint { margin: 0; padding: 4px 18px 0; min-height: 3.1em; display: grid; place-items: center; font: 700 16px/1.4 var(--font-ui); color: #e9c46a; text-wrap: balance; }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.tools { display: flex; align-items: center; min-height: 52px; padding: 0 8px 6px; }
+.stage .tool, .stage .shake { --color: #e9c46a; color: #e9c46a; margin: 0; }
+.stage .tool ion-icon { font-size: 24px; }
+.stage .sound { margin-left: auto; }

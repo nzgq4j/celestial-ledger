@@ -11,6 +11,10 @@
 .deckBack { height: 84%; aspect-ratio: 5 / 8; border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, .28); }
 .deckSymbol { width: 44px; height: 44px; border: 2px solid; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .deckSymbol > div { width: 20px; height: 20px; border: 2px solid; transform: rotate(45deg); }
+.askCard { margin: 0; }
+.askRow { display: flex; align-items: center; gap: 16px; }
+.askOrb { flex: none; width: 64px; height: 64px; }
+.askRow .deckName { margin: 0 0 2px; font-size: 21px; }
 .deckText { padding: 14px 14px 16px; }
 /* Two classes so the size wins over Ionic's card-content heading style. */
 .deckText .deckName, .deckName { font-family: var(--font-display); font-size: 21px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }

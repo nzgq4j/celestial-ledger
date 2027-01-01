@@ -110,7 +110,7 @@ export const ARTICLE_LIST: Article[] = [
           '**Today**: your day at a glance. The Energy Calendar, your daily horoscope, the card of the day, Your Moon, Your Intentions and the Atlas Report.',
           '**Stars**: horoscopes, your birth chart, transits and the Moon, and compatibility.',
           '**Numbers**: your core numbers, your personal cycles and numerology compatibility.',
-          '**Tarot**: five decks and five spreads.',
+          '**Tarot**: five decks and five spreads, and **Ask the Atlas**.',
           '**More**: your plan, your journal, the Reading Room, intentions, saved charts and badges. The gear at the top right opens Settings.',
         ],
       },
@@ -132,7 +132,7 @@ export const ARTICLE_LIST: Article[] = [
     blocks: [
       { kind: 'p', text: 'Open celestialatlas.app/m in a browser window at least 1200 pixels wide, signed in, and the app lays itself out as a dashboard.' },
       { kind: 'h', text: 'The left menu' },
-      { kind: 'p', text: 'The menu holds **Today**, **Stars**, **Numbers**, **Tarot** and **Energy Calendar**, then **Journal**, **Intentions**, **Badges**, **Charts**, **Reading Room** and **The Atlas Report**, with **Settings** at the foot.' },
+      { kind: 'p', text: 'The menu holds **Today**, **Stars**, **Numbers**, **Tarot**, **Ask the Atlas** and **Energy Calendar**, then **Journal**, **Intentions**, **Badges**, **Charts**, **Reading Room** and **The Atlas Report**, with **Settings** at the foot.' },
       { kind: 'h', text: 'Today in three columns' },
       {
         kind: 'list', items: [
@@ -673,6 +673,25 @@ export const ARTICLE_LIST: Article[] = [
 
   // Tarot
   {
+    slug: 'ask-the-atlas',
+    title: 'Ask the Atlas',
+    topic: 'tarot',
+    kind: 'article',
+    summary: 'Think of a question, tap the globe and watch an answer rise.',
+    keywords: ['ask', 'question', 'globe', 'ball', 'answer', 'shake', 'yes', 'no', 'fortune', 'sound', 'mute'],
+    blocks: [
+      { kind: 'p', text: 'Open **Tarot** and tap **Ask the Atlas**. Think of your question, then tap the globe. One of 20 answers rises through the liquid. It is free, with no limit, and works without an account.' },
+      { kind: 'list', items: [
+        'On a phone with a motion sensor you can shake the phone in place of a tap. On an iPhone, tap **Turn on shake** first and allow motion.',
+        'The speaker button turns the sounds off and on. Your choice is kept on that device.',
+        'The share button appears with the answer. The card and link carry the answer only.',
+      ] },
+      { kind: 'p', text: 'You never type your question, so it is not saved or sent anywhere. If your device is set to reduce motion, the answer appears without the swirl.' },
+      { kind: 'go', link: { tab: 'ask', label: 'Ask the Atlas' } },
+    ],
+    related: ['tarot-reading', 'share-a-reading'],
+  },
+  {
     slug: 'tarot-reading',
     title: 'Draw a tarot reading',
     topic: 'tarot',
@@ -859,7 +878,7 @@ export const ARTICLE_LIST: Article[] = [
     blocks: [
       {
         kind: 'steps', steps: [
-          { text: 'Tap the share button on a daily or weekly horoscope, a core number, your cycles, a numerology compatibility reading, a tarot reading or an earned badge.' },
+          { text: 'Tap the share button on a daily or weekly horoscope, a core number, your cycles, a numerology compatibility reading, a tarot reading, an answer from Ask the Atlas or an earned badge.' },
           { text: '**Share this reading** opens with a preview of the card. Choose a network, **Share by email** or **Copy link**, or **Share image** to use your device\'s own share sheet.', shot: S.share },
           { text: 'The link opens a page with the reading and its card on celestialatlas.app. On Android with the app installed, it opens in the app.' },
         ],

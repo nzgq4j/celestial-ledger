@@ -66,7 +66,7 @@ export const FAQ_LIST: Faq[] = [
   { id: 'rr-free', topic: 'reading', q: 'Are Reading Room articles free?', a: 'Yes, every article, with or without an account. They are also on the website at celestialatlas.app/reading-room.', keywords: ['articles', 'free'] },
 
   // Sharing
-  { id: 'share-what', topic: 'sharing', q: 'What can I share?', a: 'Daily and weekly horoscopes, your core numbers, cycles and lucky numbers, numerology compatibility, tarot readings and earned badges, each as a card with a link.', keywords: ['share', 'card'] },
+  { id: 'share-what', topic: 'sharing', q: 'What can I share?', a: 'Daily and weekly horoscopes, your core numbers, cycles and lucky numbers, numerology compatibility, tarot readings, answers from Ask the Atlas and earned badges, each as a card with a link.', keywords: ['share', 'card'] },
   { id: 'share-private', topic: 'sharing', q: 'Does a shared link include my birth details?', a: 'No. A shared link carries the reading, never your birth details.', keywords: ['privacy', 'link'] },
 
   // Atlas+
