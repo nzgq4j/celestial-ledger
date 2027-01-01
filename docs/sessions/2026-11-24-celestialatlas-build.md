@@ -285,3 +285,13 @@ footage; `tools/smooth-lip-match.py` puts that right.
 The generated shot also jumps at 7.4 and 15.2 seconds. Smoothing those jumps stretched the granite
 wall, which the owner noticed; the owner chose to cover both places with chart, number and card pictures.
 Check textured backgrounds at high contrast before sending a video.
+
+### Ask the Atlas (sample, January 1, 2027)
+
+The owner wants a question-answering globe as a Celestial Atlas feature: the answer rises out of dark
+purple liquid behind a fixed round window. Decisions: no Magic 8 Ball name, look or wording; no
+definitive "no" (and no flat "yes", since the app cannot know the question); no prediction or reflection
+wording on screen. Proposed and not yet confirmed: the name, the 20 answers, free for everyone, beside
+Tarot. `docs/ask-the-atlas/src.html` is a stand-alone sample with one answer; `build.sh` adds the
+typefaces and writes `sample.html`. It is one live WebGL drawing, so answers and translations are text, not
+clips. Nothing is in the app yet. Before release: a trademark check of the name, and a test on real phones.

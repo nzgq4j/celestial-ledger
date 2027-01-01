@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask the Atlas</title>
+<meta name="claude:search" content="A purple celestial globe that answers questions, in the manner of a fortune-telling ball. The person thinks of a question and taps the globe; dark purple liquid swirls behind a round gold window and a floating die rises until its answer can be read. An early sample with one answer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Cor;font-weight:700;src:url(data:font/woff2;base64,__COR__) format("woff2")}
+@font-face{font-family:Work;font-weight:700;src:url(data:font/woff2;base64,__WORK__) format("woff2")}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{color-scheme:dark;background:#0b0614 radial-gradient(120% 75% at 50% 46%,#3a1c60 0,#1d0d38 48%,#0b0614 100%);color:#fffaf0;
+  font:700 17px/1.4 Work,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;text-align:center}
+h1{font:700 clamp(34px,6.2vh,54px)/1.05 Cor,Georgia,serif;margin:0;padding:max(20px,3.4vh) 16px 0}
+main{position:relative;display:grid;place-items:center;container-type:size}
+#ball{--d:min(98cqw,98cqh);position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);
+  padding:0;border:0;background:none;border-radius:50%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ball:focus-visible{outline:3px solid #e9c46a;outline-offset:-10px}
+canvas{position:absolute;display:block;pointer-events:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#globe{inset:0;width:100%;height:100%}
+#liquid{left:15.5%;top:15.5%;width:69%;height:69%;border-radius:50%}
+#plain{display:none;position:absolute;inset:26%;place-items:center;font:700 clamp(26px,7cqw,46px)/1.05 Cor,serif;color:#fff3d6}
+p{margin:0;padding:0 16px max(26px,4.4vh);color:#e9c46a;min-height:4.6em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;min-height:0}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<h1>Ask the Atlas</h1>
+<main><button id="ball" aria-label="Ask the Atlas"><canvas id="liquid"></canvas><canvas id="globe"></canvas><span id="plain"></span></button></main>
+<p id="hint">Think of your question, then tap the globe</p>
+<p class="sr" id="said" role="status"></p>
+
+<script id="common" type="x-shader">
+precision highp float;
+varying vec2 uv;
+uniform sampler2D noiseTex;
+// smooth 3D noise from one texture read: red and green hold neighbouring layers
+float n3(vec3 x){
+  vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f);
+  vec2 rg=texture2D(noiseTex,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.).yx;
+  return mix(rg.x,rg.y,f.z);
+}
+float fbm(vec3 p){return .53*n3(p)+.28*n3(p*2.03+7.)+.14*n3(p*4.1+3.)+.05*n3(p*8.3);}
+float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+</script>
+
+<!-- the liquid and the die; z runs toward the viewer and the glass is at z = 0 -->
+<script id="liquidFS" type="x-shader">
+uniform sampler2D words;
+uniform vec3 dieN[10], pos;      // face directions; the die is the space between ten pairs of planes
+uniform mat3 rot;                // die space to view space
+uniform float time, size, flow, twist, stir, px;
+const float IN=.7557613;         // distance from centre to face, for edge 1
+vec2 spin(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
+float ink(vec3 q){
+  // the whole body of liquid turns, and twists more at the middle; the folds come from bending noise with noise
+  q.xy=spin(q.xy,flow+twist*(1.-length(q.xy)));
+  vec3 w=vec3(n3(q*1.5+vec3(0.,time*.10,time*.07)),n3(q*1.5+vec3(5.2,1.3-time*.08,2.)),n3(q*1.7+9.))-.5;
+  return fbm(q*1.75+w*(2.1+stir*1.2)+vec3(time*.03,-time*.055,time*.05));
+}
+void main(){
+  float r=length(uv); if(r>1.01){gl_FragColor=vec4(0.);return;}
+  vec3 ro=vec3(0.,0.,4.6), rd=normalize(vec3(uv*.985,0.)-ro);
+  vec3 o=ro-rd*(ro.z/rd.z);                        // where the ray meets the glass
+  float deep=clamp(-(pos.z+IN*size),0.,3.);        // how far the die still has to come
+  vec2 wob=vec2(n3(vec3(uv*2.4,time*.5)),n3(vec3(uv*2.4+9.,time*.5+4.)))-.5;
+  o.xy+=wob*(.012+.11*min(deep,1.)+.05*stir);      // liquid in between bends the view
+
+  // the die
+  vec3 p=(o-pos)*rot, d=rd*rot; float tn=-9.,tf=99.; vec3 n=vec3(0.); float h=IN*size;
+  for(int i=0;i<10;i++){
+    float dn=dot(dieN[i],d),pn=dot(dieN[i],p); dn=abs(dn)<1e-5?1e-5:dn;
+    float a=(-h*sign(dn)-pn)/dn,b=(h*sign(dn)-pn)/dn;
+    if(a>tn){tn=a;n=-sign(dn)*dieN[i];} tf=min(tf,b);
+  }
+  bool hit=tn<tf&&tf>0.; float far=2.4,tz=hit?max(tn,0.):far;
+  vec3 col=vec3(0.); float solid=hit?1.:0.;
+  if(hit){
+    vec3 q=p+d*tz; float edge=9.; vec3 nb=n;
+    for(int i=0;i<10;i++){                         // distance to the nearest edge of this face
+      float c=dot(dieN[i],n); if(abs(c)>.999) continue;
+      vec3 m=dieN[i]*(dot(dieN[i],q)<0.?-1.:1.); c=dot(m,n);
+      float e=(h-dot(m,q))/sqrt(1.-c*c); if(e<edge){edge=e;nb=m;}
+    }
+    edge/=size;
+    vec3 bn=normalize(mix(normalize(n+nb),n,smoothstep(0.,.075,edge)));
+    vec3 N=rot*bn, V=-rd, L=normalize(vec3(-.45,.75,.75)), H=normalize(L+V);
+    float dif=max(dot(N,L),0.), sp=pow(max(dot(N,H),0.),38.), fr=pow(1.-max(dot(N,V),0.),3.);
+    float cloud=fbm(q*3.4/size+4.);
+    col=mix(vec3(.17,.065,.36),vec3(.46,.25,.79),.16+.66*dif)*(.74+.5*cloud);
+    col+=vec3(.30,.16,.52)*pow(max(0.,1.-edge*3.2),2.)*.55;             // light gathers at the edges
+    float rim=smoothstep(.052,.044,edge)*smoothstep(.026,.034,edge);
+    col=mix(col,vec3(1.15,.80,.30)*(.55+.85*dif),rim*.85);               // thin gold line inside each face
+    if(n.z>.99){                                    // the face that carries the answer
+      vec2 tuv=q.xy/(size*.5773503)*.5+.5;
+      vec4 w=texture2D(words,tuv), wl=texture2D(words,tuv+vec2(-.0035,.0045));
+      col=mix(col,vec3(1.,.93,.78)*(2.3+.3*dif)+.5*max(0.,w.r-wl.r),w.r);
+    }
+    col+=vec3(1.,.9,.98)*sp*.28+vec3(.5,.35,.9)*fr*.35;
+  }
+
+  // the liquid in front of whatever the ray met
+  float jit=h1(gl_FragCoord.xy+fract(time)*61.), T=1.; vec3 acc=vec3(0.);
+  const int N=9; float dt=tz/float(N);
+  for(int i=0;i<N;i++){
+    float s=(float(i)+jit)*dt; vec3 q=o+rd*s;
+    float k=ink(q), dens=mix(.35,8.,smoothstep(.34,.72,k))*(1.+stir*.9);
+    float a=1.-exp(-dens*dt);
+    float lit=exp(-s*1.25)*(.55+.45*clamp(.5+q.y*.5-q.x*.25,0.,1.));
+    vec3 c=mix(vec3(.055,.016,.125),vec3(.40,.15,.66),smoothstep(.42,.80,k)*lit);
+    c+=vec3(.55,.20,.50)*smoothstep(.62,.86,k)*lit*.35;                  // rosier where the folds are thick
+    acc+=T*a*c; T*=1.-a;
+  }
+  col=mix(vec3(.022,.008,.055),col,solid)*T+acc;
+
+  // gold dust carried round by the liquid
+  for(int L=0;L<2;L++){
+    float z=.12+.34*float(L), sc=7.+4.*float(L); if(z>tz+.05) continue;
+    vec2 g=spin(uv*(1.+z*.25),(flow+twist*(1.-r))*(1.-.25*float(L)))*sc+vec2(time*.05,-time*.09)*(1.+float(L));
+    vec2 id=floor(g),f=fract(g)-.5; float a=h1(id+float(L)*17.);
+    vec2 off=(vec2(h1(id+3.),h1(id+8.))-.5)*.7; float dd=length(f-off)/sc;
+    float tw=.5+.5*sin(time*(1.+a*3.)+a*40.);
+    col+=vec3(1.,.78,.42)*step(.80,a)*exp(-dd*dd/(3e-5+px*px*.35))*tw*(.75-.35*float(L));
+  }
+  // the bowl darkens toward its rim
+  col*=mix(1.,.22,smoothstep(.70,1.,r)); col*=1.-.35*smoothstep(.55,1.,r)*smoothstep(-.2,1.,uv.y);
+  col=1.-exp(-col*1.28); col+=(jit-.5)/200.;
+  gl_FragColor=vec4(col,1.);
+}
+</script>
+
+<!-- the globe: drawn once, with a clear window; what stays over the window is the glass -->
+<script id="globeFS" type="x-shader">
+uniform float px;
+const float W=.70;
+float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,c=b-a;return length(q-c*clamp(dot(q,c)/dot(c,c),0.,1.));}
+// a studio: one tall soft light on the left, a broad one above, a faint violet glow from below
+vec3 room(vec3 d){
+  vec3 c=mix(vec3(.05,.02,.11),vec3(.17,.09,.30),.5+.5*d.y);
+  c+=vec3(1.,.93,.98)*smoothstep(.30,.10,abs(d.x+.56))*smoothstep(.62,.25,abs(d.y-.36))*1.25;
+  c+=vec3(.95,.85,1.)*smoothstep(.55,.95,d.y)*.55;
+  c+=vec3(.50,.22,.72)*smoothstep(-.35,-.95,d.y)*.5;
+  c+=vec3(1.,.72,.42)*smoothstep(.16,.04,abs(d.x-.80))*smoothstep(.7,.2,abs(d.y))*.5;
+  return c;
+}
+void main(){
+  float r=length(uv)/.975; vec2 p=uv/.975; float aa=px*1.5;
+  if(r>1.+aa){gl_FragColor=vec4(0.);return;}
+  vec3 n=vec3(p,sqrt(max(0.,1.-r*r))), v=vec3(0.,0.,1.); vec4 o;
+  if(r>W){
+    float fr=pow(1.-n.z,3.);
+    vec3 m=vec3(n.x*.94+n.y*.34,n.y*.94-n.x*.34,n.z); m=vec3(m.x,m.y*.9-m.z*.44,m.z*.9+m.y*.44);  // tilted axis
+    float lon=atan(m.x,m.z),lat=asin(clamp(m.y,-1.,1.));
+    vec3 col=mix(vec3(.085,.028,.175),vec3(.17,.065,.33),fbm(m*3.+2.));
+    float line=0.,cl=max(cos(lat),.05), w=.0042;
+    float a=abs(fract(lon*12./6.2831853+.5)-.5)*6.2831853/12.*cl, b=abs(fract(lat*12./6.2831853+.5)-.5)*6.2831853/12.;
+    float fw=px*1.3/max(n.z,.16);
+    line=max(smoothstep(w+fw,w,a)*smoothstep(1.32,1.30,abs(lat)),smoothstep(w+fw,w,b))*.5;
+    float ec=abs(lat-.41*sin(lon)); line=max(line,smoothstep(.009+fw,.009,abs(ec-.055))*.9);
+    float tick=abs(fract(lon*72./6.2831853)-.5); line=max(line,smoothstep(.42,.47,tick)*smoothstep(.055,.05,ec)*.6);
+    // stars and the lines that join them
+    vec2 g=vec2(lon*3.2,lat*3.6),id=floor(g); float st=0.,jn=0.;
+    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+      vec2 c=id+vec2(float(x),float(y)); vec2 s=c+.5+(vec2(h1(c),h1(c+41.))-.5)*.72; vec2 q=(g-s)*vec2(cl,1.);
+      float m2=.028+.050*h1(c+9.),dd=length(q);
+      float an=atan(q.y,q.x); st=max(st,smoothstep(m2+fw*3.,m2*.6,dd*(1.+.55*abs(sin(an*2.)))));
+      if(h1(c+5.)>.40){vec2 c2=c+(h1(c+6.)>.5?vec2(1.,0.):vec2(0.,1.)); vec2 s2=c2+.5+(vec2(h1(c2),h1(c2+41.))-.5)*.72;
+        jn=max(jn,smoothstep(.013+fw*3.,.010,seg(g,s,s2)));}
+    }
+    float pole=smoothstep(1.28,1.15,abs(lat)); float gold=clamp(max(max(line,st),jn*.55)*pole,0.,1.);
+    vec3 L=normalize(vec3(-.5,.75,.6)); float dif=max(dot(n,L),0.); vec3 R=reflect(-v,n);
+    col*=.35+1.25*dif; 
+    vec3 au=vec3(1.15,.74,.22)*(.34+.95*dif)+vec3(1.,.85,.6)*pow(max(dot(R,L),0.),8.)*.5;
+    col=mix(col,au,gold*.88);
+    col+=room(R)*(.07+.55*fr);                                        // clear lacquer over everything
+    col+=vec3(.45,.24,.85)*pow(1.-n.z,4.)*.55;
+    col*=mix(.45,1.,smoothstep(W+.10,W+.17,r));                       // the collar shades the globe beside it
+    // the collar: a rounded gold ring with a fine inner step
+    float R0=W+.058,hw=.058,u=(r-R0)/hw;
+    if(abs(u)<1.){
+      float s1=u>-.42?(u-.29)/.71:(u+.71)/.29; vec2 dir=p/r;
+      vec3 N=normalize(vec3(dir*s1*(u>-.42?.95:.8),sqrt(max(.02,1.-s1*s1*.9)))); vec3 rr=reflect(-v,N);
+      float an=atan(p.y,p.x);
+      vec3 e=room(rr), gl=vec3(1.,.72,.26)*(.22+1.5*dot(e,vec3(.35,.45,.2))+.25*e)+vec3(.26,.155,.035);
+      gl*=.86+.14*sin(an*220.);
+      if(u>-.42){ // engraved degree marks, longer every fifth
+        float k=an*180./6.2831853, t5=abs(fract(k/5.)-.5)>.46?1.:0., t=smoothstep(.36,.44,abs(fract(k)-.5));
+        gl*=1.-.55*t*smoothstep(.30,.22,abs(u-.3)*(t5>0.?.62:1.4));
+      }
+      gl*=mix(.35,1.,smoothstep(1.,.86,abs(s1)));
+      float cov=smoothstep(1.,1.-aa/hw,abs(u)); col=mix(col,gl,cov);
+    }
+    col=1.-exp(-col*1.5); col=pow(col,vec3(.92));
+    float cov=smoothstep(1.+aa*.2,1.-aa,r); o=vec4(col*cov,cov);
+  }else{
+    vec2 q=p/W; float rr=length(q); vec3 g=normalize(vec3(q*.62,1.));
+    float sh=smoothstep(.86,1.,rr)*.75; sh=max(sh,smoothstep(.72,1.02,length(q-vec2(-.05,.09)*-1.))*.5*smoothstep(-.1,.4,q.y));
+    // one curved window reflection and a faint rim of light
+    float band=smoothstep(.90,.86,rr)*smoothstep(.76,.80,length(q-vec2(.07,-.07)));
+    float ang=atan(q.y,q.x); band*=smoothstep(1.35,2.0,ang)*smoothstep(3.05,2.4,ang);
+    float low=smoothstep(.93,.90,rr)*smoothstep(.845,.90,length(q-vec2(-.03,.03)))*smoothstep(-.35,-.8,ang)*smoothstep(-1.9,-1.3,ang);
+    float gleam=band*.30+low*.16+.035*smoothstep(1.,-.6,length(q-vec2(-.5,.6)));
+    vec3 c=vec3(1.,.95,1.)*gleam; float al=max(sh*(1.-gleam),0.); o=vec4(c,clamp(al+gleam*.25,0.,1.));
+  }
+  gl_FragColor=o;
+}
+</script>
+
+<script>
+{
+const ANSWER='The sky looks bright';
+const $=i=>document.getElementById(i), ball=$('ball'), liquid=$('liquid'), globe=$('globe');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const mix=(a,b,k)=>a+(b-a)*k, cl=x=>Math.min(1,Math.max(0,x)), sm=x=>(x=cl(x),x*x*(3-2*x));
+const REVEAL=2.9, SINK=.55;                     // seconds from the tap to the settled answer; the first part hides the old one
+
+// ---- the answer, set as large as the triangle allows
+function lettering(say){
+  const S=1024,c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d');
+  const w=say.toUpperCase().split(' '), R=S/2; let best={size:0};
+  const inner=.84;                              // share of the face that lettering may use
+  for(let m=0;m<1<<(w.length-1);m++){
+    const rows=[[w[0]]]; for(let i=1;i<w.length;i++) m>>(i-1)&1?rows.push([w[i]]):rows.at(-1).push(w[i]);
+    const L=rows.map(r=>r.join(' ')); if(L.length>5) continue;
+    g.font='700 100px Cor'; const wide=L.map(s=>g.measureText(s).width/100+.02*s.length);
+    for(let size=250;size>40&&size>best.size;size-=3){
+      const lead=size*.86,cap=size*.63,H=lead*(L.length-1)+cap, low=R*(1+.5*inner)-R*.055;
+      for(let up=0;up<220;up+=14){              // apex is at the top: every line must clear the sloping sides
+        const ok=L.every((s,i)=>{const top=low-up-H+i*lead; return wide[i]*size/2<=(top-(R-R*inner))/Math.sqrt(3)});
+        if(ok){best={size,L,lead,cap,base:low-up-H+cap};break}
+      }
+      if(best.size===size) break;
+    }
+  }
+  g.fillStyle='#fff'; g.textAlign='center'; g.font=`700 ${best.size}px Cor`;
+  if('letterSpacing' in g) g.letterSpacing=best.size*.02+'px';
+  best.L.forEach((s,i)=>{const y=best.base+i*best.lead;
+    g.fillText(s,R,y)});
+  return c;
+}
+
+// ---- the die: an icosahedron turned so that one face looks out of the window, point up
+const F=(1+Math.sqrt(5))/2, dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], scale=(a,k)=>a.map(x=>x*k), unit=a=>scale(a,1/Math.hypot(...a));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const V0=[],N0=[[1,1,1],[1,1,-1],[1,-1,1],[-1,1,1]];
+for(const a of[1,-1])for(const b of[1,-1])V0.push([0,a,b*F],[a,b*F,0],[b*F,0,a]);
+for(const b of[1,-1])N0.push([1/F,0,b*F],[0,b*F,1/F],[b*F,1/F,0]);
+const nz=unit(N0[0]), v0=V0.slice().sort((a,b)=>dot(b,nz)-dot(a,nz))[0], ny=unit(v0.map((x,i)=>x-nz[i]*dot(v0,nz))), nx=cross(ny,nz);
+const turn=a=>[dot(a,nx),dot(a,ny),dot(a,nz)], FACES=N0.map(a=>turn(unit(a))), CORNERS=V0.map(a=>scale(turn(a),.5));
+const axis=(u,t)=>{const[x,y,z]=u,c=Math.cos(t),s=Math.sin(t),k=1-c;return[[c+x*x*k,x*y*k-z*s,x*z*k+y*s],[y*x*k+z*s,c+y*y*k,y*z*k-x*s],[z*x*k-y*s,z*y*k+x*s,c+z*z*k]]};
+const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const SIZE=1.50;
+
+// ---- everything that moves, as a function of the seconds since the tap
+let ask={from:0,ax:[.5,.8,.2],tum:2.4,sx:.3,sy:-.2,way:1,tw:0}, had=false, asked=false;
+const roll=()=>{const q=Math.random;return{from:0,ax:unit([q()-.5||.1,q()-.5,(q()-.5)*.8]),tum:2+q()*1.1,sx:(q()-.5)*.7,sy:-.15-q()*.35,way:q()<.5?-1:1,tw:0}};
+function pose(t,now){
+  let depth=3.2,tum=0,ax=ask.ax,x=0,y=0,stir=0,add=0,tw=0;
+  const still=calm.matches;
+  if(asked){
+    const back=had?sm(t/SINK):1;
+    if(back<1){depth=mix(.02,2.6,back*back);tum=back*.9;stir=back}
+    else{
+      const u=cl((t-SINK)/(REVEAL-SINK)), e=1-(1-u)**2.6, late=Math.max(0,t-SINK);
+      depth=mix(2.5,.015,still?1:e)+(still?0:.05*Math.exp(-late*1.1)*Math.sin(late*5)**2);
+      const ring=Math.exp(-late*1.25);
+      tum=still?0:ask.tum*(1-sm(u*1.12))+.30*ring*Math.sin(late*4.3);
+      x=still?0:ask.sx*(1-e)+.05*ring*Math.sin(late*3.1); y=still?0:ask.sy*(1-e);
+      stir=Math.exp(-late*1.5);
+    }
+    add=ask.way*3.2*(1-Math.exp(-t*1.15));       // the swirl starts hard and dies away
+    tw=ask.tw*Math.exp(-t*.5)+ask.way*2.1*(1-Math.exp(-t*2))*Math.exp(-t*.3);
+  }
+  const bob=still?0:1, settle=asked?cl((t-SINK)/REVEAL):0;
+  let M=axis(ax,tum);
+  M=mul(axis([1,0,0],bob*settle*.030*Math.sin(now*.9)),mul(axis([0,1,0],bob*settle*.034*Math.sin(now*.7+1)),mul(axis([0,0,1],bob*settle*.022*Math.sin(now*.5)),M)));
+  const reach=Math.max(...CORNERS.map(c=>dot(M[2],c)))*SIZE;          // the corner nearest the glass never passes through it
+  return{M,pos:[x+bob*settle*.010*Math.sin(now*.6),y+bob*settle*.012*Math.sin(now*.8),-(depth+reach)],stir:still?0:stir,add:still?0:add,tw:still?0:tw};
+}
+
+// ---- drawing
+const VS='attribute vec2 a;varying vec2 uv;void main(){uv=a;gl_Position=vec4(a,0.,1.);}';
+function make(canvas,fs,opt){
+  const gl=canvas.getContext('webgl',opt); if(!gl) throw Error('no webgl');
+  const pr=gl.createProgram();
+  for(const[k,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,$('common').textContent+$(fs).textContent]]){
+    const sh=gl.createShader(k); gl.shaderSource(sh,s); gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh)); gl.attachShader(pr,sh);
+  }
+  gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(pr,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  const at={},u=n=>at[n]??=gl.getUniformLocation(pr,n);
+  const tex=(unitNo,wrap,put)=>{gl.activeTexture(gl.TEXTURE0+unitNo);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());put();
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)};
+  tex(0,gl.REPEAT,()=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,NOISE)); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.uniform1i(u('noiseTex'),0);
+  return{gl,u,tex,draw(){gl.viewport(0,0,canvas.width,canvas.height);gl.drawArrays(gl.TRIANGLES,0,3)}};
+}
+const NOISE=new Uint8Array(256*256*4);
+{let s=7;const v=new Uint8Array(65536).map(()=>(s=(s*1664525+1013904223)>>>0)>>>24);
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=y*256+x;NOISE[i*4]=v[i];NOISE[i*4+1]=v[((y-17)&255)*256+((x-37)&255)];NOISE[i*4+3]=255}}
+
+let A,B,quality=1,base=0;
+function fit(){
+  const k=Math.min(devicePixelRatio||1,2), d=ball.clientWidth;
+  liquid.width=liquid.height=Math.max(160,Math.min(760,Math.round(d*.69*k*quality)));
+}
+function dress(){                               // the parts that hold still
+  const k=Math.min(devicePixelRatio||1,3), d=Math.min(1800,Math.round(ball.clientWidth*k));
+  globe.width=globe.height=d; B.gl.uniform1f(B.u('px'),2/d); B.draw();
+  const s=$('sky'),g=s.getContext('2d'); s.width=innerWidth*k; s.height=innerHeight*k; g.fillStyle='#fff3d6';
+  let q=11; const r=()=>(q=(q*16807)%2147483647)/2147483647;
+  for(let i=0;i<innerWidth*innerHeight/5200;i++){g.globalAlpha=.12+.5*r()**2;g.beginPath();g.arc(r()*s.width,r()*s.height,(.5+r()*.9)*k,0,7);g.fill()}
+}
+function paint(now,t){
+  const P=pose(t,now),{gl,u}=A, M=P.M, flow=(base+P.add+(calm.matches?0:now*.035))%(Math.PI*200);
+  gl.uniform1f(u('time'),calm.matches?12:now+12); gl.uniform1f(u('flow'),flow); gl.uniform1f(u('twist'),P.tw); gl.uniform1f(u('stir'),P.stir); gl.uniform1f(u('size'),SIZE);
+  gl.uniform1f(u('px'),2/liquid.width); gl.uniform3fv(u('pos'),P.pos);
+  gl.uniformMatrix3fv(u('rot'),false,[0,1,2].flatMap(c=>M.map(row=>row[c]))); A.draw();
+}
+// the globe shakes for a moment when it is asked
+const jolt=t=>{if(calm.matches||!asked||t>.75){ball.style.transform='';return}const k=(1-t/.75)**2*9;ball.style.transform=`translate(${Math.sin(t*46)*k}px,${Math.cos(t*39)*k*.6}px) rotate(${Math.sin(t*41)*k*.22}deg)`};
+
+const clock=()=>performance.now()/1000; let busy=false,timer;
+function go(){
+  if(busy) return; busy=true;
+  const now=clock(),P=pose(now-ask.from,now);    // the next swirl carries on from this one
+  base+=asked?P.add:0; had=asked; asked=true; ask=roll(); ask.tw=P.tw; ask.from=now;
+  $('hint').textContent='\u00a0'; $('said').textContent='';
+  clearTimeout(timer); timer=setTimeout(()=>{busy=false;$('hint').textContent='Tap to ask again';$('said').textContent=ANSWER},REVEAL*1000);
+}
+ball.addEventListener('click',go);
+
+let slow=0,last=0;
+function loop(ms){
+  const now=ms/1000, t=now-ask.from; paint(now,Math.max(0,t)); jolt(Math.max(0,t));
+  const gap=ms-last; last=ms;                   // a slower phone gets a softer picture, never a slower one
+  if(gap<200){slow=gap>24?slow+1:Math.max(0,slow-.5); if(slow>24&&quality>.62){quality*=.8;slow=0;fit()}}
+  if(!window.HOLD) requestAnimationFrame(loop);
+}
+const fonts=Promise.all([document.fonts.load('700 40px Cor'),document.fonts.load('700 16px Work')]);
+fonts.catch(()=>{}).then(()=>{
+  try{
+    A=make(liquid,'liquidFS',{alpha:true,antialias:false}); B=make(globe,'globeFS',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});
+  }catch(e){                                    // no 3D drawing on this device: the words simply appear
+    console.error(e); $('plain').style.display='grid';
+    ball.addEventListener('click',()=>{$('plain').textContent='';setTimeout(()=>$('plain').textContent=ANSWER,900)}); return;
+  }
+  const{gl}=A; A.say=s=>{A.tex(1,gl.CLAMP_TO_EDGE,()=>{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,lettering(s));gl.generateMipmap(gl.TEXTURE_2D)});
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.uniform1i(A.u('words'),1)};
+  A.say(ANSWER); gl.uniform3fv(A.u('dieN'),FACES.flat());
+  fit(); dress(); const ro=new ResizeObserver(()=>{fit();dress()}); ro.observe(ball);
+  for(const[c,f]of[[liquid,0],[globe,1]]) c.addEventListener('webglcontextlost',()=>{if(!f) location.reload()});
+  window.still=(now,t,said)=>{if(said)A.say(said);asked=t>=0;ask.from=now-t;paint(now,Math.max(0,t));A.gl.finish()};
+  requestAnimationFrame(loop);
+});
+}
+</script>
+</body>
+</html>
