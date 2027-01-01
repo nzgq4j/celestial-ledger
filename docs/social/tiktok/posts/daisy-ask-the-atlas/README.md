@@ -40,18 +40,16 @@ Turn on TikTok's AI-generated content label and content disclosure.
 
 - Daisy: look 7, chosen by the owner: short bob, black sleeveless top, pearl stud, in a modern suburban
   backyard by day. On the Daisy flow in ElevenLabs (GPT Image 2.5): `open-frame.png` (with the phone) is node
-  `TqVrUC7aGKmhtKS5nVet`; `start-frame.png` (square to the camera, for the closing) is `dKBXQeDcp7cMPzp6WMEI`.
-- Her shots: Gemini Omni Flash 1.2 (nodes `Bu58iQP1wfaXy8OJwIlf`, `FnoSDYHAEVznRrqk4P5f`), with each picture as
+  `TqVrUC7aGKmhtKS5nVet`; `start-frame.png` (square to the camera, arms loosely folded, for the closing) is `DNA97hDzc6yGV9xoua2a`.
+- Her shots: Gemini Omni Flash 1.2 (nodes `Bu58iQP1wfaXy8OJwIlf`, `kwhb5IGYpjckYu21PiQh`), with each picture as
   the exact first frame and the camera still. `open-footage.mp4` has its first 1.5 seconds slowed to 1.9, so she
   looks up as the voice starts. Lips matched to `open-voice.mp3` and `close-voice.mp3` by Eleven Lipsync, then
-  brought to 30 fps with `tools/smooth-lip-match.py`: `open.mp4`, `close.mp4`. 13,374 credits in all.
+  brought to 30 fps with `tools/smooth-lip-match.py`: `open.mp4`, `close.mp4`. The closing is
+  the second take: in the first, she spoke more slowly than the voice track, so her head kept moving after the last
+  word. `tools/fit-closing-to-voice.py` now times the shot to the voice and lets her settle.
 - Voice: ElevenLabs, Eleven v4, "Fiona" (`RXtWW6etvimS8QJ5nhVk`), take 1.
 - App: `app/`, recorded from the app itself by `tools/capture-ask.mjs`. The answers are steered to "A door
   is opening", "Your stars are smiling" and "Talk it over with a friend". `ask.wav` is the app's own sound.
 - Music: the Daisy series theme.
-
-**Closing being remade:** the owner saw her head bounce after the last word (a quick jerk in the generated shot, 4.4
-to 4.7 seconds into `close.mp4`) and asked for a more natural pose than arms at her sides. `start-frame.png` is now
-the folded-arms picture (node `DNA97hDzc6yGV9xoua2a`); `close.mp4` and `video.mp4` are still the earlier take.
 
 Rebuild: `node docs/social/tiktok/tools/video-daisy-ask-the-atlas.mjs`.

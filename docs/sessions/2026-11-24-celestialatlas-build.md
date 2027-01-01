@@ -320,3 +320,7 @@ modern suburban backyard by day), an opening where she is frustrated with a text
 where she stands square to the camera. Full motion worked best with the picture wired as `start_frame`, the
 camera told to stay still and the spoken words in the prompt: no jumps and no background distortion. Cost:
 about 640 credits a second for the shot and 300 a second for the lip match.
+The owner sent back the first closing: her head bounced after the last word, and her arms hung at her sides. The
+bounce came from the video model speaking more slowly than the recorded voice. For every lip-matched shot, compare
+where speech ends in the shot and in the voice track; `tools/fit-closing-to-voice.py` lines them up. Prefer a
+natural arm pose (here loosely folded) to arms at her sides.

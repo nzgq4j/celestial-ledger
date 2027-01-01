@@ -22,7 +22,7 @@ converted to black and white here, so the two match exactly; attach it to the fl
 Look 6 was edited from look 3 (node `NNRFMaZ7JrsHmjRmL4BR`): three-quarter view, level eyebrows, dark
 granite wall. It is the first look made for full motion; see `../posts/daisy-january-story/`.
 
-Look 7 was edited from look 5's hair and top (node `dKBXQeDcp7cMPzp6WMEI`), made for full motion; the version
+Look 7 was edited from look 5's hair and top (node `DNA97hDzc6yGV9xoua2a`, arms loosely folded), made for full motion; the version
 with a phone is in `../posts/daisy-ask-the-atlas/`.
 
 To use a look, animate its portrait with the new voiceover. Look 2 is 16:9 and needs a
