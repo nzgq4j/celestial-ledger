@@ -29,6 +29,8 @@ export function AskAtlas() {
   const [loud, setLoud] = useState(soundOn);
   const [answer, setAnswer] = useState<number | null>(null);
   const [asked, setAsked] = useState(false);
+  /** The latest answer on the die, kept apart from the drawing so a globe made later shows it too. */
+  const said = useRef<{ words: string; at: number } | null>(null);
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // The drawing is made again if the phone takes it away (up to three times), and the words simply
@@ -47,6 +49,7 @@ export function AskAtlas() {
       if (!alive) return;
       try {
         globe.current = createGlobe(host, () => { if (attempt < 3) setAttempt(attempt + 1); else setPlain(true); });
+        if (said.current) globe.current.ask(said.current.words, (performance.now() - said.current.at) / 1000);
       } catch { setPlain(true); }
     });
     return () => { alive = false; globe.current?.destroy(); globe.current = null; };
@@ -58,7 +61,8 @@ export function AskAtlas() {
     busy.current = true;
     const i = draw();
     setAsked(true); setAnswer(null);
-    globe.current?.ask(s.answers[i].toLocaleUpperCase(app.locale));
+    said.current = { words: s.answers[i].toLocaleUpperCase(app.locale), at: performance.now() };
+    globe.current?.ask(said.current.words);
     sound.play();
     void tap();
     timer.current = setTimeout(() => { busy.current = false; setAnswer(i); void tap(); }, REVEAL * 1000);

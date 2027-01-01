@@ -66,8 +66,11 @@ function program(canvas: HTMLCanvasElement, fragment: string, options: WebGLCont
 }
 
 export interface Globe {
-  /** Starts the swirl; `words` are on the die when it comes up, REVEAL seconds later. */
-  ask(words: string): void;
+  /**
+   * Starts the swirl; `words` are on the die when it comes up, REVEAL seconds later. `ago`: seconds since
+   * the question was asked, for a globe made after it.
+   */
+  ask(words: string, ago?: number): void;
   /** The globe with its settled answer, `size` pixels wide. */
   picture(size: number): HTMLCanvasElement;
   destroy(): void;
@@ -135,9 +138,9 @@ export function createGlobe(host: HTMLElement, onLost: () => void): Globe {
   frame = requestAnimationFrame(loop);
 
   return {
-    ask(words) {
+    ask(words, ago = 0) {
       const now = performance.now() / 1000, p = pose(q, since(now), now, again, calm.matches); // the next swirl carries on from this one
-      base += p.flow; again = q !== null; q = question(now, p.twist); next = words;
+      base += p.flow; again = q !== null; q = question(now - ago, p.twist); next = words;
     },
     picture(size) {
       const c = document.createElement('canvas'); c.width = c.height = size;

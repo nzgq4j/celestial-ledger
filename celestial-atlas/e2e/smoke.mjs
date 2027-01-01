@@ -284,6 +284,24 @@ if (aPng.toString('ascii', 1, 4) !== 'PNG' || aPng.readUInt32BE(16) !== 1080 || 
 await axe('ask-share');
 await aShare.getByRole('button', { name: 'Close' }).click();
 await aShare.waitFor({ state: 'detached' });
+// A phone can take the drawing away: the globe made again still carries its answer.
+const dieWhites = () => page.evaluate(async () => {
+  await new Promise(r => setTimeout(r, 1200));
+  const live = document.querySelector('[data-testid="ask-globe"] canvas');
+  return new Promise(r => requestAnimationFrame(() => {
+    const c = document.createElement('canvas'); c.width = live.width; c.height = live.height;
+    const g = c.getContext('2d'); g.drawImage(live, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 225 && d[i + 1] > 215 && d[i + 2] > 205) n++;
+    r(n);
+  }));
+});
+const lettersBefore = await dieWhites();
+await page.evaluate(() => { const c = document.querySelector('[data-testid="ask-globe"] canvas'); c.dataset.old = '1'; c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext(); });
+await page.waitForFunction(() => { const c = document.querySelector('[data-testid="ask-globe"] canvas'); return c && !c.dataset.old; });
+const lettersAfter = await dieWhites();
+if (lettersBefore < 50 || lettersAfter < lettersBefore * 0.5) throw new Error(`the answer was lost with the drawing: ${lettersBefore} then ${lettersAfter}`);
+console.log('ask: lettering before and after losing the drawing', lettersBefore, lettersAfter);
 await globe.click();
 await page.waitForFunction(was => { const a = document.querySelector('[data-testid="ask-answer"]')?.textContent; return a && a !== was; }, firstAnswer, { timeout: 8000 });
 await page.goBack();
