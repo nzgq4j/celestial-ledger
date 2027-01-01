@@ -16,6 +16,8 @@ export interface CardContent {
   date: string;
   /** "Badge earned" in the member's language. */
   eyebrow: string;
+  /** The metal badge, drawn 64:72. Without it the flat shield is used. */
+  art?: HTMLCanvasElement | null;
 }
 
 /** The ionicon recoloured for drawing outside the page (classes have no CSS there). */
@@ -23,8 +25,12 @@ export function tintIcon(dataUrl: string, color: string): string {
   const svg = decodeURIComponent(dataUrl.replace(/^data:image\/svg\+xml;utf8,/, ''));
   const tinted = svg
     .replace("<svg ", `<svg fill='${color}' stroke='${color}' `)
-    .replace(/class='ionicon-fill-none'/g, "fill='none' stroke-width='32' stroke-linecap='round' stroke-linejoin='round'")
-    .replace(/class='ionicon-stroke-width'/g, "stroke-width='32'")
+    .replace(/<[^<>]*class='(ionicon-fill-none|ionicon-stroke-width|ionicon-fill-none ionicon-stroke-width)'[^<>]*>/g, (tag, kind: string) => {
+      // Some icons set these themselves; the same attribute twice would make the picture invalid.
+      const own = { fill: 'none', 'stroke-width': '32', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+      const wanted = Object.entries(own).filter(([name]) => (kind === 'ionicon-stroke-width' ? name === 'stroke-width' : true) && !new RegExp(`\\s${name}=`).test(tag));
+      return tag.replace(/class='[^']*'/, wanted.map(([name, value]) => `${name}='${value}'`).join(' '));
+    })
     .replace(/ class='ionicon'/g, '');
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(tinted)}`;
 }
@@ -239,15 +245,18 @@ export async function renderBadgeCard(c: CardContent): Promise<Blob> {
   drawBrand(ctx, C, 112, 26);
 
   // Badge.
-  const [shield, icon] = await Promise.all([loadImage(shieldSvg(c.color)), loadImage(tintIcon(c.icon, '#fffaf0'))]);
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
-  ctx.drawImage(shield, 540 - 150, 150, 300, 338);
+  if (c.art) ctx.drawImage(c.art, 540 - 165, 131, 330, 371);
+  else ctx.drawImage(await loadImage(shieldSvg(c.color)), 540 - 150, 150, 300, 338);
   ctx.restore();
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
-  ctx.drawImage(icon, 540 - 58, 150 + 338 * 0.38 - 58, 116, 116);
-  ctx.restore();
+  if (!c.art) {
+    const icon = await loadImage(tintIcon(c.icon, '#fffaf0'));
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+    ctx.drawImage(icon, 540 - 58, 150 + 338 * 0.38 - 58, 116, 116);
+    ctx.restore();
+  }
 
   drawPill(ctx, c.eyebrow, C / 2, 520, 22);
 

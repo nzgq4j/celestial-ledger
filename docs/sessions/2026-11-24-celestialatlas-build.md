@@ -1524,6 +1524,15 @@ block with its link to `/numerology/2027`, so no extra redeploy was needed.
   earning Second Look, or saving a note. The screen now keeps track of the open entry itself.
   `e2e/journal.mjs` checks it.
 
+- **Metal badges (January 1, 2027).** Badges are drawn as 3D metal medals with the app's own WebGL 2 code
+  (no library): `src/ui/badgeRelief.ts` (shapes), `metalBadge.ts` (drawing, cached stills),
+  `SpinningBadge.tsx` (the badge window). Flick, drag, tap, Enter or the arrow keys turn it; with reduced
+  motion it turns over at once. Devices without WebGL 2 keep the flat shield. The back of an earned badge
+  carries the member's first name and date, on the device only; share cards never carry the name. The card
+  made on the device shows the medal; the link preview picture (`app/api/og/badge`) is still the flat shield.
+  Fixed on the way: `tintIcon` wrote `stroke-width` twice for some icons, so the Personal Cycles share card
+  could not be drawn.
+
 ## Tests and checks
 
 - **Full check:** `npm run verify` at the root runs the server typecheck,

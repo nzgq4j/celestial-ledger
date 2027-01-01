@@ -777,6 +777,8 @@ export const en = {
     count: '{n} of {total} earned',
     earned: 'Badge earned: {name}',
     earnedOn: 'Earned {date}',
+    earnedBy: 'Earned by {name}',
+    turnOver: 'Turn the badge over',
     notYet: 'Not yet earned',
     progress: '{done} of {total}',
     progressLabel: '{name}: {done} of {total}',

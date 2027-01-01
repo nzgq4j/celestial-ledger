@@ -9,6 +9,8 @@ import { fill, useStrings } from '../i18n';
 import { BADGE_GROUPS, BADGE_IDS, eventText, progressOf, type BadgeId, type EventBadge, type ShieldColor } from '../state/badges';
 import { useApp } from '../state/store';
 import { BadgeShield } from '../ui/BadgeShield';
+import { badgeStill } from '../ui/metalBadge';
+import { SpinningBadge } from '../ui/SpinningBadge';
 import { Constellation, YearRecap } from '../ui/BadgeLevel';
 import { MoonCard } from '../ui/MoonCycle';
 import { BADGE_ICONS, EVENT_BADGE_ICONS, GROUP_COLORS, badgeColor } from '../ui/badgeArt';
@@ -56,7 +58,10 @@ export function Badges() {
 
   /** What the share window offers for an earned badge. */
   const shareContent = (d: BadgeDetail, earnedAt: string): ShareContent => ({
-    card: () => renderBadgeCard({ icon: d.icon, color: d.color, name: d.name, desc: d.desc, date: d.status, eyebrow: s.shareEyebrow }),
+    card: async () => renderBadgeCard({
+      icon: d.icon, color: d.color, name: d.name, desc: d.desc, date: d.status, eyebrow: s.shareEyebrow,
+      art: await badgeStill({ icon: d.icon, color: d.color, earned: true }, 720),
+    }),
     filename: `celestial-atlas-${d.key.replace(/[^a-z0-9_]/g, '-')}.png`,
     text: fill(s.shareText, { name: d.name }),
     title: fill(s.shareTitle, { name: d.name }),
@@ -78,6 +83,13 @@ export function Badges() {
   };
 
   const colorOf = badgeColor;
+
+  /** What is engraved on the back: the member's own first name and the day it was earned. Shown on this device only. */
+  const engraving = (d: BadgeDetail): string[] => {
+    if (!d.earned || !d.earnedAt) return [];
+    const name = app.profile?.name.trim().split(/\s+/)[0];
+    return [name ? fill(s.earnedBy, { name }) : s.earnedShort, date(d.earnedAt)];
+  };
 
   const showBadge = (id: BadgeId) => {
     const item = s.items[id];
@@ -232,7 +244,8 @@ export function Badges() {
                 <IonIcon slot="icon-only" icon={closeOutline} aria-hidden="true" />
               </IonButton>
             </div>
-            <BadgeShield icon={detail.icon} color={detail.color} earned={detail.earned} size={112} />
+            <SpinningBadge key={detail.key} icon={detail.icon} color={detail.color} earned={detail.earned} back={engraving(detail)}
+              label={s.turnOver} />
             <h2 id="badge-detail-title" className="serif">{detail.name}</h2>
             <p className={css.badgeDetailDesc}>{detail.desc}</p>
             {detail.progress ? (

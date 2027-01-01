@@ -772,6 +772,8 @@ export const es: Strings = {
     count: '{n} de {total} obtenidas',
     earned: 'Insignia obtenida: {name}',
     earnedOn: 'Obtenida el {date}',
+    earnedBy: 'Obtenida por {name}',
+    turnOver: 'Girar la insignia',
     notYet: 'Aún no obtenida',
     progress: '{done} de {total}',
     progressLabel: '{name}: {done} de {total}',

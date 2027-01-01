@@ -772,6 +772,8 @@ export const fr: Strings = {
     count: '{n} sur {total} obtenus',
     earned: 'Badge obtenu : {name}',
     earnedOn: 'Obtenu le {date}',
+    earnedBy: 'Obtenu par {name}',
+    turnOver: 'Retourner le badge',
     notYet: 'Pas encore obtenu',
     progress: '{done} sur {total}',
     progressLabel: '{name} : {done} sur {total}',

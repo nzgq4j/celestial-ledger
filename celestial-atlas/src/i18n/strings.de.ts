@@ -772,6 +772,8 @@ export const de: Strings = {
     count: '{n} von {total} erhalten',
     earned: 'Abzeichen erhalten: {name}',
     earnedOn: 'Erhalten am {date}',
+    earnedBy: 'Erhalten von {name}',
+    turnOver: 'Abzeichen umdrehen',
     notYet: 'Noch nicht erhalten',
     progress: '{done} von {total}',
     progressLabel: '{name}: {done} von {total}',

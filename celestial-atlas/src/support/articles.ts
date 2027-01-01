@@ -815,6 +815,7 @@ export const ARTICLE_LIST: Article[] = [
       { kind: 'p', text: 'Badges are small marks of time spent with the sky. Once earned, a badge stays. Open **More** and choose **Badges** to see them, with your count out of 29 and your constellation of earned badges.' },
       { kind: 'shot', shot: S.badgeGroups },
       { kind: 'p', text: 'They come in nine groups: **Practice**, **Journal**, **Tarot**, **Sky**, **The Sky\'s Calendar**, **Eastern Tradition**, **Your Chart and Numbers**, **Reading Room** and **Reflection**. Tap any badge for what earns it and your progress toward it. Earned badges have a **Share** button that makes a card of the badge.' },
+      { kind: 'p', text: 'Each badge is a metal medal. In its window, **flick it to spin it**, drag it to turn it by hand, or tap it to turn it over. The back of an earned badge is engraved with your first name and the day you earned it. Your name appears there only for you: it is not on the card you share.' },
       { kind: 'h', text: 'Event codes' },
       { kind: 'p', text: 'Secret badges come from special events. Under **Special events**, tap **Enter a code**, type the code and tap **Unlock**.' },
       { kind: 'h', text: 'Your Year in the Atlas' },

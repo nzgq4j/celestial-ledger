@@ -1,0 +1,9 @@
+.spin {
+  position: relative; display: block; margin: 4px 0 0; padding: 0; border: 0; background: none; border-radius: 24px;
+  cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.spin:active { cursor: grabbing; }
+.spin:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.canvas { display: block; opacity: 0; transition: opacity .18s ease; filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.38)); }
+.spin[data-badge-metal='metal'] .canvas { opacity: 1; }
+.engraving { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

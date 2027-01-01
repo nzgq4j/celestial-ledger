@@ -24,3 +24,6 @@
 }
 .earned .icon { color: #fffaf0; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.45)); }
 .locked .icon { color: #ffffff; opacity: 0.32; }
+.metal { position: absolute; inset: -4%; width: 108%; height: 108%; display: none; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35)); }
+.shield[data-metal='true'] .metal { display: block; }
+.shield[data-metal='true'] svg, .shield[data-metal='true'] .icon { visibility: hidden; }
