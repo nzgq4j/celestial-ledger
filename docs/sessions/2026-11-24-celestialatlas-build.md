@@ -244,7 +244,8 @@ The owner builds on both a Windows PC (PowerShell) and a Mac (zsh).
 - Photo posts (carousels) are made by `docs/social/tiktok/tools/lib/photo-post.mjs`. Words stay in the
   middle 780 pixels, because TikTok's buttons cover the right edge (from about x = 940).
 - "31 Cards with Daisy": the goal is 5,000 followers by January 31, 2027. The launch post and the
-  cards for January 1 to 7 are made; January 8 to 31, the Sunday counts and the finale are not.
+  still cards for January 1 to 7 are made, and the daily videos below replace the rest. The
+  Sunday follower counts are not made; January 31 closes the series with The World.
 - The launch post promises: 1,000 followers, Daisy answers tarot questions in a video; 2,500, a vote
   on her next video; 5,000, a vote on the theme of the next deck.
 
@@ -265,8 +266,9 @@ the line in plain lower case, with no pause or emphasis tag, and let the owner a
 the voice before paying for a camera clip. The owner chose the natural reading now in
 `series/daily/close.*`.
 
-January 1, 2 and 5 to 21 are finished (`posts/daily-jan-*`); the other days are not made. Captions
+January 1, 2 and 5 to 31 are finished (`posts/daily-jan-*`). January 3 and 4 have only
+Daisy's chart briefs (`posts/daisy-jan-3` and `daisy-jan-4`). Captions
 mention the 5,000 follower goal and use #5KChallenge, at the owner's request, in
 place of #dailytarot so that each post stays at five hashtags. Cards used so far:
 Ace of Wands, Six of Cups, The Hermit, Eight of Pentacles, Strength, Two of Swords,
-The Sun, The High Priestess, Three of Pentacles, Temperance, The Fool, Six of Pentacles, The Star, Eight of Wands, Seven of Pentacles, Two of Cups, Ten of Cups, Ace of Swords, Two of Wands, Three of Cups, Nine of Cups.
+The Sun, The High Priestess, Three of Pentacles, Temperance, The Fool, Six of Pentacles, The Star, Eight of Wands, Seven of Pentacles, Two of Cups, Ten of Cups, Ace of Swords, Two of Wands, Three of Cups, Nine of Cups, The Moon, Six of Wands, Ten of Wands, The Magician, Two of Pentacles, Justice, Nine of Pentacles, Six of Swords, Queen of Pentacles, The World. The same daily recording cost 220 to 260 ElevenLabs credits through January 21 and 430 to 500 from January 22 (recorded January 1).
