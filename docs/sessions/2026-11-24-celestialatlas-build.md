@@ -345,6 +345,6 @@ natural arm pose (here loosely folded) to arms at her sides.
 - Her opening and 5,000-follower closing are finished in `posts/maria-cta` (7,271 credits). The owner wants "las
   estrellas juntos" said as one thought, with no pause before "juntos", unlike Daisy's closing.
 - Her photo post for the 5,000-follower challenge is `posts/maria-5000` (Spanish, green, same follower rewards as Daisy's launch post, at the owner's request). `photoPost` now takes a background color.
-- Her dailies for January 1 to 10 are `posts/maria-jan-1` to `-10` (3 and 4 are in Spanish only). `lib/daily.mjs` now takes a host: pass `MARIA` from
+- Her dailies for January 1 to 14 are `posts/maria-jan-1` to `-14` (3 and 4 are in Spanish only). `lib/daily.mjs` now takes a host: pass `MARIA` from
   `lib/maria.mjs` for Spanish words, green, Mexico City time and her clips in `series/daily-es`. Daisy's days are
   unchanged. A new day needs only its recording (about 490 credits a take); no filming.
