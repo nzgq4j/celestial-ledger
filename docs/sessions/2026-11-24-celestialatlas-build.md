@@ -342,3 +342,5 @@ natural arm pose (here loosely folded) to arms at her sides.
 - In her on-screen times, set "a. m." and "p. m." with a hair space (`\u200a`), not a full space.
 - To fix words on screen in a finished video, redraw only the scenes affected (`--still`) and join them in at the
   key frames with a stream copy; the sound and every other frame stay identical.
+- Her opening and 5,000-follower closing clips are drafted in `posts/maria-cta` with her still picture. Filming
+  (about 7,300 credits) waits for the owner's approval of the lines and the cost.

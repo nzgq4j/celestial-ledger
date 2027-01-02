@@ -27,7 +27,7 @@ const figures = (width, height, defs, attrs, words) => {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><style>@font-face{font-family:C;src:url(data:font/woff2;base64,${font})}text{font-family:C;font-feature-settings:"lnum"}</style>${defs}<text ${attrs} text-anchor="middle">${words}</text></svg>`,
   ).toString("base64")}`;
 };
-const numerals = (words) =>
+export const numerals = (words) =>
   figures(
     1080,
     300,

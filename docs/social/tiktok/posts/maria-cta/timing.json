@@ -1,0 +1,19 @@
+{
+  "note": "Seconds in voiceover.mp3: the opening line from 0, the closing line from 2.9.",
+  "tempo": 1,
+  "lead": 0,
+  "tail": 0,
+  "beat": { "period": 0.6511, "offset": 0.093 },
+  "lines": [["all", 0, 11.75, 0]],
+  "marks": {
+    "day": 1.1,
+    "closing": 2.9,
+    "goal": 3.7,
+    "month": 4.42,
+    "tap": 6.24,
+    "button": 6.9,
+    "see": 7.62,
+    "stars": 9.14,
+    "together": 10.16
+  }
+}
