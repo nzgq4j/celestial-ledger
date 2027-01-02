@@ -326,3 +326,13 @@ The owner sent back the first closing: her head bounced after the last word, and
 bounce came from the video model speaking more slowly than the recorded voice. For every lip-matched shot, compare
 where speech ends in the shot and in the voice track; `tools/fit-closing-to-voice.py` lines them up. Prefer a
 natural arm pose (here loosely folded) to arms at her sides.
+
+## María, Daisy's Spanish-language counterpart (January 2, 2027)
+
+- The owner asked for María: Spanish, friendly, Mexico City accent. First video: `posts/maria-big-three`,
+  the counterpart of `daisy-big-three`. She is shown in color.
+- Voice: ElevenLabs "Pamela" (`pmruOMcxgUotq2bYO5Ne`, listed as from Mexico City), Eleven v4, subject to the
+  owner's approval. Scripts are written for Mexican Spanish, in the tú form, not translated word for word.
+- `tools/lib/big-three.mjs` now holds the scenes for both languages; each video's tool holds its words.
+- Her picture and talking footage are not in the repository yet: the owner is to confirm the portrait is of
+  an invented person, and to approve the cost of the footage.

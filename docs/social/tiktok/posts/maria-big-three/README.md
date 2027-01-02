@@ -1,0 +1,57 @@
+# TikTok video: Tus tres signos, con María
+
+The Spanish counterpart of `../daisy-big-three`, for speakers of Mexican Spanish.
+María is Daisy's Spanish-language counterpart: friendly, warm, Mexico City accent.
+
+**Status: draft.** Voice, words on screen, timing and sound are done. Her talking
+footage is not made yet; the draft uses her still picture.
+
+| Part       | María says                                                                                                                  | On screen                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Hook       | No eres un solo signo. Eres por lo menos tres.                                                                              | María; the three symbols appear         |
+| Intro      | Soy María. Y estos son tus tres signos.                                                                                     | Tus tres signos                         |
+| Sol        | Tu Sol es quien eres. Es el de la taza.                                                                                     | The Sun rises behind a mug              |
+| Luna       | Tu Luna es lo que necesitas. Así eres a las dos de la mañana.                                                               | The Moon over María, 2:00 a. m.         |
+| Ascendente | Tu Ascendente es lo primero que la gente ve de ti. Es el signo que iba saliendo por el este, en el minuto en que naciste.   | The zodiac turning past the east        |
+|            | Cambia más o menos cada dos horas. Así que sí. Márcale a tu mamá.                                                           | Noon to midnight, Aries to Libra        |
+| Mix        | Digamos que eres Sol en Capricornio, Luna en Sagitario, Ascendente en Aries.                                                | All three lit on one chart              |
+|            | Chamba seria. Maleta lista. Y ya con un pie en la puerta.                                                                   | The three lines                         |
+| Close      | Si tu horóscopo nunca suena a ti, es que solo has leído la tercera parte. Encuentra los tres, en Celestial Atlas punto app. | Two of the three dim; chart and address |
+
+## Caption
+
+```text
+No eres un solo signo. Eres por lo menos tres. ✨
+
+☀️ Tu Sol es quien eres. (Es el de la taza.)
+🌙 Tu Luna es lo que necesitas. (Así eres a las 2 a. m.)
+🌅 Tu Ascendente es lo primero que la gente ve de ti.
+
+Tu Ascendente es el signo que iba saliendo por el este en el minuto en que naciste, y cambia más o menos cada dos horas. Así que sí. Márcale a tu mamá. 📞
+
+Si tu horóscopo nunca suena a ti, es que solo has leído la tercera parte.
+
+Cuéntame tus tres signos en los comentarios: ☀️ 🌙 🌅
+
+Guárdalo para quien siempre dice "yo no me parezco a mi signo" 📌
+
+Encuentra los tres ✨ celestialatlas.app
+
+#astrología #signos #ascendente #signolunar #celestialatlas
+```
+
+## Sources
+
+- Voice: ElevenLabs, Eleven v4, voice "Pamela" (`pmruOMcxgUotq2bYO5Ne`, listed as
+  from Mexico City), second of two takes, with 1.8 seconds of silence added at the end.
+- Chart: the same real chart as Daisy's (`sky.json`): New York, noon, January 4, 2027.
+- Music: the Daisy series theme. Sound effects are made in code.
+
+## Rebuild
+
+The scenes are shared with Daisy's video in `tools/lib/big-three.mjs`. Her footage
+goes in this folder as `daisy.mp4`, the file name the shared code reads.
+
+```bash
+node docs/social/tiktok/tools/video-maria-big-three.mjs
+```
