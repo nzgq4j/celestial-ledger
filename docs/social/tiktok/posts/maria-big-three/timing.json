@@ -7,7 +7,7 @@
     "period": 0.6511,
     "offset": 0.093
   },
-  "lines": [["all", 0, 41.3, 0]],
+  "lines": [["all", 0, 42.1, 0]],
   "marks": {
     "three": 2.84,
     "daisy": 3.76,
@@ -31,18 +31,18 @@
     "call": 24.1,
     "mother": 24.7,
     "say": 25.3,
-    "cap": 26.1,
-    "sag": 27.5,
-    "aries": 28.7,
-    "serious": 30.1,
-    "packed": 31.14,
-    "already": 31.9,
-    "horo": 33.94,
-    "never": 34.8,
-    "only": 36.22,
-    "third": 37.1,
-    "see": 38.28,
-    "all3": 38.84,
-    "atlas": 39.6
+    "cap": 26.85,
+    "sag": 28.26,
+    "aries": 29.55,
+    "serious": 30.9,
+    "packed": 31.94,
+    "already": 32.7,
+    "horo": 34.74,
+    "never": 35.6,
+    "only": 37.02,
+    "third": 37.9,
+    "see": 39.08,
+    "all3": 39.64,
+    "atlas": 40.4
   }
 }

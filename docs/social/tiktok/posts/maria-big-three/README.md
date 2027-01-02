@@ -3,7 +3,7 @@
 The Spanish counterpart of `../daisy-big-three`, for speakers of Mexican Spanish.
 María is Daisy's Spanish-language counterpart: friendly, warm, Mexico City accent.
 
-`video.mp4`: 43 seconds, 1080 × 1920, 30 fps, H.264 with AAC audio. Nothing in it is tied
+`video.mp4`: 44 seconds, 1080 × 1920, 30 fps, H.264 with AAC audio. Nothing in it is tied
 to a date, so it can be pinned and reposted. `cover.png` is the cover image.
 
 | Part       | María says                                                                                                                  | On screen                               |
@@ -46,9 +46,11 @@ Encuentra los tres ✨ celestialatlas.app
 - `daisy.mp4` (the file name the shared code reads) is that picture speaking the voiceover
   (HeyGen Avatar 6, through ElevenLabs). To save credits, only the 29.8 seconds where she is
   on screen were filmed, from `art/onscreen.mp3`, and then put back in place with
-  `tools/place-talking-parts.py talk.mp4 daisy.mp4 43 0,6.78,0 9.88,16.9,6.98 22.84,25.26,14.2 30.02,43,16.82`.
+  `tools/place-talking-parts.py talk.mp4 daisy.mp4 43.8 0,6.78,0 9.88,16.9,6.98 22.84,25.26,14.2 30.82,43.8,16.82`.
 - Voice: ElevenLabs, Eleven v4, voice "Adri Chilanga" (`z1ngDYs2H24Xsd8ts3az`), the owner's
   choice for its lower, calmer sound, with 1.8 seconds of silence added at the end.
+  "Digamos que eres Sol en Capricornio..." was recorded again, because "Sol" was not clear, and set
+  to the pitch and pace of the lines around it.
 - Colors: dark green and gold, set by `theme` in `tools/video-maria-big-three.mjs`.
 - Chart: the same real chart as Daisy's (`sky.json`): New York, noon, January 4, 2027.
 - Music: the Daisy series theme. Sound effects are made in code.

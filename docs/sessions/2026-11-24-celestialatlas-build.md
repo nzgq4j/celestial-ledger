@@ -339,3 +339,6 @@ natural arm pose (here loosely folded) to arms at her sides.
   The owner preferred the first, lighter of two dark greens; keep it.
 - Talking footage costs 606 credits a second, so film only the seconds where she is on screen and put them
   back in place with `tools/place-talking-parts.py` (18,178 credits instead of about 26,700).
+- In her on-screen times, set "a. m." and "p. m." with a hair space (`\u200a`), not a full space.
+- To fix words on screen in a finished video, redraw only the scenes affected (`--still`) and join them in at the
+  key frames with a stream copy; the sound and every other frame stay identical.

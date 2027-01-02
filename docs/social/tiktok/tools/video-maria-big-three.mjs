@@ -31,7 +31,7 @@ const T = {
   moon: "Tu Luna",
   need: "es lo que necesitas.",
   thats: "Así eres a las",
-  two: "2:00 a. m.",
+  two: "2:00 a.\u200am.",
   rising: "Tu Ascendente",
   meet: "es lo primero que la gente ve de ti.",
   east: "ESTE",
@@ -53,9 +53,9 @@ const T = {
   mix: ["Sol en Capricornio", "Luna en Sagitario", "Ascendente en Aries"],
   tag: "SOL · LUNA · ASCENDENTE",
   by: "con María",
-  smile: 42.2,
-  am: "a. m.",
-  pm: "p. m.",
+  smile: 43,
+  am: "a.\u200am.",
+  pm: "p.\u200am.",
 };
 
 // María's scenes are dark green and gold.
