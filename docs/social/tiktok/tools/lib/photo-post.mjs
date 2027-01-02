@@ -44,14 +44,17 @@ h2.ask{font-size:100px}.goal{font-size:330px;line-height:.8;font-variant-numeric
 // The words stay in the middle 780 pixels, clear of TikTok's buttons down the right side; scale makes them
 // smaller to fit longer lines.
 // slides: [file name, painting in the post's art folder, how far down it to look (0 top, 1 bottom), words, height of the painting]
-export async function photoPost(post, slides, scale) {
+// ink: the dark color behind the words, as six hex digits.
+export async function photoPost(post, slides, scale, ink = "#0d0620") {
   const dir = path.join(POSTS, post);
   const browser = await chromium.launch();
   const tab = await browser.newPage({
     viewport: { width: 1080, height: 1920 },
   });
   for (const [i, [name, art, at, text, height]] of slides.entries()) {
-    await tab.setContent(page(dir, art, at, text, height, scale));
+    await tab.setContent(
+      page(dir, art, at, text, height, scale).replaceAll("#0d0620", ink),
+    );
     await tab.evaluate(() => document.fonts.ready);
     const n = String(i + 1).padStart(String(slides.length).length, "0");
     await tab.screenshot({ path: path.join(dir, `slide-${n}-${name}.png`) });
