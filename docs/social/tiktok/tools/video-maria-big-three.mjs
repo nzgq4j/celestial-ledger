@@ -61,8 +61,8 @@ const T = {
 // María's scenes are dark green and gold.
 const theme = {
   ink: "4,15,11",
-  back: ["#114432", "#082219"],
-  warm: ["#a87d28", "#21472a", "#05140d"],
+  back: ["#17523c", "#0a2a1f"],
+  warm: ["#b98a2c", "#2f5a2c", "#06180f"],
   tint: "#1f7a55",
   moon: "#a3bfb0",
   glyph: "#08231a",
