@@ -63,7 +63,7 @@ function film() {
         ...inn(t, Q.see + 0.2),
         max: W,
       });
-      text("las estrellas…", 540, 1320 + lift(t, Q.stars), 124, {
+      text("las estrellas", 540, 1320 + lift(t, Q.stars), 124, {
         ...inn(t, Q.stars - 0.1),
         max: W,
       });
@@ -80,7 +80,7 @@ function film() {
   return {
     CUT,
     scene,
-    smile: 11.5,
+    smile: 11.4,
     cover: ["5,000", "Este mes", "con María"],
     ready: goal.decode(),
   };
@@ -101,7 +101,7 @@ await daisyVideo({
   ...(filmed
     ? {}
     : {
-        track: Array.from({ length: Math.round(11.8 * FPS) }, () =>
+        track: Array.from({ length: Math.round(11.6 * FPS) }, () =>
           path.join(DIR, "art/maria.jpg"),
         ),
       }),
