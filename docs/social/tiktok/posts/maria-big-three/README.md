@@ -3,8 +3,8 @@
 The Spanish counterpart of `../daisy-big-three`, for speakers of Mexican Spanish.
 María is Daisy's Spanish-language counterpart: friendly, warm, Mexico City accent.
 
-**Status: draft.** Voice, words on screen, timing and sound are done. Her talking
-footage is not made yet; the draft uses her still picture.
+`video.mp4`: 43 seconds, 1080 × 1920, 30 fps, H.264 with AAC audio. Nothing in it is tied
+to a date, so it can be pinned and reposted. `cover.png` is the cover image.
 
 | Part       | María says                                                                                                                  | On screen                               |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
@@ -42,6 +42,11 @@ Encuentra los tres ✨ celestialatlas.app
 
 ## Sources
 
+- María: an invented, generated character. `art/maria.jpg` is the square cut of her portrait.
+- `daisy.mp4` (the file name the shared code reads) is that picture speaking the voiceover
+  (HeyGen Avatar 6, through ElevenLabs). To save credits, only the 29.8 seconds where she is
+  on screen were filmed, from `art/onscreen.mp3`, and then put back in place with
+  `tools/place-talking-parts.py talk.mp4 daisy.mp4 43 0,6.78,0 9.88,16.9,6.98 22.84,25.26,14.2 30.02,43,16.82`.
 - Voice: ElevenLabs, Eleven v4, voice "Adri Chilanga" (`z1ngDYs2H24Xsd8ts3az`), the owner's
   choice for its lower, calmer sound, with 1.8 seconds of silence added at the end.
 - Colors: dark green and gold, set by `theme` in `tools/video-maria-big-three.mjs`.
@@ -50,8 +55,7 @@ Encuentra los tres ✨ celestialatlas.app
 
 ## Rebuild
 
-The scenes are shared with Daisy's video in `tools/lib/big-three.mjs`. Her footage
-goes in this folder as `daisy.mp4`, the file name the shared code reads.
+The scenes are shared with Daisy's video in `tools/lib/big-three.mjs`.
 
 ```bash
 node docs/social/tiktok/tools/video-maria-big-three.mjs

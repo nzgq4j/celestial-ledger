@@ -335,5 +335,7 @@ natural arm pose (here loosely folded) to arms at her sides.
   calmer than "Pamela". Her videos are dark green and gold (`theme`), not purple.
 - Scripts are written for Mexican Spanish, in the tú form, not translated word for word.
 - `tools/lib/big-three.mjs` now holds the scenes for both languages; each video's tool holds its words.
-- Her picture and talking footage are not in the repository yet: the owner is to confirm the portrait is of
-  an invented person, and to approve the cost of the footage.
+- The owner confirmed that María is a generated persona, not a real person. First video finished January 2, 2027.
+  The owner preferred the first, lighter of two dark greens; keep it.
+- Talking footage costs 606 credits a second, so film only the seconds where she is on screen and put them
+  back in place with `tools/place-talking-parts.py` (18,178 credits instead of about 26,700).
