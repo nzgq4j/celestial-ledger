@@ -54,6 +54,12 @@ await photoPost(
       `<p class="label">Cada día te traigo</p><div class="rows">${row("Cielo", "Qué hacen hoy la Luna y los planetas")}${row("Número", "El número del día y qué le gusta")}${row("Carta", "Mi carta de tarot y qué hacer con ella")}</div>`,
     ],
     [
+      "premios",
+      "major-21",
+      0.3,
+      `<p class="label">Cuando lleguemos a</p><div class="rows"><div><b>1,000</b><span>Contesto tus preguntas de tarot en un video</span></div><div><b>2,500</b><span>Votas por el tema de mi próximo video</span></div><div><b>5,000</b><span>Eliges el tema de la próxima baraja</span></div></div>`,
+    ],
+    [
       "empieza-hoy",
       "major-19",
       0,
