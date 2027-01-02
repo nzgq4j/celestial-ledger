@@ -331,8 +331,9 @@ natural arm pose (here loosely folded) to arms at her sides.
 
 - The owner asked for María: Spanish, friendly, Mexico City accent. First video: `posts/maria-big-three`,
   the counterpart of `daisy-big-three`. She is shown in color.
-- Voice: ElevenLabs "Pamela" (`pmruOMcxgUotq2bYO5Ne`, listed as from Mexico City), Eleven v4, subject to the
-  owner's approval. Scripts are written for Mexican Spanish, in the tú form, not translated word for word.
+- Voice: ElevenLabs "Adri Chilanga" (`z1ngDYs2H24Xsd8ts3az`), Eleven v4, chosen by the owner as lower and
+  calmer than "Pamela". Her videos are dark green and gold (`theme`), not purple.
+- Scripts are written for Mexican Spanish, in the tú form, not translated word for word.
 - `tools/lib/big-three.mjs` now holds the scenes for both languages; each video's tool holds its words.
 - Her picture and talking footage are not in the repository yet: the owner is to confirm the portrait is of
   an invented person, and to approve the cost of the footage.

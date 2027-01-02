@@ -18,7 +18,7 @@ const T = {
     "Acuario",
     "Piscis",
   ],
-  least: 2.02,
+  least: 1.9,
   not: "No eres",
   one: "un solo signo.",
   atLeast: "Eres por lo menos",
@@ -53,9 +53,23 @@ const T = {
   mix: ["Sol en Capricornio", "Luna en Sagitario", "Ascendente en Aries"],
   tag: "SOL · LUNA · ASCENDENTE",
   by: "con María",
-  smile: 44.6,
+  smile: 42.2,
   am: "a. m.",
   pm: "p. m.",
+};
+
+// María's scenes are dark green and gold.
+const theme = {
+  ink: "4,15,11",
+  back: ["#114432", "#082219"],
+  warm: ["#a87d28", "#21472a", "#05140d"],
+  tint: "#1f7a55",
+  moon: "#a3bfb0",
+  glyph: "#08231a",
+  accent: "#17523c",
+  ground: ["#2f6b4a", "#123f2c"],
+  night: "2,10,7",
+  disc: "#03100b",
 };
 
 await daisyVideo({
@@ -64,4 +78,5 @@ await daisyVideo({
   sound,
   data: { T },
   color: true,
+  theme,
 });

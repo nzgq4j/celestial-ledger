@@ -46,8 +46,8 @@ export function film() {
     const l = g.createLinearGradient(x, y - r, x, y + r);
     l.addColorStop(0, "#ffd9a0");
     l.addColorStop(0.62, "#e0703a");
-    l.addColorStop(0.63, "#7a2f55");
-    l.addColorStop(1, "#4b1d4a");
+    l.addColorStop(0.63, C.ground[0]);
+    l.addColorStop(1, C.ground[1]);
     g.fillStyle = l;
     g.beginPath();
     g.arc(x, y, r, 0, Math.PI * 2);
@@ -57,7 +57,7 @@ export function film() {
     g.stroke();
     g.restore();
     const w = r * 0.13,
-      ink = "#1a0b2c";
+      ink = C.glyph;
     line([x - r * 0.62, y + r * 0.26], [x + r * 0.62, y + r * 0.26], w, ink, o);
     line([x, y + r * 0.26], [x, y - r * 0.56], w, ink, o);
     line([x - r * 0.3, y - r * 0.26], [x, y - r * 0.56], w, ink, o);
@@ -129,7 +129,7 @@ export function film() {
     g.ellipse(0, -h / 2 + w * 0.01, w * 0.44, w * 0.075, 0, 0, Math.PI * 2);
     g.fillStyle = "#4a2a1c";
     g.fill();
-    g.fillStyle = "#5b2a86";
+    g.fillStyle = C.accent;
     g.font = `${w * 0.5}px Sym`;
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -159,7 +159,7 @@ export function film() {
     if (horizon) {
       g.save();
       g.globalAlpha = 0.5 * horizon;
-      g.fillStyle = "#0a0514";
+      g.fillStyle = C.disc;
       g.beginPath();
       g.arc(540, cy, R * 1.02, 0, Math.PI);
       g.fill();
@@ -237,7 +237,7 @@ export function film() {
     } else if (k === 3) {
       back(t);
       const n = ease(p(t, Q.thats - 0.1, 0.6));
-      g.fillStyle = `rgba(4,2,12,${0.45 * n})`;
+      g.fillStyle = `rgba(${C.night},${0.45 * n})`;
       g.fillRect(0, 0, 1080, 1920);
       planet("moon", 540, 340 - 40 * n, 185 * mix(0.85, 1, out(p(t, s, 0.5))), {
         glow: 0.55 + 0.15 * Math.sin(t * 2),

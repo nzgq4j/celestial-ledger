@@ -43,6 +43,7 @@ export const CSS =
   );
 
 // data: further constants for the page, by name. color: keep her footage in color.
+// theme: scene colors in place of the purple ones (C in page()).
 // track: picture files to use in place of daisy.mp4, one per frame (how-to.mjs).
 export async function daisyVideo({
   post,
@@ -50,6 +51,7 @@ export async function daisyVideo({
   sound,
   data: more = {},
   color = false,
+  theme = {},
   track,
 }) {
   const DIR = path.join(POSTS, post);
@@ -82,6 +84,7 @@ export async function daisyVideo({
 
   const data = {
     ...more,
+    THEME: theme,
     SKY: fs.existsSync(path.join(DIR, "sky.json"))
       ? JSON.parse(fs.readFileSync(path.join(DIR, "sky.json"), "utf8"))
       : { bodies: [], events: [] },
@@ -108,11 +111,25 @@ html,body{margin:0;background:#000}canvas{display:block}#f{position:absolute;lef
   }
 }
 
-/* global SKY, Q, COUNT, FPS, BASE, __FILM__ */
+/* global SKY, Q, COUNT, FPS, BASE, THEME, __FILM__ */
 export function page() {
   const g = document.getElementById("c").getContext("2d");
   const TAU = Math.PI * 2;
-  const INK = "#0b0614",
+  // The scene colors: purple, unless a video passes its own (theme).
+  const C = {
+    ink: "11,6,20",
+    back: ["#43206b", "#1d0d38"],
+    warm: ["#c9722e", "#6d2540", "#160820"],
+    tint: "#6a35c9",
+    moon: "#a9a3c9",
+    glyph: "#1a0b2c",
+    accent: "#5b2a86",
+    ground: ["#7a2f55", "#4b1d4a"],
+    night: "4,2,12",
+    disc: "#0a0514",
+    ...THEME,
+  };
+  const INK = `rgb(${C.ink})`,
     GOLD = "#e9c46a",
     PALE = "#fff3d6",
     IVORY = "#fffaf0";
@@ -161,7 +178,7 @@ export function page() {
   };
   const TINT = {
     sun: ["#fff0b0", "#d98b1f"],
-    moon: ["#ffffff", "#a9a3c9"],
+    moon: ["#ffffff", C.moon],
     mercury: ["#e8e4f5", "#7e6fb0"],
     venus: ["#ffd3de", "#b83d6b"],
     mars: ["#ffb199", "#a62c22"],
@@ -175,16 +192,16 @@ export function page() {
   // ---- drawing
   function back(t, warm = 0) {
     const l = g.createRadialGradient(540, 760, 60, 540, 860, 1250);
-    l.addColorStop(0, "#43206b");
-    l.addColorStop(0.55, "#1d0d38");
+    l.addColorStop(0, C.back[0]);
+    l.addColorStop(0.55, C.back[1]);
     l.addColorStop(1, INK);
     g.fillStyle = l;
     g.fillRect(0, 0, 1080, 1920);
     if (warm > 0) {
       const w = g.createRadialGradient(540, 700, 40, 540, 800, 1250);
-      w.addColorStop(0, "#c9722e");
-      w.addColorStop(0.5, "#6d2540");
-      w.addColorStop(1, "#160820");
+      w.addColorStop(0, C.warm[0]);
+      w.addColorStop(0.5, C.warm[1]);
+      w.addColorStop(1, C.warm[2]);
       g.globalAlpha = warm;
       g.fillStyle = w;
       g.fillRect(0, 0, 1080, 1920);
@@ -283,7 +300,7 @@ export function page() {
     g.strokeStyle = PALE;
     g.lineWidth = Math.max(2, r * 0.06);
     g.stroke();
-    g.fillStyle = "#1a0b2c";
+    g.fillStyle = C.glyph;
     g.font = `${r * 1.35}px Sym`;
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -425,7 +442,7 @@ export function page() {
     L.drawImage(img, x, y, size, size);
     L.globalCompositeOperation = "soft-light";
     L.globalAlpha = warm ? 0.3 : 0.2;
-    L.fillStyle = warm ? "#e08a3c" : "#6a35c9";
+    L.fillStyle = warm ? "#e08a3c" : C.tint;
     L.fillRect(x, y, size, size);
     L.globalAlpha = 1;
     L.globalCompositeOperation = "destination-in";
@@ -475,9 +492,9 @@ export function page() {
       g.restore();
     }
     const v = g.createLinearGradient(0, 1080, 0, 1920);
-    v.addColorStop(0, "rgba(11,6,20,0)");
-    v.addColorStop(0.4, "rgba(11,6,20,.78)");
-    v.addColorStop(1, "rgba(11,6,20,.96)");
+    v.addColorStop(0, `rgba(${C.ink},0)`);
+    v.addColorStop(0.4, `rgba(${C.ink},.78)`);
+    v.addColorStop(1, `rgba(${C.ink},.96)`);
     g.fillStyle = v;
     g.fillRect(0, 1080, 1080, 840);
   }

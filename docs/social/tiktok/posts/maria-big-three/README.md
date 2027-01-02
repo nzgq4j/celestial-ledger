@@ -42,8 +42,9 @@ Encuentra los tres ✨ celestialatlas.app
 
 ## Sources
 
-- Voice: ElevenLabs, Eleven v4, voice "Pamela" (`pmruOMcxgUotq2bYO5Ne`, listed as
-  from Mexico City), second of two takes, with 1.8 seconds of silence added at the end.
+- Voice: ElevenLabs, Eleven v4, voice "Adri Chilanga" (`z1ngDYs2H24Xsd8ts3az`), the owner's
+  choice for its lower, calmer sound, with 1.8 seconds of silence added at the end.
+- Colors: dark green and gold, set by `theme` in `tools/video-maria-big-three.mjs`.
 - Chart: the same real chart as Daisy's (`sky.json`): New York, noon, January 4, 2027.
 - Music: the Daisy series theme. Sound effects are made in code.
 
