@@ -344,3 +344,6 @@ natural arm pose (here loosely folded) to arms at her sides.
   key frames with a stream copy; the sound and every other frame stay identical.
 - Her opening and 5,000-follower closing are finished in `posts/maria-cta` (7,271 credits). The owner wants "las
   estrellas juntos" said as one thought, with no pause before "juntos", unlike Daisy's closing.
+- Her first daily, January 1, is `posts/maria-jan-1`. `lib/daily.mjs` now takes a host: pass `MARIA` from
+  `lib/maria.mjs` for Spanish words, green, Mexico City time and her clips in `series/daily-es`. Daisy's days are
+  unchanged. A new day needs only its recording (about 490 credits a take); no filming.

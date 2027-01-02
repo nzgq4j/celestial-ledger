@@ -127,6 +127,7 @@ export function page() {
     ground: ["#7a2f55", "#4b1d4a"],
     night: "4,2,12",
     disc: "#0a0514",
+    coin: "26,11,44",
     ...THEME,
   };
   const INK = `rgb(${C.ink})`,
@@ -570,10 +571,13 @@ export function page() {
       planet(n, ...pt(v, top, cx, cy, R - dy), r, { glow });
     }
   }
-  const stamp = (h, y, o = 1) => {
-    const s = clock(h);
+  // h is in Eastern hours; a video may show another zone (add hours to Eastern time).
+  const stamp = (h, y, o = 1, zone = { name: "EASTERN TIME", add: 0 }) => {
+    const s = clock(h + zone.add)
+      .replace("AM", zone.am ?? "AM")
+      .replace("PM", zone.pm ?? "PM");
     text(s, 540, y, 104, { o, fill: IVORY });
-    label("EASTERN TIME", 540, y + 50, 26, { o });
+    label(zone.name, 540, y + 50, 26, { o });
   };
 
   // The wheel at hour h, with an angle opening between bodies a and b once q rises above zero.
@@ -879,12 +883,13 @@ export function page() {
     title = "Daily Chart",
     by = "Brief with Daisy",
     y = 1540,
+    dayY = 1290,
   ) {
     back(3);
     // a film may bring its own ring for the cover in place of the zodiac
     close(0, 0, { halo: film.halo ? 0 : 1 });
     if (film.halo) film.halo();
-    label(day, 540, 1290, 42);
+    label(day, 540, dayY, 42);
     text(title, 540, 1425, 175);
     ital(by, 540, y, 120, { fill: GOLD });
   }
